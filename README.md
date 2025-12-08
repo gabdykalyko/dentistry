@@ -1,24 +1,47 @@
-# README
+# Dentistry Platform
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+Dental marketplace platform connecting patients with dentists and clinics.
 
-Things you may want to cover:
+## Tech Stack
 
-* Ruby version
+**Backend:**
+- Ruby 3.2.8
+- Rails 7.2.3
+- PostgreSQL
+- GraphQL
+- Dry-rb ecosystem
 
-* System dependencies
+**Frontend (planned):**
+- React 18
+- TypeScript
+- Vite
 
-* Configuration
+**Architecture:**
+- Backend: Domain-Driven Design (DDD)
+- Frontend: Feature Sliced Design (FSD)
 
-* Database creation
+## Prerequisites
 
-* Database initialization
+- Ruby 3.2.8
+- PostgreSQL 12+
+- Node.js 18+ (for frontend)
 
-* How to run the test suite
+## Setup
 
-* Services (job queues, cache servers, search engines, etc.)
+# Install dependencies
+bundle install
 
-* Deployment instructions
+# Setup database
+rails db:create
+rails db:migrate
 
-* ...
+# Run server
+rails server## Development
+
+Server runs on http://localhost:3000
+
+### Testing
+bundle exec rspec  # (when configured)### Linting
+bundle exec rubocop## Project Status
+
+🚧 In active development - Phase 1: Backend setup complete
