@@ -14,6 +14,17 @@
     "noEmit": true,
     "jsx": "react-jsx",
 
+    /* Path aliases */
+    "baseUrl": ".",
+    "paths": {
+      "@app/*": ["app/javascript/app/*"],
+      "@domains/*": ["app/javascript/domains/*"],
+      "@widgets/*": ["app/javascript/widgets/*"],
+      "@features/*": ["app/javascript/features/*"],
+      "@entities/*": ["app/javascript/entities/*"],
+      "@shared/*": ["app/javascript/shared/*"]
+    },
+
     /* Linting */
     "strict": true,
     "noUnusedLocals": true,
