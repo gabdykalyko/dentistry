@@ -1,8 +1,7 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
-import App from '@app/App'
-
-console.log('Vite ⚡️ Rails + React')
+import '@app/index.css'
+import { App } from '@app/App'
 
 const root = document.getElementById('root')
 if (root) {
