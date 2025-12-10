@@ -18,6 +18,7 @@
     "baseUrl": ".",
     "paths": {
       "@app/*": ["app/javascript/app/*"],
+      "@pages/*": ["app/javascript/pages/*"],
       "@domains/*": ["app/javascript/domains/*"],
       "@widgets/*": ["app/javascript/widgets/*"],
       "@features/*": ["app/javascript/features/*"],
