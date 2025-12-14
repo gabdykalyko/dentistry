@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
-source "https://rubygems.org"
+source 'https://rubygems.org'
 git_source(:github) { |repo| "https://github.com/#{repo}.git" }
 
-ruby "3.2.8"
+ruby '3.2.8'
 
 # === Gems in alphabetical order ===
 # After adding a gem, run sort the gems in alphabetical order:
@@ -16,13 +16,12 @@ gem 'dry-initializer', '~> 3.2.0'
 gem 'dry-monads', '~> 1.8.1'
 gem 'dry-struct', '~> 1.8.0'
 gem 'dry-validation', '1.11.1'
-gem 'graphiql-rails'
+gem 'factory_bot_rails', '~> 6.2'
 gem 'graphql', '~> 2.5.13'
 gem 'pg', '>= 0.18', '< 2.0'
 gem 'puma', '6.6.0'
 gem 'rails', '~> 7.2'
 gem 'vite_rails', '~> 3.0'
-gem 'factory_bot_rails', '~> 6.2' # We need it outside of test env for seeds
 
 group :development, :test do
   gem 'pry-byebug', '~> 3.10'
@@ -34,10 +33,10 @@ group :development, :test do
 end
 
 group :development do
-  gem "web-console"
+  gem 'graphiql-rails'
+  gem 'web-console'
 end
 
 group :test do
   gem 'shoulda-matchers', '~> 6.2.0'
 end
-gem "graphiql-rails", group: :development

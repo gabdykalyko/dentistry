@@ -18,6 +18,18 @@ AllCops:
     - 'db/structure.sql'
     - 'db/schema.rb'
     - 'node_modules/**/*'
+    - 'app/controllers/**/*'
+    - 'app/helpers/**/*'
+    - 'app/models/application_record.rb'
+    - 'app/models/concerns/**/*'
+    - 'app/graphql/types/**/*'
+    - 'app/graphql/mutations/**/*'
+    - 'app/graphql/resolvers/**/*'
+    - 'app/graphql/dentistry_schema.rb'
+    - 'config/initializers/**/*'
+    - 'config/locales/**/*'
+    - 'config/environments/**/*'
+    - 'lib/tasks/**/*'
 
 # === Layout ===
 
