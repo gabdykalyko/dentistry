@@ -16,6 +16,7 @@ gem 'dry-initializer', '~> 3.2.0'
 gem 'dry-monads', '~> 1.8.1'
 gem 'dry-struct', '~> 1.8.0'
 gem 'dry-validation', '1.11.1'
+gem 'graphiql-rails'
 gem 'graphql', '~> 2.5.13'
 gem 'pg', '>= 0.18', '< 2.0'
 gem 'puma', '6.6.0'
@@ -39,3 +40,4 @@ end
 group :test do
   gem 'shoulda-matchers', '~> 6.2.0'
 end
+gem "graphiql-rails", group: :development
