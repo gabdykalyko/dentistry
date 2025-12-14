@@ -65,18 +65,27 @@ Clinic (organization)
 - [ ] Create base types and mutations structure
 
 #### Phase 3: Vite + React Setup
-- [ ] Install vite_rails gem
-- [ ] Configure Vite (vite.config.ts)
-- [ ] Install React + TypeScript
-- [ ] Setup FSD folder structure
-- [ ] Configure path aliases (@app, @shared, etc)
-- [ ] Test hot reload
+- [x] Install vite_rails gem
+- [x] Configure Vite (vite.config.ts)
+- [x] Install React + TypeScript
+- [x] Setup FSD folder structure
+- [x] Configure path aliases (@app, @shared, etc)
+- [x] Test hot reload
+- [x] Setup Tailwind CSS v3
+- [x] Setup Shadcn/ui components
+- [x] Create HomePage with modals
+- [x] Implement Modal management system
 
-#### Phase 4: Domain Structure
-- [ ] Create domains/ folder structure
-- [ ] Setup first domain (auth or core?)
-- [ ] Create base service classes
-- [ ] Create base GraphQL resolvers
+#### Phase 4: Database & Models (DDD)
+- [x] Create 15 database tables with migrations
+- [x] Setup ActiveStorage for file uploads
+- [x] Create DDD domain structure (auth, dentists, clinics, services)
+- [x] Create 12 models with associations
+- [x] Setup enums for all status fields
+- [x] Configure RuboCop for project
+- [x] Setup Devise authentication
+- [ ] Create seed data
+- [ ] Test models in rails console
 
 #### Phase 5: First Feature (Clinics CRUD)
 - [ ] Database migrations (users, clinics, dentists, clinic_memberships)

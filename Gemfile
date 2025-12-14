@@ -10,6 +10,7 @@ ruby "3.2.8"
 # gem exec ordinare
 
 gem 'bootsnap', '>= 1.16.0', require: false # Reduces boot times through caching; required in config/boot.rb
+gem 'devise', '~> 4.9'
 gem 'dotenv-rails'
 gem 'dry-initializer', '~> 3.2.0'
 gem 'dry-monads', '~> 1.8.1'
