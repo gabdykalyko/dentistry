@@ -1,0 +1,33 @@
+query GetSpecializations {
+  specializations {
+    id
+    name
+    category
+  }
+}
+
+query GetCurrentUser {
+  currentUser {
+    id
+    phone
+    email
+    firstName
+    lastName
+    role
+    dentistProfile {
+      id
+      bio
+      status
+      specializations {
+        id
+        name
+      }
+    }
+    managedClinics {
+      id
+      name
+      city
+    }
+  }
+}
+

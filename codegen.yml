@@ -1,0 +1,22 @@
+overwrite: true
+schema: ./app/graphql/schema.graphql
+documents: 'app/javascript/**/*.graphql'
+generates:
+  app/javascript/shared/api/generated/types.ts:
+    plugins:
+      - typescript
+      - typescript-operations
+      - typescript-rtk-query
+    config:
+      skipTypename: false
+      withHooks: true
+      withHOC: false
+      withComponent: false
+      exportFragmentSpreadSubTypes: true
+      dedupeFragments: true
+      preResolveTypes: true
+      importBaseApiFrom: '@shared/api/baseApi'
+      namingConvention:
+        typeNames: change-case-all#pascalCase
+        enumValues: change-case-all#upperCase
+

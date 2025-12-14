@@ -1,0 +1,67 @@
+type Clinic {
+  address: String!
+  city: String!
+  createdAt: ISO8601DateTime!
+  description: String
+  email: String!
+  id: ID!
+  name: String!
+  phone: String!
+  status: String!
+}
+
+type DentistProfile {
+  bio: String
+  clinics: [Clinic!]!
+  createdAt: ISO8601DateTime!
+  id: ID!
+  specializations: [Specialization!]!
+  status: String!
+  yearsOfExperience: Int
+}
+
+"""
+An ISO 8601-encoded datetime
+"""
+scalar ISO8601DateTime @specifiedBy(url: "https://tools.ietf.org/html/rfc3339")
+
+type Mutation {
+  """
+  An example field added by the generator
+  """
+  testField: String!
+}
+
+type Query {
+  """
+  Returns the currently authenticated user
+  """
+  currentUser: User
+
+  """
+  Returns all specializations
+  """
+  specializations: [Specialization!]!
+}
+
+type Specialization {
+  category: String
+  createdAt: ISO8601DateTime!
+  id: ID!
+  name: String!
+}
+
+type User {
+  createdAt: ISO8601DateTime!
+  dentistProfile: DentistProfile
+  email: String!
+  emailVerified: Boolean!
+  firstName: String!
+  id: ID!
+  lastName: String
+  managedClinics: [Clinic!]!
+  phone: String!
+  phoneVerified: Boolean!
+  role: String!
+  updatedAt: ISO8601DateTime!
+}

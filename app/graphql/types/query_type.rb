@@ -1,7 +1,20 @@
 # frozen_string_literal: true
 
+# Load types in dependency order
+require_relative '../../domains/clinics/gql/clinics/type'
+require_relative '../../domains/dentists/gql/specializations/type'
+require_relative '../../domains/dentists/gql/dentist_profiles/type'
+require_relative '../../domains/auth/gql/users/type'
+require_relative '../../domains/auth/gql/query_type_concern'
+require_relative '../../domains/dentists/gql/query_type_concern'
+require_relative '../../domains/clinics/gql/query_type_concern'
+
 module Types
   class QueryType < Types::BaseObject
+    include Auth::GQL::QueryTypeConcern
+    include Dentists::GQL::QueryTypeConcern
+    include Clinics::GQL::QueryTypeConcern
+
     field :node, Types::NodeType, null: true, description: 'Fetches an object given its ID.' do
       argument :id, ID, required: true, description: 'ID of the object.'
     end
@@ -17,20 +30,6 @@ module Types
 
     def nodes(ids:)
       ids.map { |id| context.schema.object_from_id(id, context) }
-    end
-
-    field :current_user, Auth::UserType, null: true,
-                                         description: 'Returns the currently authenticated user'
-
-    def current_user
-      context[:current_user]
-    end
-
-    field :specializations, [Dentists::SpecializationType], null: false,
-                                                            description: 'Returns all specializations'
-
-    def specializations
-      Specialization.all
     end
   end
 end
