@@ -1,0 +1,23 @@
+# frozen_string_literal: true
+
+class DentistProfile < ApplicationRecord
+  has_many_attached :certificates
+
+  belongs_to :user
+  belongs_to :reviewed_by, class_name: 'User', optional: true
+
+  has_many :dentist_specializations, dependent: :destroy
+  has_many :specializations, through: :dentist_specializations
+
+  has_many :clinic_memberships, dependent: :destroy
+  has_many :clinics, through: :clinic_memberships
+
+  has_many :dentist_cases, dependent: :destroy
+
+  enum status: { pending: 'pending', approved: 'approved', rejected: 'rejected' }
+
+  validates :user_id, uniqueness: true
+
+  scope :approved, -> { where(status: :approved) }
+  scope :pending, -> { where(status: :pending) }
+end
