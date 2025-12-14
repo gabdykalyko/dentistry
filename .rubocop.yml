@@ -1,0 +1,78 @@
+# frozen_string_literal: true
+
+plugins:
+  - rubocop-rails
+  - rubocop-rspec
+
+AllCops:
+  TargetRubyVersion: 3.2
+  NewCops: enable
+  SuggestExtensions: false
+  Exclude:
+    - 'tmp/**/*'
+    - 'vendor/**/*'
+    - 'bin/**/*'
+    - 'log/**/*'
+    - 'db/seeds/**/*'
+    - 'db/seeds.rb'
+    - 'db/structure.sql'
+    - 'db/schema.rb'
+    - 'node_modules/**/*'
+
+# === Layout ===
+
+Layout/LineLength:
+  Max: 120
+  Exclude:
+    - 'db/migrate/*.rb'
+
+Layout/ParameterAlignment:
+  EnforcedStyle: with_fixed_indentation
+
+# === Style ===
+
+Style/Documentation:
+  Enabled: false  # Не требуем документацию для всех классов
+
+Style/FrozenStringLiteralComment:
+  Enabled: true
+  EnforcedStyle: always
+
+# === Metrics ===
+
+Metrics/MethodLength:
+  Max: 10
+  Exclude:
+    - 'db/migrate/*.rb'  # Миграции могут быть длинными
+
+Metrics/BlockLength:
+  Exclude:
+    - 'config/routes.rb'
+    - 'config/environments/*.rb'
+    - 'db/migrate/*.rb'
+    - 'spec/**/*.rb'
+
+Metrics/AbcSize:
+  Exclude:
+    - 'db/migrate/*.rb'
+
+# === Rails ===
+
+Rails/Output:
+  Enabled: true
+  Exclude:
+    - 'db/seeds.rb'
+
+# === RSpec ===
+
+RSpec/LetSetup:
+  Enabled: false
+
+RSpec/MultipleExpectations:
+  Max: 5
+
+RSpec/ExampleLength:
+  Max: 10
+  Exclude:
+    - 'spec/integration/**/*.rb'
+
