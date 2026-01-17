@@ -28,16 +28,19 @@ export type Clinic = {
   name: Scalars['String']['output'];
   phone: Scalars['String']['output'];
   status: Scalars['String']['output'];
+  updatedAt: Scalars['ISO8601DateTime']['output'];
 };
 
 export type DentistProfile = {
   __typename?: 'DentistProfile';
   bio?: Maybe<Scalars['String']['output']>;
-  clinics: Array<Clinic>;
   createdAt: Scalars['ISO8601DateTime']['output'];
   id: Scalars['ID']['output'];
+  reviewedAt?: Maybe<Scalars['ISO8601DateTime']['output']>;
   specializations: Array<Specialization>;
   status: Scalars['String']['output'];
+  submittedAt?: Maybe<Scalars['ISO8601DateTime']['output']>;
+  updatedAt: Scalars['ISO8601DateTime']['output'];
   yearsOfExperience?: Maybe<Scalars['Int']['output']>;
 };
 
@@ -49,9 +52,7 @@ export type Mutation = {
 
 export type Query = {
   __typename?: 'Query';
-  /** Returns the currently authenticated user */
   currentUser?: Maybe<User>;
-  /** Returns all specializations */
   specializations: Array<Specialization>;
 };
 
@@ -87,7 +88,7 @@ export type GetSpecializationsQuery = { __typename?: 'Query', specializations: A
 export type GetCurrentUserQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type GetCurrentUserQuery = { __typename?: 'Query', currentUser?: { __typename?: 'User', id: string, phone: string, email: string, firstName: string, lastName?: string | null, role: string, dentistProfile?: { __typename?: 'DentistProfile', id: string, bio?: string | null, status: string, specializations: Array<{ __typename?: 'Specialization', id: string, name: string }> } | null, managedClinics: Array<{ __typename?: 'Clinic', id: string, name: string, city: string }> } | null };
+export type GetCurrentUserQuery = { __typename?: 'Query', currentUser?: { __typename?: 'User', id: string, phone: string, email: string, firstName: string, lastName?: string | null, role: string, phoneVerified: boolean, emailVerified: boolean, dentistProfile?: { __typename?: 'DentistProfile', id: string, bio?: string | null, status: string, yearsOfExperience?: number | null, specializations: Array<{ __typename?: 'Specialization', id: string, name: string }> } | null, managedClinics: Array<{ __typename?: 'Clinic', id: string, name: string, city: string, status: string }> } | null };
 
 
 export const GetSpecializationsDocument = `
@@ -108,10 +109,13 @@ export const GetCurrentUserDocument = `
     firstName
     lastName
     role
+    phoneVerified
+    emailVerified
     dentistProfile {
       id
       bio
       status
+      yearsOfExperience
       specializations {
         id
         name
@@ -121,6 +125,7 @@ export const GetCurrentUserDocument = `
       id
       name
       city
+      status
     }
   }
 }

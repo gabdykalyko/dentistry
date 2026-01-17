@@ -14,10 +14,13 @@ query GetCurrentUser {
     firstName
     lastName
     role
+    phoneVerified
+    emailVerified
     dentistProfile {
       id
       bio
       status
+      yearsOfExperience
       specializations {
         id
         name
@@ -27,7 +30,18 @@ query GetCurrentUser {
       id
       name
       city
+      status
     }
   }
 }
+
+
+
+
+
+
+
+
+
+
 

@@ -1,11 +1,25 @@
 import { createApi } from '@reduxjs/toolkit/query/react'
 import { graphqlRequestBaseQuery } from '@rtk-query/graphql-request-base-query'
 
-export const baseApi = createApi({
+const getCsrfToken = (): string | null => {
+  const meta = document.querySelector('meta[name="csrf-token"]')
+  return meta?.getAttribute('content') || null
+}
+
+export const api = createApi({
   reducerPath: 'api',
   baseQuery: graphqlRequestBaseQuery({
-    url: '/graphql',
+    url: 'http://localhost:3000/graphql',
+    prepareHeaders: (headers) => {
+      const csrfToken = getCsrfToken()
+      if (csrfToken) {
+        headers.set('X-CSRF-Token', csrfToken)
+      }
+      return headers
+    },
   }),
   endpoints: () => ({}),
 })
+
+export const baseApi = api
 

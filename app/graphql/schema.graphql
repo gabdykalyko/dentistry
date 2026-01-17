@@ -8,15 +8,18 @@ type Clinic {
   name: String!
   phone: String!
   status: String!
+  updatedAt: ISO8601DateTime!
 }
 
 type DentistProfile {
   bio: String
-  clinics: [Clinic!]!
   createdAt: ISO8601DateTime!
   id: ID!
+  reviewedAt: ISO8601DateTime
   specializations: [Specialization!]!
   status: String!
+  submittedAt: ISO8601DateTime
+  updatedAt: ISO8601DateTime!
   yearsOfExperience: Int
 }
 
@@ -33,14 +36,7 @@ type Mutation {
 }
 
 type Query {
-  """
-  Returns the currently authenticated user
-  """
   currentUser: User
-
-  """
-  Returns all specializations
-  """
   specializations: [Specialization!]!
 }
 

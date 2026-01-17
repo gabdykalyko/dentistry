@@ -61,6 +61,7 @@ export const RegisterDialog: React.FC<RegisterDialogProps> = ({ open, onOpenChan
               placeholder="+7 999 123-45-67"
               value={formData.phone}
               onChange={handleChange('phone')}
+              autoComplete="tel"
               required
             />
             <p className="text-xs text-gray-500">Используется для входа</p>
@@ -73,6 +74,7 @@ export const RegisterDialog: React.FC<RegisterDialogProps> = ({ open, onOpenChan
               placeholder="your@email.com"
               value={formData.email}
               onChange={handleChange('email')}
+              autoComplete="email"
               required
             />
             <p className="text-xs text-gray-500">Для уведомлений и восстановления</p>
@@ -86,6 +88,7 @@ export const RegisterDialog: React.FC<RegisterDialogProps> = ({ open, onOpenChan
                 placeholder="Иван"
                 value={formData.firstName}
                 onChange={handleChange('firstName')}
+                autoComplete="given-name"
                 required
               />
             </div>
@@ -97,6 +100,7 @@ export const RegisterDialog: React.FC<RegisterDialogProps> = ({ open, onOpenChan
                 placeholder="Иванов"
                 value={formData.lastName}
                 onChange={handleChange('lastName')}
+                autoComplete="family-name"
               />
             </div>
           </div>
@@ -108,6 +112,7 @@ export const RegisterDialog: React.FC<RegisterDialogProps> = ({ open, onOpenChan
               placeholder="Минимум 8 символов"
               value={formData.password}
               onChange={handleChange('password')}
+              autoComplete="new-password"
               required
               minLength={8}
             />
@@ -120,6 +125,7 @@ export const RegisterDialog: React.FC<RegisterDialogProps> = ({ open, onOpenChan
               placeholder="Повторите пароль"
               value={formData.confirmPassword}
               onChange={handleChange('confirmPassword')}
+              autoComplete="new-password"
               required
             />
           </div>

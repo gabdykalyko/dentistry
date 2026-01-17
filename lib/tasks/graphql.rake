@@ -8,4 +8,3 @@ namespace :graphql do
     puts "GraphQL schema dumped to #{schema_path}"
   end
 end
-

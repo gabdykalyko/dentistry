@@ -43,6 +43,7 @@ export const LoginDialog: React.FC<LoginDialogProps> = ({ open, onOpenChange }) 
               placeholder="+7 999 123-45-67"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
+              autoComplete="tel"
               required
             />
           </div>
@@ -54,6 +55,7 @@ export const LoginDialog: React.FC<LoginDialogProps> = ({ open, onOpenChange }) 
               placeholder="Введите пароль"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
               required
             />
           </div>

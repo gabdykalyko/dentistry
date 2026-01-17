@@ -27,10 +27,13 @@ module Dentistry
     # Common ones are `templates`, `generators`, or `middleware`, for example.
     config.autoload_lib(ignore: %w[assets tasks])
 
-    # DDD: Load models and GraphQL from domains
+    # DDD: Load models from domains (collapsed - no Models:: namespace)
     config.autoload_paths += Rails.root.glob('app/domains/*/models')
-    config.autoload_paths += Rails.root.glob('app/domains/*/gql')
     config.eager_load_paths += Rails.root.glob('app/domains/*/models')
-    config.eager_load_paths += Rails.root.glob('app/domains/*/gql')
+
+    # GQL: Add app/domains to autoload so Zeitwerk finds Auth::GQL::Users::Type
+    # from path app/domains/auth/gql/users/type.rb
+    config.autoload_paths << Rails.root.join('app/domains')
+    config.eager_load_paths << Rails.root.join('app/domains')
   end
 end

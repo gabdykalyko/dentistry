@@ -1,7 +1,12 @@
 import React from 'react'
 import { Button } from '@shared/ui/Button'
+import { api } from '@shared/api/generated/types'
+
+const { useGetSpecializationsQuery } = api
 
 export const HomePage: React.FC = () => {
+  const { data: specializationsData } = useGetSpecializationsQuery()
+
   return (
     <main className="max-w-7xl mx-auto px-4 py-16">
       <div className="text-center">
@@ -30,7 +35,7 @@ export const HomePage: React.FC = () => {
         <h3 className="text-2xl font-bold text-center mb-6">
           Для врачей и клиник
         </h3>
-        <div className="flex gap-4 justify-center">
+        <div className="flex gap-4 justify-center flex-wrap">
           <Button variant="outline" size="lg">
             Создать профиль врача
           </Button>
@@ -38,6 +43,12 @@ export const HomePage: React.FC = () => {
             Зарегистрировать клинику
           </Button>
         </div>
+
+        {specializationsData && (
+          <div className="mt-8 text-sm text-gray-600">
+            <p>Специализации: {specializationsData.specializations.map(s => s.name).join(', ')}</p>
+          </div>
+        )}
       </div>
     </main>
   )
