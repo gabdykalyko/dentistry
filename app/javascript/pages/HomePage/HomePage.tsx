@@ -1,6 +1,6 @@
 import React from 'react'
+import { useGetSpecializationsQuery } from '@shared/api/hooks'
 import { Button } from '@shared/ui/Button'
-import { useGetSpecializationsQuery } from '@shared/api/generated/types'
 
 export const HomePage: React.FC = () => {
   const [selectedSpecializationId, setSelectedSpecializationId] = React.useState<string | undefined>(undefined)

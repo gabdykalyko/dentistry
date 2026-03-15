@@ -1,18 +1,18 @@
 import React from 'react'
-import { Button } from '@shared/ui/Button'
 import {
   useGetCurrentUserQuery,
   useGetModerationQueueQuery,
   useReviewClinicMutation,
   useReviewDentistProfileMutation,
-} from '@shared/api/generated/types'
+} from '@shared/api/hooks'
+import { Button } from '@shared/ui/Button'
 
 export const ModerationPage: React.FC = () => {
   const { data: currentUserData, isLoading: currentUserLoading } = useGetCurrentUserQuery()
   const currentUser = currentUserData?.currentUser
   const canModerate = currentUser?.role === 'admin' || currentUser?.role === 'moderator'
 
-  const { data, error, isLoading, refetch } = useGetModerationQueueQuery(undefined, {
+  const { data, error, isLoading } = useGetModerationQueueQuery(undefined, {
     skip: !canModerate,
   })
   const [reviewDentistProfile, { isLoading: isReviewingDentist }] = useReviewDentistProfileMutation()
@@ -20,13 +20,11 @@ export const ModerationPage: React.FC = () => {
 
   const handleReviewDentist = React.useCallback(async (id: string, approve: boolean) => {
     await reviewDentistProfile({ input: { id, approve } }).unwrap()
-    refetch()
-  }, [refetch, reviewDentistProfile])
+  }, [reviewDentistProfile])
 
   const handleReviewClinic = React.useCallback(async (id: string, approve: boolean) => {
     await reviewClinic({ input: { id, approve } }).unwrap()
-    refetch()
-  }, [refetch, reviewClinic])
+  }, [reviewClinic])
 
   if (currentUserLoading || (canModerate && isLoading)) {
     return <main className="max-w-6xl mx-auto px-4 py-12 text-gray-500">Загрузка модерации...</main>

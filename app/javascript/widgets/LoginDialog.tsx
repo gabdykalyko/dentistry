@@ -9,7 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@shared/ui/Dialog'
-import { useLoginUserMutation } from '@shared/api/generated/types'
+import { useLoginUserMutation } from '@shared/api/hooks'
 import { getAuthErrorMessages } from '@shared/lib/i18n/errors'
 
 interface LoginDialogProps {
@@ -42,7 +42,6 @@ export const LoginDialog: React.FC<LoginDialogProps> = React.memo(({ open, onOpe
         onOpenChange(false)
         setPhone('')
         setPassword('')
-        window.location.reload()
       }
     } catch (err) {
       setError('Произошла ошибка при входе')

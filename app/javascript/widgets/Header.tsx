@@ -1,7 +1,7 @@
 import React, { useCallback } from 'react'
+import { useGetCurrentUserQuery, useLogoutUserMutation } from '@shared/api/hooks'
 import { Button } from '@shared/ui/Button'
 import { useModal, ModalType } from '@app/providers/ModalProvider'
-import { useGetCurrentUserQuery, useLogoutUserMutation } from '@shared/api/generated/types'
 
 export const Header: React.FC = React.memo(() => {
   const { openModal } = useModal()
@@ -21,7 +21,6 @@ export const Header: React.FC = React.memo(() => {
   const handleLogoutClick = useCallback(async () => {
     try {
       await logoutUser({}).unwrap()
-      window.location.reload()
     } catch (err) {
       console.error('Logout error:', err)
     }

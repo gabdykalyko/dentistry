@@ -9,7 +9,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@shared/ui/Dialog'
-import { useRegisterUserMutation, AuthErrorCode } from '@shared/api/generated/types'
+import { AuthErrorCode } from '@shared/api/generated/types'
+import { useRegisterUserMutation } from '@shared/api/hooks'
 import { getAuthErrorMessages, getAuthErrorMessage } from '@shared/lib/i18n/errors'
 
 interface RegisterDialogProps {
@@ -66,7 +67,6 @@ export const RegisterDialog: React.FC<RegisterDialogProps> = React.memo(({ open,
           firstName: '',
           lastName: '',
         })
-        window.location.reload()
       }
     } catch (err) {
       setError('Произошла ошибка при регистрации')

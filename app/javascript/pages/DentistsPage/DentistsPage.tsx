@@ -1,6 +1,6 @@
 import React from 'react'
+import { useGetDentistsQuery, useGetSpecializationsQuery } from '@shared/api/hooks'
 import { Button } from '@shared/ui/Button'
-import { useGetDentistsQuery, useGetSpecializationsQuery } from '@shared/api/generated/types'
 
 const getInitialSpecializationId = (): string | undefined => {
   const searchParams = new URLSearchParams(window.location.search)

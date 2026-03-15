@@ -1,25 +1,27 @@
 import React from 'react'
+import {
+  useCreateClinicMutation,
+  useGetCurrentUserQuery,
+  useGetMyClinicMembershipsQuery,
+  useGetServicesQuery,
+  useGetSpecializationsQuery,
+  useRemoveClinicMembershipMutation,
+  useRemoveClinicServiceMutation,
+  useRespondClinicMembershipMutation,
+  useUpdateClinicMutation,
+  useUpsertClinicServiceMutation,
+  useUpsertDentistProfileMutation,
+} from '@shared/api/hooks'
 import { Button } from '@shared/ui/Button'
 import { Input } from '@shared/ui/Input'
 import { getMutationErrorMessages } from '@shared/lib/i18n/errors'
 import {
   type GetMyClinicMembershipsQuery,
-  useCreateClinicMutation,
-  useGetCurrentUserQuery,
-  useGetMyClinicMembershipsQuery,
-  useGetServicesQuery,
-  useRemoveClinicMembershipMutation,
-  useRemoveClinicServiceMutation,
-  useRespondClinicMembershipMutation,
-  useGetSpecializationsQuery,
-  useUpsertClinicServiceMutation,
-  useUpdateClinicMutation,
-  useUpsertDentistProfileMutation,
 } from '@shared/api/generated/types'
 
 export const AccountPage: React.FC = () => {
   const { data, error, isLoading } = useGetCurrentUserQuery()
-  const { data: membershipsData, refetch: refetchMemberships } = useGetMyClinicMembershipsQuery()
+  const { data: membershipsData } = useGetMyClinicMembershipsQuery()
   const { data: servicesData } = useGetServicesQuery()
   const { data: specializationsData } = useGetSpecializationsQuery()
   const [upsertDentistProfile, { isLoading: isSavingProfile }] = useUpsertDentistProfileMutation()
@@ -89,7 +91,7 @@ export const AccountPage: React.FC = () => {
         return
       }
 
-      window.location.reload()
+      setIsEditingDentistProfile(false)
     } catch (submitError) {
       console.error('Dentist profile save error:', submitError)
       setProfileError('Не удалось сохранить профиль врача.')
@@ -128,7 +130,15 @@ export const AccountPage: React.FC = () => {
         return
       }
 
-      window.location.reload()
+      setIsCreatingClinicFormVisible(false)
+      setClinicForm({
+        name: '',
+        description: '',
+        city: '',
+        address: '',
+        phone: '',
+        email: '',
+      })
     } catch (submitError) {
       console.error('Clinic create error:', submitError)
       setClinicError('Не удалось зарегистрировать клинику.')
@@ -171,7 +181,7 @@ export const AccountPage: React.FC = () => {
         return
       }
 
-      window.location.reload()
+      setEditingClinicId(null)
     } catch (submitError) {
       console.error('Clinic update error:', submitError)
       setClinicError('Не удалось обновить клинику.')
@@ -213,7 +223,12 @@ export const AccountPage: React.FC = () => {
         return
       }
 
-      window.location.reload()
+      setClinicServiceForm({
+        serviceVariantId: '',
+        priceFrom: '',
+        priceTo: '',
+        notes: '',
+      })
     } catch (submitError) {
       console.error('Clinic service save error:', submitError)
       setClinicServiceError('Не удалось сохранить услугу клиники.')
@@ -230,7 +245,6 @@ export const AccountPage: React.FC = () => {
         return
       }
 
-      window.location.reload()
     } catch (submitError) {
       console.error('Clinic service remove error:', submitError)
       setClinicServiceError('Не удалось удалить услугу клиники.')
@@ -247,13 +261,11 @@ export const AccountPage: React.FC = () => {
         return
       }
 
-      refetchMemberships()
-      window.location.reload()
     } catch (submitError) {
       console.error('Clinic membership response error:', submitError)
       setMembershipError('Не удалось обновить заявку.')
     }
-  }, [refetchMemberships, respondClinicMembership])
+  }, [respondClinicMembership])
 
   const handleRemoveMembership = React.useCallback(async (id: string) => {
     setMembershipError(null)
@@ -265,13 +277,11 @@ export const AccountPage: React.FC = () => {
         return
       }
 
-      refetchMemberships()
-      window.location.reload()
     } catch (submitError) {
       console.error('Clinic membership remove error:', submitError)
       setMembershipError('Не удалось удалить врача из клиники.')
     }
-  }, [refetchMemberships, removeClinicMembership])
+  }, [removeClinicMembership])
 
   if (error) {
     return (

@@ -1,11 +1,11 @@
 import React from 'react'
-import { Button } from '@shared/ui/Button'
-import { getMutationErrorMessages } from '@shared/lib/i18n/errors'
 import {
   useGetClinicQuery,
   useGetCurrentUserQuery,
   useRequestClinicMembershipMutation,
-} from '@shared/api/generated/types'
+} from '@shared/api/hooks'
+import { Button } from '@shared/ui/Button'
+import { getMutationErrorMessages } from '@shared/lib/i18n/errors'
 
 interface ClinicProfilePageProps {
   clinicId?: string
