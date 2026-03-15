@@ -5,6 +5,7 @@
 - **Goal**: Apply Archive architecture/practices to new domain (dentistry)
 - **Key difference**: Using Vite instead of Webpack/Shakapacker
 - **Tech stack**: Rails + GraphQL + React + TypeScript + Vite
+- **Product plan**: see `docs/product_plan.md`
 
 ## Session 1: Project Planning & Architecture
 

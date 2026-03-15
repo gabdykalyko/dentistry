@@ -1,6 +1,7 @@
-import React from 'react'
+import React, { useCallback } from 'react'
 import { Button } from '@shared/ui/Button'
 import { Input } from '@shared/ui/Input'
+import { PhoneInput } from '@shared/ui/PhoneInput'
 import {
   Dialog,
   DialogContent,
@@ -8,22 +9,54 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@shared/ui/Dialog'
+import { useLoginUserMutation } from '@shared/api/generated/types'
+import { getAuthErrorMessages } from '@shared/lib/i18n/errors'
 
 interface LoginDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
 }
 
-export const LoginDialog: React.FC<LoginDialogProps> = ({ open, onOpenChange }) => {
+export const LoginDialog: React.FC<LoginDialogProps> = React.memo(({ open, onOpenChange }) => {
   const [phone, setPhone] = React.useState('')
   const [password, setPassword] = React.useState('')
+  const [error, setError] = React.useState<string | null>(null)
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [loginUser, { isLoading }] = useLoginUserMutation()
+
+  const handleSubmit = useCallback(async (e: React.FormEvent) => {
     e.preventDefault()
-    console.log('Login:', { phone, password })
-    // TODO: Implement login logic
-    onOpenChange(false)
-  }
+    setError(null)
+
+    try {
+      const result = await loginUser({
+        input: { phone, password }
+      }).unwrap()
+
+      if (result.loginUser?.errors && result.loginUser.errors.length > 0) {
+        setError(getAuthErrorMessages(result.loginUser.errors))
+        return
+      }
+
+      if (result.loginUser?.user) {
+        onOpenChange(false)
+        setPhone('')
+        setPassword('')
+        window.location.reload()
+      }
+    } catch (err) {
+      setError('Произошла ошибка при входе')
+      console.error('Login error:', err)
+    }
+  }, [phone, password, loginUser, onOpenChange])
+
+  const handlePhoneChange = useCallback((value: string) => {
+    setPhone(value)
+  }, [])
+
+  const handlePasswordChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    setPassword(e.target.value)
+  }, [])
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -36,15 +69,20 @@ export const LoginDialog: React.FC<LoginDialogProps> = ({ open, onOpenChange }) 
         </DialogHeader>
         
         <form onSubmit={handleSubmit} className="space-y-4">
+          {error && (
+            <div className="p-3 text-sm text-red-600 bg-red-50 rounded-md">
+              {error}
+            </div>
+          )}
+
           <div className="space-y-2">
             <label className="text-sm font-medium">Телефон</label>
-            <Input
-              type="tel"
-              placeholder="+7 999 123-45-67"
+            <PhoneInput
               value={phone}
-              onChange={(e) => setPhone(e.target.value)}
+              onChange={handlePhoneChange}
               autoComplete="tel"
               required
+              disabled={isLoading}
             />
           </div>
           
@@ -54,9 +92,10 @@ export const LoginDialog: React.FC<LoginDialogProps> = ({ open, onOpenChange }) 
               type="password"
               placeholder="Введите пароль"
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={handlePasswordChange}
               autoComplete="current-password"
               required
+              disabled={isLoading}
             />
           </div>
 
@@ -69,12 +108,13 @@ export const LoginDialog: React.FC<LoginDialogProps> = ({ open, onOpenChange }) 
             </button>
           </div>
 
-          <Button type="submit" className="w-full">
-            Войти
+          <Button type="submit" className="w-full" disabled={isLoading}>
+            {isLoading ? 'Вход...' : 'Войти'}
           </Button>
         </form>
       </DialogContent>
     </Dialog>
   )
-}
+})
 
+LoginDialog.displayName = 'LoginDialog'

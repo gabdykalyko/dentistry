@@ -1,0 +1,40 @@
+mutation RegisterUser($input: RegisterUserInput!) {
+  registerUser(input: $input) {
+    user {
+      id
+      phone
+      email
+      firstName
+      lastName
+      role
+    }
+    errors {
+      code
+      field
+    }
+  }
+}
+
+mutation LoginUser($input: LoginUserInput!) {
+  loginUser(input: $input) {
+    user {
+      id
+      phone
+      email
+      firstName
+      lastName
+      role
+    }
+    errors {
+      code
+      field
+    }
+  }
+}
+
+mutation LogoutUser {
+  logoutUser(input: {}) {
+    success
+  }
+}
+

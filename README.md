@@ -1,6 +1,12 @@
 # Dentistry Platform
 
-Dental marketplace platform connecting patients with dentists and clinics.
+Dental discovery platform connecting patients with dentists and clinics.
+
+The current direction is a marketplace-style product:
+- guests discover dentists and clinics
+- users evaluate trust through profiles, clinics, reviews, and portfolio
+- later the platform supports appointment requests
+- dentists and clinics manage their presence through one shared account system
 
 ## Tech Stack
 
@@ -8,7 +14,7 @@ Dental marketplace platform connecting patients with dentists and clinics.
 - Ruby 3.2.8
 - Rails 7.2.3
 - PostgreSQL
-- GraphQL (planned)
+- GraphQL
 - Dry-rb ecosystem
 
 **Frontend:**
@@ -19,6 +25,27 @@ Dental marketplace platform connecting patients with dentists and clinics.
 **Architecture:**
 - Backend: Domain-Driven Design (DDD)
 - Frontend: Feature Sliced Design (FSD)
+
+## Current Status
+
+Implemented now:
+- user registration, login, logout
+- session-aware GraphQL auth
+- specialization list on the main page
+- domain model foundation for dentists, clinics, services, and memberships
+
+Planned next:
+- public dentist list
+- dentist public profile
+- clinic public profile
+- ownership flows for dentists and clinics
+- appointment requests
+
+## Planning Docs
+
+- Product direction: `docs/product_plan.md`
+- Implementation roadmap: `docs/implementation_plan.md`
+- Project working rules: `CLAUDE.md`
 
 ## Prerequisites
 
@@ -31,25 +58,35 @@ Dental marketplace platform connecting patients with dentists and clinics.
 
 ### Backend
 
-# Install Ruby dependencies
+```bash
 bundle install
+bin/rails db:create
+bin/rails db:migrate
+```
 
-# Setup database
-rails db:create
-rails db:migrate### Frontend
+### Frontend
 
-# Install Node dependencies
+```bash
 npm install
-# or
-yarn install## Development
+```
 
 ### Running the application
 
 You need to run **two processes**:
 
-**Terminal 1 - Vite dev server (frontend):**
-bin/vite dev**Terminal 2 - Rails server (backend):**
-rails serverThen open http://localhost:3000
+Terminal 1:
+
+```bash
+bin/vite dev
+```
+
+Terminal 2:
+
+```bash
+bin/rails server
+```
+
+Then open `http://localhost:3000`.
 
 ### Hot Module Replacement (HMR)
 
@@ -57,14 +94,13 @@ Vite provides instant hot reload for React components. Changes appear in millise
 
 ### Testing
 
-# Backend tests (when configured)
-bundle exec rspec
+Backend tests are not set up yet.
 
-# Frontend tests (when configured)
-npm test### Linting
+### Validation
 
-# Backend
+```bash
 bundle exec rubocop
-
-# Frontend (when configured)
-npm run lint## Project Structure
+npx tsc --noEmit
+bundle exec rails zeitwerk:check
+npm run codegen
+```

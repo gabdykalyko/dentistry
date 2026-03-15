@@ -11,7 +11,9 @@ class GraphqlController < ApplicationController
     query = params[:query]
     operation_name = params[:operationName]
     context = {
-      current_user: current_user
+      current_user: current_user,
+      sign_in: ->(user) { sign_in(user) },
+      sign_out: -> { sign_out(current_user) }
     }
     result = DentistrySchema.execute(query, variables: variables, context: context, operation_name: operation_name)
     render json: result

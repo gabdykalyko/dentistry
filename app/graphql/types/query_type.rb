@@ -2,7 +2,7 @@
 
 module Types
   class QueryType < Types::BaseObject
-
+    # Relay support
     field :node, Types::NodeType, null: true, description: 'Fetches an object given its ID.' do
       argument :id, ID, required: true, description: 'ID of the object.'
     end
@@ -20,7 +20,10 @@ module Types
       ids.map { |id| context.schema.object_from_id(id, context) }
     end
 
+    # Session-aware fields
     field :current_user, resolver: Auth::GQL::Users::CurrentResolver
+
+    # Public catalog fields
     field :specializations, resolver: Dentists::GQL::Specializations::ListResolver
   end
 end

@@ -12,11 +12,19 @@ class CreateUsers < ActiveRecord::Migration[7.2]
       t.string :last_name
       t.string :role, default: 'user', null: false
 
+      # Devise Recoverable
+      t.string :reset_password_token
+      t.datetime :reset_password_sent_at
+
+      # Devise Rememberable
+      t.datetime :remember_created_at
+
       t.timestamps
     end
 
     add_index :users, :phone, unique: true
     add_index :users, :email, unique: true
     add_index :users, :role
+    add_index :users, :reset_password_token, unique: true
   end
 end

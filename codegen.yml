@@ -9,9 +9,7 @@ generates:
       - typescript-rtk-query
     config:
       skipTypename: false
-      withHooks: true
-      withHOC: false
-      withComponent: false
+      exportHooks: true
       exportFragmentSpreadSubTypes: true
       dedupeFragments: true
       preResolveTypes: true
