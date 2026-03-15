@@ -7,24 +7,37 @@ import {
   useCreateClinicMutation,
   useGetCurrentUserQuery,
   useGetMyClinicMembershipsQuery,
+  useGetServicesQuery,
+  useRemoveClinicMembershipMutation,
+  useRemoveClinicServiceMutation,
   useRespondClinicMembershipMutation,
   useGetSpecializationsQuery,
+  useUpsertClinicServiceMutation,
+  useUpdateClinicMutation,
   useUpsertDentistProfileMutation,
 } from '@shared/api/generated/types'
 
 export const AccountPage: React.FC = () => {
   const { data, error, isLoading } = useGetCurrentUserQuery()
   const { data: membershipsData, refetch: refetchMemberships } = useGetMyClinicMembershipsQuery()
+  const { data: servicesData } = useGetServicesQuery()
   const { data: specializationsData } = useGetSpecializationsQuery()
   const [upsertDentistProfile, { isLoading: isSavingProfile }] = useUpsertDentistProfileMutation()
   const [createClinic, { isLoading: isCreatingClinic }] = useCreateClinicMutation()
+  const [updateClinic, { isLoading: isUpdatingClinic }] = useUpdateClinicMutation()
+  const [upsertClinicService, { isLoading: isSavingClinicService }] = useUpsertClinicServiceMutation()
+  const [removeClinicService, { isLoading: isRemovingClinicService }] = useRemoveClinicServiceMutation()
   const [respondClinicMembership, { isLoading: isRespondingMembership }] = useRespondClinicMembershipMutation()
+  const [removeClinicMembership, { isLoading: isRemovingMembership }] = useRemoveClinicMembershipMutation()
   const currentUser = data?.currentUser
   const [isEditingDentistProfile, setIsEditingDentistProfile] = React.useState(false)
   const [isCreatingClinicFormVisible, setIsCreatingClinicFormVisible] = React.useState(false)
   const [profileError, setProfileError] = React.useState<string | null>(null)
   const [clinicError, setClinicError] = React.useState<string | null>(null)
   const [membershipError, setMembershipError] = React.useState<string | null>(null)
+  const [editingClinicId, setEditingClinicId] = React.useState<string | null>(null)
+  const [editingClinicServicesId, setEditingClinicServicesId] = React.useState<string | null>(null)
+  const [clinicServiceError, setClinicServiceError] = React.useState<string | null>(null)
   const [bio, setBio] = React.useState('')
   const [yearsOfExperience, setYearsOfExperience] = React.useState('')
   const [specializationIds, setSpecializationIds] = React.useState<string[]>([])
@@ -35,6 +48,12 @@ export const AccountPage: React.FC = () => {
     address: '',
     phone: '',
     email: '',
+  })
+  const [clinicServiceForm, setClinicServiceForm] = React.useState({
+    serviceVariantId: '',
+    priceFrom: '',
+    priceTo: '',
+    notes: '',
   })
 
   React.useEffect(() => {
@@ -83,6 +102,12 @@ export const AccountPage: React.FC = () => {
     setClinicForm((current) => ({ ...current, [field]: event.target.value }))
   }, [])
 
+  const handleClinicServiceFormChange = React.useCallback((field: keyof typeof clinicServiceForm) => (
+    event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
+  ) => {
+    setClinicServiceForm((current) => ({ ...current, [field]: event.target.value }))
+  }, [])
+
   const handleSubmitClinic = React.useCallback(async () => {
     setClinicError(null)
 
@@ -110,6 +135,108 @@ export const AccountPage: React.FC = () => {
     }
   }, [clinicForm, createClinic])
 
+  const startEditingClinic = React.useCallback((clinic: NonNullable<typeof currentUser>['managedClinics'][number]) => {
+    setClinicError(null)
+    setEditingClinicId(clinic.id)
+    setClinicForm({
+      name: clinic.name,
+      description: clinic.description ?? '',
+      city: clinic.city,
+      address: clinic.address,
+      phone: clinic.phone,
+      email: clinic.email,
+    })
+  }, [])
+
+  const handleUpdateClinic = React.useCallback(async () => {
+    if (!editingClinicId) return
+
+    setClinicError(null)
+
+    try {
+      const result = await updateClinic({
+        input: {
+          id: editingClinicId,
+          name: clinicForm.name,
+          description: clinicForm.description || undefined,
+          city: clinicForm.city,
+          address: clinicForm.address,
+          phone: clinicForm.phone,
+          email: clinicForm.email,
+        },
+      }).unwrap()
+
+      if (result.updateClinic?.errors?.length) {
+        setClinicError(getMutationErrorMessages(result.updateClinic.errors))
+        return
+      }
+
+      window.location.reload()
+    } catch (submitError) {
+      console.error('Clinic update error:', submitError)
+      setClinicError('Не удалось обновить клинику.')
+    }
+  }, [clinicForm, editingClinicId, updateClinic])
+
+  const startEditingClinicServices = React.useCallback((clinicId: string) => {
+    setClinicServiceError(null)
+    setEditingClinicServicesId((current) => (current === clinicId ? null : clinicId))
+    setClinicServiceForm({
+      serviceVariantId: '',
+      priceFrom: '',
+      priceTo: '',
+      notes: '',
+    })
+  }, [])
+
+  const handleSubmitClinicService = React.useCallback(async (clinicId: string) => {
+    if (!clinicServiceForm.serviceVariantId) {
+      setClinicServiceError('Выберите услугу.')
+      return
+    }
+
+    setClinicServiceError(null)
+
+    try {
+      const result = await upsertClinicService({
+        input: {
+          clinicId,
+          serviceVariantId: clinicServiceForm.serviceVariantId,
+          priceFrom: clinicServiceForm.priceFrom ? Number(clinicServiceForm.priceFrom) : undefined,
+          priceTo: clinicServiceForm.priceTo ? Number(clinicServiceForm.priceTo) : undefined,
+          notes: clinicServiceForm.notes || undefined,
+        },
+      }).unwrap()
+
+      if (result.upsertClinicService?.errors?.length) {
+        setClinicServiceError(getMutationErrorMessages(result.upsertClinicService.errors))
+        return
+      }
+
+      window.location.reload()
+    } catch (submitError) {
+      console.error('Clinic service save error:', submitError)
+      setClinicServiceError('Не удалось сохранить услугу клиники.')
+    }
+  }, [clinicServiceForm, upsertClinicService])
+
+  const handleRemoveClinicService = React.useCallback(async (id: string) => {
+    setClinicServiceError(null)
+
+    try {
+      const result = await removeClinicService({ input: { id } }).unwrap()
+      if (result.removeClinicService?.errors?.length) {
+        setClinicServiceError(getMutationErrorMessages(result.removeClinicService.errors))
+        return
+      }
+
+      window.location.reload()
+    } catch (submitError) {
+      console.error('Clinic service remove error:', submitError)
+      setClinicServiceError('Не удалось удалить услугу клиники.')
+    }
+  }, [removeClinicService])
+
   const handleRespondMembership = React.useCallback(async (id: string, approve: boolean) => {
     setMembershipError(null)
 
@@ -127,6 +254,24 @@ export const AccountPage: React.FC = () => {
       setMembershipError('Не удалось обновить заявку.')
     }
   }, [refetchMemberships, respondClinicMembership])
+
+  const handleRemoveMembership = React.useCallback(async (id: string) => {
+    setMembershipError(null)
+
+    try {
+      const result = await removeClinicMembership({ input: { id } }).unwrap()
+      if (result.removeClinicMembership?.errors?.length) {
+        setMembershipError(getMutationErrorMessages(result.removeClinicMembership.errors))
+        return
+      }
+
+      refetchMemberships()
+      window.location.reload()
+    } catch (submitError) {
+      console.error('Clinic membership remove error:', submitError)
+      setMembershipError('Не удалось удалить врача из клиники.')
+    }
+  }, [refetchMemberships, removeClinicMembership])
 
   if (error) {
     return (
@@ -163,10 +308,24 @@ export const AccountPage: React.FC = () => {
   }
 
   const memberships: GetMyClinicMembershipsQuery['myClinicMemberships'] = membershipsData?.myClinicMemberships ?? []
+  const membershipActionsDisabled = isRespondingMembership || isRemovingMembership
+  const clinicServiceActionsDisabled = isSavingClinicService || isRemovingClinicService
   const actionableMemberships = memberships.filter((membership) => {
     const dentistCanRespond = currentUser.dentistProfile?.id === membership.dentistProfile.id && membership.status === 'pending_dentist'
     const clinicCanRespond = currentUser.managedClinics.some((clinic) => clinic.id === membership.clinic.id) && membership.status === 'pending_clinic'
     return dentistCanRespond || clinicCanRespond
+  })
+  const clinicMemberships = memberships.filter((membership) => (
+    currentUser.managedClinics.some((clinic) => clinic.id === membership.clinic.id)
+  ))
+  const clinicTeamByClinic = currentUser.managedClinics.map((clinic) => {
+    const relatedMemberships = clinicMemberships.filter((membership) => membership.clinic.id === clinic.id)
+
+    return {
+      clinic,
+      activeMembers: relatedMemberships.filter((membership) => membership.status === 'active'),
+      pendingItems: relatedMemberships.filter((membership) => membership.status !== 'active'),
+    }
   })
 
   return (
@@ -221,12 +380,12 @@ export const AccountPage: React.FC = () => {
                     Статус: {membership.status}
                   </p>
                   <div className="mt-4 flex gap-3">
-                    <Button disabled={isRespondingMembership} onClick={() => handleRespondMembership(membership.id, true)}>
+                    <Button disabled={membershipActionsDisabled} onClick={() => handleRespondMembership(membership.id, true)}>
                       Подтвердить
                     </Button>
                     <Button
                       variant="outline"
-                      disabled={isRespondingMembership}
+                      disabled={membershipActionsDisabled}
                       onClick={() => handleRespondMembership(membership.id, false)}
                     >
                       Отклонить
@@ -448,18 +607,274 @@ export const AccountPage: React.FC = () => {
 
           {currentUser.managedClinics.length ? (
             <div className="mt-6 space-y-4">
-              {currentUser.managedClinics.map((clinic) => (
+              {clinicTeamByClinic.map(({ clinic, activeMembers, pendingItems }) => (
                 <article key={clinic.id} className="rounded-lg bg-slate-50 p-4">
-                  <h4 className="font-semibold text-gray-900">{clinic.name}</h4>
-                  <p className="mt-1 text-sm text-gray-600">{clinic.city}</p>
-                  <p className="mt-2 text-sm text-gray-500">Статус: {clinic.status}</p>
-                  <Button
-                    variant="outline"
-                    className="mt-3"
-                    onClick={() => window.location.assign(`/clinics/${clinic.id}`)}
-                  >
-                    Публичная страница
-                  </Button>
+                  <div className="flex items-start justify-between gap-4 flex-wrap">
+                    <div>
+                      <h4 className="font-semibold text-gray-900">{clinic.name}</h4>
+                      <p className="mt-1 text-sm text-gray-600">{clinic.city}</p>
+                      <p className="mt-2 text-sm text-gray-500">Статус: {clinic.status}</p>
+                    </div>
+                    <div className="flex gap-3">
+                      <Button variant="outline" onClick={() => startEditingClinic(clinic)}>
+                        Редактировать
+                      </Button>
+                      <Button variant="outline" onClick={() => startEditingClinicServices(clinic.id)}>
+                        Услуги
+                      </Button>
+                      <Button
+                        variant="outline"
+                        onClick={() => window.location.assign(`/clinics/${clinic.id}`)}
+                      >
+                        Публичная страница
+                      </Button>
+                    </div>
+                  </div>
+
+                  {editingClinicId === clinic.id ? (
+                    <div className="mt-4 space-y-4 rounded-lg border border-slate-200 bg-white p-4">
+                      {clinicError ? (
+                        <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+                          {clinicError}
+                        </div>
+                      ) : null}
+
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">Название клиники</label>
+                        <Input
+                          value={clinicForm.name}
+                          onChange={handleClinicFormChange('name')}
+                          disabled={isUpdatingClinic}
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">Город</label>
+                        <Input
+                          value={clinicForm.city}
+                          onChange={handleClinicFormChange('city')}
+                          disabled={isUpdatingClinic}
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">Адрес</label>
+                        <Input
+                          value={clinicForm.address}
+                          onChange={handleClinicFormChange('address')}
+                          disabled={isUpdatingClinic}
+                        />
+                      </div>
+
+                      <div className="grid gap-4 md:grid-cols-2">
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 mb-2">Телефон</label>
+                          <Input
+                            value={clinicForm.phone}
+                            onChange={handleClinicFormChange('phone')}
+                            disabled={isUpdatingClinic}
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                          <Input
+                            type="email"
+                            value={clinicForm.email}
+                            onChange={handleClinicFormChange('email')}
+                            disabled={isUpdatingClinic}
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">Описание</label>
+                        <textarea
+                          rows={4}
+                          value={clinicForm.description}
+                          onChange={handleClinicFormChange('description')}
+                          disabled={isUpdatingClinic}
+                          className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
+                        />
+                      </div>
+
+                      <div className="flex gap-3">
+                        <Button onClick={handleUpdateClinic} disabled={isUpdatingClinic}>
+                          {isUpdatingClinic ? 'Сохранение...' : 'Сохранить изменения'}
+                        </Button>
+                        <Button
+                          variant="outline"
+                          onClick={() => setEditingClinicId(null)}
+                          disabled={isUpdatingClinic}
+                        >
+                          Отмена
+                        </Button>
+                      </div>
+                    </div>
+                  ) : null}
+
+                  <div className="mt-4 rounded-lg bg-white p-4">
+                    <div className="flex items-center justify-between gap-3">
+                      <h5 className="font-medium text-gray-900">Услуги клиники</h5>
+                      <span className="text-sm text-gray-500">{clinic.services.length}</span>
+                    </div>
+
+                    {clinicServiceError && editingClinicServicesId === clinic.id ? (
+                      <div className="mt-3 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+                        {clinicServiceError}
+                      </div>
+                    ) : null}
+
+                    {clinic.services.length ? (
+                      <div className="mt-3 space-y-3">
+                        {clinic.services.map((clinicService) => (
+                          <div key={clinicService.id} className="rounded-md border border-slate-200 p-3">
+                            <p className="font-medium text-gray-900">
+                              {clinicService.service.name}
+                              {clinicService.serviceVariant ? ` · ${clinicService.serviceVariant.name}` : ''}
+                            </p>
+                            {clinicService.priceFrom || clinicService.priceTo ? (
+                              <p className="mt-1 text-sm text-blue-700">
+                                Цена: от {clinicService.priceFrom ?? '—'} до {clinicService.priceTo ?? '—'} тг
+                              </p>
+                            ) : null}
+                            {clinicService.notes ? (
+                              <p className="mt-1 text-sm text-gray-500">{clinicService.notes}</p>
+                            ) : null}
+                            <Button
+                              variant="outline"
+                              className="mt-3"
+                              disabled={clinicServiceActionsDisabled}
+                              onClick={() => handleRemoveClinicService(clinicService.id)}
+                            >
+                              Удалить услугу
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="mt-3 text-sm text-gray-500">Пока нет добавленных услуг.</p>
+                    )}
+
+                    {editingClinicServicesId === clinic.id ? (
+                      <div className="mt-4 space-y-4 rounded-lg border border-slate-200 p-4">
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 mb-2">Услуга</label>
+                          <select
+                            value={clinicServiceForm.serviceVariantId}
+                            onChange={handleClinicServiceFormChange('serviceVariantId')}
+                            disabled={clinicServiceActionsDisabled}
+                            className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
+                          >
+                            <option value="">Выберите услугу</option>
+                            {servicesData?.services.flatMap((service) => (
+                              service.serviceVariants.map((variant) => (
+                                <option key={variant.id} value={variant.id}>
+                                  {service.name} · {variant.name}
+                                </option>
+                              ))
+                            ))}
+                          </select>
+                        </div>
+
+                        <div className="grid gap-4 md:grid-cols-2">
+                          <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-2">Цена от</label>
+                            <Input
+                              type="number"
+                              min={0}
+                              value={clinicServiceForm.priceFrom}
+                              onChange={handleClinicServiceFormChange('priceFrom')}
+                              disabled={clinicServiceActionsDisabled}
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-2">Цена до</label>
+                            <Input
+                              type="number"
+                              min={0}
+                              value={clinicServiceForm.priceTo}
+                              onChange={handleClinicServiceFormChange('priceTo')}
+                              disabled={clinicServiceActionsDisabled}
+                            />
+                          </div>
+                        </div>
+
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 mb-2">Примечание</label>
+                          <textarea
+                            rows={3}
+                            value={clinicServiceForm.notes}
+                            onChange={handleClinicServiceFormChange('notes')}
+                            disabled={clinicServiceActionsDisabled}
+                            className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
+                          />
+                        </div>
+
+                        <div className="flex gap-3">
+                          <Button onClick={() => handleSubmitClinicService(clinic.id)} disabled={clinicServiceActionsDisabled}>
+                            {isSavingClinicService ? 'Сохранение...' : 'Добавить услугу'}
+                          </Button>
+                          <Button
+                            variant="outline"
+                            onClick={() => setEditingClinicServicesId(null)}
+                            disabled={clinicServiceActionsDisabled}
+                          >
+                            Закрыть
+                          </Button>
+                        </div>
+                      </div>
+                    ) : null}
+                  </div>
+
+                  <div className="mt-4 grid gap-4 lg:grid-cols-2">
+                    <div className="rounded-lg bg-white p-4">
+                      <div className="flex items-center justify-between gap-3">
+                        <h5 className="font-medium text-gray-900">Команда клиники</h5>
+                        <span className="text-sm text-gray-500">{activeMembers.length}</span>
+                      </div>
+                      {activeMembers.length ? (
+                        <div className="mt-3 space-y-3">
+                          {activeMembers.map((membership) => (
+                            <div key={membership.id} className="rounded-md border border-slate-200 p-3">
+                              <p className="font-medium text-gray-900">{membership.dentistProfile.fullName}</p>
+                              <p className="mt-1 text-sm text-gray-500">Активный врач клиники</p>
+                              <Button
+                                variant="outline"
+                                className="mt-3"
+                                disabled={membershipActionsDisabled}
+                                onClick={() => handleRemoveMembership(membership.id)}
+                              >
+                                Удалить из клиники
+                              </Button>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="mt-3 text-sm text-gray-500">Пока нет активных врачей в этой клинике.</p>
+                      )}
+                    </div>
+
+                    <div className="rounded-lg bg-white p-4">
+                      <div className="flex items-center justify-between gap-3">
+                        <h5 className="font-medium text-gray-900">Ожидают решения</h5>
+                        <span className="text-sm text-gray-500">{pendingItems.length}</span>
+                      </div>
+                      {pendingItems.length ? (
+                        <div className="mt-3 space-y-3">
+                          {pendingItems.map((membership) => (
+                            <div key={membership.id} className="rounded-md border border-slate-200 p-3">
+                              <p className="font-medium text-gray-900">{membership.dentistProfile.fullName}</p>
+                              <p className="mt-1 text-sm text-gray-500">
+                                {membership.status === 'pending_clinic' ? 'Нужно решение клиники' : 'Ждем ответ врача'}
+                              </p>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="mt-3 text-sm text-gray-500">Нет заявок или приглашений по этой клинике.</p>
+                      )}
+                    </div>
+                  </div>
                 </article>
               ))}
             </div>

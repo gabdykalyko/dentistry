@@ -9,7 +9,11 @@ module Clinics
         argument :id, ID, required: true
 
         def resolve(id:)
-          Clinic.approved.includes(:clinic_branches, dentist_profiles: :user).find_by(id: id)
+          Clinic.approved.includes(
+            :clinic_branches,
+            { clinic_services: %i[service service_variant] },
+            { dentist_profiles: :user }
+          ).find_by(id: id)
         end
       end
     end

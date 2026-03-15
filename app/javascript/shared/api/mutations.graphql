@@ -78,6 +78,61 @@ mutation CreateClinic($input: CreateClinicInput!) {
   }
 }
 
+mutation UpdateClinic($input: UpdateClinicInput!) {
+  updateClinic(input: $input) {
+    clinic {
+      id
+      name
+      description
+      city
+      address
+      phone
+      email
+      status
+    }
+    errors {
+      code
+      field
+      message
+    }
+  }
+}
+
+mutation UpsertClinicService($input: UpsertClinicServiceInput!) {
+  upsertClinicService(input: $input) {
+    clinicService {
+      id
+      priceFrom
+      priceTo
+      notes
+      service {
+        id
+        name
+      }
+      serviceVariant {
+        id
+        name
+      }
+    }
+    errors {
+      code
+      field
+      message
+    }
+  }
+}
+
+mutation RemoveClinicService($input: RemoveClinicServiceInput!) {
+  removeClinicService(input: $input) {
+    success
+    errors {
+      code
+      field
+      message
+    }
+  }
+}
+
 mutation RequestClinicMembership($input: RequestClinicMembershipInput!) {
   requestClinicMembership(input: $input) {
     clinicMembership {
@@ -112,6 +167,17 @@ mutation RespondClinicMembership($input: RespondClinicMembershipInput!) {
       id
       status
     }
+    errors {
+      code
+      field
+      message
+    }
+  }
+}
+
+mutation RemoveClinicMembership($input: RemoveClinicMembershipInput!) {
+  removeClinicMembership(input: $input) {
+    success
     errors {
       code
       field

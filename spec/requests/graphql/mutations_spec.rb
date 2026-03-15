@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require 'rails_helper'
-# rubocop:disable RSpec/ExampleLength, Metrics/MethodLength
+# rubocop:disable RSpec/ExampleLength, Metrics/MethodLength, RSpec/MultipleMemoizedHelpers
 
 RSpec.describe 'GraphQL mutations', type: :request do
   let(:create_clinic_mutation) do
@@ -43,6 +43,66 @@ RSpec.describe 'GraphQL mutations', type: :request do
           clinicMembership {
             id
             status
+          }
+          errors {
+            code
+          }
+        }
+      }
+    GRAPHQL
+  end
+
+  let(:remove_clinic_membership_mutation) do
+    <<~GRAPHQL
+      mutation RemoveClinicMembership($input: RemoveClinicMembershipInput!) {
+        removeClinicMembership(input: $input) {
+          success
+          errors {
+            code
+          }
+        }
+      }
+    GRAPHQL
+  end
+
+  let(:update_clinic_mutation) do
+    <<~GRAPHQL
+      mutation UpdateClinic($input: UpdateClinicInput!) {
+        updateClinic(input: $input) {
+          clinic {
+            id
+            name
+            city
+            address
+            phone
+            email
+            description
+          }
+          errors {
+            code
+          }
+        }
+      }
+    GRAPHQL
+  end
+
+  let(:upsert_clinic_service_mutation) do
+    <<~GRAPHQL
+      mutation UpsertClinicService($input: UpsertClinicServiceInput!) {
+        upsertClinicService(input: $input) {
+          clinicService {
+            id
+            priceFrom
+            priceTo
+            notes
+            service {
+              id
+              name
+            }
+            serviceVariant {
+              id
+              name
+            }
           }
           errors {
             code
@@ -157,6 +217,64 @@ RSpec.describe 'GraphQL mutations', type: :request do
     end
   end
 
+  describe 'removeClinicMembership' do
+    it 'removes an active dentist from a managed clinic' do
+      clinic_owner, _dentist_user, membership = create_active_clinic_membership
+      result = remove_membership_as(clinic_owner, membership:)
+
+      expect(result.dig('data', 'removeClinicMembership', 'errors')).to eq([])
+      expect(result.dig('data', 'removeClinicMembership', 'success')).to be(true)
+      expect(ClinicMembership.exists?(membership.id)).to be(false)
+    end
+  end
+
+  describe 'updateClinic' do
+    it 'updates a managed clinic' do
+      clinic_owner = create_user(
+        phone: '+77010000012',
+        email: 'update-clinic-admin@example.com',
+        first_name: 'Clinic Editor'
+      )
+      clinic = create_approved_clinic(
+        name: 'Editable Clinic',
+        phone: '+77010000013',
+        email: 'editable@example.com'
+      )
+      create_clinic_admin(clinic:, user: clinic_owner)
+
+      result = update_clinic_as(clinic_owner, clinic:)
+
+      expect(result.dig('data', 'updateClinic', 'errors')).to eq([])
+      expect(result.dig('data', 'updateClinic', 'clinic', 'name')).to eq('Updated Clinic')
+      expect(clinic.reload.name).to eq('Updated Clinic')
+      expect(clinic.description).to eq('Updated clinic description')
+    end
+  end
+
+  describe 'upsertClinicService' do
+    it 'adds a priced service to a managed clinic' do
+      clinic_owner = create_user(
+        phone: '+77010000015',
+        email: 'service-admin@example.com',
+        first_name: 'Service Admin'
+      )
+      clinic = create_approved_clinic(
+        name: 'Service Clinic',
+        phone: '+77010000016',
+        email: 'service-clinic@example.com'
+      )
+      create_clinic_admin(clinic:, user: clinic_owner)
+      service = Service.create!(name: 'Consultation', category: 'General')
+      variant = ServiceVariant.create!(service:, name: 'Initial consultation', position: 1)
+
+      result = upsert_clinic_service_as(clinic_owner, clinic:, service_variant: variant)
+
+      expect(result.dig('data', 'upsertClinicService', 'errors')).to eq([])
+      expect(result.dig('data', 'upsertClinicService', 'clinicService', 'service', 'name')).to eq('Consultation')
+      expect(clinic.reload.clinic_services.count).to eq(1)
+    end
+  end
+
   def create_user(phone:, email:, first_name:)
     User.create!(
       phone:,
@@ -186,6 +304,35 @@ RSpec.describe 'GraphQL mutations', type: :request do
       dentist_profile:,
       status: :pending_clinic,
       confirmed_by_dentist_at: Time.current
+    )
+
+    [clinic_owner, dentist_user, membership]
+  end
+
+  def create_active_clinic_membership
+    clinic_owner = create_user(
+      phone: '+77010000009',
+      email: 'active-clinic-admin@example.com',
+      first_name: 'Active Admin'
+    )
+    dentist_user = create_user(
+      phone: '+77010000010',
+      email: 'active-dentist@example.com',
+      first_name: 'Active Dentist'
+    )
+    clinic = create_approved_clinic(
+      name: 'Active Team Clinic',
+      phone: '+77010000011',
+      email: 'active-clinic@example.com'
+    )
+    create_clinic_admin(clinic:, user: clinic_owner)
+    dentist_profile = DentistProfile.create!(user: dentist_user, status: :approved)
+    membership = ClinicMembership.create!(
+      clinic:,
+      dentist_profile:,
+      status: :active,
+      confirmed_by_dentist_at: Time.current,
+      confirmed_by_clinic_at: Time.current
     )
 
     [clinic_owner, dentist_user, membership]
@@ -234,6 +381,52 @@ RSpec.describe 'GraphQL mutations', type: :request do
     )
   end
 
+  def remove_membership_as(user, membership:)
+    login_as(user)
+    graphql_request(
+      query: remove_clinic_membership_mutation,
+      variables: {
+        input: {
+          id: membership.id
+        }
+      }
+    )
+  end
+
+  def update_clinic_as(user, clinic:)
+    login_as(user)
+    graphql_request(
+      query: update_clinic_mutation,
+      variables: {
+        input: {
+          id: clinic.id,
+          name: 'Updated Clinic',
+          description: 'Updated clinic description',
+          city: 'Shymkent',
+          address: 'Tauke Khan 17',
+          phone: '+77010000014',
+          email: 'updated-clinic@example.com'
+        }
+      }
+    )
+  end
+
+  def upsert_clinic_service_as(user, clinic:, service_variant:)
+    login_as(user)
+    graphql_request(
+      query: upsert_clinic_service_mutation,
+      variables: {
+        input: {
+          clinicId: clinic.id,
+          serviceVariantId: service_variant.id,
+          priceFrom: 5000,
+          priceTo: 12_000,
+          notes: 'Первичный прием'
+        }
+      }
+    )
+  end
+
   def create_approved_clinic(name: 'Dental Hub', phone: '+77010000006', email: 'hub@example.com')
     Clinic.create!(
       name:,
@@ -256,4 +449,4 @@ RSpec.describe 'GraphQL mutations', type: :request do
     )
   end
 end
-# rubocop:enable RSpec/ExampleLength, Metrics/MethodLength
+# rubocop:enable RSpec/ExampleLength, Metrics/MethodLength, RSpec/MultipleMemoizedHelpers

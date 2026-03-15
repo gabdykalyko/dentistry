@@ -32,6 +32,7 @@ module Types
     field :clinic, resolver: Clinics::GQL::Clinics::ShowResolver
     field :dentist, resolver: Dentists::GQL::DentistProfiles::ShowResolver
     field :dentists, resolver: Dentists::GQL::DentistProfiles::ListResolver
+    field :services, resolver: Clinics::GQL::Services::ListResolver
     field :specializations, resolver: Dentists::GQL::Specializations::ListResolver
   end
 end

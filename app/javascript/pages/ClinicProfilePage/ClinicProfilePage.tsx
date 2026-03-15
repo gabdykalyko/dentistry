@@ -144,6 +144,33 @@ export const ClinicProfilePage: React.FC<ClinicProfilePageProps> = ({ clinicId }
                 <p className="text-gray-500">Филиалы пока не указаны.</p>
               )}
             </div>
+
+            <div className="mt-8">
+              <h3 className="text-xl font-semibold text-gray-900 mb-3">Услуги</h3>
+              {clinic.services.length ? (
+                <div className="space-y-3">
+                  {clinic.services.map((clinicService) => (
+                    <div key={clinicService.id} className="rounded-lg bg-slate-50 p-4">
+                      <p className="font-medium text-gray-900">
+                        {clinicService.service.name}
+                        {clinicService.serviceVariant ? ` · ${clinicService.serviceVariant.name}` : ''}
+                      </p>
+                      <p className="mt-1 text-sm text-gray-500">{clinicService.service.category}</p>
+                      {clinicService.priceFrom || clinicService.priceTo ? (
+                        <p className="mt-2 text-sm text-blue-700">
+                          Цена: от {clinicService.priceFrom ?? '—'} до {clinicService.priceTo ?? '—'} тг
+                        </p>
+                      ) : null}
+                      {clinicService.notes ? (
+                        <p className="mt-2 text-sm text-gray-600">{clinicService.notes}</p>
+                      ) : null}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-gray-500">Услуги пока не добавлены.</p>
+              )}
+            </div>
           </div>
 
           <div className="bg-gray-50 rounded-xl p-6">

@@ -6,6 +6,21 @@ query GetSpecializations {
   }
 }
 
+query GetServices {
+  services {
+    id
+    name
+    category
+    description
+    serviceVariants {
+      id
+      name
+      description
+      position
+    }
+  }
+}
+
 query GetDentists($specializationId: ID) {
   dentists(specializationId: $specializationId) {
     id
@@ -60,6 +75,21 @@ query GetClinic($id: ID!) {
     phone
     email
     branchNames
+    services {
+      id
+      priceFrom
+      priceTo
+      notes
+      service {
+        id
+        name
+        category
+      }
+      serviceVariant {
+        id
+        name
+      }
+    }
     dentists {
       id
       fullName
@@ -95,8 +125,27 @@ query GetCurrentUser {
     managedClinics {
       id
       name
+      description
       city
+      address
+      phone
+      email
       status
+      services {
+        id
+        priceFrom
+        priceTo
+        notes
+        service {
+          id
+          name
+          category
+        }
+        serviceVariant {
+          id
+          name
+        }
+      }
     }
   }
 }

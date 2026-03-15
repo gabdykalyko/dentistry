@@ -16,6 +16,7 @@ module Clinics
         field :status, String, null: false
         field :dentists, [Dentists::GQL::DentistProfiles::Type], null: false
         field :branch_names, [String], null: false
+        field :services, [::Clinics::GQL::ClinicServices::Type], null: false
 
         field :created_at, GraphQL::Types::ISO8601DateTime, null: false
         field :updated_at, GraphQL::Types::ISO8601DateTime, null: false
@@ -26,6 +27,12 @@ module Clinics
 
         def branch_names
           object.clinic_branches.order(:created_at).pluck(:name)
+        end
+
+        def services
+          object.clinic_services
+                .includes(:service_variant, service: :service_variants)
+                .order(created_at: :asc)
         end
       end
     end

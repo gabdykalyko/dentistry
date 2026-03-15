@@ -33,6 +33,11 @@ module Clinics
         success(membership.reload)
       end
 
+      def remove(membership:)
+        membership.destroy!
+        success(nil)
+      end
+
       private
 
       def build_request_membership(clinic:, dentist_profile:)

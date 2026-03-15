@@ -10,9 +10,13 @@ module Types
     # Ownership
     field :upsert_dentist_profile, mutation: Dentists::GQL::DentistProfiles::UpsertMutation
     field :create_clinic, mutation: Clinics::GQL::Clinics::CreateMutation
+    field :update_clinic, mutation: Clinics::GQL::Clinics::UpdateMutation
+    field :upsert_clinic_service, mutation: Clinics::GQL::ClinicServices::UpsertMutation
+    field :remove_clinic_service, mutation: Clinics::GQL::ClinicServices::RemoveMutation
     field :request_clinic_membership, mutation: Clinics::GQL::ClinicMemberships::RequestMutation
     field :invite_dentist_to_clinic, mutation: Clinics::GQL::ClinicMemberships::InviteMutation
     field :respond_clinic_membership, mutation: Clinics::GQL::ClinicMemberships::RespondMutation
+    field :remove_clinic_membership, mutation: Clinics::GQL::ClinicMemberships::RemoveMutation
 
     # Moderation
     field :review_dentist_profile, mutation: Dentists::GQL::DentistProfiles::ReviewMutation
