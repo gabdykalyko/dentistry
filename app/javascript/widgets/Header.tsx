@@ -39,6 +39,14 @@ export const Header: React.FC = React.memo(() => {
             <span className="text-gray-700">
               Привет, <strong>{currentUser.firstName}</strong>
             </span>
+            <Button variant="ghost" onClick={() => window.location.assign('/account')}>
+              Кабинет
+            </Button>
+            {currentUser.role === 'admin' || currentUser.role === 'moderator' ? (
+              <Button variant="ghost" onClick={() => window.location.assign('/admin/moderation')}>
+                Модерация
+              </Button>
+            ) : null}
             <Button variant="ghost" onClick={handleLogoutClick}>
               Выйти
             </Button>

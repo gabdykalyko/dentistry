@@ -38,3 +38,54 @@ mutation LogoutUser {
   }
 }
 
+mutation UpsertDentistProfile($input: UpsertDentistProfileInput!) {
+  upsertDentistProfile(input: $input) {
+    dentistProfile {
+      id
+      bio
+      status
+      yearsOfExperience
+      specializations {
+        id
+        name
+      }
+    }
+    errors
+  }
+}
+
+mutation CreateClinic($input: CreateClinicInput!) {
+  createClinic(input: $input) {
+    clinic {
+      id
+      name
+      description
+      city
+      address
+      phone
+      email
+      status
+    }
+    errors
+  }
+}
+
+mutation ReviewDentistProfile($input: ReviewDentistProfileInput!) {
+  reviewDentistProfile(input: $input) {
+    dentistProfile {
+      id
+      status
+    }
+    errors
+  }
+}
+
+mutation ReviewClinic($input: ReviewClinicInput!) {
+  reviewClinic(input: $input) {
+    clinic {
+      id
+      status
+    }
+    errors
+  }
+}

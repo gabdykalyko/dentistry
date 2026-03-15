@@ -6,6 +6,8 @@ Rails.application.routes.draw do
   devise_for :users
 
   get 'up' => 'rails/health#show', as: :rails_health_check
+  get 'admin/moderation' => 'pages#home'
+  get 'account' => 'pages#home'
   get 'dentists' => 'pages#home'
   get 'dentists/:id' => 'pages#home'
   get 'clinics/:id' => 'pages#home'

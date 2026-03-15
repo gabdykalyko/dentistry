@@ -7,6 +7,8 @@ import { HomePage } from '@pages/HomePage/HomePage'
 import { DentistsPage } from '@pages/DentistsPage/DentistsPage'
 import { DentistProfilePage } from '@pages/DentistProfilePage/DentistProfilePage'
 import { ClinicProfilePage } from '@pages/ClinicProfilePage/ClinicProfilePage'
+import { AccountPage } from '@pages/AccountPage/AccountPage'
+import { ModerationPage } from '@pages/ModerationPage/ModerationPage'
 import { store } from '@app/store'
 
 const AppContent: React.FC = () => {
@@ -19,7 +21,11 @@ const AppContent: React.FC = () => {
   return (
     <div className="min-h-screen bg-gray-50">
       <Header />
-      {pathname === '/dentists' ? (
+      {pathname === '/admin/moderation' ? (
+        <ModerationPage />
+      ) : pathname === '/account' ? (
+        <AccountPage />
+      ) : pathname === '/dentists' ? (
         <DentistsPage />
       ) : dentistId ? (
         <DentistProfilePage dentistId={dentistId} />

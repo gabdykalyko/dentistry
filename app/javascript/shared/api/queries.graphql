@@ -100,3 +100,28 @@ query GetCurrentUser {
     }
   }
 }
+
+query GetModerationQueue {
+  pendingDentistProfiles {
+    id
+    fullName
+    bio
+    status
+    yearsOfExperience
+    specializations {
+      id
+      name
+    }
+  }
+  pendingClinics {
+    id
+    name
+    description
+    city
+    address
+    phone
+    email
+    status
+    branchNames
+  }
+}

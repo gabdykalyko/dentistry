@@ -24,10 +24,24 @@ module GraphqlAuthentication
     context[:sign_out]&.call
   end
 
+  def require_moderator!
+    user = require_current_user!
+    return user if user.admin? || user.moderator?
+
+    raise_forbidden_error
+  end
+
   def raise_unauthenticated_error
     raise GraphQL::ExecutionError.new(
       'Authentication required',
       extensions: { code: 'UNAUTHENTICATED' }
+    )
+  end
+
+  def raise_forbidden_error
+    raise GraphQL::ExecutionError.new(
+      'Forbidden',
+      extensions: { code: 'FORBIDDEN' }
     )
   end
 end

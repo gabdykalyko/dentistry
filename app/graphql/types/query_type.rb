@@ -23,6 +23,10 @@ module Types
     # Session-aware fields
     field :current_user, resolver: Auth::GQL::Users::CurrentResolver
 
+    # Moderation
+    field :pending_clinics, resolver: Clinics::GQL::Clinics::PendingResolver
+    field :pending_dentist_profiles, resolver: Dentists::GQL::DentistProfiles::PendingResolver
+
     # Public catalog fields
     field :clinic, resolver: Clinics::GQL::Clinics::ShowResolver
     field :dentist, resolver: Dentists::GQL::DentistProfiles::ShowResolver
