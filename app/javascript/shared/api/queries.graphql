@@ -6,6 +6,72 @@ query GetSpecializations {
   }
 }
 
+query GetDentists($specializationId: ID) {
+  dentists(specializationId: $specializationId) {
+    id
+    firstName
+    lastName
+    fullName
+    bio
+    yearsOfExperience
+    specializations {
+      id
+      name
+    }
+    clinics {
+      id
+      name
+      city
+    }
+  }
+}
+
+query GetDentist($id: ID!) {
+  dentist(id: $id) {
+    id
+    firstName
+    lastName
+    fullName
+    bio
+    yearsOfExperience
+    specializations {
+      id
+      name
+      category
+    }
+    clinics {
+      id
+      name
+      description
+      city
+      address
+      phone
+    }
+  }
+}
+
+query GetClinic($id: ID!) {
+  clinic(id: $id) {
+    id
+    name
+    description
+    city
+    address
+    phone
+    email
+    branchNames
+    dentists {
+      id
+      fullName
+      yearsOfExperience
+      specializations {
+        id
+        name
+      }
+    }
+  }
+}
+
 query GetCurrentUser {
   currentUser {
     id
@@ -34,14 +100,3 @@ query GetCurrentUser {
     }
   }
 }
-
-
-
-
-
-
-
-
-
-
-

@@ -14,9 +14,19 @@ module Clinics
         field :phone, String, null: false
         field :email, String, null: false
         field :status, String, null: false
+        field :dentists, [Dentists::GQL::DentistProfiles::Type], null: false
+        field :branch_names, [String], null: false
 
         field :created_at, GraphQL::Types::ISO8601DateTime, null: false
         field :updated_at, GraphQL::Types::ISO8601DateTime, null: false
+
+        def dentists
+          object.clinic_memberships.active.includes(dentist_profile: :user).map(&:dentist_profile)
+        end
+
+        def branch_names
+          object.clinic_branches.order(:created_at).pluck(:name)
+        end
       end
     end
   end

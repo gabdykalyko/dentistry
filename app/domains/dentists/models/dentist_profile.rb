@@ -20,4 +20,7 @@ class DentistProfile < ApplicationRecord
 
   scope :approved, -> { where(status: :approved) }
   scope :pending, -> { where(status: :pending) }
+  scope :with_specialization, lambda { |specialization_id|
+    joins(:dentist_specializations).where(dentist_specializations: { specialization_id: specialization_id }).distinct
+  }
 end

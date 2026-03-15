@@ -2,107 +2,331 @@
 
 puts 'Seeding database...'
 
-# Specializations
-puts 'Creating specializations...'
-specializations = [
+SPECIALIZATIONS = [
   { name: 'Терапевт', category: 'Общая стоматология' },
   { name: 'Хирург', category: 'Хирургия' },
   { name: 'Ортодонт', category: 'Ортодонтия' },
   { name: 'Ортопед', category: 'Ортопедия' },
   { name: 'Пародонтолог', category: 'Пародонтология' },
   { name: 'Детский стоматолог', category: 'Детская стоматология' },
-  { name: 'Имплантолог', category: 'Имплантология' }
-]
+  { name: 'Имплантолог', category: 'Имплантология' },
+  { name: 'Гнатолог', category: 'Функциональная стоматология' },
+  { name: 'Эндодонтист', category: 'Терапия' }
+].freeze
 
-specializations.each do |spec|
-  Specialization.find_or_create_by!(name: spec[:name]) do |s|
-    s.category = spec[:category]
+SERVICES = [
+  {
+    name: 'Лечение кариеса',
+    category: 'Терапия',
+    description: 'Лечение кариозных поражений зубов',
+    variants: [
+      { name: 'Поверхностный', position: 1 },
+      { name: 'Средний', position: 2 },
+      { name: 'Глубокий', position: 3 }
+    ]
+  },
+  {
+    name: 'Лечение пульпита',
+    category: 'Терапия',
+    description: 'Эндодонтическое лечение воспаления пульпы',
+    variants: [
+      { name: 'Под микроскопом', position: 1 },
+      { name: 'Эндомотором', position: 2 }
+    ]
+  },
+  {
+    name: 'Установка импланта',
+    category: 'Имплантология',
+    description: 'Установка зубного импланта',
+    variants: [
+      { name: 'Nobel Biocare', position: 1 },
+      { name: 'Straumann', position: 2 },
+      { name: 'Osstem', position: 3 }
+    ]
+  }
+].freeze
+
+USERS = [
+  {
+    phone: '+77001234567',
+    email: 'ivan.ivanov@dentistry.kz',
+    first_name: 'Иван',
+    last_name: 'Иванов',
+    password: 'password123',
+    dentist_profile: {
+      years_of_experience: 10,
+      bio: 'Специализируется на терапевтической стоматологии и эндодонтии. Спокойно ведет сложных пациентов.',
+      status: :approved,
+      specializations: %w[Терапевт Эндодонтист]
+    }
+  },
+  {
+    phone: '+77001234568',
+    email: 'aliya.serik@dentistry.kz',
+    first_name: 'Алия',
+    last_name: 'Серик',
+    password: 'password123',
+    dentist_profile: {
+      years_of_experience: 7,
+      bio: 'Ортодонт, работает с подростками и взрослыми. Любит понятные планы лечения и долгосрочный результат.',
+      status: :approved,
+      specializations: ['Ортодонт']
+    }
+  },
+  {
+    phone: '+77001234569',
+    email: 'timur.sapar@dentistry.kz',
+    first_name: 'Тимур',
+    last_name: 'Сапар',
+    password: 'password123',
+    dentist_profile: {
+      years_of_experience: 12,
+      bio: 'Имплантолог и хирург. Ведет удаление сложных зубов и имплантацию.',
+      status: :approved,
+      specializations: %w[Хирург Имплантолог]
+    }
+  },
+  {
+    phone: '+77001234570',
+    email: 'dana.bek@dentistry.kz',
+    first_name: 'Дана',
+    last_name: 'Бек',
+    password: 'password123',
+    dentist_profile: {
+      years_of_experience: 5,
+      bio: 'Детский стоматолог с мягким подходом и акцентом на профилактику.',
+      status: :approved,
+      specializations: ['Детский стоматолог']
+    }
+  },
+  {
+    phone: '+77001234571',
+    email: 'marat.nur@dentistry.kz',
+    first_name: 'Марат',
+    last_name: 'Нур',
+    password: 'password123',
+    dentist_profile: {
+      years_of_experience: 14,
+      bio: 'Ортопед и гнатолог. Помогает пациентам с полной реабилитацией и сложным протезированием.',
+      status: :approved,
+      specializations: %w[Ортопед Гнатолог]
+    }
+  },
+  {
+    phone: '+77001234572',
+    email: 'admin.smile@dentistry.kz',
+    first_name: 'Аружан',
+    last_name: 'Ким',
+    password: 'password123'
+  },
+  {
+    phone: '+77001234573',
+    email: 'admin.family@dentistry.kz',
+    first_name: 'Руслан',
+    last_name: 'Омаров',
+    password: 'password123'
+  }
+].freeze
+
+CLINICS = [
+  {
+    name: 'Стоматология Улыбка',
+    description: 'Современная стоматологическая клиника с терапией, хирургией и ортопедией.',
+    address: 'ул. Абая 150',
+    city: 'Алматы',
+    phone: '+77272345678',
+    email: 'info@ulybka.kz',
+    status: :approved,
+    admin_email: 'admin.smile@dentistry.kz',
+    branches: [
+      { name: 'Улыбка Абая', address: 'ул. Абая 150', city: 'Алматы', phone: '+77272345678' }
+    ],
+    services: [
+      { name: 'Лечение кариеса', variant: 'Средний', price_from: 12_000, price_to: 18_000 },
+      { name: 'Лечение пульпита', variant: 'Под микроскопом', price_from: 18_000, price_to: 30_000 }
+    ]
+  },
+  {
+    name: 'Family Dental Clinic',
+    description: 'Семейная клиника с акцентом на детскую стоматологию и ортодонтию.',
+    address: 'пр. Назарбаева 88',
+    city: 'Алматы',
+    phone: '+77272340011',
+    email: 'hello@familydental.kz',
+    status: :approved,
+    admin_email: 'admin.family@dentistry.kz',
+    branches: [
+      { name: 'Family Dental Центр', address: 'пр. Назарбаева 88', city: 'Алматы', phone: '+77272340011' },
+      { name: 'Family Dental Юг', address: 'мкр. Самал 12', city: 'Алматы', phone: '+77272340012' }
+    ],
+    services: [
+      { name: 'Лечение кариеса', variant: 'Поверхностный', price_from: 9_000, price_to: 14_000 },
+      { name: 'Установка импланта', variant: 'Osstem', price_from: 180_000, price_to: 240_000 }
+    ]
+  },
+  {
+    name: 'Aстана Smile Studio',
+    description: 'Клиника для сложных ортопедических и хирургических случаев.',
+    address: 'ул. Кабанбай батыра 21',
+    city: 'Астана',
+    phone: '+77172223344',
+    email: 'contact@astanasmile.kz',
+    status: :approved,
+    admin_email: 'admin.smile@dentistry.kz',
+    branches: [
+      { name: 'Smile Studio Кабанбай', address: 'ул. Кабанбай батыра 21', city: 'Астана', phone: '+77172223344' }
+    ],
+    services: [
+      { name: 'Установка импланта', variant: 'Straumann', price_from: 260_000, price_to: 340_000 },
+      { name: 'Лечение пульпита', variant: 'Эндомотором', price_from: 16_000, price_to: 25_000 }
+    ]
+  }
+].freeze
+
+MEMBERSHIPS = [
+  { clinic: 'Стоматология Улыбка', user_email: 'ivan.ivanov@dentistry.kz' },
+  { clinic: 'Стоматология Улыбка', user_email: 'marat.nur@dentistry.kz' },
+  { clinic: 'Family Dental Clinic', user_email: 'aliya.serik@dentistry.kz' },
+  { clinic: 'Family Dental Clinic', user_email: 'dana.bek@dentistry.kz' },
+  { clinic: 'Aстана Smile Studio', user_email: 'timur.sapar@dentistry.kz' },
+  { clinic: 'Aстана Smile Studio', user_email: 'marat.nur@dentistry.kz' }
+].freeze
+
+def create_specializations
+  puts 'Creating specializations...'
+
+  SPECIALIZATIONS.each_with_object({}) do |attributes, collection|
+    collection[attributes[:name]] = Specialization.find_or_create_by!(name: attributes[:name]) do |specialization|
+      specialization.category = attributes[:category]
+    end
   end
 end
 
-# Services
-puts 'Creating services...'
-pulpit = Service.find_or_create_by!(name: 'Лечение пульпита') do |s|
-  s.category = 'Терапия'
-  s.description = 'Эндодонтическое лечение воспаления пульпы'
-end
+# rubocop:disable Metrics/AbcSize, Metrics/MethodLength, Metrics/BlockLength
+def create_services
+  puts 'Creating services...'
 
-ServiceVariant.find_or_create_by!(service: pulpit, name: 'Под микроскопом') do |sv|
-  sv.description = 'С использованием дентального микроскопа'
-  sv.position = 1
-end
+  SERVICES.each_with_object({}) do |attributes, collection|
+    service = Service.find_or_create_by!(name: attributes[:name]) do |record|
+      record.category = attributes[:category]
+      record.description = attributes[:description]
+    end
 
-ServiceVariant.find_or_create_by!(service: pulpit, name: 'Эндомотором') do |sv|
-  sv.description = 'С использованием эндомотора'
-  sv.position = 2
-end
+    attributes[:variants].each do |variant_attributes|
+      ServiceVariant.find_or_create_by!(service: service, name: variant_attributes[:name]) do |variant|
+        variant.description = variant_attributes[:description]
+        variant.position = variant_attributes[:position]
+      end
+    end
 
-implant = Service.find_or_create_by!(name: 'Установка импланта') do |s|
-  s.category = 'Имплантология'
-  s.description = 'Установка зубного импланта'
-end
-
-%w[Nobel\ Biocare Straumann Osstem MIS].each_with_index do |name, index|
-  ServiceVariant.find_or_create_by!(service: implant, name: name) do |sv|
-    sv.position = index + 1
+    collection[attributes[:name]] = service
   end
 end
 
-# Test User
-puts 'Creating test user...'
-user = User.find_or_create_by!(phone: '+77001234567') do |u|
-  u.email = 'test@dentistry.kz'
-  u.password = 'password123'
-  u.first_name = 'Иван'
-  u.last_name = 'Иванов'
-  u.phone_verified = true
-  u.email_verified = true
+def create_users_and_dentists(specializations)
+  puts 'Creating users and dentist profiles...'
+
+  USERS.each_with_object({}) do |attributes, collection|
+    user = User.find_or_create_by!(phone: attributes[:phone]) do |record|
+      record.email = attributes[:email]
+      record.password = attributes[:password]
+      record.first_name = attributes[:first_name]
+      record.last_name = attributes[:last_name]
+      record.phone_verified = true
+      record.email_verified = true
+    end
+
+    dentist_profile_attributes = attributes[:dentist_profile]
+    if dentist_profile_attributes
+      dentist = DentistProfile.find_or_create_by!(user: user) do |record|
+        record.years_of_experience = dentist_profile_attributes[:years_of_experience]
+        record.bio = dentist_profile_attributes[:bio]
+        record.status = dentist_profile_attributes[:status]
+        record.submitted_at = 2.days.ago
+        record.reviewed_at = 1.day.ago
+      end
+
+      dentist_profile_attributes[:specializations].each do |specialization_name|
+        specialization = specializations.fetch(specialization_name)
+        dentist.specializations << specialization unless dentist.specializations.exists?(id: specialization.id)
+      end
+    end
+
+    collection[attributes[:email]] = user
+  end
 end
 
-# Test Dentist
-puts 'Creating test dentist...'
-dentist = DentistProfile.find_or_create_by!(user: user) do |d|
-  d.years_of_experience = 10
-  d.bio = 'Специализируюсь на терапевтической стоматологии. Работаю с пациентами всех возрастов.'
-  d.status = :approved
-  d.submitted_at = 1.day.ago
-  d.reviewed_at = Time.current
+def create_clinics(users, services)
+  puts 'Creating clinics, branches, and clinic services...'
+
+  CLINICS.each_with_object({}) do |attributes, collection|
+    clinic = Clinic.find_or_create_by!(name: attributes[:name]) do |record|
+      record.description = attributes[:description]
+      record.address = attributes[:address]
+      record.city = attributes[:city]
+      record.phone = attributes[:phone]
+      record.email = attributes[:email]
+      record.status = attributes[:status]
+      record.submitted_at = 3.days.ago
+      record.reviewed_at = 2.days.ago
+    end
+
+    admin = users.fetch(attributes[:admin_email])
+    ClinicAdmin.find_or_create_by!(clinic: clinic, user: admin) do |record|
+      record.status = :active
+      record.invited_by = admin
+      record.invited_at = 3.days.ago
+      record.accepted_at = 3.days.ago
+    end
+
+    attributes[:branches].each do |branch_attributes|
+      ClinicBranch.find_or_create_by!(clinic: clinic, name: branch_attributes[:name]) do |record|
+        record.address = branch_attributes[:address]
+        record.city = branch_attributes[:city]
+        record.phone = branch_attributes[:phone]
+      end
+    end
+
+    attributes[:services].each do |service_attributes|
+      service = services.fetch(service_attributes[:name])
+      variant = service.service_variants.find_by!(name: service_attributes[:variant])
+
+      ClinicService.find_or_create_by!(clinic: clinic, service: service, service_variant: variant) do |record|
+        record.price_from = service_attributes[:price_from]
+        record.price_to = service_attributes[:price_to]
+      end
+    end
+
+    collection[attributes[:name]] = clinic
+  end
 end
 
-dentist.specializations << Specialization.find_by(name: 'Терапевт') unless dentist.specializations.exists?(name: 'Терапевт')
+def create_memberships(users, clinics)
+  puts 'Linking dentists to clinics...'
 
-# Test Clinic
-puts 'Creating test clinic...'
-clinic = Clinic.find_or_create_by!(name: 'Стоматология Улыбка') do |c|
-  c.description = 'Современная стоматологическая клиника с опытными специалистами'
-  c.address = 'ул. Абая 150'
-  c.city = 'Алматы'
-  c.phone = '+77272345678'
-  c.email = 'info@ulybka.kz'
-  c.status = :approved
-  c.submitted_at = 2.days.ago
-  c.reviewed_at = 1.day.ago
-end
+  MEMBERSHIPS.each do |attributes|
+    clinic = clinics.fetch(attributes[:clinic])
+    dentist = users.fetch(attributes[:user_email]).dentist_profile
 
-# Link user as clinic admin
-ClinicAdmin.find_or_create_by!(clinic: clinic, user: user) do |ca|
-  ca.status = :active
-  ca.accepted_at = Time.current
+    ClinicMembership.find_or_create_by!(clinic: clinic, dentist_profile: dentist) do |record|
+      record.status = :active
+      record.confirmed_by_clinic_at = 2.days.ago
+      record.confirmed_by_dentist_at = 2.days.ago
+      record.clinic_branch = clinic.clinic_branches.first
+    end
+  end
 end
+# rubocop:enable Metrics/AbcSize, Metrics/MethodLength, Metrics/BlockLength
 
-# Link dentist to clinic
-ClinicMembership.find_or_create_by!(clinic: clinic, dentist_profile: dentist) do |cm|
-  cm.status = :active
-  cm.confirmed_by_clinic_at = Time.current
-  cm.confirmed_by_dentist_at = Time.current
-end
-
-# Clinic services
-pulpit_microscope = ServiceVariant.find_by(service: pulpit, name: 'Под микроскопом')
-ClinicService.find_or_create_by!(clinic: clinic, service: pulpit, service_variant: pulpit_microscope) do |cs|
-  cs.price_from = 15_000
-  cs.price_to = 25_000
-end
+specializations = create_specializations
+services = create_services
+users = create_users_and_dentists(specializations)
+clinics = create_clinics(users, services)
+create_memberships(users, clinics)
 
 puts 'Seeds completed!'
-puts "Test user: phone: +77001234567, password: password123"
+puts 'Demo password for all seeded users: password123'
+puts 'Seeded dentist profiles:'
+USERS.select { |attributes| attributes[:dentist_profile] }.each do |attributes|
+  puts "  - #{attributes[:first_name]} #{attributes[:last_name]} (#{attributes[:phone]})"
+end

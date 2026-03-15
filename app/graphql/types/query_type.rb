@@ -12,7 +12,7 @@ module Types
     end
 
     field :nodes, [Types::NodeType, { null: true }], null: true,
-                  description: 'Fetches a list of objects given a list of IDs.' do
+          description: 'Fetches a list of objects given a list of IDs.' do
       argument :ids, [ID], required: true, description: 'IDs of the objects.'
     end
 
@@ -24,6 +24,9 @@ module Types
     field :current_user, resolver: Auth::GQL::Users::CurrentResolver
 
     # Public catalog fields
+    field :clinic, resolver: Clinics::GQL::Clinics::ShowResolver
+    field :dentist, resolver: Dentists::GQL::DentistProfiles::ShowResolver
+    field :dentists, resolver: Dentists::GQL::DentistProfiles::ListResolver
     field :specializations, resolver: Dentists::GQL::Specializations::ListResolver
   end
 end

@@ -4,13 +4,30 @@ import { Header } from '@widgets/Header'
 import { ModalProvider } from '@app/providers/ModalProvider'
 import { Modals } from '@app/components/Modals'
 import { HomePage } from '@pages/HomePage/HomePage'
+import { DentistsPage } from '@pages/DentistsPage/DentistsPage'
+import { DentistProfilePage } from '@pages/DentistProfilePage/DentistProfilePage'
+import { ClinicProfilePage } from '@pages/ClinicProfilePage/ClinicProfilePage'
 import { store } from '@app/store'
 
 const AppContent: React.FC = () => {
+  const pathname = window.location.pathname
+  const dentistMatch = pathname.match(/^\/dentists\/([^/]+)$/)
+  const clinicMatch = pathname.match(/^\/clinics\/([^/]+)$/)
+  const dentistId = dentistMatch?.[1]
+  const clinicId = clinicMatch?.[1]
+
   return (
     <div className="min-h-screen bg-gray-50">
       <Header />
-      <HomePage />
+      {pathname === '/dentists' ? (
+        <DentistsPage />
+      ) : dentistId ? (
+        <DentistProfilePage dentistId={dentistId} />
+      ) : clinicId ? (
+        <ClinicProfilePage clinicId={clinicId} />
+      ) : (
+        <HomePage />
+      )}
       <Modals />
     </div>
   )

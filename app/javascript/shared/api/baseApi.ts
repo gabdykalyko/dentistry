@@ -6,10 +6,12 @@ const getCsrfToken = (): string | null => {
   return meta?.getAttribute('content') || null
 }
 
+const getGraphqlUrl = (): string => new URL('/graphql', window.location.origin).toString()
+
 export const api = createApi({
   reducerPath: 'api',
   baseQuery: graphqlRequestBaseQuery({
-    url: 'http://localhost:3000/graphql',
+    url: getGraphqlUrl(),
     prepareHeaders: (headers) => {
       const csrfToken = getCsrfToken()
       if (csrfToken) {
@@ -22,4 +24,3 @@ export const api = createApi({
 })
 
 export const baseApi = api
-

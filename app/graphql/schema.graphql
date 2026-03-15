@@ -18,8 +18,10 @@ enum AuthErrorCode {
 
 type Clinic {
   address: String!
+  branchNames: [String!]!
   city: String!
   createdAt: ISO8601DateTime!
+  dentists: [DentistProfile!]!
   description: String
   email: String!
   id: ID!
@@ -31,8 +33,12 @@ type Clinic {
 
 type DentistProfile {
   bio: String
+  clinics: [Clinic!]!
   createdAt: ISO8601DateTime!
+  firstName: String!
+  fullName: String!
   id: ID!
+  lastName: String
   reviewedAt: ISO8601DateTime
   specializations: [Specialization!]!
   status: String!
@@ -113,7 +119,10 @@ type Mutation {
 }
 
 type Query {
+  clinic(id: ID!): Clinic
   currentUser: User
+  dentist(id: ID!): DentistProfile
+  dentists(specializationId: ID): [DentistProfile!]!
   specializations: [Specialization!]!
 }
 

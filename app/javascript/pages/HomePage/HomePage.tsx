@@ -1,11 +1,20 @@
 import React from 'react'
 import { Button } from '@shared/ui/Button'
-import { api } from '@shared/api/generated/types'
-
-const { useGetSpecializationsQuery } = api
+import { useGetSpecializationsQuery } from '@shared/api/generated/types'
 
 export const HomePage: React.FC = () => {
+  const [selectedSpecializationId, setSelectedSpecializationId] = React.useState<string | undefined>(undefined)
   const { data: specializationsData } = useGetSpecializationsQuery()
+
+  const handleSearch = React.useCallback(() => {
+    const url = new URL('/dentists', window.location.origin)
+
+    if (selectedSpecializationId) {
+      url.searchParams.set('specializationId', selectedSpecializationId)
+    }
+
+    window.location.assign(`${url.pathname}${url.search}`)
+  }, [selectedSpecializationId])
 
   return (
     <main className="max-w-7xl mx-auto px-4 py-16">
@@ -19,12 +28,22 @@ export const HomePage: React.FC = () => {
         
         {/* Search */}
         <div className="max-w-2xl mx-auto">
-          <input
-            type="text"
-            placeholder="Город, специализация или имя врача..."
-            className="w-full px-6 py-4 text-lg border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-          <Button className="mt-4" size="lg">
+          <label className="block text-left text-sm font-medium text-gray-700 mb-2">
+            Специализация
+          </label>
+          <select
+            value={selectedSpecializationId ?? ''}
+            onChange={(event) => setSelectedSpecializationId(event.target.value || undefined)}
+            className="w-full px-4 py-4 text-lg border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+          >
+            <option value="">Все специализации</option>
+            {specializationsData?.specializations.map((specialization) => (
+              <option key={specialization.id} value={specialization.id}>
+                {specialization.name}
+              </option>
+            ))}
+          </select>
+          <Button className="mt-4" size="lg" onClick={handleSearch}>
             Найти врача
           </Button>
         </div>
@@ -43,14 +62,7 @@ export const HomePage: React.FC = () => {
             Зарегистрировать клинику
           </Button>
         </div>
-
-        {specializationsData && (
-          <div className="mt-8 text-sm text-gray-600">
-            <p>Специализации: {specializationsData.specializations.map(s => s.name).join(', ')}</p>
-          </div>
-        )}
       </div>
     </main>
   )
 }
-
