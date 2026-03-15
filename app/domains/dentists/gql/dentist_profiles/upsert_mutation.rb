@@ -6,17 +6,24 @@ module Dentists
       class UpsertMutation < ::Mutations::BaseMutation
         graphql_name 'UpsertDentistProfile'
 
+        ERROR_CODES = {
+          %i[bio blank] => 'BIO_BLANK',
+          %i[years_of_experience greater_than_or_equal_to] => 'INVALID_YEARS_OF_EXPERIENCE'
+        }.freeze
+
         argument :bio, String, required: false
         argument :years_of_experience, Integer, required: false
         argument :specialization_ids, [ID], required: false
 
         field :dentist_profile, Type, null: true
-        field :errors, [String], null: false
+        field :errors, [::Shared::Errors::Type], null: false
 
         def resolve(bio: nil, years_of_experience: nil, specialization_ids: [])
           dentist_profile = build_profile(bio:, years_of_experience:)
           specializations = find_specializations(specialization_ids)
-          return { dentist_profile: nil, errors: ['Некоторые специализации не найдены.'] } if specializations.nil?
+          if specializations.nil?
+            return { dentist_profile: nil, errors: [mutation_error(code: 'SPECIALIZATIONS_NOT_FOUND')] }
+          end
 
           persist_profile(dentist_profile, specializations)
         end
@@ -44,7 +51,12 @@ module Dentists
         end
 
         def persist_profile(dentist_profile, specializations)
-          return { dentist_profile: nil, errors: dentist_profile.errors.full_messages } unless dentist_profile.save
+          unless dentist_profile.save
+            return {
+              dentist_profile: nil,
+              errors: validation_errors_for(dentist_profile.errors, code_map: ERROR_CODES)
+            }
+          end
 
           dentist_profile.specializations = specializations
           { dentist_profile:, errors: [] }

@@ -1,0 +1,77 @@
+# frozen_string_literal: true
+
+module Clinics
+  module Services
+    class ClinicMembershipsManager
+      Result = Struct.new(:clinic_membership, :error_code, keyword_init: true) do
+        def success?
+          error_code.nil?
+        end
+      end
+
+      def request(clinic:, dentist_profile:)
+        membership = build_request_membership(clinic:, dentist_profile:)
+        persist(membership)
+      end
+
+      def invite(clinic:, dentist_profile:)
+        membership = build_invite_membership(clinic:, dentist_profile:)
+        persist(membership)
+      end
+
+      def respond_as_dentist(membership:, approve:)
+        return failure('CLINIC_MEMBERSHIP_DENTIST_RESPONSE_NOT_PENDING') unless membership.pending_dentist?
+
+        approve ? membership.confirm_by_dentist! : membership.update!(status: :rejected)
+        success(membership.reload)
+      end
+
+      def respond_as_clinic(membership:, approve:)
+        return failure('CLINIC_MEMBERSHIP_CLINIC_RESPONSE_NOT_PENDING') unless membership.pending_clinic?
+
+        approve ? membership.confirm_by_clinic! : membership.update!(status: :rejected)
+        success(membership.reload)
+      end
+
+      private
+
+      def build_request_membership(clinic:, dentist_profile:)
+        find_or_initialize_membership(clinic:, dentist_profile:).tap do |membership|
+          membership.assign_attributes(
+            status: :pending_clinic,
+            confirmed_by_dentist_at: Time.current,
+            confirmed_by_clinic_at: nil
+          )
+        end
+      end
+
+      def build_invite_membership(clinic:, dentist_profile:)
+        find_or_initialize_membership(clinic:, dentist_profile:).tap do |membership|
+          membership.assign_attributes(
+            status: :pending_dentist,
+            confirmed_by_clinic_at: Time.current,
+            confirmed_by_dentist_at: nil
+          )
+        end
+      end
+
+      def find_or_initialize_membership(clinic:, dentist_profile:)
+        ClinicMembership.find_or_initialize_by(clinic:, dentist_profile:)
+      end
+
+      def persist(membership)
+        return success(membership) if membership.save
+
+        failure('VALIDATION_ERROR')
+      end
+
+      def success(clinic_membership)
+        Result.new(clinic_membership:)
+      end
+
+      def failure(error_code)
+        Result.new(error_code:)
+      end
+    end
+  end
+end

@@ -1,6 +1,7 @@
 import { AuthErrorCode } from '@shared/api/generated/types'
 
 type Locale = 'ru' | 'kk' | 'en'
+type MutationErrorLike = { code: string; field?: string | null; message?: string | null }
 
 const authErrorMessages: Record<Locale, Record<AuthErrorCode, string>> = {
   ru: {
@@ -41,6 +42,51 @@ const authErrorMessages: Record<Locale, Record<AuthErrorCode, string>> = {
   },
 }
 
+const mutationErrorMessages: Record<Locale, Record<string, string>> = {
+  ru: {
+    VALIDATION_ERROR: 'Проверьте заполнение формы',
+    SPECIALIZATIONS_NOT_FOUND: 'Некоторые специализации не найдены',
+    CLINIC_NOT_FOUND: 'Клиника не найдена',
+    DENTIST_PROFILE_NOT_FOUND: 'Профиль врача не найден',
+    DENTIST_PROFILE_REQUIRED: 'Сначала создайте профиль врача',
+    CLINIC_ACCESS_DENIED: 'У вас нет доступа к этой клинике',
+    CLINIC_MEMBERSHIP_NOT_FOUND: 'Связь врача и клиники не найдена',
+    CLINIC_MEMBERSHIP_ACCESS_DENIED: 'У вас нет доступа к этой заявке',
+    CLINIC_MEMBERSHIP_DENTIST_RESPONSE_NOT_PENDING: 'Эта заявка не ожидает ответа врача',
+    CLINIC_MEMBERSHIP_CLINIC_RESPONSE_NOT_PENDING: 'Эта заявка не ожидает ответа клиники',
+    BIO_BLANK: 'Добавьте описание профиля',
+    INVALID_YEARS_OF_EXPERIENCE: 'Укажите корректный опыт работы',
+  },
+  kk: {
+    VALIDATION_ERROR: 'Форманы дұрыс толтырыңыз',
+    SPECIALIZATIONS_NOT_FOUND: 'Кейбір мамандықтар табылмады',
+    CLINIC_NOT_FOUND: 'Клиника табылмады',
+    DENTIST_PROFILE_NOT_FOUND: 'Дәрігер профилі табылмады',
+    DENTIST_PROFILE_REQUIRED: 'Алдымен дәрігер профилін жасаңыз',
+    CLINIC_ACCESS_DENIED: 'Бұл клиникаға қол жеткізе алмайсыз',
+    CLINIC_MEMBERSHIP_NOT_FOUND: 'Дәрігер мен клиника байланысы табылмады',
+    CLINIC_MEMBERSHIP_ACCESS_DENIED: 'Бұл сұранымға қол жеткізе алмайсыз',
+    CLINIC_MEMBERSHIP_DENTIST_RESPONSE_NOT_PENDING: 'Бұл сұраным дәрігердің жауабын күтпейді',
+    CLINIC_MEMBERSHIP_CLINIC_RESPONSE_NOT_PENDING: 'Бұл сұраным клиниканың жауабын күтпейді',
+    BIO_BLANK: 'Профиль сипаттамасын қосыңыз',
+    INVALID_YEARS_OF_EXPERIENCE: 'Дұрыс еңбек өтілін көрсетіңіз',
+  },
+  en: {
+    VALIDATION_ERROR: 'Please check the form fields',
+    SPECIALIZATIONS_NOT_FOUND: 'Some specializations were not found',
+    CLINIC_NOT_FOUND: 'Clinic not found',
+    DENTIST_PROFILE_NOT_FOUND: 'Dentist profile not found',
+    DENTIST_PROFILE_REQUIRED: 'Create a dentist profile first',
+    CLINIC_ACCESS_DENIED: 'You do not have access to this clinic',
+    CLINIC_MEMBERSHIP_NOT_FOUND: 'Clinic membership not found',
+    CLINIC_MEMBERSHIP_ACCESS_DENIED: 'You do not have access to this request',
+    CLINIC_MEMBERSHIP_DENTIST_RESPONSE_NOT_PENDING: 'This request is not waiting for the dentist response',
+    CLINIC_MEMBERSHIP_CLINIC_RESPONSE_NOT_PENDING: 'This request is not waiting for the clinic response',
+    BIO_BLANK: 'Add a profile description',
+    INVALID_YEARS_OF_EXPERIENCE: 'Enter a valid years of experience value',
+  },
+}
+
 // TODO: Get from user settings or browser
 const currentLocale: Locale = 'ru'
 
@@ -50,4 +96,15 @@ export function getAuthErrorMessage(code: AuthErrorCode): string {
 
 export function getAuthErrorMessages(errors: Array<{ code: AuthErrorCode; field?: string | null }>): string {
   return errors.map(e => getAuthErrorMessage(e.code)).join(', ')
+}
+
+export function getMutationErrorMessage(error: MutationErrorLike): string {
+  return mutationErrorMessages[currentLocale][error.code]
+    || mutationErrorMessages.en[error.code]
+    || error.message
+    || error.code
+}
+
+export function getMutationErrorMessages(errors: MutationErrorLike[]): string {
+  return errors.map((error) => getMutationErrorMessage(error)).join(', ')
 }

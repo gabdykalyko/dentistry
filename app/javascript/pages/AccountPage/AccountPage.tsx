@@ -1,23 +1,30 @@
 import React from 'react'
 import { Button } from '@shared/ui/Button'
 import { Input } from '@shared/ui/Input'
+import { getMutationErrorMessages } from '@shared/lib/i18n/errors'
 import {
+  type GetMyClinicMembershipsQuery,
   useCreateClinicMutation,
   useGetCurrentUserQuery,
+  useGetMyClinicMembershipsQuery,
+  useRespondClinicMembershipMutation,
   useGetSpecializationsQuery,
   useUpsertDentistProfileMutation,
 } from '@shared/api/generated/types'
 
 export const AccountPage: React.FC = () => {
   const { data, error, isLoading } = useGetCurrentUserQuery()
+  const { data: membershipsData, refetch: refetchMemberships } = useGetMyClinicMembershipsQuery()
   const { data: specializationsData } = useGetSpecializationsQuery()
   const [upsertDentistProfile, { isLoading: isSavingProfile }] = useUpsertDentistProfileMutation()
   const [createClinic, { isLoading: isCreatingClinic }] = useCreateClinicMutation()
+  const [respondClinicMembership, { isLoading: isRespondingMembership }] = useRespondClinicMembershipMutation()
   const currentUser = data?.currentUser
   const [isEditingDentistProfile, setIsEditingDentistProfile] = React.useState(false)
   const [isCreatingClinicFormVisible, setIsCreatingClinicFormVisible] = React.useState(false)
   const [profileError, setProfileError] = React.useState<string | null>(null)
   const [clinicError, setClinicError] = React.useState<string | null>(null)
+  const [membershipError, setMembershipError] = React.useState<string | null>(null)
   const [bio, setBio] = React.useState('')
   const [yearsOfExperience, setYearsOfExperience] = React.useState('')
   const [specializationIds, setSpecializationIds] = React.useState<string[]>([])
@@ -59,7 +66,7 @@ export const AccountPage: React.FC = () => {
       }).unwrap()
 
       if (result.upsertDentistProfile?.errors?.length) {
-        setProfileError(result.upsertDentistProfile.errors.join(', '))
+        setProfileError(getMutationErrorMessages(result.upsertDentistProfile.errors))
         return
       }
 
@@ -92,7 +99,7 @@ export const AccountPage: React.FC = () => {
       }).unwrap()
 
       if (result.createClinic?.errors?.length) {
-        setClinicError(result.createClinic.errors.join(', '))
+        setClinicError(getMutationErrorMessages(result.createClinic.errors))
         return
       }
 
@@ -102,6 +109,24 @@ export const AccountPage: React.FC = () => {
       setClinicError('Не удалось зарегистрировать клинику.')
     }
   }, [clinicForm, createClinic])
+
+  const handleRespondMembership = React.useCallback(async (id: string, approve: boolean) => {
+    setMembershipError(null)
+
+    try {
+      const result = await respondClinicMembership({ input: { id, approve } }).unwrap()
+      if (result.respondClinicMembership?.errors?.length) {
+        setMembershipError(getMutationErrorMessages(result.respondClinicMembership.errors))
+        return
+      }
+
+      refetchMemberships()
+      window.location.reload()
+    } catch (submitError) {
+      console.error('Clinic membership response error:', submitError)
+      setMembershipError('Не удалось обновить заявку.')
+    }
+  }, [refetchMemberships, respondClinicMembership])
 
   if (error) {
     return (
@@ -137,6 +162,13 @@ export const AccountPage: React.FC = () => {
     )
   }
 
+  const memberships: GetMyClinicMembershipsQuery['myClinicMemberships'] = membershipsData?.myClinicMemberships ?? []
+  const actionableMemberships = memberships.filter((membership) => {
+    const dentistCanRespond = currentUser.dentistProfile?.id === membership.dentistProfile.id && membership.status === 'pending_dentist'
+    const clinicCanRespond = currentUser.managedClinics.some((clinic) => clinic.id === membership.clinic.id) && membership.status === 'pending_clinic'
+    return dentistCanRespond || clinicCanRespond
+  })
+
   return (
     <main className="max-w-5xl mx-auto px-4 py-12">
       <div className="flex items-start justify-between gap-6 flex-wrap mb-8">
@@ -156,6 +188,58 @@ export const AccountPage: React.FC = () => {
           На главную
         </Button>
       </div>
+
+      <section className="mb-8 bg-white rounded-xl shadow-md p-8">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <h3 className="text-xl font-semibold text-gray-900">Связи врач-клиника</h3>
+            <p className="mt-2 text-gray-600">
+              Здесь видны заявки на присоединение и приглашения между врачами и клиниками.
+            </p>
+          </div>
+        </div>
+
+        {membershipError ? (
+          <div className="mt-6 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+            {membershipError}
+          </div>
+        ) : null}
+
+        {actionableMemberships.length ? (
+          <div className="mt-6 space-y-4">
+            {actionableMemberships.map((membership) => {
+              const dentistCanRespond = currentUser.dentistProfile?.id === membership.dentistProfile.id && membership.status === 'pending_dentist'
+              const actionLabel = dentistCanRespond ? 'Приглашение от клиники' : 'Запрос врача в клинику'
+
+              return (
+                <article key={membership.id} className="rounded-lg bg-slate-50 p-4">
+                  <p className="text-sm text-gray-500">{actionLabel}</p>
+                  <h4 className="mt-1 font-semibold text-gray-900">
+                    {membership.dentistProfile.fullName} ↔ {membership.clinic.name}
+                  </h4>
+                  <p className="mt-1 text-sm text-gray-600">
+                    Статус: {membership.status}
+                  </p>
+                  <div className="mt-4 flex gap-3">
+                    <Button disabled={isRespondingMembership} onClick={() => handleRespondMembership(membership.id, true)}>
+                      Подтвердить
+                    </Button>
+                    <Button
+                      variant="outline"
+                      disabled={isRespondingMembership}
+                      onClick={() => handleRespondMembership(membership.id, false)}
+                    >
+                      Отклонить
+                    </Button>
+                  </div>
+                </article>
+              )
+            })}
+          </div>
+        ) : (
+          <p className="mt-6 text-gray-500">Нет заявок, требующих вашего ответа.</p>
+        )}
+      </section>
 
       <div className="grid gap-8 lg:grid-cols-2">
         <section className="bg-white rounded-xl shadow-md p-8">

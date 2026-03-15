@@ -10,12 +10,12 @@ module Clinics
         argument :approve, Boolean, required: true
 
         field :clinic, Type, null: true
-        field :errors, [String], null: false
+        field :errors, [::Shared::Errors::Type], null: false
 
         def resolve(id:, approve:)
           reviewer = require_moderator!
           clinic = Clinic.find_by(id: id)
-          return { clinic: nil, errors: ['Клиника не найдена.'] } if clinic.nil?
+          return { clinic: nil, errors: [mutation_error(code: 'CLINIC_NOT_FOUND')] } if clinic.nil?
 
           clinic.update!(
             status: approve ? :approved : :rejected,

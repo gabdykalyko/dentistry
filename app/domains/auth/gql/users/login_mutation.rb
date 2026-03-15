@@ -15,13 +15,19 @@ module Auth
         def resolve(phone:, password:)
           user = User.find_by(phone: User.normalize_phone_number(phone))
 
-          return { user: nil, errors: [{ code: 'USER_NOT_FOUND' }] } if user.nil?
+          return error_response('USER_NOT_FOUND') if user.nil?
 
-          return { user: nil, errors: [{ code: 'INVALID_PASSWORD' }] } unless user.valid_password?(password)
+          return error_response('INVALID_PASSWORD') unless user.valid_password?(password)
 
           sign_in_user!(user)
 
           { user: user, errors: [] }
+        end
+
+        private
+
+        def error_response(code)
+          { user: nil, errors: [mutation_error(code:)] }
         end
       end
     end

@@ -101,6 +101,22 @@ query GetCurrentUser {
   }
 }
 
+query GetMyClinicMemberships {
+  myClinicMemberships {
+    id
+    status
+    clinic {
+      id
+      name
+      city
+    }
+    dentistProfile {
+      id
+      fullName
+    }
+  }
+}
+
 query GetModerationQueue {
   pendingDentistProfiles {
     id

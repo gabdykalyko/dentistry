@@ -10,20 +10,29 @@ module Dentists
         argument :approve, Boolean, required: true
 
         field :dentist_profile, Type, null: true
-        field :errors, [String], null: false
+        field :errors, [::Shared::Errors::Type], null: false
 
         def resolve(id:, approve:)
-          reviewer = require_moderator!
-          dentist_profile = DentistProfile.find_by(id: id)
-          return { dentist_profile: nil, errors: ['Профиль врача не найден.'] } if dentist_profile.nil?
+          dentist_profile = find_dentist_profile(id)
+          return not_found_response if dentist_profile.nil?
 
           dentist_profile.update!(
             status: approve ? :approved : :rejected,
             reviewed_at: Time.current,
-            reviewed_by: reviewer
+            reviewed_by: require_moderator!
           )
 
           { dentist_profile:, errors: [] }
+        end
+
+        private
+
+        def find_dentist_profile(id)
+          DentistProfile.find_by(id:)
+        end
+
+        def not_found_response
+          { dentist_profile: nil, errors: [mutation_error(code: 'DENTIST_PROFILE_NOT_FOUND')] }
         end
       end
     end

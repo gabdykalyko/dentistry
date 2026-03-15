@@ -12,7 +12,7 @@ module Types
     end
 
     field :nodes, [Types::NodeType, { null: true }], null: true,
-          description: 'Fetches a list of objects given a list of IDs.' do
+                                                     description: 'Fetches a list of objects given a list of IDs.' do
       argument :ids, [ID], required: true, description: 'IDs of the objects.'
     end
 
@@ -22,6 +22,7 @@ module Types
 
     # Session-aware fields
     field :current_user, resolver: Auth::GQL::Users::CurrentResolver
+    field :my_clinic_memberships, resolver: Clinics::GQL::ClinicMemberships::MyResolver
 
     # Moderation
     field :pending_clinics, resolver: Clinics::GQL::Clinics::PendingResolver

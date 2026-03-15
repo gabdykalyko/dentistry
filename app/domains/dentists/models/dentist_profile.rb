@@ -14,7 +14,7 @@ class DentistProfile < ApplicationRecord
 
   has_many :dentist_cases, dependent: :destroy
 
-  enum status: { pending: 'pending', approved: 'approved', rejected: 'rejected' }
+  enum :status, { pending: 'pending', approved: 'approved', rejected: 'rejected' }
 
   validates :user_id, uniqueness: true
 

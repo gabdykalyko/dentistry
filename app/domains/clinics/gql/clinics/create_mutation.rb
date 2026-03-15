@@ -6,6 +6,9 @@ module Clinics
       class CreateMutation < ::Mutations::BaseMutation
         graphql_name 'CreateClinic'
 
+        field :clinic, Type, null: true
+        field :errors, [::Shared::Errors::Type], null: false
+
         argument :name, String, required: true
         argument :description, String, required: false
         argument :city, String, required: true
@@ -13,14 +16,11 @@ module Clinics
         argument :phone, String, required: true
         argument :email, String, required: true
 
-        field :clinic, Type, null: true
-        field :errors, [String], null: false
-
         def resolve(**attributes)
           user = require_current_user!
           clinic = Clinic.new(attributes)
           clinic.assign_attributes(status: :pending, submitted_at: Time.current, reviewed_at: nil, reviewed_by: nil)
-          return { clinic: nil, errors: clinic.errors.full_messages } unless clinic.save
+          return { clinic: nil, errors: validation_errors_for(clinic.errors) } unless clinic.save
 
           create_admin_link!(clinic, user)
 

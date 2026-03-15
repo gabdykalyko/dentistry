@@ -33,20 +33,8 @@ module Auth
             sign_in_user!(user)
             { user: user, errors: [] }
           else
-            { user: nil, errors: map_validation_errors(user.errors) }
+            { user: nil, errors: validation_errors_for(user.errors, code_map: ERROR_CODES) }
           end
-        end
-
-        private
-
-        def map_validation_errors(errors)
-          errors.map do |error|
-            { code: error_code_for(error.attribute, error.type), field: error.attribute.to_s }
-          end
-        end
-
-        def error_code_for(attribute, type)
-          ERROR_CODES.fetch([attribute, type], 'VALIDATION_ERROR')
         end
       end
     end

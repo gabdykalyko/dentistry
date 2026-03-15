@@ -1,16 +1,44 @@
 import React from 'react'
 import { Button } from '@shared/ui/Button'
-import { useGetClinicQuery } from '@shared/api/generated/types'
+import { getMutationErrorMessages } from '@shared/lib/i18n/errors'
+import {
+  useGetClinicQuery,
+  useGetCurrentUserQuery,
+  useRequestClinicMembershipMutation,
+} from '@shared/api/generated/types'
 
 interface ClinicProfilePageProps {
   clinicId?: string
 }
 
 export const ClinicProfilePage: React.FC<ClinicProfilePageProps> = ({ clinicId }) => {
+  const { data: currentUserData } = useGetCurrentUserQuery()
   const { data, error, isLoading } = useGetClinicQuery(
     { id: clinicId ?? '' },
     { skip: !clinicId }
   )
+  const [requestClinicMembership, { isLoading: isRequestingMembership }] = useRequestClinicMembershipMutation()
+  const [membershipError, setMembershipError] = React.useState<string | null>(null)
+
+  const currentUser = currentUserData?.currentUser
+  const canRequestMembership = Boolean(currentUser?.dentistProfile)
+
+  const handleRequestMembership = React.useCallback(async () => {
+    if (!clinicId) return
+    setMembershipError(null)
+
+    try {
+      const result = await requestClinicMembership({ input: { clinicId } }).unwrap()
+      if (result.requestClinicMembership?.errors?.length) {
+        setMembershipError(getMutationErrorMessages(result.requestClinicMembership.errors))
+        return
+      }
+      window.location.assign('/account')
+    } catch (submitError) {
+      console.error('Membership request error:', submitError)
+      setMembershipError('Не удалось отправить заявку в клинику.')
+    }
+  }, [clinicId, requestClinicMembership])
 
   if (!clinicId) {
     return (
@@ -65,10 +93,23 @@ export const ClinicProfilePage: React.FC<ClinicProfilePageProps> = ({ clinicId }
           </p>
         </div>
 
-        <Button variant="outline" onClick={() => window.history.back()}>
-          Назад
-        </Button>
+        <div className="flex gap-3">
+          {canRequestMembership ? (
+            <Button onClick={handleRequestMembership} disabled={isRequestingMembership}>
+              {isRequestingMembership ? 'Отправка...' : 'Запросить работу в клинике'}
+            </Button>
+          ) : null}
+          <Button variant="outline" onClick={() => window.history.back()}>
+            Назад
+          </Button>
+        </div>
       </div>
+
+      {membershipError ? (
+        <div className="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          {membershipError}
+        </div>
+      ) : null}
 
       <section className="bg-white rounded-xl shadow-md p-8">
         <div className="grid gap-8 lg:grid-cols-[1.2fr_1fr]">

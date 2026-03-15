@@ -5,7 +5,7 @@ class ClinicAdmin < ApplicationRecord
   belongs_to :user
   belongs_to :invited_by, class_name: 'User', optional: true
 
-  enum status: { pending: 'pending', active: 'active' }
+  enum :status, { pending: 'pending', active: 'active' }
 
   validates :user_id, uniqueness: { scope: :clinic_id }
 

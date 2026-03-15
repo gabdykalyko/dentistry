@@ -17,7 +17,7 @@ class Clinic < ApplicationRecord
   has_many :clinic_services, dependent: :destroy
   has_many :services, through: :clinic_services
 
-  enum status: { pending: 'pending', approved: 'approved', rejected: 'rejected' }
+  enum :status, { pending: 'pending', approved: 'approved', rejected: 'rejected' }
 
   validates :name, presence: true
   validates :city, presence: true
