@@ -1,0 +1,214 @@
+# frozen_string_literal: true
+
+require 'rails_helper'
+# rubocop:disable RSpec/ExampleLength, Metrics/MethodLength, RSpec/MultipleExpectations
+
+RSpec.describe 'GraphQL appointments', type: :request do
+  let(:create_appointment_request_mutation) do
+    <<~GRAPHQL
+      mutation CreateAppointmentRequest($input: CreateAppointmentRequestInput!) {
+        createAppointmentRequest(input: $input) {
+          appointment {
+            id
+            status
+            comment
+            requestedAt
+            clinic {
+              id
+            }
+            dentistProfile {
+              id
+            }
+          }
+          errors {
+            code
+            field
+          }
+        }
+      }
+    GRAPHQL
+  end
+
+  let(:my_appointment_requests_query) do
+    <<~GRAPHQL
+      query GetMyAppointmentRequests {
+        myAppointmentRequests {
+          id
+          status
+          comment
+          clinic {
+            id
+            name
+          }
+          dentistProfile {
+            id
+            fullName
+          }
+        }
+      }
+    GRAPHQL
+  end
+
+  describe 'createAppointmentRequest' do
+    it 'creates a pending appointment request for an authenticated patient' do
+      patient = create_user(phone: '+77020000001', email: 'patient@example.com', first_name: 'Patient')
+      dentist_profile, clinic = create_approved_dentist_with_clinic
+      login_as(patient)
+
+      result = graphql_request(
+        query: create_appointment_request_mutation,
+        variables: {
+          input: {
+            dentistProfileId: dentist_profile.id,
+            clinicId: clinic.id,
+            requestedAt: 2.days.from_now.iso8601,
+            comment: 'Нужна консультация по брекетам'
+          }
+        }
+      )
+
+      expect(result.dig('data', 'createAppointmentRequest', 'errors')).to eq([])
+
+      payload = result.dig('data', 'createAppointmentRequest', 'appointment')
+      expect(payload['status']).to eq('pending')
+      expect(payload['comment']).to eq('Нужна консультация по брекетам')
+
+      appointment = Appointment.find(payload['id'])
+      expect(appointment.patient).to eq(patient)
+      expect(appointment.dentist_profile).to eq(dentist_profile)
+      expect(appointment.clinic).to eq(clinic)
+    end
+
+    it 'returns a typed mismatch error when the clinic does not belong to the dentist' do
+      patient = create_user(phone: '+77020000002', email: 'patient-2@example.com', first_name: 'Patient')
+      dentist_profile, = create_approved_dentist_with_clinic
+      other_clinic = create_approved_clinic(name: 'Other Clinic', phone: '+77020000003', email: 'other@example.com')
+      login_as(patient)
+
+      result = graphql_request(
+        query: create_appointment_request_mutation,
+        variables: {
+          input: {
+            dentistProfileId: dentist_profile.id,
+            clinicId: other_clinic.id,
+            requestedAt: 3.days.from_now.iso8601
+          }
+        }
+      )
+
+      expect(result.dig('data', 'createAppointmentRequest', 'appointment')).to be_nil
+      expect(result.dig('data', 'createAppointmentRequest', 'errors')).to eq(
+        [{ 'code' => 'DENTIST_CLINIC_MISMATCH', 'field' => 'clinicId' }]
+      )
+    end
+
+    it 'requires authentication' do
+      dentist_profile, clinic = create_approved_dentist_with_clinic
+
+      result = graphql_request(
+        query: create_appointment_request_mutation,
+        variables: {
+          input: {
+            dentistProfileId: dentist_profile.id,
+            clinicId: clinic.id,
+            requestedAt: 1.day.from_now.iso8601
+          }
+        }
+      )
+
+      expect(result.dig('errors', 0, 'extensions', 'code')).to eq('UNAUTHENTICATED')
+    end
+  end
+
+  describe 'myAppointmentRequests' do
+    it 'returns only the current user appointments ordered by request time desc' do
+      patient = create_user(phone: '+77020000004', email: 'patient-4@example.com', first_name: 'Patient')
+      other_patient = create_user(phone: '+77020000005', email: 'patient-5@example.com', first_name: 'Other')
+      dentist_profile, clinic = create_approved_dentist_with_clinic
+
+      older_appointment = Appointment.create!(
+        patient:,
+        dentist_profile:,
+        clinic:,
+        requested_at: 5.days.from_now,
+        comment: 'Старая заявка'
+      )
+      newer_appointment = Appointment.create!(
+        patient:,
+        dentist_profile:,
+        clinic:,
+        requested_at: 7.days.from_now,
+        comment: 'Новая заявка'
+      )
+      Appointment.create!(
+        patient: other_patient,
+        dentist_profile:,
+        clinic:,
+        requested_at: 9.days.from_now,
+        comment: 'Чужая заявка'
+      )
+      login_as(patient)
+
+      result = graphql_request(query: my_appointment_requests_query)
+
+      expect(result.dig('data', 'myAppointmentRequests')).to eq(
+        [
+          {
+            'id' => newer_appointment.id,
+            'status' => 'pending',
+            'comment' => 'Новая заявка',
+            'clinic' => { 'id' => clinic.id, 'name' => clinic.name },
+            'dentistProfile' => { 'id' => dentist_profile.id, 'fullName' => dentist_profile.user.first_name }
+          },
+          {
+            'id' => older_appointment.id,
+            'status' => 'pending',
+            'comment' => 'Старая заявка',
+            'clinic' => { 'id' => clinic.id, 'name' => clinic.name },
+            'dentistProfile' => { 'id' => dentist_profile.id, 'fullName' => dentist_profile.user.first_name }
+          }
+        ]
+      )
+    end
+  end
+
+  def create_user(phone:, email:, first_name:)
+    User.create!(
+      phone:,
+      email:,
+      first_name:,
+      password: 'password123',
+      password_confirmation: 'password123'
+    )
+  end
+
+  def create_approved_dentist_with_clinic
+    user = create_user(phone: '+77020000010', email: 'dentist-appointment@example.com', first_name: 'Aigerim')
+    clinic = create_approved_clinic
+    dentist_profile = DentistProfile.create!(user:, status: :approved)
+    ClinicMembership.create!(
+      clinic:,
+      dentist_profile:,
+      status: :active,
+      confirmed_by_clinic_at: Time.current,
+      confirmed_by_dentist_at: Time.current
+    )
+
+    [dentist_profile, clinic]
+  end
+
+  def create_approved_clinic(name: 'Dental Hub', phone: '+77020000011', email: 'hub-appointment@example.com')
+    Clinic.create!(
+      name:,
+      description: 'Friendly clinic',
+      city: 'Алматы',
+      address: 'ул. Абая 1',
+      phone:,
+      email:,
+      status: :approved,
+      submitted_at: 2.days.ago,
+      reviewed_at: 1.day.ago
+    )
+  end
+end
+# rubocop:enable RSpec/ExampleLength, Metrics/MethodLength, RSpec/MultipleExpectations

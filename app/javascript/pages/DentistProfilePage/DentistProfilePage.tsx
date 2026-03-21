@@ -1,5 +1,6 @@
 import React from 'react'
 import {
+  useCreateAppointmentRequestMutation,
   useGetCurrentUserQuery,
   useGetDentistQuery,
   useGetMyClinicMembershipsQuery,
@@ -16,6 +17,7 @@ export const DentistProfilePage: React.FC<DentistProfilePageProps> = ({ dentistI
   const { data: currentUserData } = useGetCurrentUserQuery()
   const currentUser = currentUserData?.currentUser
   const managedClinics = currentUser?.managedClinics ?? []
+  const canRequestAppointment = Boolean(currentUser)
   const { data: membershipsData } = useGetMyClinicMembershipsQuery(undefined, {
     skip: !managedClinics.length,
   })
@@ -24,14 +26,32 @@ export const DentistProfilePage: React.FC<DentistProfilePageProps> = ({ dentistI
     { skip: !dentistId }
   )
   const [inviteDentistToClinic, { isLoading: isInviting }] = useInviteDentistToClinicMutation()
+  const [createAppointmentRequest, { isLoading: isRequestingAppointment }] = useCreateAppointmentRequestMutation()
   const [selectedClinicId, setSelectedClinicId] = React.useState<string>('')
+  const [appointmentClinicId, setAppointmentClinicId] = React.useState<string>('')
+  const [requestedAt, setRequestedAt] = React.useState('')
+  const [appointmentComment, setAppointmentComment] = React.useState('')
   const [inviteError, setInviteError] = React.useState<string | null>(null)
+  const [appointmentError, setAppointmentError] = React.useState<string | null>(null)
+  const [appointmentSuccess, setAppointmentSuccess] = React.useState<string | null>(null)
 
   React.useEffect(() => {
     if (!selectedClinicId && managedClinics.length) {
       setSelectedClinicId(managedClinics[0].id)
     }
   }, [managedClinics, selectedClinicId])
+
+  React.useEffect(() => {
+    if (!appointmentClinicId && data?.dentist?.clinics.length) {
+      setAppointmentClinicId(data.dentist.clinics[0].id)
+    }
+  }, [appointmentClinicId, data?.dentist?.clinics])
+
+  React.useEffect(() => {
+    if (!requestedAt) {
+      setRequestedAt(buildDefaultRequestedAt())
+    }
+  }, [requestedAt])
 
   const handleInvite = React.useCallback(async () => {
     if (!dentistId || !selectedClinicId) return
@@ -53,6 +73,35 @@ export const DentistProfilePage: React.FC<DentistProfilePageProps> = ({ dentistI
       setInviteError('Не удалось пригласить врача в клинику.')
     }
   }, [dentistId, inviteDentistToClinic, selectedClinicId])
+
+  const handleAppointmentRequest = React.useCallback(async () => {
+    if (!dentistId || !appointmentClinicId || !requestedAt) return
+
+    setAppointmentError(null)
+    setAppointmentSuccess(null)
+
+    try {
+      const result = await createAppointmentRequest({
+        input: {
+          dentistProfileId: dentistId,
+          clinicId: appointmentClinicId,
+          requestedAt: new Date(requestedAt).toISOString(),
+          comment: appointmentComment || undefined,
+        },
+      }).unwrap()
+
+      if (result.createAppointmentRequest?.errors?.length) {
+        setAppointmentError(getMutationErrorMessages(result.createAppointmentRequest.errors))
+        return
+      }
+
+      setAppointmentComment('')
+      setAppointmentSuccess('Заявка отправлена. Вы можете следить за ней в личном кабинете.')
+    } catch (submitError) {
+      console.error('Appointment request error:', submitError)
+      setAppointmentError('Не удалось отправить заявку на прием.')
+    }
+  }, [appointmentClinicId, appointmentComment, createAppointmentRequest, dentistId, requestedAt])
 
   if (!dentistId) {
     return (
@@ -144,6 +193,18 @@ export const DentistProfilePage: React.FC<DentistProfilePageProps> = ({ dentistI
         </div>
       ) : null}
 
+      {appointmentError ? (
+        <div className="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          {appointmentError}
+        </div>
+      ) : null}
+
+      {appointmentSuccess ? (
+        <div className="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+          {appointmentSuccess}
+        </div>
+      ) : null}
+
       <section className="bg-white rounded-xl shadow-md p-8">
         <div className="grid gap-8 lg:grid-cols-[2fr_1fr]">
           <div>
@@ -164,6 +225,77 @@ export const DentistProfilePage: React.FC<DentistProfilePageProps> = ({ dentistI
                   </span>
                 ))}
               </div>
+            </div>
+
+            <div className="mt-8 rounded-xl border border-slate-200 p-6">
+              <h3 className="text-xl font-semibold text-gray-900 mb-3">Запросить прием</h3>
+              {dentist.clinics.length ? (
+                canRequestAppointment ? (
+                  <div className="space-y-4">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        Клиника
+                      </label>
+                      <select
+                        value={appointmentClinicId}
+                        onChange={(event) => setAppointmentClinicId(event.target.value)}
+                        className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
+                      >
+                        {dentist.clinics.map((clinic) => (
+                          <option key={clinic.id} value={clinic.id}>
+                            {clinic.name} · {clinic.city}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        Желаемая дата и время
+                      </label>
+                      <input
+                        type="datetime-local"
+                        value={requestedAt}
+                        onChange={(event) => setRequestedAt(event.target.value)}
+                        className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        Комментарий
+                      </label>
+                      <textarea
+                        value={appointmentComment}
+                        onChange={(event) => setAppointmentComment(event.target.value)}
+                        rows={4}
+                        className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
+                        placeholder="Опишите жалобу или цель визита"
+                      />
+                    </div>
+
+                    <div className="flex gap-3 flex-wrap">
+                      <Button
+                        onClick={handleAppointmentRequest}
+                        disabled={isRequestingAppointment || !appointmentClinicId || !requestedAt}
+                      >
+                        {isRequestingAppointment ? 'Отправка...' : 'Отправить заявку'}
+                      </Button>
+                      <Button variant="outline" onClick={() => window.location.assign('/account')}>
+                        Мои заявки
+                      </Button>
+                    </div>
+                  </div>
+                ) : (
+                  <p className="text-gray-500">
+                    Войдите в систему, чтобы отправить заявку на прием к этому врачу.
+                  </p>
+                )
+              ) : (
+                <p className="text-gray-500">
+                  У врача пока нет активных клиник, поэтому заявка на прием недоступна.
+                </p>
+              )}
             </div>
           </div>
 
@@ -198,6 +330,15 @@ export const DentistProfilePage: React.FC<DentistProfilePageProps> = ({ dentistI
       </section>
     </main>
   )
+}
+
+function buildDefaultRequestedAt(): string {
+  const date = new Date()
+  date.setDate(date.getDate() + 1)
+  date.setHours(10, 0, 0, 0)
+
+  const timezoneOffset = date.getTimezoneOffset() * 60_000
+  return new Date(date.getTime() - timezoneOffset).toISOString().slice(0, 16)
 }
 
 function getInviteState(status?: string): { buttonLabel: string; disabled: boolean } {

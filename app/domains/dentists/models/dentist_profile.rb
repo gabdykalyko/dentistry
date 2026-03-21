@@ -13,6 +13,7 @@ class DentistProfile < ApplicationRecord
   has_many :clinics, through: :clinic_memberships
 
   has_many :dentist_cases, dependent: :destroy
+  has_many :appointments, dependent: :destroy
 
   enum :status, { pending: 'pending', approved: 'approved', rejected: 'rejected' }
 

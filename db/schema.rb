@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2025_12_13_185335) do
+ActiveRecord::Schema[7.2].define(version: 2026_03_21_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -40,6 +40,26 @@ ActiveRecord::Schema[7.2].define(version: 2025_12_13_185335) do
     t.bigint "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "appointments", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "patient_id", null: false
+    t.uuid "dentist_profile_id", null: false
+    t.uuid "clinic_id", null: false
+    t.uuid "clinic_branch_id"
+    t.datetime "requested_at", null: false
+    t.text "comment"
+    t.string "status", default: "pending", null: false
+    t.datetime "responded_at"
+    t.datetime "scheduled_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["clinic_branch_id"], name: "index_appointments_on_clinic_branch_id"
+    t.index ["clinic_id"], name: "index_appointments_on_clinic_id"
+    t.index ["dentist_profile_id"], name: "index_appointments_on_dentist_profile_id"
+    t.index ["patient_id"], name: "index_appointments_on_patient_id"
+    t.index ["requested_at"], name: "index_appointments_on_requested_at"
+    t.index ["status"], name: "index_appointments_on_status"
   end
 
   create_table "clinic_admins", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -204,6 +224,10 @@ ActiveRecord::Schema[7.2].define(version: 2025_12_13_185335) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "appointments", "clinic_branches"
+  add_foreign_key "appointments", "clinics"
+  add_foreign_key "appointments", "dentist_profiles"
+  add_foreign_key "appointments", "users", column: "patient_id"
   add_foreign_key "clinic_admins", "clinics"
   add_foreign_key "clinic_admins", "users"
   add_foreign_key "clinic_admins", "users", column: "invited_by_id"

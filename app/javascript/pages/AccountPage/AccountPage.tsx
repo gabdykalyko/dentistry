@@ -2,6 +2,7 @@ import React from 'react'
 import {
   useCreateClinicMutation,
   useGetCurrentUserQuery,
+  useGetMyAppointmentRequestsQuery,
   useGetMyClinicMembershipsQuery,
   useGetServicesQuery,
   useGetSpecializationsQuery,
@@ -17,10 +18,12 @@ import { Input } from '@shared/ui/Input'
 import { getMutationErrorMessages } from '@shared/lib/i18n/errors'
 import {
   type GetMyClinicMembershipsQuery,
+  type GetMyAppointmentRequestsQuery,
 } from '@shared/api/generated/types'
 
 export const AccountPage: React.FC = () => {
   const { data, error, isLoading } = useGetCurrentUserQuery()
+  const { data: appointmentsData } = useGetMyAppointmentRequestsQuery()
   const { data: membershipsData } = useGetMyClinicMembershipsQuery()
   const { data: servicesData } = useGetServicesQuery()
   const { data: specializationsData } = useGetSpecializationsQuery()
@@ -318,6 +321,7 @@ export const AccountPage: React.FC = () => {
   }
 
   const memberships: GetMyClinicMembershipsQuery['myClinicMemberships'] = membershipsData?.myClinicMemberships ?? []
+  const appointments: GetMyAppointmentRequestsQuery['myAppointmentRequests'] = appointmentsData?.myAppointmentRequests ?? []
   const membershipActionsDisabled = isRespondingMembership || isRemovingMembership
   const clinicServiceActionsDisabled = isSavingClinicService || isRemovingClinicService
   const actionableMemberships = memberships.filter((membership) => {
@@ -357,6 +361,43 @@ export const AccountPage: React.FC = () => {
           На главную
         </Button>
       </div>
+
+      <section className="mb-8 bg-white rounded-xl shadow-md p-8">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <h3 className="text-xl font-semibold text-gray-900">Заявки на прием</h3>
+            <p className="mt-2 text-gray-600">
+              Здесь собраны ваши запросы на консультации и приемы у врачей.
+            </p>
+          </div>
+        </div>
+
+        {appointments.length ? (
+          <div className="mt-6 space-y-4">
+            {appointments.map((appointment) => (
+              <article key={appointment.id} className="rounded-lg bg-slate-50 p-4">
+                <div className="flex items-start justify-between gap-4 flex-wrap">
+                  <div>
+                    <h4 className="font-semibold text-gray-900">{appointment.dentistProfile.fullName}</h4>
+                    <p className="mt-1 text-sm text-gray-600">
+                      {appointment.clinic.name} · {appointment.clinic.city}
+                    </p>
+                  </div>
+                  <p className="text-sm text-blue-700">Статус: {appointment.status}</p>
+                </div>
+                <p className="mt-3 text-sm text-gray-600">
+                  Желаемое время: {new Date(appointment.requestedAt).toLocaleString('ru-RU')}
+                </p>
+                {appointment.comment ? (
+                  <p className="mt-2 text-sm text-gray-500">{appointment.comment}</p>
+                ) : null}
+              </article>
+            ))}
+          </div>
+        ) : (
+          <p className="mt-6 text-gray-500">У вас пока нет заявок на прием.</p>
+        )}
+      </section>
 
       <section className="mb-8 bg-white rounded-xl shadow-md p-8">
         <div className="flex items-center justify-between gap-4">

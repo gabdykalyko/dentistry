@@ -1,5 +1,6 @@
 export const TAG_TYPES = [
   'CurrentUser',
+  'Appointment',
   'Clinic',
   'Dentist',
   'ClinicMembership',
@@ -7,4 +8,3 @@ export const TAG_TYPES = [
   'Specialization',
   'Service',
 ] as const
-

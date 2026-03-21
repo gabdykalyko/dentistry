@@ -166,6 +166,24 @@ query GetMyClinicMemberships {
   }
 }
 
+query GetMyAppointmentRequests {
+  myAppointmentRequests {
+    id
+    status
+    requestedAt
+    comment
+    clinic {
+      id
+      name
+      city
+    }
+    dentistProfile {
+      id
+      fullName
+    }
+  }
+}
+
 query GetModerationQueue {
   pendingDentistProfiles {
     id

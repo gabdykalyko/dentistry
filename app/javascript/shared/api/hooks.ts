@@ -5,6 +5,9 @@ export const api = generatedApi.enhanceEndpoints({
     GetCurrentUser: {
       providesTags: ['CurrentUser'],
     },
+    GetMyAppointmentRequests: {
+      providesTags: ['Appointment'],
+    },
     GetMyClinicMemberships: {
       providesTags: ['ClinicMembership'],
     },
@@ -54,6 +57,9 @@ export const api = generatedApi.enhanceEndpoints({
         'CurrentUser',
       ],
     },
+    CreateAppointmentRequest: {
+      invalidatesTags: ['Appointment'],
+    },
     UpsertClinicService: {
       invalidatesTags: (_result, _error, arg) => [
         { type: 'Clinic' as const, id: arg.input.clinicId },
@@ -92,6 +98,7 @@ export const {
   useUpsertDentistProfileMutation,
   useCreateClinicMutation,
   useUpdateClinicMutation,
+  useCreateAppointmentRequestMutation,
   useUpsertClinicServiceMutation,
   useRemoveClinicServiceMutation,
   useRequestClinicMembershipMutation,
@@ -112,6 +119,8 @@ export const {
   useLazyGetClinicQuery,
   useGetCurrentUserQuery,
   useLazyGetCurrentUserQuery,
+  useGetMyAppointmentRequestsQuery,
+  useLazyGetMyAppointmentRequestsQuery,
   useGetMyClinicMembershipsQuery,
   useLazyGetMyClinicMembershipsQuery,
   useGetModerationQueueQuery,
