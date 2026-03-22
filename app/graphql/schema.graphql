@@ -319,9 +319,10 @@ type Query {
   approvedClinics: [Clinic!]!
   approvedDentistProfiles: [DentistProfile!]!
   clinic(id: ID!): Clinic
+  clinics: [Clinic!]!
   currentUser: User
   dentist(id: ID!): DentistProfile
-  dentists(specializationId: ID): [DentistProfile!]!
+  dentists(city: String, clinicId: ID, specializationId: ID): [DentistProfile!]!
   myAppointmentRequests: [Appointment!]!
   myClinicMemberships: [ClinicMembership!]!
   pendingClinics: [Clinic!]!

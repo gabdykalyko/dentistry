@@ -302,6 +302,7 @@ export type Query = {
   approvedClinics: Array<Clinic>;
   approvedDentistProfiles: Array<DentistProfile>;
   clinic?: Maybe<Clinic>;
+  clinics: Array<Clinic>;
   currentUser?: Maybe<User>;
   dentist?: Maybe<DentistProfile>;
   dentists: Array<DentistProfile>;
@@ -325,6 +326,8 @@ export type QueryDentistArgs = {
 
 
 export type QueryDentistsArgs = {
+  city?: InputMaybe<Scalars['String']['input']>;
+  clinicId?: InputMaybe<Scalars['ID']['input']>;
   specializationId?: InputMaybe<Scalars['ID']['input']>;
 };
 
@@ -662,7 +665,14 @@ export type GetServicesQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type GetServicesQuery = { __typename?: 'Query', services: Array<{ __typename?: 'Service', id: string, name: string, category: string, description?: string | null, serviceVariants: Array<{ __typename?: 'ServiceVariant', id: string, name: string, description?: string | null, position: number }> }> };
 
+export type GetClinicsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type GetClinicsQuery = { __typename?: 'Query', clinics: Array<{ __typename?: 'Clinic', id: string, name: string, city: string }> };
+
 export type GetDentistsQueryVariables = Exact<{
+  city?: InputMaybe<Scalars['String']['input']>;
+  clinicId?: InputMaybe<Scalars['ID']['input']>;
   specializationId?: InputMaybe<Scalars['ID']['input']>;
 }>;
 
@@ -985,9 +995,18 @@ export const GetServicesDocument = `
   }
 }
     `;
+export const GetClinicsDocument = `
+    query GetClinics {
+  clinics {
+    id
+    name
+    city
+  }
+}
+    `;
 export const GetDentistsDocument = `
-    query GetDentists($specializationId: ID) {
-  dentists(specializationId: $specializationId) {
+    query GetDentists($city: String, $clinicId: ID, $specializationId: ID) {
+  dentists(city: $city, clinicId: $clinicId, specializationId: $specializationId) {
     id
     firstName
     lastName
@@ -1256,6 +1275,9 @@ const injectedRtkApi = api.injectEndpoints({
     GetServices: build.query<GetServicesQuery, GetServicesQueryVariables | void>({
       query: (variables) => ({ document: GetServicesDocument, variables })
     }),
+    GetClinics: build.query<GetClinicsQuery, GetClinicsQueryVariables | void>({
+      query: (variables) => ({ document: GetClinicsDocument, variables })
+    }),
     GetDentists: build.query<GetDentistsQuery, GetDentistsQueryVariables | void>({
       query: (variables) => ({ document: GetDentistsDocument, variables })
     }),
@@ -1281,5 +1303,5 @@ const injectedRtkApi = api.injectEndpoints({
 });
 
 export { injectedRtkApi as api };
-export const { useRegisterUserMutation, useLoginUserMutation, useLogoutUserMutation, useUpsertDentistProfileMutation, useCreateClinicMutation, useUpdateClinicMutation, useCreateAppointmentRequestMutation, useUpsertClinicServiceMutation, useRemoveClinicServiceMutation, useRequestClinicMembershipMutation, useInviteDentistToClinicMutation, useRespondClinicMembershipMutation, useRemoveClinicMembershipMutation, useReviewDentistProfileMutation, useReviewClinicMutation, useGetSpecializationsQuery, useLazyGetSpecializationsQuery, useGetServicesQuery, useLazyGetServicesQuery, useGetDentistsQuery, useLazyGetDentistsQuery, useGetDentistQuery, useLazyGetDentistQuery, useGetClinicQuery, useLazyGetClinicQuery, useGetCurrentUserQuery, useLazyGetCurrentUserQuery, useGetMyClinicMembershipsQuery, useLazyGetMyClinicMembershipsQuery, useGetMyAppointmentRequestsQuery, useLazyGetMyAppointmentRequestsQuery, useGetModerationQueueQuery, useLazyGetModerationQueueQuery } = injectedRtkApi;
+export const { useRegisterUserMutation, useLoginUserMutation, useLogoutUserMutation, useUpsertDentistProfileMutation, useCreateClinicMutation, useUpdateClinicMutation, useCreateAppointmentRequestMutation, useUpsertClinicServiceMutation, useRemoveClinicServiceMutation, useRequestClinicMembershipMutation, useInviteDentistToClinicMutation, useRespondClinicMembershipMutation, useRemoveClinicMembershipMutation, useReviewDentistProfileMutation, useReviewClinicMutation, useGetSpecializationsQuery, useLazyGetSpecializationsQuery, useGetServicesQuery, useLazyGetServicesQuery, useGetClinicsQuery, useLazyGetClinicsQuery, useGetDentistsQuery, useLazyGetDentistsQuery, useGetDentistQuery, useLazyGetDentistQuery, useGetClinicQuery, useLazyGetClinicQuery, useGetCurrentUserQuery, useLazyGetCurrentUserQuery, useGetMyClinicMembershipsQuery, useLazyGetMyClinicMembershipsQuery, useGetMyAppointmentRequestsQuery, useLazyGetMyAppointmentRequestsQuery, useGetModerationQueueQuery, useLazyGetModerationQueueQuery } = injectedRtkApi;
 

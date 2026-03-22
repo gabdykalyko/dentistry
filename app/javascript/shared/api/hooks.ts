@@ -29,6 +29,9 @@ export const api = generatedApi.enhanceEndpoints({
     GetDentists: {
       providesTags: ['Dentist'],
     },
+    GetClinics: {
+      providesTags: ['Clinic'],
+    },
     GetSpecializations: {
       providesTags: ['Specialization'],
     },
@@ -111,6 +114,8 @@ export const {
   useLazyGetSpecializationsQuery,
   useGetServicesQuery,
   useLazyGetServicesQuery,
+  useGetClinicsQuery,
+  useLazyGetClinicsQuery,
   useGetDentistsQuery,
   useLazyGetDentistsQuery,
   useGetDentistQuery,

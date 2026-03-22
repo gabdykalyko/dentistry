@@ -1,17 +1,32 @@
 import React from 'react'
-import { useGetDentistsQuery, useGetSpecializationsQuery } from '@shared/api/hooks'
+import { useGetClinicsQuery, useGetDentistsQuery, useGetSpecializationsQuery } from '@shared/api/hooks'
 import { Button } from '@shared/ui/Button'
 
-const getInitialSpecializationId = (): string | undefined => {
+const getInitialFilters = (): {
+  city?: string
+  clinicId?: string
+  specializationId?: string
+} => {
   const searchParams = new URLSearchParams(window.location.search)
-  return searchParams.get('specializationId') || undefined
+
+  return {
+    city: searchParams.get('city') || undefined,
+    clinicId: searchParams.get('clinicId') || undefined,
+    specializationId: searchParams.get('specializationId') || undefined,
+  }
 }
 
 export const DentistsPage: React.FC = () => {
-  const [selectedSpecializationId, setSelectedSpecializationId] = React.useState<string | undefined>(
-    getInitialSpecializationId
-  )
+  const [filters, setFilters] = React.useState(getInitialFilters)
+  const selectedCity = filters.city
+  const selectedClinicId = filters.clinicId
+  const selectedSpecializationId = filters.specializationId
 
+  const {
+    data: clinicsData,
+    error: clinicsError,
+    isLoading: clinicsLoading,
+  } = useGetClinicsQuery()
   const {
     data: specializationsData,
     error: specializationsError,
@@ -22,20 +37,57 @@ export const DentistsPage: React.FC = () => {
     error: dentistsError,
     isLoading: dentistsLoading,
   } = useGetDentistsQuery({
+    city: selectedCity,
+    clinicId: selectedClinicId,
     specializationId: selectedSpecializationId,
   })
 
   React.useEffect(() => {
     const url = new URL(window.location.href)
 
-    if (selectedSpecializationId) {
-      url.searchParams.set('specializationId', selectedSpecializationId)
-    } else {
-      url.searchParams.delete('specializationId')
-    }
+    setOrDeleteSearchParam(url, 'city', selectedCity)
+    setOrDeleteSearchParam(url, 'clinicId', selectedClinicId)
+    setOrDeleteSearchParam(url, 'specializationId', selectedSpecializationId)
 
     window.history.replaceState({}, '', `${url.pathname}${url.search}`)
-  }, [selectedSpecializationId])
+  }, [selectedCity, selectedClinicId, selectedSpecializationId])
+
+  const cities = React.useMemo(() => (
+    Array.from(new Set((clinicsData?.clinics ?? []).map((clinic) => clinic.city))).sort((left, right) => (
+      left.localeCompare(right, 'ru')
+    ))
+  ), [clinicsData?.clinics])
+
+  const clinicOptions = React.useMemo(() => (
+    (clinicsData?.clinics ?? []).filter((clinic) => !selectedCity || clinic.city === selectedCity)
+  ), [clinicsData?.clinics, selectedCity])
+
+  React.useEffect(() => {
+    if (!selectedClinicId) return
+    if (clinicOptions.some((clinic) => clinic.id === selectedClinicId)) return
+
+    setFilters((current) => ({ ...current, clinicId: undefined }))
+  }, [clinicOptions, selectedClinicId])
+
+  const handleFilterChange = React.useCallback((
+    key: 'city' | 'clinicId' | 'specializationId',
+    value?: string
+  ) => {
+    setFilters((current) => {
+      if (key === 'city') {
+        return {
+          ...current,
+          city: value,
+          clinicId: undefined,
+        }
+      }
+
+      return {
+        ...current,
+        [key]: value,
+      }
+    })
+  }, [])
 
   return (
     <main className="max-w-7xl mx-auto px-4 py-12">
@@ -48,8 +100,8 @@ export const DentistsPage: React.FC = () => {
             Найдите стоматолога под ваш запрос
           </h2>
           <p className="mt-3 text-lg text-gray-600 max-w-2xl">
-            Пока это первая версия поиска: можно фильтровать по специализации и смотреть,
-            в каких клиниках работает врач.
+            Фильтруйте врачей по городу, клинике и специализации, чтобы быстрее найти
+            подходящий вариант.
           </p>
         </div>
 
@@ -59,22 +111,64 @@ export const DentistsPage: React.FC = () => {
       </div>
 
       <div className="bg-white rounded-xl shadow-md p-6 mb-8">
-        <label className="block text-sm font-medium text-gray-700 mb-2">
-          Специализация
-        </label>
-        <select
-          value={selectedSpecializationId ?? ''}
-          onChange={(event) => setSelectedSpecializationId(event.target.value || undefined)}
-          disabled={specializationsLoading || Boolean(specializationsError)}
-          className="w-full md:max-w-md px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
-        >
-          <option value="">Все специализации</option>
-          {specializationsData?.specializations.map((specialization) => (
-            <option key={specialization.id} value={specialization.id}>
-              {specialization.name}
-            </option>
-          ))}
-        </select>
+        <div className="grid gap-4 md:grid-cols-3">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Город
+            </label>
+            <select
+              value={selectedCity ?? ''}
+              onChange={(event) => handleFilterChange('city', event.target.value || undefined)}
+              disabled={clinicsLoading || Boolean(clinicsError)}
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+            >
+              <option value="">Все города</option>
+              {cities.map((city) => (
+                <option key={city} value={city}>
+                  {city}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Клиника
+            </label>
+            <select
+              value={selectedClinicId ?? ''}
+              onChange={(event) => handleFilterChange('clinicId', event.target.value || undefined)}
+              disabled={clinicsLoading || Boolean(clinicsError)}
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+            >
+              <option value="">Все клиники</option>
+              {clinicOptions.map((clinic) => (
+                <option key={clinic.id} value={clinic.id}>
+                  {clinic.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Специализация
+            </label>
+            <select
+              value={selectedSpecializationId ?? ''}
+              onChange={(event) => handleFilterChange('specializationId', event.target.value || undefined)}
+              disabled={specializationsLoading || Boolean(specializationsError)}
+              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+            >
+              <option value="">Все специализации</option>
+              {specializationsData?.specializations.map((specialization) => (
+                <option key={specialization.id} value={specialization.id}>
+                  {specialization.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
       </div>
 
       <div className="flex items-center justify-between mb-6">
@@ -84,7 +178,7 @@ export const DentistsPage: React.FC = () => {
         </p>
       </div>
 
-      {specializationsError || dentistsError ? (
+      {specializationsError || clinicsError || dentistsError ? (
         <div className="bg-red-50 border border-red-200 rounded-xl p-6 text-red-700">
           Не удалось загрузить данные. Проверьте, что приложение открыто через Rails-сервер
           на `http://localhost:3000`, и что `bin/rails server` запущен.
@@ -138,4 +232,13 @@ export const DentistsPage: React.FC = () => {
       )}
     </main>
   )
+}
+
+function setOrDeleteSearchParam(url: URL, key: string, value?: string): void {
+  if (value) {
+    url.searchParams.set(key, value)
+    return
+  }
+
+  url.searchParams.delete(key)
 }

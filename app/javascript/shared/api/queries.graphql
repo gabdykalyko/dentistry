@@ -21,8 +21,16 @@ query GetServices {
   }
 }
 
-query GetDentists($specializationId: ID) {
-  dentists(specializationId: $specializationId) {
+query GetClinics {
+  clinics {
+    id
+    name
+    city
+  }
+}
+
+query GetDentists($city: String, $clinicId: ID, $specializationId: ID) {
+  dentists(city: $city, clinicId: $clinicId, specializationId: $specializationId) {
     id
     firstName
     lastName

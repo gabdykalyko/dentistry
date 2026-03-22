@@ -33,6 +33,7 @@ module Types
 
     # Public catalog fields
     field :clinic, resolver: Clinics::GQL::Clinics::ShowResolver
+    field :clinics, resolver: Clinics::GQL::Clinics::ListResolver
     field :dentist, resolver: Dentists::GQL::DentistProfiles::ShowResolver
     field :dentists, resolver: Dentists::GQL::DentistProfiles::ListResolver
     field :services, resolver: Clinics::GQL::Services::ListResolver
