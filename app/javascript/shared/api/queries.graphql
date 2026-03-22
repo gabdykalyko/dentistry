@@ -25,12 +25,18 @@ query GetClinics {
   clinics {
     id
     name
+    description
     city
+    address
+    phone
+    dentists {
+      id
+    }
   }
 }
 
-query GetDentists($city: String, $clinicId: ID, $specializationId: ID) {
-  dentists(city: $city, clinicId: $clinicId, specializationId: $specializationId) {
+query GetDentists($city: String, $clinicId: ID, $query: String, $specializationId: ID) {
+  dentists(city: $city, clinicId: $clinicId, query: $query, specializationId: $specializationId) {
     id
     firstName
     lastName
@@ -180,6 +186,28 @@ query GetMyAppointmentRequests {
     status
     requestedAt
     comment
+    patientName
+    patientPhone
+    clinic {
+      id
+      name
+      city
+    }
+    dentistProfile {
+      id
+      fullName
+    }
+  }
+}
+
+query GetIncomingAppointmentRequests {
+  incomingAppointmentRequests {
+    id
+    status
+    requestedAt
+    comment
+    patientName
+    patientPhone
     clinic {
       id
       name

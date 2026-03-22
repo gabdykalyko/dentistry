@@ -7,6 +7,8 @@ import {
   useInviteDentistToClinicMutation,
 } from '@shared/api/hooks'
 import { Button } from '@shared/ui/Button'
+import { Input } from '@shared/ui/Input'
+import { PhoneInput } from '@shared/ui/PhoneInput'
 import { getMutationErrorMessages } from '@shared/lib/i18n/errors'
 
 interface DentistProfilePageProps {
@@ -17,7 +19,6 @@ export const DentistProfilePage: React.FC<DentistProfilePageProps> = ({ dentistI
   const { data: currentUserData } = useGetCurrentUserQuery()
   const currentUser = currentUserData?.currentUser
   const managedClinics = currentUser?.managedClinics ?? []
-  const canRequestAppointment = Boolean(currentUser)
   const { data: membershipsData } = useGetMyClinicMembershipsQuery(undefined, {
     skip: !managedClinics.length,
   })
@@ -31,6 +32,8 @@ export const DentistProfilePage: React.FC<DentistProfilePageProps> = ({ dentistI
   const [appointmentClinicId, setAppointmentClinicId] = React.useState<string>('')
   const [requestedAt, setRequestedAt] = React.useState('')
   const [appointmentComment, setAppointmentComment] = React.useState('')
+  const [guestName, setGuestName] = React.useState('')
+  const [guestPhone, setGuestPhone] = React.useState('')
   const [inviteError, setInviteError] = React.useState<string | null>(null)
   const [appointmentError, setAppointmentError] = React.useState<string | null>(null)
   const [appointmentSuccess, setAppointmentSuccess] = React.useState<string | null>(null)
@@ -52,6 +55,18 @@ export const DentistProfilePage: React.FC<DentistProfilePageProps> = ({ dentistI
       setRequestedAt(buildDefaultRequestedAt())
     }
   }, [requestedAt])
+
+  React.useEffect(() => {
+    if (!currentUser) return
+
+    const fullName = [currentUser.firstName, currentUser.lastName].filter(Boolean).join(' ').trim()
+    if (fullName) {
+      setGuestName(fullName)
+    }
+    if (currentUser.phone) {
+      setGuestPhone(currentUser.phone)
+    }
+  }, [currentUser])
 
   const handleInvite = React.useCallback(async () => {
     if (!dentistId || !selectedClinicId) return
@@ -87,6 +102,8 @@ export const DentistProfilePage: React.FC<DentistProfilePageProps> = ({ dentistI
           clinicId: appointmentClinicId,
           requestedAt: new Date(requestedAt).toISOString(),
           comment: appointmentComment || undefined,
+          patientName: currentUser ? undefined : guestName.trim() || undefined,
+          patientPhone: currentUser ? undefined : guestPhone || undefined,
         },
       }).unwrap()
 
@@ -96,12 +113,20 @@ export const DentistProfilePage: React.FC<DentistProfilePageProps> = ({ dentistI
       }
 
       setAppointmentComment('')
-      setAppointmentSuccess('Заявка отправлена. Вы можете следить за ней в личном кабинете.')
+      if (!currentUser) {
+        setGuestName('')
+        setGuestPhone('')
+      }
+      setAppointmentSuccess(
+        currentUser
+          ? 'Заявка отправлена. Вы можете следить за ней в личном кабинете.'
+          : 'Заявка отправлена. Клиника сможет связаться с вами по указанному телефону.'
+      )
     } catch (submitError) {
       console.error('Appointment request error:', submitError)
       setAppointmentError('Не удалось отправить заявку на прием.')
     }
-  }, [appointmentClinicId, appointmentComment, createAppointmentRequest, dentistId, requestedAt])
+  }, [appointmentClinicId, appointmentComment, createAppointmentRequest, currentUser, dentistId, guestName, guestPhone, requestedAt])
 
   if (!dentistId) {
     return (
@@ -230,67 +255,97 @@ export const DentistProfilePage: React.FC<DentistProfilePageProps> = ({ dentistI
             <div className="mt-8 rounded-xl border border-slate-200 p-6">
               <h3 className="text-xl font-semibold text-gray-900 mb-3">Запросить прием</h3>
               {dentist.clinics.length ? (
-                canRequestAppointment ? (
-                  <div className="space-y-4">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Клиника
-                      </label>
-                      <select
-                        value={appointmentClinicId}
-                        onChange={(event) => setAppointmentClinicId(event.target.value)}
-                        className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
-                      >
-                        {dentist.clinics.map((clinic) => (
-                          <option key={clinic.id} value={clinic.id}>
-                            {clinic.name} · {clinic.city}
-                          </option>
-                        ))}
-                      </select>
+                <div className="space-y-4">
+                  {!currentUser ? (
+                    <div className="rounded-xl border border-sky-100 bg-sky-50 px-4 py-3 text-sm text-sky-800">
+                      Можно отправить заявку без входа в аккаунт. Укажите имя и телефон,
+                      и клиника свяжется с вами.
                     </div>
+                  ) : null}
 
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Желаемая дата и время
-                      </label>
-                      <input
-                        type="datetime-local"
-                        value={requestedAt}
-                        onChange={(event) => setRequestedAt(event.target.value)}
-                        className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
-                      />
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Клиника
+                    </label>
+                    <select
+                      value={appointmentClinicId}
+                      onChange={(event) => setAppointmentClinicId(event.target.value)}
+                      className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
+                    >
+                      {dentist.clinics.map((clinic) => (
+                        <option key={clinic.id} value={clinic.id}>
+                          {clinic.name} · {clinic.city}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {!currentUser ? (
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                          Как к вам обращаться
+                        </label>
+                        <Input
+                          value={guestName}
+                          onChange={(event) => setGuestName(event.target.value)}
+                          placeholder="Имя пациента"
+                          className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                          Телефон
+                        </label>
+                        <PhoneInput
+                          value={guestPhone}
+                          onChange={setGuestPhone}
+                          className="h-10 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
+                        />
+                      </div>
                     </div>
+                  ) : null}
 
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Комментарий
-                      </label>
-                      <textarea
-                        value={appointmentComment}
-                        onChange={(event) => setAppointmentComment(event.target.value)}
-                        rows={4}
-                        className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
-                        placeholder="Опишите жалобу или цель визита"
-                      />
-                    </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Желаемая дата и время
+                    </label>
+                    <input
+                      type="datetime-local"
+                      value={requestedAt}
+                      onChange={(event) => setRequestedAt(event.target.value)}
+                      className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
+                    />
+                  </div>
 
-                    <div className="flex gap-3 flex-wrap">
-                      <Button
-                        onClick={handleAppointmentRequest}
-                        disabled={isRequestingAppointment || !appointmentClinicId || !requestedAt}
-                      >
-                        {isRequestingAppointment ? 'Отправка...' : 'Отправить заявку'}
-                      </Button>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Комментарий
+                    </label>
+                    <textarea
+                      value={appointmentComment}
+                      onChange={(event) => setAppointmentComment(event.target.value)}
+                      rows={4}
+                      className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
+                      placeholder="Опишите жалобу или цель визита"
+                    />
+                  </div>
+
+                  <div className="flex gap-3 flex-wrap">
+                    <Button
+                      onClick={handleAppointmentRequest}
+                      disabled={isRequestingAppointment || !appointmentClinicId || !requestedAt}
+                    >
+                      {isRequestingAppointment ? 'Отправка...' : 'Отправить заявку'}
+                    </Button>
+                    {currentUser ? (
                       <Button variant="outline" onClick={() => window.location.assign('/account')}>
                         Мои заявки
                       </Button>
-                    </div>
+                    ) : null}
                   </div>
-                ) : (
-                  <p className="text-gray-500">
-                    Войдите в систему, чтобы отправить заявку на прием к этому врачу.
-                  </p>
-                )
+                </div>
               ) : (
                 <p className="text-gray-500">
                   У врача пока нет активных клиник, поэтому заявка на прием недоступна.

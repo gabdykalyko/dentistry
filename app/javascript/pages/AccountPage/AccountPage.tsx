@@ -2,6 +2,7 @@ import React from 'react'
 import {
   useCreateClinicMutation,
   useGetCurrentUserQuery,
+  useGetIncomingAppointmentRequestsQuery,
   useGetMyAppointmentRequestsQuery,
   useGetMyClinicMembershipsQuery,
   useGetServicesQuery,
@@ -10,6 +11,7 @@ import {
   useRemoveClinicServiceMutation,
   useRespondClinicMembershipMutation,
   useUpdateClinicMutation,
+  useUpdateAppointmentStatusMutation,
   useUpsertClinicServiceMutation,
   useUpsertDentistProfileMutation,
 } from '@shared/api/hooks'
@@ -17,12 +19,14 @@ import { Button } from '@shared/ui/Button'
 import { Input } from '@shared/ui/Input'
 import { getMutationErrorMessages } from '@shared/lib/i18n/errors'
 import {
+  type GetIncomingAppointmentRequestsQuery,
   type GetMyClinicMembershipsQuery,
   type GetMyAppointmentRequestsQuery,
 } from '@shared/api/generated/types'
 
 export const AccountPage: React.FC = () => {
   const { data, error, isLoading } = useGetCurrentUserQuery()
+  const { data: incomingAppointmentsData } = useGetIncomingAppointmentRequestsQuery()
   const { data: appointmentsData } = useGetMyAppointmentRequestsQuery()
   const { data: membershipsData } = useGetMyClinicMembershipsQuery()
   const { data: servicesData } = useGetServicesQuery()
@@ -34,12 +38,14 @@ export const AccountPage: React.FC = () => {
   const [removeClinicService, { isLoading: isRemovingClinicService }] = useRemoveClinicServiceMutation()
   const [respondClinicMembership, { isLoading: isRespondingMembership }] = useRespondClinicMembershipMutation()
   const [removeClinicMembership, { isLoading: isRemovingMembership }] = useRemoveClinicMembershipMutation()
+  const [updateAppointmentStatus, { isLoading: isUpdatingAppointmentStatus }] = useUpdateAppointmentStatusMutation()
   const currentUser = data?.currentUser
   const [isEditingDentistProfile, setIsEditingDentistProfile] = React.useState(false)
   const [isCreatingClinicFormVisible, setIsCreatingClinicFormVisible] = React.useState(false)
   const [profileError, setProfileError] = React.useState<string | null>(null)
   const [clinicError, setClinicError] = React.useState<string | null>(null)
   const [membershipError, setMembershipError] = React.useState<string | null>(null)
+  const [appointmentManagementError, setAppointmentManagementError] = React.useState<string | null>(null)
   const [editingClinicId, setEditingClinicId] = React.useState<string | null>(null)
   const [editingClinicServicesId, setEditingClinicServicesId] = React.useState<string | null>(null)
   const [clinicServiceError, setClinicServiceError] = React.useState<string | null>(null)
@@ -286,6 +292,20 @@ export const AccountPage: React.FC = () => {
     }
   }, [removeClinicMembership])
 
+  const handleUpdateAppointmentStatus = React.useCallback(async (id: string, status: string) => {
+    setAppointmentManagementError(null)
+
+    try {
+      const result = await updateAppointmentStatus({ input: { id, status } }).unwrap()
+      if (result.updateAppointmentStatus?.errors?.length) {
+        setAppointmentManagementError(getMutationErrorMessages(result.updateAppointmentStatus.errors))
+      }
+    } catch (submitError) {
+      console.error('Appointment status update error:', submitError)
+      setAppointmentManagementError('Не удалось обновить статус заявки.')
+    }
+  }, [updateAppointmentStatus])
+
   if (error) {
     return (
       <main className="max-w-5xl mx-auto px-4 py-12">
@@ -321,8 +341,10 @@ export const AccountPage: React.FC = () => {
   }
 
   const memberships: GetMyClinicMembershipsQuery['myClinicMemberships'] = membershipsData?.myClinicMemberships ?? []
+  const incomingAppointments: GetIncomingAppointmentRequestsQuery['incomingAppointmentRequests'] = incomingAppointmentsData?.incomingAppointmentRequests ?? []
   const appointments: GetMyAppointmentRequestsQuery['myAppointmentRequests'] = appointmentsData?.myAppointmentRequests ?? []
   const membershipActionsDisabled = isRespondingMembership || isRemovingMembership
+  const appointmentActionsDisabled = isUpdatingAppointmentStatus
   const clinicServiceActionsDisabled = isSavingClinicService || isRemovingClinicService
   const actionableMemberships = memberships.filter((membership) => {
     const dentistCanRespond = currentUser.dentistProfile?.id === membership.dentistProfile.id && membership.status === 'pending_dentist'
@@ -388,6 +410,11 @@ export const AccountPage: React.FC = () => {
                 <p className="mt-3 text-sm text-gray-600">
                   Желаемое время: {new Date(appointment.requestedAt).toLocaleString('ru-RU')}
                 </p>
+                {appointment.patientName ? (
+                  <p className="mt-2 text-sm text-gray-500">
+                    Пациент: {appointment.patientName}{appointment.patientPhone ? ` · ${appointment.patientPhone}` : ''}
+                  </p>
+                ) : null}
                 {appointment.comment ? (
                   <p className="mt-2 text-sm text-gray-500">{appointment.comment}</p>
                 ) : null}
@@ -396,6 +423,69 @@ export const AccountPage: React.FC = () => {
           </div>
         ) : (
           <p className="mt-6 text-gray-500">У вас пока нет заявок на прием.</p>
+        )}
+      </section>
+
+      <section className="mb-8 bg-white rounded-xl shadow-md p-8">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <h3 className="text-xl font-semibold text-gray-900">Входящие заявки в клиники</h3>
+            <p className="mt-2 text-gray-600">
+              Запросы пациентов, которые поступили в ваши клиники или к вашему профилю врача.
+            </p>
+          </div>
+        </div>
+
+        {appointmentManagementError ? (
+          <div className="mt-6 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+            {appointmentManagementError}
+          </div>
+        ) : null}
+
+        {incomingAppointments.length ? (
+          <div className="mt-6 space-y-4">
+            {incomingAppointments.map((appointment) => (
+              <article key={appointment.id} className="rounded-lg bg-slate-50 p-4">
+                <div className="flex items-start justify-between gap-4 flex-wrap">
+                  <div>
+                    <h4 className="font-semibold text-gray-900">{appointment.dentistProfile.fullName}</h4>
+                    <p className="mt-1 text-sm text-gray-600">
+                      {appointment.clinic.name} · {appointment.clinic.city}
+                    </p>
+                    <p className="mt-2 text-sm text-gray-500">
+                      Пациент: {appointment.patientName ?? 'Имя не указано'}
+                      {appointment.patientPhone ? ` · ${appointment.patientPhone}` : ''}
+                    </p>
+                  </div>
+                  <p className={`text-sm font-medium ${getAppointmentStatusColor(appointment.status)}`}>
+                    Статус: {getAppointmentStatusLabel(appointment.status)}
+                  </p>
+                </div>
+
+                <p className="mt-3 text-sm text-gray-600">
+                  Желаемое время: {new Date(appointment.requestedAt).toLocaleString('ru-RU')}
+                </p>
+                {appointment.comment ? (
+                  <p className="mt-2 text-sm text-gray-500">{appointment.comment}</p>
+                ) : null}
+
+                <div className="mt-4 flex gap-3 flex-wrap">
+                  {getAppointmentActions(appointment.status).map((action) => (
+                    <Button
+                      key={action.status}
+                      variant={action.variant}
+                      disabled={appointmentActionsDisabled}
+                      onClick={() => handleUpdateAppointmentStatus(appointment.id, action.status)}
+                    >
+                      {action.label}
+                    </Button>
+                  ))}
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <p className="mt-6 text-gray-500">Входящих заявок пока нет.</p>
         )}
       </section>
 
@@ -934,4 +1024,53 @@ export const AccountPage: React.FC = () => {
       </div>
     </main>
   )
+}
+
+function getAppointmentStatusLabel(status: string): string {
+  switch (status) {
+    case 'pending':
+      return 'Ожидает решения'
+    case 'confirmed':
+      return 'Подтверждена'
+    case 'rejected':
+      return 'Отклонена'
+    case 'cancelled':
+      return 'Отменена'
+    case 'completed':
+      return 'Завершена'
+    default:
+      return status
+  }
+}
+
+function getAppointmentStatusColor(status: string): string {
+  switch (status) {
+    case 'confirmed':
+      return 'text-emerald-700'
+    case 'rejected':
+    case 'cancelled':
+      return 'text-rose-700'
+    case 'completed':
+      return 'text-slate-700'
+    default:
+      return 'text-blue-700'
+  }
+}
+
+function getAppointmentActions(status: string): Array<{ label: string; status: string; variant?: 'default' | 'outline' | 'secondary' | 'ghost' | 'link' | 'destructive' }> {
+  switch (status) {
+    case 'pending':
+      return [
+        { label: 'Подтвердить', status: 'confirmed' },
+        { label: 'Отклонить', status: 'rejected', variant: 'outline' },
+        { label: 'Отменить', status: 'cancelled', variant: 'outline' },
+      ]
+    case 'confirmed':
+      return [
+        { label: 'Завершить', status: 'completed' },
+        { label: 'Отменить', status: 'cancelled', variant: 'outline' },
+      ]
+    default:
+      return []
+  }
 }

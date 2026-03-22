@@ -58,6 +58,10 @@ const mutationErrorMessages: Record<Locale, Record<string, string>> = {
     SERVICE_VARIANT_NOT_FOUND: 'Вариант услуги не найден',
     BIO_BLANK: 'Добавьте описание профиля',
     INVALID_YEARS_OF_EXPERIENCE: 'Укажите корректный опыт работы',
+    APPOINTMENT_NOT_FOUND: 'Заявка на прием не найдена',
+    APPOINTMENT_ACCESS_DENIED: 'У вас нет доступа к этой заявке',
+    INVALID_APPOINTMENT_STATUS: 'Некорректный статус заявки',
+    INVALID_APPOINTMENT_STATUS_TRANSITION: 'Такой переход статуса недоступен',
   },
   kk: {
     VALIDATION_ERROR: 'Форманы дұрыс толтырыңыз',
@@ -74,6 +78,10 @@ const mutationErrorMessages: Record<Locale, Record<string, string>> = {
     SERVICE_VARIANT_NOT_FOUND: 'Қызмет нұсқасы табылмады',
     BIO_BLANK: 'Профиль сипаттамасын қосыңыз',
     INVALID_YEARS_OF_EXPERIENCE: 'Дұрыс еңбек өтілін көрсетіңіз',
+    APPOINTMENT_NOT_FOUND: 'Қабылдау сұранымы табылмады',
+    APPOINTMENT_ACCESS_DENIED: 'Бұл сұранымға қол жеткізе алмайсыз',
+    INVALID_APPOINTMENT_STATUS: 'Сұраным мәртебесі дұрыс емес',
+    INVALID_APPOINTMENT_STATUS_TRANSITION: 'Бұл мәртебе ауысуы қолжетімсіз',
   },
   en: {
     VALIDATION_ERROR: 'Please check the form fields',
@@ -90,6 +98,10 @@ const mutationErrorMessages: Record<Locale, Record<string, string>> = {
     SERVICE_VARIANT_NOT_FOUND: 'Service variant not found',
     BIO_BLANK: 'Add a profile description',
     INVALID_YEARS_OF_EXPERIENCE: 'Enter a valid years of experience value',
+    APPOINTMENT_NOT_FOUND: 'Appointment request not found',
+    APPOINTMENT_ACCESS_DENIED: 'You do not have access to this appointment',
+    INVALID_APPOINTMENT_STATUS: 'Invalid appointment status',
+    INVALID_APPOINTMENT_STATUS_TRANSITION: 'This appointment status transition is not allowed',
   },
 }
 

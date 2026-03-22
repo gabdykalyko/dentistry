@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_03_21_090000) do
+ActiveRecord::Schema[7.2].define(version: 2026_03_22_173000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -43,7 +43,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_03_21_090000) do
   end
 
   create_table "appointments", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
-    t.uuid "patient_id", null: false
+    t.uuid "patient_id"
     t.uuid "dentist_profile_id", null: false
     t.uuid "clinic_id", null: false
     t.uuid "clinic_branch_id"
@@ -54,9 +54,12 @@ ActiveRecord::Schema[7.2].define(version: 2026_03_21_090000) do
     t.datetime "scheduled_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "guest_name"
+    t.string "guest_phone"
     t.index ["clinic_branch_id"], name: "index_appointments_on_clinic_branch_id"
     t.index ["clinic_id"], name: "index_appointments_on_clinic_id"
     t.index ["dentist_profile_id"], name: "index_appointments_on_dentist_profile_id"
+    t.index ["guest_phone"], name: "index_appointments_on_guest_phone"
     t.index ["patient_id"], name: "index_appointments_on_patient_id"
     t.index ["requested_at"], name: "index_appointments_on_requested_at"
     t.index ["status"], name: "index_appointments_on_status"

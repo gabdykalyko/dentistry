@@ -1,431 +1,394 @@
 # Dentistry Product Plan
 
-## Product Summary
+## Product Positioning
 
-Dentistry is a platform for discovering dentists and clinics, evaluating trust signals
-(profile, clinic, reviews, portfolio), and later booking appointments.
+Dentistry should become a dentistry-focused marketplace inspired by the product logic of
+`doq.kz`.
 
-The reference direction is similar to `doq.kz`, but this project does not need to copy
-that product one-to-one. The goal is to build a simpler, cleaner first version with a
-solid backend/domain foundation.
+That means:
+- users start with intent, not with account creation
+- search should feel local very early
+- doctors should be easy to compare quickly
+- booking or appointment request should be the main action
+
+We should borrow that logic without copying the full product surface.
 
 ## Product Goal
 
-Help a patient answer these questions:
+Help a patient answer these questions fast:
 
-1. Which dentist near me is suitable for my problem?
-2. Where does this dentist work?
-3. Can I trust this dentist or clinic?
-4. How do I contact or book them?
+1. Which dentist can help with my problem?
+2. Which clinic and city is that dentist available in?
+3. Is this option trustworthy enough to contact?
+4. Can I send an appointment request right now?
 
-## Core Personas
+## Core Product Thesis
 
-### 1. Guest / Unauthenticated User
+For V1, the first real search context should be:
+
+`specialty / procedure / doctor / clinic` + `city`
+
+Not:
+- account type first
+- complex map exploration first
+- reviews and scheduling depth first
+
+This mirrors the strongest part of `doq.kz`: discovery starts from medical intent in a
+local context.
+
+## Core User Flow
+
+1. User opens the home page.
+2. User enters a specialty, procedure, doctor, or clinic.
+3. User selects a city.
+4. User lands on doctor-first search results.
+5. User compares several options quickly.
+6. User opens a doctor profile.
+7. User sends an appointment request to a doctor/clinic.
+
+## Primary Personas
+
+### Guest
 
 Can:
-- search dentists nearby
-- filter dentists
-- view results on list and map
-- open dentist profile
-- see dentist bio, experience, specializations, clinics
-- see reviews
-- see portfolio / clinical cases if available
-- start appointment flow
+- search dentists
+- choose city
+- browse doctor-first results
+- open dentist and clinic profiles
+- see enough information to decide whether to book
 
 Should not need authentication for discovery.
 
-### 2. Authenticated Patient
+### Patient
 
 Can:
-- keep an account
-- submit appointment requests
-- see their own appointment requests
-- later manage appointment status updates beyond the first request
-- later leave reviews
-- later save favorites/history if needed
+- keep one account
+- send appointment requests
+- view personal appointment requests
+- later manage cancellations, history, and reviews
 
-At the current stage, this role can stay very small. Authentication exists mainly to
-prepare for booking, reviews, and account-based actions.
-
-### 3. Dentist
+### Dentist
 
 Can:
-- create or claim a dentist profile
-- manage professional information
-- manage portfolio / cases
-- accept or send clinic relationship requests
-- later manage schedule and appointment availability
+- create or claim a public dentist profile
+- manage profile data
+- connect to clinics
+- receive appointment requests through clinics
 
-### 4. Clinic Admin
+### Clinic Admin
 
 Can:
 - create and manage clinics
-- invite dentists to join clinic
-- accept dentist requests
-- manage clinic branches, services, and later schedules
+- manage services and doctors
+- receive and process appointment requests
 
-## Recommended Account Model
+## Account Model
 
-Use one `User` account for authentication, and attach capabilities/entities to it.
+Use one account system only.
 
 Recommended model:
-- `User` = authentication + identity
-- `DentistProfile` = professional dentist entity linked to a user
+- `User` = authentication and identity
+- `DentistProfile` = professional entity
 - `Clinic` = organization
-- `ClinicAdmin` = relationship giving a user management access to a clinic
-- `ClinicMembership` = relationship between dentist profile and clinic
+- `ClinicAdmin` = clinic management access
+- `ClinicMembership` = dentist-clinic relationship
 
-This is better than separate login systems for patient, dentist, and clinic admin.
-One person may be both a patient and a dentist, or manage one/more clinics.
+Onboarding entry points may differ:
+- `Я пациент`
+- `Я врач`
+- `Я клиника`
 
-## Dentist-Clinic Relationship
+But they should all resolve into the same `User`.
 
-Your idea here is good and should stay.
+This is better than separate auth systems because:
+- it matches the current architecture
+- one person may have multiple roles
+- separate auth flows add complexity without strong early product value
 
-Recommended behavior:
-- clinic can invite dentist
-- dentist can request joining clinic
-- both sides must confirm
-- membership becomes active only after both confirmations
+## Search Model
 
-This matches the current domain model direction and is a strong trust/safety rule.
+### V1 Search Entities
 
-## Product Scope by Phase
+- specialties
+- procedures
+- dentists
+- clinics
+- city
 
-### Phase 1: Public Discovery MVP
+### V1 Search Behavior
 
-Goal: a guest can discover dentists and decide whom to contact.
+- city should be required or strongly defaulted
+- results should default to dentists first
+- clinics can exist as a secondary result mode
+- filters should stay simple in the first release
 
-Features:
-- dentist list page
-- filters: city, district/area, specialization, clinic, rating later
-- map view
-- dentist profile page
-- dentist's clinics
-- reviews
-- portfolio/cases
+### Location Recommendation
 
-Notes:
-- this is the most important product phase
-- booking can be deferred if needed
+Location should matter from the start.
 
-### Phase 2: Identity and Ownership
+The product should behave more like:
+- "find an orthodontist in Almaty"
 
-Goal: users can own and manage professional entities.
+Not like:
+- "browse all dentists everywhere and then narrow later"
 
-Features:
-- user registration/login
-- create dentist profile
-- create clinic
-- clinic admin management
-- dentist-clinic invitations and confirmations
+That is the strongest fit for appointment intent.
 
-### Phase 3: Appointment Flow
+## V1 Pages
 
-Goal: patient can request or book a visit.
+### 1. Home Page
 
-Features:
-- choose clinic
-- choose dentist
-- choose date/time
-- submit appointment request
-- appointment statuses
+Primary search block:
+- search input: `Врач, клиника или процедура`
+- city selector
+- main CTA: `Найти`
 
-Recommendation:
-- start with appointment requests, not full live scheduling
-- real-time availability is much harder and can come later
+Secondary navigation:
+- `Врачи`
+- `Клиники`
+- `Процедуры`
 
-### Phase 4: Trust and Retention
+Support/trust blocks:
+- why book here
+- popular specialties
+- popular procedures
+- CTA for clinics/doctors to join
 
-Features:
-- verified reviews
-- favorites
-- visit history
-- profile completeness
-- moderation/admin tools
+The main page should feel like a booking marketplace, not a static brochure.
 
-## Recommended MVP Priority
+### 2. Doctor Results Page
 
-If you want the smallest realistic MVP, prioritize in this order:
+Results default:
+- doctors first
 
-1. public dentist discovery
-2. dentist profile page
-3. clinic page and dentist-clinic relationship
-4. auth/account ownership
-5. appointment requests
+V1 filters:
+- city
+- specialization
+- clinic
 
-This order is stronger than building private office/account features first, because
-the public marketplace side is the main product value.
+Possible later filters:
+- adult / children
+- next available date
+- rating
+- nearest
 
-## GraphQL / Domain Advice
+Doctor card should show:
+- photo or placeholder
+- full name
+- specialization
+- experience
+- primary clinic
+- city or address snippet
+- price from, if available
+- trust signal
+- CTA: `Профиль`
+- CTA: `Записаться` or `Отправить заявку`
 
-### Public vs Private API
+### 3. Clinics Results Page
 
-You do not need two full GraphQL schemas yet.
+Results default:
+- secondary to doctors, but directly reachable from navigation and search intent
 
-Recommended approach for now:
-- one schema
-- clear public queries
-- clear session-aware queries
-- guarded private mutations/queries
+Clinic card should show:
+- logo or placeholder
+- clinic name
+- short description
+- city and address snippet
+- opening status or working-hours summary if available
+- trust signal
+- CTA: `Профиль клиники`
 
-Add explicit auth rules in resolvers/mutations instead of trying to force a large
-public/private split too early.
+This page is useful for patients who trust clinics first and only then choose a dentist.
 
-### Domain Suggestions
+### 4. Procedures Page
 
-Current domains are close, but product-wise these are the clearest long-term domains:
-- `auth`
-- `dentists`
-- `clinics`
-- `appointments`
-- `reviews`
-- `search`
+Purpose:
+- let users browse procedure categories in their city
+- route a procedure into doctor-first or clinic-aware results
 
-`appointments`, `reviews`, and `search` can be introduced only when the product
-actually reaches those phases.
+V1 content:
+- procedure groups
+- popular procedures
+- city-aware links
 
-## Main Product Risks
+This page is especially useful for users who search by problem rather than specialty.
 
-### 1. Starting from internal cabinet features too early
+### 5. Doctor Profile Page
 
-Risk:
-- building clinic/dentist management before strong public discovery
-
-Why it matters:
-- the product's user value starts with search and trust, not admin panels
-
-### 2. Making scheduling too complex too early
-
-Risk:
-- trying to build full calendar synchronization and time-slot logic immediately
-
-Recommendation:
-- start with appointment request flow
-
-### 3. Mixing account roles with separate account types
-
-Risk:
-- one person needing multiple accounts
-
-Recommendation:
-- keep one user account, multiple attached capabilities
-
-## Concrete Next Product Tasks
-
-1. Expand dentist search/filter fields, starting with city and clinic.
-2. Define clinic/dentist-side appointment inbox workflows.
-3. Define appointment status transitions and permissions.
-4. Decide when reviews should unlock relative to completed visits.
-5. Only then deepen map search or live scheduling.
-
-## MVP Build Checklist
-
-### A. Public Discovery
-
-Pages:
-- home / search landing
-- dentist list page
-- dentist profile page
-- clinic profile page
-
-Backend entities needed:
-- `DentistProfile`
-- `Specialization`
-- `Clinic`
-- `ClinicMembership`
-- later `Review`
-- later `DentistCase`
-
-Public queries to add:
-- dentists list
-- dentist by slug/id
-- clinics for dentist
-- clinic by slug/id
-- search filters / aggregations
-
-Frontend pieces to build:
-- search/filter panel
-- dentist cards
-- map/list toggle
-- profile blocks for dentist and clinic
-
-Definition of done:
-- guest can search and open dentist profile without authentication
-
-### B. Ownership and Backoffice Foundation
-
-Pages:
-- my account
-- create/edit dentist profile
-- create/edit clinic
-- clinic team / invitations
-
-Private mutations to add:
-- create dentist profile
-- update dentist profile
-- create clinic
-- update clinic
-- invite dentist to clinic
-- request join clinic
-- accept/reject invitation
-- accept/reject join request
-
-Definition of done:
-- one authenticated user can manage their dentist profile and/or clinic access
-
-### C. Appointment Requests
-
-Pages:
+Must include:
+- full name
+- specializations
+- bio
+- years of experience
+- clinics where the dentist accepts patients
+- addresses and contact details
 - appointment request form
-- my appointment requests
-- clinic/dentist request inbox later
 
-Entities needed:
-- `Appointment`
-- appointment status enum
+Can come later:
+- reviews
+- before/after cases
+- education
+- languages
 
-Recommended statuses:
+Layout recommendation:
+- profile/trust content on the left
+- booking card on the right on desktop
+- booking block should stay highly visible
+
+### 6. Clinic Profile Page
+
+Must include:
+- clinic name
+- city and address
+- contacts
+- services
+- active dentists
+
+Can come later:
+- branches
+- reviews
+- gallery
+
+## Appointment Model
+
+V1 should be request-based, not live-slot booking.
+
+Patient submits:
+- doctor
+- clinic
+- preferred date/time
+- comment
+- patient name
+- patient phone
+
+Guest appointment requests should be allowed.
+
+Recommended V1 behavior:
+- guest can submit a request without full registration
+- phone is the main identifier
+- SMS verification should be added when feasible
+- account completion can happen after the request is submitted
+
+Statuses:
 - `pending`
 - `confirmed`
 - `rejected`
 - `cancelled`
 - `completed`
 
-Important recommendation:
-- do not start with live availability engine
-- store requested slot first, then let clinic/dentist confirm
+Why:
+- easier to launch
+- better fit for mixed clinic maturity
+- avoids building a full scheduling engine too early
+- avoids losing users on forced registration before the first booking attempt
 
-Current implementation status:
-- patient can create an appointment request from a dentist profile
-- patient can view their own requests in account
-- clinic/dentist inbox and status updates are still next
+## Guest Booking Flow
 
-## Public Profile Requirements
+Recommended flow:
 
-### Dentist Public Profile
+1. User chooses doctor/clinic/time.
+2. User opens booking modal or booking block.
+3. User enters:
+   - patient name
+   - phone
+   - preferred date/time
+   - optional comment
+4. System creates an appointment request even if the user is not logged in.
+5. System asks for SMS confirmation now or shortly after.
+6. System links the request to:
+   - an existing user, or
+   - a newly created lightweight patient account/profile
+7. User can complete full account setup later.
 
-Should include:
-- full name
-- photo/avatar
-- specializations
-- city / working areas
-- experience
-- about/bio
-- clinics where the dentist works
-- portfolio/cases later
-- reviews later
+This is better than forcing registration before request creation.
 
-Optional later:
-- education
-- certificates
-- languages
-- consultation price
+## Professional Onboarding
 
-### Clinic Public Profile
+### Dentist Onboarding
 
-Should include:
-- clinic name
-- logo/photos
-- city and address
-- phone and contact info
-- working hours later
-- available services
-- dentists working there
-- reviews later
+- create or edit dentist profile
+- choose specializations
+- request clinic membership
 
-## Search Requirements
+### Clinic Onboarding
 
-For MVP, search should stay simple.
+- create clinic
+- add services
+- invite dentists
 
-Start with filters:
-- city
-- specialization
-- clinic
+These are important, but should stay secondary to public discovery in V1.
 
-Add later only if needed:
-- district
-- rating
-- price range
-- nearest by coordinates
+## Moderation
 
-Recommendation:
-- do not start with complex geo infrastructure
-- city + optional district is enough for the first version
-- real map search can come after list search works well
+Public visibility rules:
+- dentist profile is public only after approval
+- clinic is public only after approval
+- moderators can hide low-quality or incorrect records
 
-## Data / Domain Notes
+Moderation is an important trust layer for a medical marketplace and should stay in the
+MVP.
 
-### Dentist Identity
+## MVP Scope
 
-Keep `DentistProfile` as the public professional entity.
-`User` should not be treated as the public dentist page directly.
+### Must Have
 
-### Clinic Membership
+- home page centered on query + city
+- doctor-first results page
+- clinics results page
+- procedures page
+- doctor profile
+- clinic profile
+- request-based appointment flow, including guest requests
+- one account system
+- dentist/clinic ownership
+- appointment inbox/status management for professionals
 
-Current `ClinicMembership` direction is correct.
+### Should Wait
 
-It should represent:
-- invitation from clinic to dentist
-- request from dentist to clinic
-- mutual confirmation
-- active working relationship
+- separate account systems
+- live scheduling slots
+- advanced geo search
+- heavy map UX
+- payments
+- advanced ranking
+- verified reviews
 
-### Reviews
+## Definition Of A Good First Version
 
-Do not block MVP on reviews if they slow you down.
+The first version is successful if:
 
-If added, use a simple first version:
-- author user
-- target dentist or clinic
-- rating
-- text
-- created_at
+- a patient can find dentists in a city
+- a patient can compare options quickly
+- a patient can open dentist and clinic profiles
+- a patient can send an appointment request
+- dentists and clinics can create and manage their presence
 
-You can decide later whether this should be two tables or one polymorphic table.
+## Product Risks
 
-## Suggested Implementation Order
+### 1. Starting with internal cabinet complexity
 
-### Milestone 1
-- dentist public list
-- dentist public profile
-- specialization filters
+Risk:
+- overbuilding doctor/clinic back office before public demand-side value is strong
 
-### Milestone 2
-- clinic public profile
-- dentist-clinic links on both sides
+### 2. Making discovery too generic
 
-### Milestone 3
-- account ownership flows
-- create/edit dentist profile
-- create/edit clinic
-- invitations and confirmations
+Risk:
+- building a broad directory without strong city-aware search intent
 
-### Milestone 4
-- appointment requests
+### 3. Building full scheduling too early
 
-### Milestone 5
-- appointment inbox and status management
+Risk:
+- spending too much effort on live availability before request-based booking proves value
 
-### Milestone 6
-- reviews
-- portfolio/cases
-- map improvements
+### 4. Splitting user identity into separate auth systems
 
-## Open Product Decisions
+Risk:
+- forcing users into rigid account types and duplicating auth complexity
 
-These still need explicit decisions later:
-- will patients book instantly or send request first?
-- are reviews available only after confirmed visit, or open initially?
-- does a dentist belong to one main city, or many working locations?
-- do clinics have one address or multiple branches in MVP?
-- do you need moderation before profiles become public?
-- should appointments be managed by clinic admins, dentist profile owners, or both?
+## Recommended Next Product Moves
 
-## Short Version
-
-This project should become:
-
-"A dental discovery and trust platform where patients find nearby dentists and clinics,
-evaluate profiles/reviews/portfolio, and later book appointments; professionals and
-clinics manage their presence through one shared account system."
+1. Redesign the home page around query + city.
+2. Make dentist cards more booking-oriented.
+3. Add professional appointment inbox and status transitions.
+4. Expand search to support procedure and clinic intent, not only specialization.
+5. Add trust layers like reviews and cases only after the booking loop is usable.

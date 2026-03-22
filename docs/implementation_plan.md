@@ -2,183 +2,288 @@
 
 ## Goal
 
-Turn the product plan into a practical build order across backend, GraphQL, and frontend.
+Turn the product direction into a practical build order for this codebase.
 
-This document is intentionally MVP-focused. It should help answer:
-- what to build next
-- where it belongs
-- what can wait until later
+This plan assumes:
+- we keep one account system
+- public discovery stays the main product surface
+- appointments remain request-based in V1
+- the first appointment request can be created without mandatory login
 
-## Current State
+## Current Project Fit
 
-Already present:
-- user authentication
-- current user session query
-- basic GraphQL setup with codegen
-- specialization list on the main page
-- public dentist list and dentist profile pages
+The project already has strong foundations for this direction:
+- authentication with one `User`
+- public dentist list page
+- public dentist profile page
 - public clinic profile page
-- account ownership flows for dentist profiles and clinics
-- dentist-clinic invitation/request/response flows
-- moderation queue for dentists and clinics
-- appointment request creation and current user appointment list
-- domain models for users, dentists, clinics, services, memberships, and appointments
+- dentist ownership flow
+- clinic ownership flow
+- dentist-clinic membership flows
+- moderation for dentists and clinics
+- appointment request creation
+- patient appointment list
 
-Still missing for real MVP value:
-- richer discovery filters such as city and clinic
-- clinic/dentist-side appointment inbox and status management
-- reviews and dentist portfolio/cases
-- map/location improvements
+This means the main work is no longer "invent the architecture".
+The main work is:
+- reshape discovery around `query + city`
+- improve result cards for booking decisions
+- complete the professional-side appointment workflow
+- remove unnecessary auth friction from the booking entry point
+
+## Product Gap Summary
+
+### Already aligned with the target MVP
+
+- one account model
+- request-based appointments
+- dentist and clinic onboarding foundations
+- moderation layer
+- public profiles
+
+### Main gaps
+
+- homepage is specialization-only, not intent + city
+- search does not yet support procedure / doctor / clinic intent well
+- city is optional instead of central
+- dentist cards are still profile-oriented, not booking-oriented
+- clinics and procedures browse flows are missing as product surfaces
+- no professional appointment inbox/status workflow yet
+- clinic and service pricing are not surfaced as clearly as they should be
+- appointment requests currently require authentication in the UI
 
 ## Delivery Order
 
-### Milestone 1: Public Dentist Discovery
-
-Status:
-- mostly complete
+### Milestone 1: Search-Led Home Page
 
 Outcome:
-- guest user can browse dentists and open dentist profile
+- user starts from intent and city
 
-### Milestone 2: Public Clinic Pages
+Frontend:
+- replace the current single specialization selector with:
+  - query input
+  - city selector
+  - strong primary CTA
+- add quick links for dentists, clinics, and procedures
+- add a small trust section and professional CTA block
 
-Status:
-- complete
+Backend / GraphQL:
+- expose data needed for search suggestions if necessary
+- keep this simple at first if full autocomplete is too expensive
 
-Outcome:
-- guest user can browse clinic details and see dentist-clinic links
+Notes:
+- first version can use a basic text input without smart suggestions
+- city should be required or strongly defaulted
 
-### Milestone 3: Ownership Flows
-
-Status:
-- complete
-
-Outcome:
-- authenticated users can create/manage dentist profiles and clinics
-
-### Milestone 4: Dentist-Clinic Invitations
-
-Status:
-- complete
+### Milestone 2: Better Doctor Results
 
 Outcome:
-- clinics and dentists can establish active relationships
+- user can compare doctors quickly and act
 
-### Milestone 5: Appointment Requests
+Frontend:
+- keep doctors as the default result mode
+- show filters for:
+  - city
+  - specialization
+  - clinic
+- redesign dentist cards to show:
+  - name
+  - specialization
+  - experience
+  - clinic
+  - city/address snippet
+  - price from
+  - booking CTA
 
-Status:
-- initial MVP complete
+Backend / GraphQL:
+- support query-based filtering across:
+  - dentist name
+  - clinic name
+  - specialization
+  - service/procedure name later
+
+Notes:
+- no advanced ranking needed yet
+- no complex map UX needed yet
+
+### Milestone 3: Clinics And Procedures Discovery
 
 Outcome:
-- patient can submit appointment request
+- users can browse the marketplace by clinic or procedure, not only by doctor
 
-### Milestone 6: Appointment Management
+Frontend:
+- add clinic results page
+- add procedures browse page
+- keep city context visible on both pages
+
+Backend / GraphQL:
+- add or confirm the queries needed for clinic listing
+- expose procedure/service category data in a browseable shape
+
+Notes:
+- procedures page can start as a simple categorized directory
+- it does not need advanced filtering in the first release
+
+### Milestone 4: Doctor and Clinic Profile Tightening
 
 Outcome:
-- clinic/dentist side can review incoming requests and update statuses
+- profile pages support booking decisions better
+
+Frontend:
+- doctor profile should emphasize:
+  - specializations
+  - experience
+  - available clinics
+  - appointment request form
+- clinic profile should emphasize:
+  - contacts
+  - services
+  - active dentists
+
+Backend / GraphQL:
+- add any missing summary fields needed for display
+- surface service pricing more clearly where available
+
+### Milestone 5: Guest Appointment Requests
+
+Outcome:
+- users can create an appointment request without logging in first
+
+Backend / GraphQL:
+- add a guest-friendly appointment creation path
+- accept patient name and phone in the request payload
+- decide how guest identity is stored:
+  - direct appointment fields for guest name/phone, or
+  - lightweight patient record linked later to `User`
+- add phone verification flow when feasible
+
+Frontend:
+- remove auth wall from booking form
+- show guest fields when no current user exists
+- after submission, prompt the user to verify phone or finish account setup
+
+Recommendation:
+- keep full account creation optional until after the first request is submitted
+
+### Milestone 6: Professional Appointment Inbox
+
+Outcome:
+- clinics and dentists can process incoming requests
+
+Backend / GraphQL:
+- add appointment inbox queries for:
+  - dentist-owned records where appropriate
+  - clinic-admin-managed records
+- add mutations for:
+  - confirm appointment
+  - reject appointment
+  - cancel appointment
+  - mark completed later if needed
+
+Rules to define:
+- who can confirm on behalf of a clinic
+- whether dentist and clinic admin share visibility
+- whether cancelled and rejected requests remain visible in history
+
+Frontend:
+- add appointment inbox UI in account area
+- show clear status chips and action buttons
+
+### Milestone 7: Query Expansion
+
+Outcome:
+- search covers more real patient language
+
+Backend / GraphQL:
+- expand matching from specialization-only to:
+  - dentist names
+  - clinic names
+  - services/procedures
+
+Frontend:
+- show the chosen search context clearly on results page
+- allow switching between doctors and clinics later if needed
+
+Notes:
+- this can start as simple server-side partial matching
+- no heavy search engine is needed for V1
 
 ## Backend Plan
 
-## 1. Dentists Domain
+## 1. Search and Discovery
 
-### Existing model
+Recommended additions:
+- introduce a clear search input object for dentist listing
+- keep current filters, but add `query`
+
+Recommended shape:
+
+```graphql
+dentists(
+  city: String
+  clinicId: ID
+  specializationId: ID
+  query: String
+): [DentistProfile!]!
+```
+
+Query matching priority for V1:
+- specialization name
+- dentist full name
+- clinic name
+- service/procedure name when implemented
+
+Keep it simple:
+- SQL `ILIKE`-style matching is good enough initially
+- no separate search service yet
+
+## 2. Dentists Domain
+
+Existing entities:
 - `DentistProfile`
 - `Specialization`
 - `DentistSpecialization`
 - `DentistCase`
 
-### Needed next
-
-Add or confirm fields on `DentistProfile`:
-- public slug or human-friendly identifier
-- `bio`
-- `years_of_experience`
-- `city`
-- `status`
-- avatar/photo if missing
+Recommended next fields or summaries:
+- price summary from linked clinic services if feasible
+- primary clinic summary
+- public-friendly location summary
 
 Recommended scopes:
 - `approved`
 - `in_city(city)`
 - `with_specialization(id)`
-
-Recommended later:
 - `search(query)`
 
-### Public dentist queries
+## 3. Clinics Domain
 
-Add:
-- `dentists(filters)`
-- `dentist(id:)` or `dentist(slug:)`
-
-Filters for MVP:
-- `city`
-- `specialization_id`
-- maybe `clinic_id`
-
-Do not add complex geo search yet.
-
-## 2. Clinics Domain
-
-### Existing model
+Existing entities:
 - `Clinic`
 - `ClinicAdmin`
 - `ClinicMembership`
 - `ClinicBranch`
 - `ClinicService`
+- `Service`
+- `ServiceVariant`
 
-### Needed next
-
-Add or confirm fields on `Clinic`:
-- public slug
-- description/about
-- city
-- address
-- phone
-- email
-- status
-
-Recommended scopes:
-- `approved`
-- `in_city(city)`
-
-### Public clinic queries
-
-Add:
-- `clinic(id:)` or `clinic(slug:)`
-- maybe `clinics(filters)` later
-
-## 3. Reviews Domain
-
-Not required for the first deliverable if it slows progress.
-
-Recommended first version:
-- simple dentist reviews first, clinic reviews later
-- keep model small
-
-Possible shape:
-- `Review`
-- `author_id`
-- `dentist_profile_id` or polymorphic target later
-- `rating`
-- `body`
-
-Recommendation:
-- delay schema/API work until public dentist page exists
+Recommended next work:
+- make sure clinic city/address/service pricing are easy to surface in list/profile UIs
+- identify whether one branch should be treated as the "primary" branch for cards
 
 ## 4. Appointments Domain
 
-Initial version is now implemented.
+Current state:
+- request creation exists
+- patient view of own requests exists
 
-Recommended first model:
-- `Appointment`
-- `patient_id`
-- `dentist_profile_id`
-- `clinic_id`
-- optional `clinic_branch_id`
-- requested datetime
-- comment
-- status
+Recommended next work:
+- add guest request creation
+- store guest contact details safely
+- define how guest requests become linked to users later
+- add inbox queries for clinic admins
+- decide whether dentists also need direct inbox access in V1
+- add status transition mutations
 
 Recommended statuses:
 - `pending`
@@ -187,211 +292,146 @@ Recommended statuses:
 - `cancelled`
 - `completed`
 
-Important:
-- start with appointment requests
-- do not implement full timeslot engine first
+Recommended V1 guest-booking fields:
+- `patient_name`
+- `patient_phone`
+- `requested_at`
+- `comment`
+- selected doctor
+- selected clinic
 
-Implemented now:
-- `Appointment` model and GraphQL type
-- `createAppointmentRequest`
-- `myAppointmentRequests`
-- request form on dentist profile page
-- "my requests" section on account page
-
-Recommended next:
-- add clinic/dentist inbox queries
-- add `confirmAppointment`, `rejectAppointment`, and `cancelAppointment`
-- decide who is allowed to confirm requests on behalf of a clinic
-
-## GraphQL Plan
-
-Use one schema with explicit grouping.
-
-## Public Queries
-
-Add these first:
-- `specializations`
-- `dentists(filters)`
-- `dentist(id/slug)`
-- `clinic(id/slug)`
-
-Possible query object shapes:
-
-```graphql
-dentists(filters: {
-  city: String
-  specializationId: ID
-  clinicId: ID
-})
-
-dentist(slug: String!)
-clinic(slug: String!)
-```
-
-### Dentist list result should include
-- id
-- slug
-- name
-- avatar
-- specializations
-- city
-- yearsOfExperience
-- active clinics summary
-
-### Dentist profile should include
-- all public fields
-- clinics
-- cases later
-- reviews later
-
-### Clinic profile should include
-- name
-- logo/photos
-- city/address
-- services
-- dentists
-
-## Session-Aware Queries
-
-Keep:
-- `currentUser`
-- `myAppointmentRequests`
-
-Later add:
-- `myDentistProfile`
-- `myClinics`
-- `myInvitations`
-
-## Private Mutations
-
-### Ownership
-- `createDentistProfile`
-- `updateDentistProfile`
-- `createClinic`
-- `updateClinic`
-
-### Memberships
-- `inviteDentistToClinic`
-- `requestClinicMembership`
-- `acceptClinicInvitation`
-- `rejectClinicInvitation`
-- `acceptClinicRequest`
-- `rejectClinicRequest`
-
-### Appointments
-- `createAppointmentRequest`
-- `cancelAppointmentRequest`
-- `confirmAppointment`
-- `rejectAppointment`
-
-## Resolver/Mutation Rules
-
-For all private operations:
-- require authenticated user
-- keep permission checks in one place
-- use policy/helper methods instead of repeating inline checks
-
-Examples:
-- only clinic admin can invite dentist on behalf of clinic
-- only profile owner can edit dentist profile
-- only invited/requested side can confirm membership
+Recommended linkage strategy:
+- if phone belongs to an existing user, attach the request there
+- otherwise create a lightweight account or pending identity record after verification
 
 ## Frontend Plan
 
-## 1. Public Pages
+## 1. Home Page
 
-Create:
-- `pages/DentistsPage`
-- `pages/DentistProfilePage`
-- `pages/ClinicProfilePage`
+Current issue:
+- homepage only supports specialization selection
 
-Supporting widgets/features:
-- search filters
-- dentist list
-- dentist card
-- clinic summary block
-- specialization filter
+Target:
+- marketplace-style search hero
+- intent + city as the primary action
 
-Recommendation:
-- build list-first
-- map can be simple placeholder or deferred
+Suggested fields:
+- text input for doctor / clinic / procedure
+- city select
+- CTA button
 
-## 2. Account / Ownership Pages
+Secondary content:
+- popular specialties
+- popular procedures
+- professional CTA block
 
-Already present:
-- account overview page
-- dentist profile editor
-- clinic editor
-- clinic invitations and membership response UI
+## 2. Dentist Results Page
 
-## 3. Appointment UI
+Current issue:
+- useful filters exist, but the card design is not yet optimized for choosing and booking
 
-Already present:
-- appointment request form on dentist profile page
-- my requests section on account page
+Target card content:
+- full name
+- specialization list
+- experience
+- main clinic
+- city or address hint
+- price from
+- primary CTA
 
-Create next:
-- clinic/dentist inbox for incoming requests
-- status change actions for appointments
+Recommended CTA pair:
+- `Профиль`
+- `Записаться`
 
-## Suggested Frontend Structure
+## 3. Clinics Results Page
 
-Keep current FSD direction, but grow only as needed.
+Target:
+- clinic-first browsing for users who trust organizations first
 
-Suggested additions:
-- `pages/DentistsPage`
-- `pages/DentistProfilePage`
-- `pages/ClinicProfilePage`
-- `widgets/DentistSearch`
-- `widgets/DentistList`
-- `widgets/DentistProfileHeader`
-- `widgets/ClinicProfileHeader`
-- `features/auth/*` later if auth UI grows
+Card content:
+- clinic name
+- short description
+- city/address snippet
+- opening status if available
+- trust signal
+- CTA to clinic profile
 
-## API Task Breakdown
+## 4. Procedures Page
 
-### First API increment
-- `GetSpecializations`
-- `GetDentists`
-- `GetDentist`
-- `GetClinic`
+Target:
+- browse entry point for people who think in procedures rather than specialties
 
-### Second API increment
-- `CreateDentistProfile`
-- `UpdateDentistProfile`
-- `CreateClinic`
-- `UpdateClinic`
+Content:
+- procedure groups
+- popular procedures
+- city-aware navigation into search results
 
-### Third API increment
-- membership invitation/request mutations
+## 5. Dentist Profile
 
-### Fourth API increment
-- appointment request mutations and queries
+Current state is already close to the MVP.
 
-## Suggested Next Coding Steps
+Improvements to prioritize:
+- make booking block more prominent
+- show clinic and address information more clearly
+- surface service/price context if data allows
+- allow guest request submission inside the booking UI
 
-If starting immediately, do this next:
+## 6. Booking UX
 
-1. add city and clinic filters to dentist discovery
-2. add appointment inbox queries for clinics and dentists
-3. add appointment status mutations
-4. expose appointment state in account/backoffice UI
-5. only then move to reviews or richer search
+Recommended V1 booking form fields for guests:
+- patient name
+- phone
+- preferred date/time
+- optional comment
 
-This is the shortest path to visible product progress.
+Recommended behavior:
+- if logged in, prefill patient data
+- if logged out, show the same form with identity/contact fields
+- after successful request, show:
+  - confirmation message
+  - next-step explanation
+  - optional account completion CTA
 
-## Things To Avoid Right Now
+## 7. Account Area
 
-- full public/private schema split
-- complex geospatial search
-- live scheduling engine
-- overdesigned admin cabinet
-- advanced moderation workflow before public pages exist
+Current state:
+- patient can see own appointment requests
 
-## Definition of a Good MVP
+Next target:
+- separate sections for:
+  - my requests as patient
+  - incoming requests for managed clinics
+  - later incoming requests for dentist role if needed
 
-The MVP is good if:
-- a guest can discover dentists by simple filters
-- a guest can trust what they see from profile + clinic data
-- an authenticated user can begin owning/managing dentist or clinic presence
-- appointment requests can be submitted without complex scheduling logic
+## Suggested Implementation Sequence
+
+1. Update planning/docs to lock the product direction.
+2. Redesign home page around `query + city`.
+3. Extend dentist search query with `query`.
+4. Add clinic results page and procedures page.
+5. Redesign dentist result cards for booking decisions.
+6. Add guest appointment request flow.
+7. Build clinic/dentist appointment inbox and status transitions.
+8. Add procedure/service matching to search.
+9. Revisit reviews, cases, and trust enrichment after the booking loop works.
+
+## Out Of Scope For V1
+
+- separate auth systems for patients, doctors, and clinics
+- live calendar scheduling
+- payments
+- advanced map exploration
+- complex ranking models
+- verified review mechanics
+
+## Practical Recommendation
+
+If we want the strongest next build step for this repo, it should be:
+
+1. homepage redesign around `query + city`
+2. search API support for `query`
+3. booking-oriented dentist list cards
+4. guest appointment request flow
+
+That is the shortest path from the current state to a product that feels much more like
+the useful part of `doq.kz`.

@@ -123,6 +123,33 @@ mutation CreateAppointmentRequest($input: CreateAppointmentRequestInput!) {
   }
 }
 
+mutation UpdateAppointmentStatus($input: UpdateAppointmentStatusInput!) {
+  updateAppointmentStatus(input: $input) {
+    appointment {
+      id
+      status
+      requestedAt
+      comment
+      patientName
+      patientPhone
+      clinic {
+        id
+        name
+        city
+      }
+      dentistProfile {
+        id
+        fullName
+      }
+    }
+    errors {
+      code
+      field
+      message
+    }
+  }
+}
+
 mutation UpsertClinicService($input: UpsertClinicServiceInput!) {
   upsertClinicService(input: $input) {
     clinicService {

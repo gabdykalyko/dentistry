@@ -28,8 +28,27 @@ export const Header: React.FC = React.memo(() => {
 
   return (
     <header className="bg-white shadow-sm">
-      <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
-        <h1 className="text-2xl font-bold text-blue-600">🦷 Dentistry</h1>
+      <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center gap-6">
+        <div className="flex items-center gap-8">
+          <button
+            type="button"
+            onClick={() => window.location.assign('/')}
+            className="text-2xl font-bold text-blue-600"
+          >
+            Dentistry
+          </button>
+          <nav className="hidden md:flex items-center gap-2">
+            <Button variant="ghost" onClick={() => window.location.assign('/dentists')}>
+              Врачи
+            </Button>
+            <Button variant="ghost" onClick={() => window.location.assign('/clinics')}>
+              Клиники
+            </Button>
+            <Button variant="ghost" onClick={() => window.location.assign('/procedures')}>
+              Процедуры
+            </Button>
+          </nav>
+        </div>
         
         {isLoading ? (
           <div className="text-gray-400">Загрузка...</div>

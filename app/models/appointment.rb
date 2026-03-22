@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class Appointment < ApplicationRecord
-  belongs_to :patient, class_name: 'User', inverse_of: :appointments
+  belongs_to :patient, class_name: 'User', inverse_of: :appointments, optional: true
   belongs_to :dentist_profile
   belongs_to :clinic
   belongs_to :clinic_branch, optional: true
@@ -14,13 +14,25 @@ class Appointment < ApplicationRecord
     completed: 'completed'
   }
 
+  before_validation :normalize_guest_phone
+
   validates :requested_at, presence: true
+  validates :guest_phone, format: { with: /\A\+7\d{10}\z/, message: :invalid_phone_format }, allow_blank: true
+  validate :patient_identity_present
   validate :dentist_works_in_clinic
   validate :branch_belongs_to_clinic
 
   scope :recent_first, -> { order(requested_at: :desc, created_at: :desc) }
 
   private
+
+  def patient_identity_present
+    return if patient.present?
+    return if guest_name.present? && guest_phone.present?
+
+    errors.add(:guest_name, :blank) if guest_name.blank?
+    errors.add(:guest_phone, :blank) if guest_phone.blank?
+  end
 
   def dentist_works_in_clinic
     return if dentist_profile_id.blank? || clinic_id.blank?
@@ -34,5 +46,9 @@ class Appointment < ApplicationRecord
     return if clinic_branch&.clinic_id == clinic_id
 
     errors.add(:clinic_branch_id, :invalid)
+  end
+
+  def normalize_guest_phone
+    self.guest_phone = User.normalize_phone_number(guest_phone) if guest_phone.present?
   end
 end

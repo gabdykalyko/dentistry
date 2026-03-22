@@ -49,6 +49,44 @@ RSpec.describe 'GraphQL appointments', type: :request do
     GRAPHQL
   end
 
+  let(:incoming_appointment_requests_query) do
+    <<~GRAPHQL
+      query GetIncomingAppointmentRequests {
+        incomingAppointmentRequests {
+          id
+          status
+          patientName
+          patientPhone
+          clinic {
+            id
+            name
+          }
+          dentistProfile {
+            id
+            fullName
+          }
+        }
+      }
+    GRAPHQL
+  end
+
+  let(:update_appointment_status_mutation) do
+    <<~GRAPHQL
+      mutation UpdateAppointmentStatus($input: UpdateAppointmentStatusInput!) {
+        updateAppointmentStatus(input: $input) {
+          appointment {
+            id
+            status
+          }
+          errors {
+            code
+            field
+          }
+        }
+      }
+    GRAPHQL
+  end
+
   describe 'createAppointmentRequest' do
     it 'creates a pending appointment request for an authenticated patient' do
       patient = create_user(phone: '+77020000001', email: 'patient@example.com', first_name: 'Patient')
@@ -79,6 +117,32 @@ RSpec.describe 'GraphQL appointments', type: :request do
       expect(appointment.clinic).to eq(clinic)
     end
 
+    it 'creates a pending appointment request for a guest patient' do
+      dentist_profile, clinic = create_approved_dentist_with_clinic
+
+      result = graphql_request(
+        query: create_appointment_request_mutation,
+        variables: {
+          input: {
+            dentistProfileId: dentist_profile.id,
+            clinicId: clinic.id,
+            requestedAt: 2.days.from_now.iso8601,
+            comment: 'Нужна первая консультация',
+            patientName: 'Алия',
+            patientPhone: '+7 (777) 123-45-67'
+          }
+        }
+      )
+
+      expect(result.dig('data', 'createAppointmentRequest', 'errors')).to eq([])
+
+      appointment = Appointment.find(result.dig('data', 'createAppointmentRequest', 'appointment', 'id'))
+      expect(appointment.patient).to be_nil
+      expect(appointment.guest_name).to eq('Алия')
+      expect(appointment.guest_phone).to eq('+77771234567')
+      expect(appointment.comment).to eq('Нужна первая консультация')
+    end
+
     it 'returns a typed mismatch error when the clinic does not belong to the dentist' do
       patient = create_user(phone: '+77020000002', email: 'patient-2@example.com', first_name: 'Patient')
       dentist_profile, = create_approved_dentist_with_clinic
@@ -102,7 +166,7 @@ RSpec.describe 'GraphQL appointments', type: :request do
       )
     end
 
-    it 'requires authentication' do
+    it 'returns validation errors when a guest request is missing contact fields' do
       dentist_profile, clinic = create_approved_dentist_with_clinic
 
       result = graphql_request(
@@ -116,7 +180,11 @@ RSpec.describe 'GraphQL appointments', type: :request do
         }
       )
 
-      expect(result.dig('errors', 0, 'extensions', 'code')).to eq('UNAUTHENTICATED')
+      expect(result.dig('data', 'createAppointmentRequest', 'appointment')).to be_nil
+      expect(result.dig('data', 'createAppointmentRequest', 'errors')).to contain_exactly(
+        { 'code' => 'VALIDATION_ERROR', 'field' => 'guestName' },
+        { 'code' => 'VALIDATION_ERROR', 'field' => 'guestPhone' }
+      )
     end
   end
 
@@ -169,6 +237,70 @@ RSpec.describe 'GraphQL appointments', type: :request do
           }
         ]
       )
+    end
+  end
+
+  describe 'incomingAppointmentRequests' do
+    it 'returns clinic-managed incoming requests with guest contact details' do
+      clinic_owner = create_user(phone: '+77020000020', email: 'clinic-owner@example.com', first_name: 'Owner')
+      dentist_profile, clinic = create_approved_dentist_with_clinic
+      ClinicAdmin.create!(clinic:, user: clinic_owner, status: :active, accepted_at: Time.current)
+
+      appointment = Appointment.create!(
+        dentist_profile:,
+        clinic:,
+        guest_name: 'Алия',
+        guest_phone: '+77771234567',
+        requested_at: 2.days.from_now,
+        comment: 'Хочу консультацию'
+      )
+      login_as(clinic_owner)
+
+      result = graphql_request(query: incoming_appointment_requests_query)
+
+      expect(result.dig('data', 'incomingAppointmentRequests')).to eq(
+        [
+          {
+            'id' => appointment.id,
+            'status' => 'pending',
+            'patientName' => 'Алия',
+            'patientPhone' => '+77771234567',
+            'clinic' => { 'id' => clinic.id, 'name' => clinic.name },
+            'dentistProfile' => { 'id' => dentist_profile.id, 'fullName' => dentist_profile.user.first_name }
+          }
+        ]
+      )
+    end
+  end
+
+  describe 'updateAppointmentStatus' do
+    it 'allows a clinic admin to confirm an incoming appointment' do
+      clinic_owner = create_user(phone: '+77020000021', email: 'clinic-owner-2@example.com', first_name: 'Manager')
+      dentist_profile, clinic = create_approved_dentist_with_clinic
+      ClinicAdmin.create!(clinic:, user: clinic_owner, status: :active, accepted_at: Time.current)
+      appointment = Appointment.create!(
+        dentist_profile:,
+        clinic:,
+        guest_name: 'Гость',
+        guest_phone: '+77771230000',
+        requested_at: 3.days.from_now
+      )
+      login_as(clinic_owner)
+
+      result = graphql_request(
+        query: update_appointment_status_mutation,
+        variables: {
+          input: {
+            id: appointment.id,
+            status: 'confirmed'
+          }
+        }
+      )
+
+      expect(result.dig('data', 'updateAppointmentStatus', 'errors')).to eq([])
+      expect(result.dig('data', 'updateAppointmentStatus', 'appointment', 'status')).to eq('confirmed')
+      expect(appointment.reload).to be_confirmed
+      expect(appointment.responded_at).to be_present
     end
   end
 

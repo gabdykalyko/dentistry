@@ -8,6 +8,9 @@ export const api = generatedApi.enhanceEndpoints({
     GetMyAppointmentRequests: {
       providesTags: ['Appointment'],
     },
+    GetIncomingAppointmentRequests: {
+      providesTags: ['Appointment'],
+    },
     GetMyClinicMemberships: {
       providesTags: ['ClinicMembership'],
     },
@@ -63,6 +66,9 @@ export const api = generatedApi.enhanceEndpoints({
     CreateAppointmentRequest: {
       invalidatesTags: ['Appointment'],
     },
+    UpdateAppointmentStatus: {
+      invalidatesTags: ['Appointment'],
+    },
     UpsertClinicService: {
       invalidatesTags: (_result, _error, arg) => [
         { type: 'Clinic' as const, id: arg.input.clinicId },
@@ -102,6 +108,7 @@ export const {
   useCreateClinicMutation,
   useUpdateClinicMutation,
   useCreateAppointmentRequestMutation,
+  useUpdateAppointmentStatusMutation,
   useUpsertClinicServiceMutation,
   useRemoveClinicServiceMutation,
   useRequestClinicMembershipMutation,
@@ -124,6 +131,8 @@ export const {
   useLazyGetClinicQuery,
   useGetCurrentUserQuery,
   useLazyGetCurrentUserQuery,
+  useGetIncomingAppointmentRequestsQuery,
+  useLazyGetIncomingAppointmentRequestsQuery,
   useGetMyAppointmentRequestsQuery,
   useLazyGetMyAppointmentRequestsQuery,
   useGetMyClinicMembershipsQuery,

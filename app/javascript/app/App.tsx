@@ -6,7 +6,9 @@ import { Modals } from '@app/components/Modals'
 import { HomePage } from '@pages/HomePage/HomePage'
 import { DentistsPage } from '@pages/DentistsPage/DentistsPage'
 import { DentistProfilePage } from '@pages/DentistProfilePage/DentistProfilePage'
+import { ClinicsPage } from '@pages/ClinicsPage/ClinicsPage'
 import { ClinicProfilePage } from '@pages/ClinicProfilePage/ClinicProfilePage'
+import { ProceduresPage } from '@pages/ProceduresPage/ProceduresPage'
 import { AccountPage } from '@pages/AccountPage/AccountPage'
 import { ModerationPage } from '@pages/ModerationPage/ModerationPage'
 import { store } from '@app/store'
@@ -27,6 +29,10 @@ const AppContent: React.FC = () => {
         <AccountPage />
       ) : pathname === '/dentists' ? (
         <DentistsPage />
+      ) : pathname === '/clinics' ? (
+        <ClinicsPage />
+      ) : pathname === '/procedures' ? (
+        <ProceduresPage />
       ) : dentistId ? (
         <DentistProfilePage dentistId={dentistId} />
       ) : clinicId ? (

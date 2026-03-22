@@ -22,6 +22,7 @@ module Types
 
     # Session-aware fields
     field :current_user, resolver: Auth::GQL::Users::CurrentResolver
+    field :incoming_appointment_requests, resolver: Appointments::GQL::Appointments::IncomingResolver
     field :my_appointment_requests, resolver: Appointments::GQL::Appointments::MyResolver
     field :my_clinic_memberships, resolver: Clinics::GQL::ClinicMemberships::MyResolver
 
