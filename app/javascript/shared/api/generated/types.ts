@@ -299,6 +299,8 @@ export type MutationError = {
 
 export type Query = {
   __typename?: 'Query';
+  approvedClinics: Array<Clinic>;
+  approvedDentistProfiles: Array<DentistProfile>;
   clinic?: Maybe<Clinic>;
   currentUser?: Maybe<User>;
   dentist?: Maybe<DentistProfile>;
@@ -699,7 +701,7 @@ export type GetMyAppointmentRequestsQuery = { __typename?: 'Query', myAppointmen
 export type GetModerationQueueQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type GetModerationQueueQuery = { __typename?: 'Query', pendingDentistProfiles: Array<{ __typename?: 'DentistProfile', id: string, fullName: string, bio?: string | null, status: string, yearsOfExperience?: number | null, specializations: Array<{ __typename?: 'Specialization', id: string, name: string }> }>, pendingClinics: Array<{ __typename?: 'Clinic', id: string, name: string, description?: string | null, city: string, address: string, phone: string, email: string, status: string, branchNames: Array<string> }> };
+export type GetModerationQueueQuery = { __typename?: 'Query', pendingDentistProfiles: Array<{ __typename?: 'DentistProfile', id: string, fullName: string, bio?: string | null, status: string, yearsOfExperience?: number | null, specializations: Array<{ __typename?: 'Specialization', id: string, name: string }> }>, approvedDentistProfiles: Array<{ __typename?: 'DentistProfile', id: string, fullName: string, bio?: string | null, status: string, yearsOfExperience?: number | null, specializations: Array<{ __typename?: 'Specialization', id: string, name: string }> }>, pendingClinics: Array<{ __typename?: 'Clinic', id: string, name: string, description?: string | null, city: string, address: string, phone: string, email: string, status: string, branchNames: Array<string> }>, approvedClinics: Array<{ __typename?: 'Clinic', id: string, name: string, description?: string | null, city: string, address: string, phone: string, email: string, status: string, branchNames: Array<string> }> };
 
 
 export const RegisterUserDocument = `
@@ -1165,7 +1167,29 @@ export const GetModerationQueueDocument = `
       name
     }
   }
+  approvedDentistProfiles {
+    id
+    fullName
+    bio
+    status
+    yearsOfExperience
+    specializations {
+      id
+      name
+    }
+  }
   pendingClinics {
+    id
+    name
+    description
+    city
+    address
+    phone
+    email
+    status
+    branchNames
+  }
+  approvedClinics {
     id
     name
     description

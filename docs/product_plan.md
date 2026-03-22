@@ -38,7 +38,9 @@ Should not need authentication for discovery.
 
 Can:
 - keep an account
-- later manage appointments
+- submit appointment requests
+- see their own appointment requests
+- later manage appointment status updates beyond the first request
 - later leave reviews
 - later save favorites/history if needed
 
@@ -211,11 +213,11 @@ Recommendation:
 
 ## Concrete Next Product Tasks
 
-1. Define dentist search/filter fields and map requirements.
-2. Define dentist public profile structure.
-3. Define clinic public profile structure.
-4. Finalize dentist-clinic invitation/confirmation flows.
-5. Only then design the first appointment flow.
+1. Expand dentist search/filter fields, starting with city and clinic.
+2. Define clinic/dentist-side appointment inbox workflows.
+3. Define appointment status transitions and permissions.
+4. Decide when reviews should unlock relative to completed visits.
+5. Only then deepen map search or live scheduling.
 
 ## MVP Build Checklist
 
@@ -293,6 +295,11 @@ Recommended statuses:
 Important recommendation:
 - do not start with live availability engine
 - store requested slot first, then let clinic/dentist confirm
+
+Current implementation status:
+- patient can create an appointment request from a dentist profile
+- patient can view their own requests in account
+- clinic/dentist inbox and status updates are still next
 
 ## Public Profile Requirements
 
@@ -398,6 +405,9 @@ You can decide later whether this should be two tables or one polymorphic table.
 - appointment requests
 
 ### Milestone 5
+- appointment inbox and status management
+
+### Milestone 6
 - reviews
 - portfolio/cases
 - map improvements
@@ -410,6 +420,7 @@ These still need explicit decisions later:
 - does a dentist belong to one main city, or many working locations?
 - do clinics have one address or multiple branches in MVP?
 - do you need moderation before profiles become public?
+- should appointments be managed by clinic admins, dentist profile owners, or both?
 
 ## Short Version
 

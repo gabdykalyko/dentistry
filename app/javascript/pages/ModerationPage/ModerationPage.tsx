@@ -51,7 +51,9 @@ export const ModerationPage: React.FC = () => {
   }
 
   const pendingDentists = data?.pendingDentistProfiles ?? []
+  const approvedDentists = data?.approvedDentistProfiles ?? []
   const pendingClinics = data?.pendingClinics ?? []
+  const approvedClinics = data?.approvedClinics ?? []
   const actionsDisabled = isReviewingDentist || isReviewingClinic
 
   return (
@@ -103,6 +105,42 @@ export const ModerationPage: React.FC = () => {
           ) : (
             <p className="text-gray-500">Нет профилей врачей на проверке.</p>
           )}
+
+          <div className="mt-8 border-t border-slate-200 pt-6">
+            <div className="flex items-center justify-between mb-6">
+              <h4 className="text-lg font-semibold text-gray-900">Публичные врачи</h4>
+              <span className="text-sm text-gray-500">{approvedDentists.length} опубликовано</span>
+            </div>
+            {approvedDentists.length ? (
+              <div className="space-y-4">
+                {approvedDentists.map((dentist) => (
+                  <article key={dentist.id} className="rounded-lg bg-slate-50 p-4">
+                    <h5 className="font-semibold text-gray-900">{dentist.fullName}</h5>
+                    {dentist.yearsOfExperience ? (
+                      <p className="mt-1 text-sm text-gray-600">Опыт: {dentist.yearsOfExperience} лет</p>
+                    ) : null}
+                    {dentist.bio ? <p className="mt-2 text-sm text-gray-600">{dentist.bio}</p> : null}
+                    {dentist.specializations.length ? (
+                      <p className="mt-2 text-sm text-blue-700">
+                        {dentist.specializations.map((specialization) => specialization.name).join(', ')}
+                      </p>
+                    ) : null}
+                    <div className="mt-4 flex gap-3">
+                      <Button
+                        variant="outline"
+                        disabled={actionsDisabled}
+                        onClick={() => handleReviewDentist(dentist.id, false)}
+                      >
+                        Скрыть из каталога
+                      </Button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            ) : (
+              <p className="text-gray-500">Сейчас нет опубликованных врачей.</p>
+            )}
+          </div>
         </section>
 
         <section className="bg-white rounded-xl shadow-md p-8">
@@ -135,6 +173,39 @@ export const ModerationPage: React.FC = () => {
           ) : (
             <p className="text-gray-500">Нет клиник на проверке.</p>
           )}
+
+          <div className="mt-8 border-t border-slate-200 pt-6">
+            <div className="flex items-center justify-between mb-6">
+              <h4 className="text-lg font-semibold text-gray-900">Публичные клиники</h4>
+              <span className="text-sm text-gray-500">{approvedClinics.length} опубликовано</span>
+            </div>
+            {approvedClinics.length ? (
+              <div className="space-y-4">
+                {approvedClinics.map((clinic) => (
+                  <article key={clinic.id} className="rounded-lg bg-slate-50 p-4">
+                    <h5 className="font-semibold text-gray-900">{clinic.name}</h5>
+                    <p className="mt-1 text-sm text-gray-600">{clinic.city}, {clinic.address}</p>
+                    <p className="mt-2 text-sm text-gray-600">{clinic.phone} · {clinic.email}</p>
+                    {clinic.description ? <p className="mt-2 text-sm text-gray-600">{clinic.description}</p> : null}
+                    {clinic.branchNames.length ? (
+                      <p className="mt-2 text-sm text-slate-500">Филиалы: {clinic.branchNames.join(', ')}</p>
+                    ) : null}
+                    <div className="mt-4 flex gap-3">
+                      <Button
+                        variant="outline"
+                        disabled={actionsDisabled}
+                        onClick={() => handleReviewClinic(clinic.id, false)}
+                      >
+                        Скрыть из каталога
+                      </Button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            ) : (
+              <p className="text-gray-500">Сейчас нет опубликованных клиник.</p>
+            )}
+          </div>
         </section>
       </div>
     </main>

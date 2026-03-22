@@ -26,6 +26,8 @@ module Types
     field :my_clinic_memberships, resolver: Clinics::GQL::ClinicMemberships::MyResolver
 
     # Moderation
+    field :approved_clinics, resolver: Clinics::GQL::Clinics::ApprovedResolver
+    field :approved_dentist_profiles, resolver: Dentists::GQL::DentistProfiles::ApprovedResolver
     field :pending_clinics, resolver: Clinics::GQL::Clinics::PendingResolver
     field :pending_dentist_profiles, resolver: Dentists::GQL::DentistProfiles::PendingResolver
 

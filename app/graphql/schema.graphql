@@ -316,6 +316,8 @@ type MutationError {
 }
 
 type Query {
+  approvedClinics: [Clinic!]!
+  approvedDentistProfiles: [DentistProfile!]!
   clinic(id: ID!): Clinic
   currentUser: User
   dentist(id: ID!): DentistProfile

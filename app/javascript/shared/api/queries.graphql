@@ -196,7 +196,29 @@ query GetModerationQueue {
       name
     }
   }
+  approvedDentistProfiles {
+    id
+    fullName
+    bio
+    status
+    yearsOfExperience
+    specializations {
+      id
+      name
+    }
+  }
   pendingClinics {
+    id
+    name
+    description
+    city
+    address
+    phone
+    email
+    status
+    branchNames
+  }
+  approvedClinics {
     id
     name
     description

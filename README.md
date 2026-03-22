@@ -5,7 +5,7 @@ Dental discovery platform connecting patients with dentists and clinics.
 The current direction is a marketplace-style product:
 - guests discover dentists and clinics
 - users evaluate trust through profiles, clinics, reviews, and portfolio
-- later the platform supports appointment requests
+- authenticated patients can submit appointment requests
 - dentists and clinics manage their presence through one shared account system
 
 ## Tech Stack
@@ -32,14 +32,19 @@ Implemented now:
 - user registration, login, logout
 - session-aware GraphQL auth
 - specialization list on the main page
-- domain model foundation for dentists, clinics, services, and memberships
+- public dentist list and profile pages
+- public clinic profile page
+- dentist and clinic ownership flows
+- dentist-clinic invitation/request/confirmation flows
+- moderation for dentist profiles and clinics
+- appointment request creation and "my requests" list
+- domain model foundation for dentists, clinics, services, memberships, and appointments
 
 Planned next:
-- public dentist list
-- dentist public profile
-- clinic public profile
-- ownership flows for dentists and clinics
-- appointment requests
+- expand public discovery filters beyond specialization
+- add clinic/dentist-side appointment inbox and status updates
+- add reviews and portfolio/cases
+- improve map/location search
 
 ## Planning Docs
 
@@ -94,7 +99,12 @@ Vite provides instant hot reload for React components. Changes appear in millise
 
 ### Testing
 
-Backend tests are not set up yet.
+Automated checks currently used:
+
+```bash
+bundle exec rspec
+bundle exec rubocop
+```
 
 ### Validation
 

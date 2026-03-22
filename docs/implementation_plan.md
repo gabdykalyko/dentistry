@@ -16,41 +16,66 @@ Already present:
 - current user session query
 - basic GraphQL setup with codegen
 - specialization list on the main page
-- domain models for users, dentists, clinics, services, memberships
+- public dentist list and dentist profile pages
+- public clinic profile page
+- account ownership flows for dentist profiles and clinics
+- dentist-clinic invitation/request/response flows
+- moderation queue for dentists and clinics
+- appointment request creation and current user appointment list
+- domain models for users, dentists, clinics, services, memberships, and appointments
 
 Still missing for real MVP value:
-- public dentist search
-- public dentist profile
-- public clinic profile
-- ownership flows for dentist/clinic
-- appointment request flow
+- richer discovery filters such as city and clinic
+- clinic/dentist-side appointment inbox and status management
+- reviews and dentist portfolio/cases
+- map/location improvements
 
 ## Delivery Order
 
 ### Milestone 1: Public Dentist Discovery
+
+Status:
+- mostly complete
 
 Outcome:
 - guest user can browse dentists and open dentist profile
 
 ### Milestone 2: Public Clinic Pages
 
+Status:
+- complete
+
 Outcome:
 - guest user can browse clinic details and see dentist-clinic links
 
 ### Milestone 3: Ownership Flows
+
+Status:
+- complete
 
 Outcome:
 - authenticated users can create/manage dentist profiles and clinics
 
 ### Milestone 4: Dentist-Clinic Invitations
 
+Status:
+- complete
+
 Outcome:
 - clinics and dentists can establish active relationships
 
 ### Milestone 5: Appointment Requests
 
+Status:
+- initial MVP complete
+
 Outcome:
 - patient can submit appointment request
+
+### Milestone 6: Appointment Management
+
+Outcome:
+- clinic/dentist side can review incoming requests and update statuses
 
 ## Backend Plan
 
@@ -143,7 +168,7 @@ Recommendation:
 
 ## 4. Appointments Domain
 
-Create only after public profiles and ownership flows exist.
+Initial version is now implemented.
 
 Recommended first model:
 - `Appointment`
@@ -165,6 +190,18 @@ Recommended statuses:
 Important:
 - start with appointment requests
 - do not implement full timeslot engine first
+
+Implemented now:
+- `Appointment` model and GraphQL type
+- `createAppointmentRequest`
+- `myAppointmentRequests`
+- request form on dentist profile page
+- "my requests" section on account page
+
+Recommended next:
+- add clinic/dentist inbox queries
+- add `confirmAppointment`, `rejectAppointment`, and `cancelAppointment`
+- decide who is allowed to confirm requests on behalf of a clinic
 
 ## GraphQL Plan
 
@@ -218,12 +255,12 @@ clinic(slug: String!)
 
 Keep:
 - `currentUser`
+- `myAppointmentRequests`
 
 Later add:
 - `myDentistProfile`
 - `myClinics`
 - `myInvitations`
-- `myAppointmentRequests`
 
 ## Private Mutations
 
@@ -281,17 +318,21 @@ Recommendation:
 
 ## 2. Account / Ownership Pages
 
-Create later:
+Already present:
 - account overview page
 - dentist profile editor
 - clinic editor
-- clinic invitations page
+- clinic invitations and membership response UI
 
 ## 3. Appointment UI
 
-Create later:
-- request appointment modal/page
-- my requests page
+Already present:
+- appointment request form on dentist profile page
+- my requests section on account page
+
+Create next:
+- clinic/dentist inbox for incoming requests
+- status change actions for appointments
 
 ## Suggested Frontend Structure
 
@@ -331,11 +372,11 @@ Suggested additions:
 
 If starting immediately, do this next:
 
-1. add dentist public list query on backend
-2. add dentist public type fields needed for cards/profile
-3. add frontend dentist list page using current GraphQL/codegen setup
-4. add dentist details query and page
-5. add clinic profile page
+1. add city and clinic filters to dentist discovery
+2. add appointment inbox queries for clinics and dentists
+3. add appointment status mutations
+4. expose appointment state in account/backoffice UI
+5. only then move to reviews or richer search
 
 This is the shortest path to visible product progress.
 
