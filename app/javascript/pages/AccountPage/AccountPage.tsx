@@ -10,8 +10,8 @@ import {
   useRemoveClinicMembershipMutation,
   useRemoveClinicServiceMutation,
   useRespondClinicMembershipMutation,
-  useUpdateClinicMutation,
   useUpdateAppointmentStatusMutation,
+  useUpdateClinicMutation,
   useUpsertClinicServiceMutation,
   useUpsertDentistProfileMutation,
 } from '@shared/api/hooks'
@@ -23,6 +23,8 @@ import {
   type GetMyClinicMembershipsQuery,
   type GetMyAppointmentRequestsQuery,
 } from '@shared/api/generated/types'
+
+type AccountTab = 'overview' | 'patient' | 'doctor' | 'clinic'
 
 export const AccountPage: React.FC = () => {
   const { data, error, isLoading } = useGetCurrentUserQuery()
@@ -40,6 +42,7 @@ export const AccountPage: React.FC = () => {
   const [removeClinicMembership, { isLoading: isRemovingMembership }] = useRemoveClinicMembershipMutation()
   const [updateAppointmentStatus, { isLoading: isUpdatingAppointmentStatus }] = useUpdateAppointmentStatusMutation()
   const currentUser = data?.currentUser
+  const [activeTab, setActiveTab] = React.useState<AccountTab>('overview')
   const [isEditingDentistProfile, setIsEditingDentistProfile] = React.useState(false)
   const [isCreatingClinicFormVisible, setIsCreatingClinicFormVisible] = React.useState(false)
   const [profileError, setProfileError] = React.useState<string | null>(null)
@@ -253,7 +256,6 @@ export const AccountPage: React.FC = () => {
         setClinicServiceError(getMutationErrorMessages(result.removeClinicService.errors))
         return
       }
-
     } catch (submitError) {
       console.error('Clinic service remove error:', submitError)
       setClinicServiceError('Не удалось удалить услугу клиники.')
@@ -269,7 +271,6 @@ export const AccountPage: React.FC = () => {
         setMembershipError(getMutationErrorMessages(result.respondClinicMembership.errors))
         return
       }
-
     } catch (submitError) {
       console.error('Clinic membership response error:', submitError)
       setMembershipError('Не удалось обновить заявку.')
@@ -285,7 +286,6 @@ export const AccountPage: React.FC = () => {
         setMembershipError(getMutationErrorMessages(result.removeClinicMembership.errors))
         return
       }
-
     } catch (submitError) {
       console.error('Clinic membership remove error:', submitError)
       setMembershipError('Не удалось удалить врача из клиники.')
@@ -306,9 +306,53 @@ export const AccountPage: React.FC = () => {
     }
   }, [updateAppointmentStatus])
 
+  const memberships: GetMyClinicMembershipsQuery['myClinicMemberships'] = membershipsData?.myClinicMemberships ?? []
+  const incomingAppointments: GetIncomingAppointmentRequestsQuery['incomingAppointmentRequests'] = incomingAppointmentsData?.incomingAppointmentRequests ?? []
+  const appointments: GetMyAppointmentRequestsQuery['myAppointmentRequests'] = appointmentsData?.myAppointmentRequests ?? []
+  const actionableMemberships = memberships.filter((membership) => {
+    const dentistCanRespond = currentUser?.dentistProfile?.id === membership.dentistProfile.id && membership.status === 'pending_dentist'
+    const clinicCanRespond = currentUser?.managedClinics.some((clinic) => clinic.id === membership.clinic.id) && membership.status === 'pending_clinic'
+    return dentistCanRespond || clinicCanRespond
+  })
+
+  const availableTabs = React.useMemo<Array<{ id: AccountTab; label: string; description: string }>>(() => {
+    const tabs: Array<{ id: AccountTab; label: string; description: string }> = [
+      { id: 'overview', label: 'Обзор', description: 'Краткая сводка и быстрые действия' },
+      { id: 'patient', label: 'Пациент', description: 'Мои заявки на прием' },
+    ]
+
+    if (currentUser?.dentistProfile || actionableMemberships.length) {
+      tabs.push({ id: 'doctor', label: 'Врач', description: 'Профиль и связи с клиниками' })
+    }
+
+    if ((currentUser?.managedClinics.length ?? 0) || incomingAppointments.length) {
+      tabs.push({ id: 'clinic', label: 'Клиника', description: 'Клиники, заявки и команда' })
+    }
+
+    return tabs
+  }, [actionableMemberships.length, currentUser?.dentistProfile, currentUser?.managedClinics.length, incomingAppointments.length])
+
+  React.useEffect(() => {
+    const tabFromUrl = new URLSearchParams(window.location.search).get('tab') as AccountTab | null
+    const allowedIds = availableTabs.map((tab) => tab.id)
+
+    if (tabFromUrl && allowedIds.includes(tabFromUrl)) {
+      setActiveTab(tabFromUrl)
+      return
+    }
+
+    setActiveTab((current) => (allowedIds.includes(current) ? current : 'overview'))
+  }, [availableTabs])
+
+  React.useEffect(() => {
+    const url = new URL(window.location.href)
+    url.searchParams.set('tab', activeTab)
+    window.history.replaceState({}, '', `${url.pathname}${url.search}`)
+  }, [activeTab])
+
   if (error) {
     return (
-      <main className="max-w-5xl mx-auto px-4 py-12">
+      <main className="max-w-6xl mx-auto px-4 py-12">
         <div className="bg-red-50 border border-red-200 rounded-xl p-6 text-red-700">
           Не удалось загрузить данные аккаунта.
         </div>
@@ -318,7 +362,7 @@ export const AccountPage: React.FC = () => {
 
   if (isLoading) {
     return (
-      <main className="max-w-5xl mx-auto px-4 py-12 text-gray-500">
+      <main className="max-w-6xl mx-auto px-4 py-12 text-gray-500">
         Загрузка аккаунта...
       </main>
     )
@@ -326,7 +370,7 @@ export const AccountPage: React.FC = () => {
 
   if (!currentUser) {
     return (
-      <main className="max-w-5xl mx-auto px-4 py-12">
+      <main className="max-w-6xl mx-auto px-4 py-12">
         <div className="bg-white rounded-xl shadow-md p-8 text-center">
           <h2 className="text-2xl font-bold text-gray-900">Аккаунт недоступен</h2>
           <p className="mt-3 text-gray-600">
@@ -340,17 +384,9 @@ export const AccountPage: React.FC = () => {
     )
   }
 
-  const memberships: GetMyClinicMembershipsQuery['myClinicMemberships'] = membershipsData?.myClinicMemberships ?? []
-  const incomingAppointments: GetIncomingAppointmentRequestsQuery['incomingAppointmentRequests'] = incomingAppointmentsData?.incomingAppointmentRequests ?? []
-  const appointments: GetMyAppointmentRequestsQuery['myAppointmentRequests'] = appointmentsData?.myAppointmentRequests ?? []
   const membershipActionsDisabled = isRespondingMembership || isRemovingMembership
   const appointmentActionsDisabled = isUpdatingAppointmentStatus
   const clinicServiceActionsDisabled = isSavingClinicService || isRemovingClinicService
-  const actionableMemberships = memberships.filter((membership) => {
-    const dentistCanRespond = currentUser.dentistProfile?.id === membership.dentistProfile.id && membership.status === 'pending_dentist'
-    const clinicCanRespond = currentUser.managedClinics.some((clinic) => clinic.id === membership.clinic.id) && membership.status === 'pending_clinic'
-    return dentistCanRespond || clinicCanRespond
-  })
   const clinicMemberships = memberships.filter((membership) => (
     currentUser.managedClinics.some((clinic) => clinic.id === membership.clinic.id)
   ))
@@ -364,72 +400,232 @@ export const AccountPage: React.FC = () => {
     }
   })
 
-  return (
-    <main className="max-w-5xl mx-auto px-4 py-12">
-      <div className="flex items-start justify-between gap-6 flex-wrap mb-8">
+  const overviewCards = [
+    {
+      title: 'Мои заявки',
+      value: appointments.length.toString(),
+      description: 'Запросы на прием как пациента',
+    },
+    {
+      title: 'Входящие заявки',
+      value: incomingAppointments.length.toString(),
+      description: 'Новые обращения в клиники и к врачу',
+    },
+    {
+      title: 'Связи врач-клиника',
+      value: actionableMemberships.length.toString(),
+      description: 'Запросы и приглашения, которые ждут вашего ответа',
+    },
+    {
+      title: 'Мои клиники',
+      value: currentUser.managedClinics.length.toString(),
+      description: 'Клиники под вашим управлением',
+    },
+  ]
+
+  const renderPatientSection = () => (
+    <section className="bg-white rounded-2xl shadow-md p-8">
+      <div className="flex items-center justify-between gap-4">
         <div>
-          <p className="text-sm uppercase tracking-[0.2em] text-blue-600 font-semibold">
-            Личный кабинет
-          </p>
-          <h2 className="mt-2 text-4xl font-bold text-gray-900">
-            {currentUser.firstName} {currentUser.lastName ?? ''}
-          </h2>
-          <p className="mt-3 text-lg text-gray-600">
-            {currentUser.email} · {currentUser.phone}
+          <h3 className="text-xl font-semibold text-gray-900">Заявки на прием</h3>
+          <p className="mt-2 text-gray-600">
+            Здесь собраны ваши запросы на консультации и приемы у врачей.
           </p>
         </div>
-
-        <Button variant="outline" onClick={() => window.location.assign('/')}>
-          На главную
-        </Button>
       </div>
 
-      <section className="mb-8 bg-white rounded-xl shadow-md p-8">
+      {appointments.length ? (
+        <div className="mt-6 space-y-4">
+          {appointments.map((appointment) => (
+            <article key={appointment.id} className="rounded-xl bg-slate-50 p-4">
+              <div className="flex items-start justify-between gap-4 flex-wrap">
+                <div>
+                  <h4 className="font-semibold text-gray-900">{appointment.dentistProfile.fullName}</h4>
+                  <p className="mt-1 text-sm text-gray-600">
+                    {appointment.clinic.name} · {appointment.clinic.city}
+                  </p>
+                </div>
+                <p className={`text-sm font-medium ${getAppointmentStatusColor(appointment.status)}`}>
+                  {getAppointmentStatusLabel(appointment.status)}
+                </p>
+              </div>
+              <p className="mt-3 text-sm text-gray-600">
+                Желаемое время: {new Date(appointment.requestedAt).toLocaleString('ru-RU')}
+              </p>
+              {appointment.comment ? (
+                <p className="mt-2 text-sm text-gray-500">{appointment.comment}</p>
+              ) : null}
+            </article>
+          ))}
+        </div>
+      ) : (
+        <p className="mt-6 text-gray-500">У вас пока нет заявок на прием.</p>
+      )}
+    </section>
+  )
+
+  const renderDoctorSection = () => (
+    <div className="space-y-8">
+      <section className="bg-white rounded-2xl shadow-md p-8">
         <div className="flex items-center justify-between gap-4">
           <div>
-            <h3 className="text-xl font-semibold text-gray-900">Заявки на прием</h3>
+            <h3 className="text-xl font-semibold text-gray-900">Профиль врача</h3>
             <p className="mt-2 text-gray-600">
-              Здесь собраны ваши запросы на консультации и приемы у врачей.
+              {currentUser.dentistProfile
+                ? 'Ваш профессиональный профиль уже создан. Обычные изменения сохраняются без повторной модерации.'
+                : 'Пока у вас нет профессионального профиля. Новый профиль отправляется на модерацию.'}
+            </p>
+          </div>
+          <Button variant="outline" onClick={() => setIsEditingDentistProfile((value) => !value)}>
+            {currentUser.dentistProfile ? 'Редактировать' : 'Создать'}
+          </Button>
+        </div>
+
+        {isEditingDentistProfile ? (
+          <div className="mt-6 space-y-4 rounded-xl border border-slate-200 p-4">
+            {profileError ? (
+              <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+                {profileError}
+              </div>
+            ) : null}
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Опыт работы</label>
+              <Input
+                type="number"
+                min={0}
+                value={yearsOfExperience}
+                onChange={(event) => setYearsOfExperience(event.target.value)}
+                placeholder="Например, 7"
+                disabled={isSavingProfile}
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Описание</label>
+              <textarea
+                value={bio}
+                onChange={(event) => setBio(event.target.value)}
+                rows={5}
+                disabled={isSavingProfile}
+                className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
+                placeholder="Расскажите о своем опыте, подходе и специализации"
+              />
+            </div>
+
+            <div>
+              <p className="block text-sm font-medium text-gray-700 mb-2">Специализации</p>
+              <div className="flex flex-wrap gap-2">
+                {specializationsData?.specializations.map((specialization) => {
+                  const active = specializationIds.includes(specialization.id)
+
+                  return (
+                    <button
+                      key={specialization.id}
+                      type="button"
+                      disabled={isSavingProfile}
+                      onClick={() => handleSpecializationToggle(specialization.id)}
+                      className={[
+                        'rounded-full px-3 py-1 text-sm transition-colors',
+                        active ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700',
+                      ].join(' ')}
+                    >
+                      {specialization.name}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+
+            <div className="flex gap-3">
+              <Button onClick={handleSubmitDentistProfile} disabled={isSavingProfile}>
+                {isSavingProfile ? 'Сохранение...' : 'Сохранить профиль'}
+              </Button>
+              <Button variant="outline" onClick={() => setIsEditingDentistProfile(false)} disabled={isSavingProfile}>
+                Отмена
+              </Button>
+            </div>
+          </div>
+        ) : null}
+
+        {currentUser.dentistProfile ? (
+          <div className="mt-6 rounded-xl bg-slate-50 p-4">
+            <p className="text-sm text-gray-500">Статус</p>
+            <p className="text-lg font-medium text-gray-900">{currentUser.dentistProfile.status}</p>
+
+            {currentUser.dentistProfile.yearsOfExperience ? (
+              <p className="mt-3 text-gray-600">
+                Опыт: {currentUser.dentistProfile.yearsOfExperience} лет
+              </p>
+            ) : null}
+
+            {currentUser.dentistProfile.specializations.length ? (
+              <p className="mt-3 text-sm text-blue-700">
+                {currentUser.dentistProfile.specializations.map((specialization) => specialization.name).join(', ')}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
+      </section>
+
+      <section className="bg-white rounded-2xl shadow-md p-8">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <h3 className="text-xl font-semibold text-gray-900">Связи врач-клиника</h3>
+            <p className="mt-2 text-gray-600">
+              Здесь видны заявки на присоединение и приглашения между врачами и клиниками.
             </p>
           </div>
         </div>
 
-        {appointments.length ? (
+        {membershipError ? (
+          <div className="mt-6 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+            {membershipError}
+          </div>
+        ) : null}
+
+        {actionableMemberships.length ? (
           <div className="mt-6 space-y-4">
-            {appointments.map((appointment) => (
-              <article key={appointment.id} className="rounded-lg bg-slate-50 p-4">
-                <div className="flex items-start justify-between gap-4 flex-wrap">
-                  <div>
-                    <h4 className="font-semibold text-gray-900">{appointment.dentistProfile.fullName}</h4>
-                    <p className="mt-1 text-sm text-gray-600">
-                      {appointment.clinic.name} · {appointment.clinic.city}
-                    </p>
+            {actionableMemberships.map((membership) => {
+              const dentistCanRespond = currentUser.dentistProfile?.id === membership.dentistProfile.id && membership.status === 'pending_dentist'
+              const actionLabel = dentistCanRespond ? 'Приглашение от клиники' : 'Запрос врача в клинику'
+
+              return (
+                <article key={membership.id} className="rounded-xl bg-slate-50 p-4">
+                  <p className="text-sm text-gray-500">{actionLabel}</p>
+                  <h4 className="mt-1 font-semibold text-gray-900">
+                    {membership.dentistProfile.fullName} ↔ {membership.clinic.name}
+                  </h4>
+                  <p className="mt-1 text-sm text-gray-600">Статус: {membership.status}</p>
+                  <div className="mt-4 flex gap-3">
+                    <Button disabled={membershipActionsDisabled} onClick={() => handleRespondMembership(membership.id, true)}>
+                      Подтвердить
+                    </Button>
+                    <Button
+                      variant="outline"
+                      disabled={membershipActionsDisabled}
+                      onClick={() => handleRespondMembership(membership.id, false)}
+                    >
+                      Отклонить
+                    </Button>
                   </div>
-                  <p className="text-sm text-blue-700">Статус: {appointment.status}</p>
-                </div>
-                <p className="mt-3 text-sm text-gray-600">
-                  Желаемое время: {new Date(appointment.requestedAt).toLocaleString('ru-RU')}
-                </p>
-                {appointment.patientName ? (
-                  <p className="mt-2 text-sm text-gray-500">
-                    Пациент: {appointment.patientName}{appointment.patientPhone ? ` · ${appointment.patientPhone}` : ''}
-                  </p>
-                ) : null}
-                {appointment.comment ? (
-                  <p className="mt-2 text-sm text-gray-500">{appointment.comment}</p>
-                ) : null}
-              </article>
-            ))}
+                </article>
+              )
+            })}
           </div>
         ) : (
-          <p className="mt-6 text-gray-500">У вас пока нет заявок на прием.</p>
+          <p className="mt-6 text-gray-500">Нет заявок, требующих вашего ответа.</p>
         )}
       </section>
+    </div>
+  )
 
-      <section className="mb-8 bg-white rounded-xl shadow-md p-8">
+  const renderClinicSection = () => (
+    <div className="space-y-8">
+      <section className="bg-white rounded-2xl shadow-md p-8">
         <div className="flex items-center justify-between gap-4">
           <div>
-            <h3 className="text-xl font-semibold text-gray-900">Входящие заявки в клиники</h3>
+            <h3 className="text-xl font-semibold text-gray-900">Входящие заявки</h3>
             <p className="mt-2 text-gray-600">
               Запросы пациентов, которые поступили в ваши клиники или к вашему профилю врача.
             </p>
@@ -445,7 +641,7 @@ export const AccountPage: React.FC = () => {
         {incomingAppointments.length ? (
           <div className="mt-6 space-y-4">
             {incomingAppointments.map((appointment) => (
-              <article key={appointment.id} className="rounded-lg bg-slate-50 p-4">
+              <article key={appointment.id} className="rounded-xl bg-slate-50 p-4">
                 <div className="flex items-start justify-between gap-4 flex-wrap">
                   <div>
                     <h4 className="font-semibold text-gray-900">{appointment.dentistProfile.fullName}</h4>
@@ -458,7 +654,7 @@ export const AccountPage: React.FC = () => {
                     </p>
                   </div>
                   <p className={`text-sm font-medium ${getAppointmentStatusColor(appointment.status)}`}>
-                    Статус: {getAppointmentStatusLabel(appointment.status)}
+                    {getAppointmentStatusLabel(appointment.status)}
                   </p>
                 </div>
 
@@ -489,542 +685,465 @@ export const AccountPage: React.FC = () => {
         )}
       </section>
 
-      <section className="mb-8 bg-white rounded-xl shadow-md p-8">
+      <section className="bg-white rounded-2xl shadow-md p-8">
         <div className="flex items-center justify-between gap-4">
           <div>
-            <h3 className="text-xl font-semibold text-gray-900">Связи врач-клиника</h3>
+            <h3 className="text-xl font-semibold text-gray-900">Мои клиники</h3>
             <p className="mt-2 text-gray-600">
-              Здесь видны заявки на присоединение и приглашения между врачами и клиниками.
+              {currentUser.managedClinics.length
+                ? 'Клиники, которыми вы управляете. Новые клиники сначала проходят модерацию.'
+                : 'Пока у вас нет клиник в управлении. Новая клиника сначала проходит модерацию.'}
             </p>
           </div>
+          <Button variant="outline" onClick={() => setIsCreatingClinicFormVisible((value) => !value)}>
+            Зарегистрировать клинику
+          </Button>
         </div>
 
-        {membershipError ? (
-          <div className="mt-6 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
-            {membershipError}
+        {isCreatingClinicFormVisible ? (
+          <div className="mt-6 space-y-4 rounded-xl border border-slate-200 p-4">
+            {clinicError ? (
+              <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+                {clinicError}
+              </div>
+            ) : null}
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Название клиники</label>
+              <Input value={clinicForm.name} onChange={handleClinicFormChange('name')} disabled={isCreatingClinic} />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Город</label>
+              <Input value={clinicForm.city} onChange={handleClinicFormChange('city')} disabled={isCreatingClinic} />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Адрес</label>
+              <Input value={clinicForm.address} onChange={handleClinicFormChange('address')} disabled={isCreatingClinic} />
+            </div>
+
+            <div className="grid gap-4 md:grid-cols-2">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Телефон</label>
+                <Input value={clinicForm.phone} onChange={handleClinicFormChange('phone')} disabled={isCreatingClinic} />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                <Input type="email" value={clinicForm.email} onChange={handleClinicFormChange('email')} disabled={isCreatingClinic} />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Описание</label>
+              <textarea
+                rows={4}
+                value={clinicForm.description}
+                onChange={handleClinicFormChange('description')}
+                disabled={isCreatingClinic}
+                className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
+              />
+            </div>
+
+            <div className="flex gap-3">
+              <Button onClick={handleSubmitClinic} disabled={isCreatingClinic}>
+                {isCreatingClinic ? 'Сохранение...' : 'Создать клинику'}
+              </Button>
+              <Button variant="outline" onClick={() => setIsCreatingClinicFormVisible(false)} disabled={isCreatingClinic}>
+                Отмена
+              </Button>
+            </div>
           </div>
         ) : null}
 
-        {actionableMemberships.length ? (
+        {currentUser.managedClinics.length ? (
           <div className="mt-6 space-y-4">
-            {actionableMemberships.map((membership) => {
-              const dentistCanRespond = currentUser.dentistProfile?.id === membership.dentistProfile.id && membership.status === 'pending_dentist'
-              const actionLabel = dentistCanRespond ? 'Приглашение от клиники' : 'Запрос врача в клинику'
-
-              return (
-                <article key={membership.id} className="rounded-lg bg-slate-50 p-4">
-                  <p className="text-sm text-gray-500">{actionLabel}</p>
-                  <h4 className="mt-1 font-semibold text-gray-900">
-                    {membership.dentistProfile.fullName} ↔ {membership.clinic.name}
-                  </h4>
-                  <p className="mt-1 text-sm text-gray-600">
-                    Статус: {membership.status}
-                  </p>
-                  <div className="mt-4 flex gap-3">
-                    <Button disabled={membershipActionsDisabled} onClick={() => handleRespondMembership(membership.id, true)}>
-                      Подтвердить
+            {clinicTeamByClinic.map(({ clinic, activeMembers, pendingItems }) => (
+              <article key={clinic.id} className="rounded-xl bg-slate-50 p-4">
+                <div className="flex items-start justify-between gap-4 flex-wrap">
+                  <div>
+                    <h4 className="font-semibold text-gray-900">{clinic.name}</h4>
+                    <p className="mt-1 text-sm text-gray-600">{clinic.city}</p>
+                    <p className="mt-2 text-sm text-gray-500">Статус: {clinic.status}</p>
+                  </div>
+                  <div className="flex gap-3 flex-wrap">
+                    <Button variant="outline" onClick={() => startEditingClinic(clinic)}>
+                      Редактировать
                     </Button>
-                    <Button
-                      variant="outline"
-                      disabled={membershipActionsDisabled}
-                      onClick={() => handleRespondMembership(membership.id, false)}
-                    >
-                      Отклонить
+                    <Button variant="outline" onClick={() => startEditingClinicServices(clinic.id)}>
+                      Услуги
+                    </Button>
+                    <Button variant="outline" onClick={() => window.location.assign(`/clinics/${clinic.id}`)}>
+                      Публичная страница
                     </Button>
                   </div>
-                </article>
-              )
-            })}
-          </div>
-        ) : (
-          <p className="mt-6 text-gray-500">Нет заявок, требующих вашего ответа.</p>
-        )}
-      </section>
-
-      <div className="grid gap-8 lg:grid-cols-2">
-        <section className="bg-white rounded-xl shadow-md p-8">
-          <div className="flex items-center justify-between gap-4">
-            <div>
-              <h3 className="text-xl font-semibold text-gray-900">Профиль врача</h3>
-              <p className="mt-2 text-gray-600">
-                {currentUser.dentistProfile
-                  ? 'Ваш профессиональный профиль уже создан. Обычные изменения сохраняются без повторной модерации.'
-                  : 'Пока у вас нет профессионального профиля. Новый профиль отправляется на модерацию.'}
-              </p>
-            </div>
-            <Button variant="outline" onClick={() => setIsEditingDentistProfile((value) => !value)}>
-              {currentUser.dentistProfile ? 'Редактировать' : 'Создать'}
-            </Button>
-          </div>
-
-          {isEditingDentistProfile ? (
-            <div className="mt-6 space-y-4 rounded-lg border border-slate-200 p-4">
-              {profileError ? (
-                <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
-                  {profileError}
                 </div>
-              ) : null}
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Опыт работы
-                </label>
-                <Input
-                  type="number"
-                  min={0}
-                  value={yearsOfExperience}
-                  onChange={(event) => setYearsOfExperience(event.target.value)}
-                  placeholder="Например, 7"
-                  disabled={isSavingProfile}
-                />
-              </div>
+                {editingClinicId === clinic.id ? (
+                  <div className="mt-4 space-y-4 rounded-xl border border-slate-200 bg-white p-4">
+                    {clinicError ? (
+                      <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+                        {clinicError}
+                      </div>
+                    ) : null}
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Описание
-                </label>
-                <textarea
-                  value={bio}
-                  onChange={(event) => setBio(event.target.value)}
-                  rows={5}
-                  disabled={isSavingProfile}
-                  className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
-                  placeholder="Расскажите о своем опыте, подходе и специализации"
-                />
-              </div>
-
-              <div>
-                <p className="block text-sm font-medium text-gray-700 mb-2">
-                  Специализации
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {specializationsData?.specializations.map((specialization) => {
-                    const active = specializationIds.includes(specialization.id)
-
-                    return (
-                      <button
-                        key={specialization.id}
-                        type="button"
-                        disabled={isSavingProfile}
-                        onClick={() => handleSpecializationToggle(specialization.id)}
-                        className={[
-                          'rounded-full px-3 py-1 text-sm transition-colors',
-                          active ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700',
-                        ].join(' ')}
-                      >
-                        {specialization.name}
-                      </button>
-                    )
-                  })}
-                </div>
-              </div>
-
-              <div className="flex gap-3">
-                <Button onClick={handleSubmitDentistProfile} disabled={isSavingProfile}>
-                  {isSavingProfile ? 'Сохранение...' : 'Сохранить профиль'}
-                </Button>
-                <Button variant="outline" onClick={() => setIsEditingDentistProfile(false)} disabled={isSavingProfile}>
-                  Отмена
-                </Button>
-              </div>
-            </div>
-          ) : null}
-
-          {currentUser.dentistProfile ? (
-            <div className="mt-6 rounded-lg bg-slate-50 p-4">
-              <p className="text-sm text-gray-500">Статус</p>
-              <p className="text-lg font-medium text-gray-900">{currentUser.dentistProfile.status}</p>
-
-              {currentUser.dentistProfile.yearsOfExperience ? (
-                <p className="mt-3 text-gray-600">
-                  Опыт: {currentUser.dentistProfile.yearsOfExperience} лет
-                </p>
-              ) : null}
-
-              {currentUser.dentistProfile.specializations.length ? (
-                <p className="mt-3 text-sm text-blue-700">
-                  {currentUser.dentistProfile.specializations.map((specialization) => specialization.name).join(', ')}
-                </p>
-              ) : null}
-            </div>
-          ) : null}
-        </section>
-
-        <section className="bg-white rounded-xl shadow-md p-8">
-          <div className="flex items-center justify-between gap-4">
-            <div>
-              <h3 className="text-xl font-semibold text-gray-900">Мои клиники</h3>
-              <p className="mt-2 text-gray-600">
-                {currentUser.managedClinics.length
-                  ? 'Клиники, которыми вы управляете. Новые клиники сначала проходят модерацию.'
-                  : 'Пока у вас нет клиник в управлении. Новая клиника сначала проходит модерацию.'}
-              </p>
-            </div>
-            <Button variant="outline" onClick={() => setIsCreatingClinicFormVisible((value) => !value)}>
-              Зарегистрировать клинику
-            </Button>
-          </div>
-
-          {isCreatingClinicFormVisible ? (
-            <div className="mt-6 space-y-4 rounded-lg border border-slate-200 p-4">
-              {clinicError ? (
-                <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
-                  {clinicError}
-                </div>
-              ) : null}
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Название клиники</label>
-                <Input
-                  value={clinicForm.name}
-                  onChange={handleClinicFormChange('name')}
-                  disabled={isCreatingClinic}
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Город</label>
-                <Input
-                  value={clinicForm.city}
-                  onChange={handleClinicFormChange('city')}
-                  disabled={isCreatingClinic}
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Адрес</label>
-                <Input
-                  value={clinicForm.address}
-                  onChange={handleClinicFormChange('address')}
-                  disabled={isCreatingClinic}
-                />
-              </div>
-
-              <div className="grid gap-4 md:grid-cols-2">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Телефон</label>
-                  <Input
-                    value={clinicForm.phone}
-                    onChange={handleClinicFormChange('phone')}
-                    disabled={isCreatingClinic}
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Email</label>
-                  <Input
-                    type="email"
-                    value={clinicForm.email}
-                    onChange={handleClinicFormChange('email')}
-                    disabled={isCreatingClinic}
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Описание</label>
-                <textarea
-                  rows={4}
-                  value={clinicForm.description}
-                  onChange={handleClinicFormChange('description')}
-                  disabled={isCreatingClinic}
-                  className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
-                />
-              </div>
-
-              <div className="flex gap-3">
-                <Button onClick={handleSubmitClinic} disabled={isCreatingClinic}>
-                  {isCreatingClinic ? 'Сохранение...' : 'Создать клинику'}
-                </Button>
-                <Button
-                  variant="outline"
-                  onClick={() => setIsCreatingClinicFormVisible(false)}
-                  disabled={isCreatingClinic}
-                >
-                  Отмена
-                </Button>
-              </div>
-            </div>
-          ) : null}
-
-          {currentUser.managedClinics.length ? (
-            <div className="mt-6 space-y-4">
-              {clinicTeamByClinic.map(({ clinic, activeMembers, pendingItems }) => (
-                <article key={clinic.id} className="rounded-lg bg-slate-50 p-4">
-                  <div className="flex items-start justify-between gap-4 flex-wrap">
                     <div>
-                      <h4 className="font-semibold text-gray-900">{clinic.name}</h4>
-                      <p className="mt-1 text-sm text-gray-600">{clinic.city}</p>
-                      <p className="mt-2 text-sm text-gray-500">Статус: {clinic.status}</p>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">Название клиники</label>
+                      <Input value={clinicForm.name} onChange={handleClinicFormChange('name')} disabled={isUpdatingClinic} />
                     </div>
+
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">Город</label>
+                      <Input value={clinicForm.city} onChange={handleClinicFormChange('city')} disabled={isUpdatingClinic} />
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">Адрес</label>
+                      <Input value={clinicForm.address} onChange={handleClinicFormChange('address')} disabled={isUpdatingClinic} />
+                    </div>
+
+                    <div className="grid gap-4 md:grid-cols-2">
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">Телефон</label>
+                        <Input value={clinicForm.phone} onChange={handleClinicFormChange('phone')} disabled={isUpdatingClinic} />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                        <Input type="email" value={clinicForm.email} onChange={handleClinicFormChange('email')} disabled={isUpdatingClinic} />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">Описание</label>
+                      <textarea
+                        rows={4}
+                        value={clinicForm.description}
+                        onChange={handleClinicFormChange('description')}
+                        disabled={isUpdatingClinic}
+                        className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
+                      />
+                    </div>
+
                     <div className="flex gap-3">
-                      <Button variant="outline" onClick={() => startEditingClinic(clinic)}>
-                        Редактировать
+                      <Button onClick={handleUpdateClinic} disabled={isUpdatingClinic}>
+                        {isUpdatingClinic ? 'Сохранение...' : 'Сохранить изменения'}
                       </Button>
-                      <Button variant="outline" onClick={() => startEditingClinicServices(clinic.id)}>
-                        Услуги
-                      </Button>
-                      <Button
-                        variant="outline"
-                        onClick={() => window.location.assign(`/clinics/${clinic.id}`)}
-                      >
-                        Публичная страница
+                      <Button variant="outline" onClick={() => setEditingClinicId(null)} disabled={isUpdatingClinic}>
+                        Отмена
                       </Button>
                     </div>
                   </div>
+                ) : null}
 
-                  {editingClinicId === clinic.id ? (
-                    <div className="mt-4 space-y-4 rounded-lg border border-slate-200 bg-white p-4">
-                      {clinicError ? (
-                        <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
-                          {clinicError}
+                <div className="mt-4 rounded-xl bg-white p-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <h5 className="font-medium text-gray-900">Услуги клиники</h5>
+                    <span className="text-sm text-gray-500">{clinic.services.length}</span>
+                  </div>
+
+                  {clinicServiceError && editingClinicServicesId === clinic.id ? (
+                    <div className="mt-3 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+                      {clinicServiceError}
+                    </div>
+                  ) : null}
+
+                  {clinic.services.length ? (
+                    <div className="mt-3 space-y-3">
+                      {clinic.services.map((clinicService) => (
+                        <div key={clinicService.id} className="rounded-md border border-slate-200 p-3">
+                          <p className="font-medium text-gray-900">
+                            {clinicService.service.name}
+                            {clinicService.serviceVariant ? ` · ${clinicService.serviceVariant.name}` : ''}
+                          </p>
+                          {clinicService.priceFrom || clinicService.priceTo ? (
+                            <p className="mt-1 text-sm text-blue-700">
+                              Цена: от {clinicService.priceFrom ?? '—'} до {clinicService.priceTo ?? '—'} тг
+                            </p>
+                          ) : null}
+                          {clinicService.notes ? (
+                            <p className="mt-1 text-sm text-gray-500">{clinicService.notes}</p>
+                          ) : null}
+                          <Button
+                            variant="outline"
+                            className="mt-3"
+                            disabled={clinicServiceActionsDisabled}
+                            onClick={() => handleRemoveClinicService(clinicService.id)}
+                          >
+                            Удалить услугу
+                          </Button>
                         </div>
-                      ) : null}
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="mt-3 text-sm text-gray-500">Пока нет добавленных услуг.</p>
+                  )}
 
+                  {editingClinicServicesId === clinic.id ? (
+                    <div className="mt-4 space-y-4 rounded-lg border border-slate-200 p-4">
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Название клиники</label>
-                        <Input
-                          value={clinicForm.name}
-                          onChange={handleClinicFormChange('name')}
-                          disabled={isUpdatingClinic}
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Город</label>
-                        <Input
-                          value={clinicForm.city}
-                          onChange={handleClinicFormChange('city')}
-                          disabled={isUpdatingClinic}
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Адрес</label>
-                        <Input
-                          value={clinicForm.address}
-                          onChange={handleClinicFormChange('address')}
-                          disabled={isUpdatingClinic}
-                        />
+                        <label className="block text-sm font-medium text-gray-700 mb-2">Услуга</label>
+                        <select
+                          value={clinicServiceForm.serviceVariantId}
+                          onChange={handleClinicServiceFormChange('serviceVariantId')}
+                          disabled={clinicServiceActionsDisabled}
+                          className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
+                        >
+                          <option value="">Выберите услугу</option>
+                          {servicesData?.services.flatMap((service) => (
+                            service.serviceVariants.map((variant) => (
+                              <option key={variant.id} value={variant.id}>
+                                {service.name} · {variant.name}
+                              </option>
+                            ))
+                          ))}
+                        </select>
                       </div>
 
                       <div className="grid gap-4 md:grid-cols-2">
                         <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-2">Телефон</label>
+                          <label className="block text-sm font-medium text-gray-700 mb-2">Цена от</label>
                           <Input
-                            value={clinicForm.phone}
-                            onChange={handleClinicFormChange('phone')}
-                            disabled={isUpdatingClinic}
+                            type="number"
+                            min={0}
+                            value={clinicServiceForm.priceFrom}
+                            onChange={handleClinicServiceFormChange('priceFrom')}
+                            disabled={clinicServiceActionsDisabled}
                           />
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                          <label className="block text-sm font-medium text-gray-700 mb-2">Цена до</label>
                           <Input
-                            type="email"
-                            value={clinicForm.email}
-                            onChange={handleClinicFormChange('email')}
-                            disabled={isUpdatingClinic}
+                            type="number"
+                            min={0}
+                            value={clinicServiceForm.priceTo}
+                            onChange={handleClinicServiceFormChange('priceTo')}
+                            disabled={clinicServiceActionsDisabled}
                           />
                         </div>
                       </div>
 
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Описание</label>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">Примечание</label>
                         <textarea
-                          rows={4}
-                          value={clinicForm.description}
-                          onChange={handleClinicFormChange('description')}
-                          disabled={isUpdatingClinic}
+                          rows={3}
+                          value={clinicServiceForm.notes}
+                          onChange={handleClinicServiceFormChange('notes')}
+                          disabled={clinicServiceActionsDisabled}
                           className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
                         />
                       </div>
 
                       <div className="flex gap-3">
-                        <Button onClick={handleUpdateClinic} disabled={isUpdatingClinic}>
-                          {isUpdatingClinic ? 'Сохранение...' : 'Сохранить изменения'}
+                        <Button onClick={() => handleSubmitClinicService(clinic.id)} disabled={clinicServiceActionsDisabled}>
+                          {isSavingClinicService ? 'Сохранение...' : 'Добавить услугу'}
                         </Button>
-                        <Button
-                          variant="outline"
-                          onClick={() => setEditingClinicId(null)}
-                          disabled={isUpdatingClinic}
-                        >
-                          Отмена
+                        <Button variant="outline" onClick={() => setEditingClinicServicesId(null)} disabled={clinicServiceActionsDisabled}>
+                          Закрыть
                         </Button>
                       </div>
                     </div>
                   ) : null}
+                </div>
 
-                  <div className="mt-4 rounded-lg bg-white p-4">
+                <div className="mt-4 grid gap-4 lg:grid-cols-2">
+                  <div className="rounded-xl bg-white p-4">
                     <div className="flex items-center justify-between gap-3">
-                      <h5 className="font-medium text-gray-900">Услуги клиники</h5>
-                      <span className="text-sm text-gray-500">{clinic.services.length}</span>
+                      <h5 className="font-medium text-gray-900">Команда клиники</h5>
+                      <span className="text-sm text-gray-500">{activeMembers.length}</span>
                     </div>
-
-                    {clinicServiceError && editingClinicServicesId === clinic.id ? (
-                      <div className="mt-3 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
-                        {clinicServiceError}
-                      </div>
-                    ) : null}
-
-                    {clinic.services.length ? (
+                    {activeMembers.length ? (
                       <div className="mt-3 space-y-3">
-                        {clinic.services.map((clinicService) => (
-                          <div key={clinicService.id} className="rounded-md border border-slate-200 p-3">
-                            <p className="font-medium text-gray-900">
-                              {clinicService.service.name}
-                              {clinicService.serviceVariant ? ` · ${clinicService.serviceVariant.name}` : ''}
-                            </p>
-                            {clinicService.priceFrom || clinicService.priceTo ? (
-                              <p className="mt-1 text-sm text-blue-700">
-                                Цена: от {clinicService.priceFrom ?? '—'} до {clinicService.priceTo ?? '—'} тг
-                              </p>
-                            ) : null}
-                            {clinicService.notes ? (
-                              <p className="mt-1 text-sm text-gray-500">{clinicService.notes}</p>
-                            ) : null}
+                        {activeMembers.map((membership) => (
+                          <div key={membership.id} className="rounded-md border border-slate-200 p-3">
+                            <p className="font-medium text-gray-900">{membership.dentistProfile.fullName}</p>
+                            <p className="mt-1 text-sm text-gray-500">Активный врач клиники</p>
                             <Button
                               variant="outline"
                               className="mt-3"
-                              disabled={clinicServiceActionsDisabled}
-                              onClick={() => handleRemoveClinicService(clinicService.id)}
+                              disabled={membershipActionsDisabled}
+                              onClick={() => handleRemoveMembership(membership.id)}
                             >
-                              Удалить услугу
+                              Удалить из клиники
                             </Button>
                           </div>
                         ))}
                       </div>
                     ) : (
-                      <p className="mt-3 text-sm text-gray-500">Пока нет добавленных услуг.</p>
+                      <p className="mt-3 text-sm text-gray-500">Пока нет активных врачей в этой клинике.</p>
                     )}
-
-                    {editingClinicServicesId === clinic.id ? (
-                      <div className="mt-4 space-y-4 rounded-lg border border-slate-200 p-4">
-                        <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-2">Услуга</label>
-                          <select
-                            value={clinicServiceForm.serviceVariantId}
-                            onChange={handleClinicServiceFormChange('serviceVariantId')}
-                            disabled={clinicServiceActionsDisabled}
-                            className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
-                          >
-                            <option value="">Выберите услугу</option>
-                            {servicesData?.services.flatMap((service) => (
-                              service.serviceVariants.map((variant) => (
-                                <option key={variant.id} value={variant.id}>
-                                  {service.name} · {variant.name}
-                                </option>
-                              ))
-                            ))}
-                          </select>
-                        </div>
-
-                        <div className="grid gap-4 md:grid-cols-2">
-                          <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-2">Цена от</label>
-                            <Input
-                              type="number"
-                              min={0}
-                              value={clinicServiceForm.priceFrom}
-                              onChange={handleClinicServiceFormChange('priceFrom')}
-                              disabled={clinicServiceActionsDisabled}
-                            />
-                          </div>
-                          <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-2">Цена до</label>
-                            <Input
-                              type="number"
-                              min={0}
-                              value={clinicServiceForm.priceTo}
-                              onChange={handleClinicServiceFormChange('priceTo')}
-                              disabled={clinicServiceActionsDisabled}
-                            />
-                          </div>
-                        </div>
-
-                        <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-2">Примечание</label>
-                          <textarea
-                            rows={3}
-                            value={clinicServiceForm.notes}
-                            onChange={handleClinicServiceFormChange('notes')}
-                            disabled={clinicServiceActionsDisabled}
-                            className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
-                          />
-                        </div>
-
-                        <div className="flex gap-3">
-                          <Button onClick={() => handleSubmitClinicService(clinic.id)} disabled={clinicServiceActionsDisabled}>
-                            {isSavingClinicService ? 'Сохранение...' : 'Добавить услугу'}
-                          </Button>
-                          <Button
-                            variant="outline"
-                            onClick={() => setEditingClinicServicesId(null)}
-                            disabled={clinicServiceActionsDisabled}
-                          >
-                            Закрыть
-                          </Button>
-                        </div>
-                      </div>
-                    ) : null}
                   </div>
 
-                  <div className="mt-4 grid gap-4 lg:grid-cols-2">
-                    <div className="rounded-lg bg-white p-4">
-                      <div className="flex items-center justify-between gap-3">
-                        <h5 className="font-medium text-gray-900">Команда клиники</h5>
-                        <span className="text-sm text-gray-500">{activeMembers.length}</span>
-                      </div>
-                      {activeMembers.length ? (
-                        <div className="mt-3 space-y-3">
-                          {activeMembers.map((membership) => (
-                            <div key={membership.id} className="rounded-md border border-slate-200 p-3">
-                              <p className="font-medium text-gray-900">{membership.dentistProfile.fullName}</p>
-                              <p className="mt-1 text-sm text-gray-500">Активный врач клиники</p>
-                              <Button
-                                variant="outline"
-                                className="mt-3"
-                                disabled={membershipActionsDisabled}
-                                onClick={() => handleRemoveMembership(membership.id)}
-                              >
-                                Удалить из клиники
-                              </Button>
-                            </div>
-                          ))}
-                        </div>
-                      ) : (
-                        <p className="mt-3 text-sm text-gray-500">Пока нет активных врачей в этой клинике.</p>
-                      )}
+                  <div className="rounded-xl bg-white p-4">
+                    <div className="flex items-center justify-between gap-3">
+                      <h5 className="font-medium text-gray-900">Ожидают решения</h5>
+                      <span className="text-sm text-gray-500">{pendingItems.length}</span>
                     </div>
-
-                    <div className="rounded-lg bg-white p-4">
-                      <div className="flex items-center justify-between gap-3">
-                        <h5 className="font-medium text-gray-900">Ожидают решения</h5>
-                        <span className="text-sm text-gray-500">{pendingItems.length}</span>
+                    {pendingItems.length ? (
+                      <div className="mt-3 space-y-3">
+                        {pendingItems.map((membership) => (
+                          <div key={membership.id} className="rounded-md border border-slate-200 p-3">
+                            <p className="font-medium text-gray-900">{membership.dentistProfile.fullName}</p>
+                            <p className="mt-1 text-sm text-gray-500">
+                              {membership.status === 'pending_clinic' ? 'Нужно решение клиники' : 'Ждем ответ врача'}
+                            </p>
+                          </div>
+                        ))}
                       </div>
-                      {pendingItems.length ? (
-                        <div className="mt-3 space-y-3">
-                          {pendingItems.map((membership) => (
-                            <div key={membership.id} className="rounded-md border border-slate-200 p-3">
-                              <p className="font-medium text-gray-900">{membership.dentistProfile.fullName}</p>
-                              <p className="mt-1 text-sm text-gray-500">
-                                {membership.status === 'pending_clinic' ? 'Нужно решение клиники' : 'Ждем ответ врача'}
-                              </p>
-                            </div>
-                          ))}
-                        </div>
-                      ) : (
-                        <p className="mt-3 text-sm text-gray-500">Нет заявок или приглашений по этой клинике.</p>
-                      )}
-                    </div>
+                    ) : (
+                      <p className="mt-3 text-sm text-gray-500">Нет заявок или приглашений по этой клинике.</p>
+                    )}
                   </div>
-                </article>
-              ))}
-            </div>
-          ) : null}
-        </section>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <p className="mt-6 text-gray-500">У вас пока нет клиник в управлении.</p>
+        )}
+      </section>
+    </div>
+  )
+
+  const renderOverview = () => (
+    <div className="space-y-8">
+      <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        {overviewCards.map((card) => (
+          <article key={card.title} className="rounded-2xl bg-white p-6 shadow-md">
+            <p className="text-sm uppercase tracking-[0.16em] text-slate-400">{card.title}</p>
+            <p className="mt-3 text-3xl font-bold text-slate-900">{card.value}</p>
+            <p className="mt-2 text-sm text-slate-500">{card.description}</p>
+          </article>
+        ))}
+      </section>
+
+      <section className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+        <div className="rounded-2xl bg-white p-8 shadow-md">
+          <h3 className="text-xl font-semibold text-gray-900">Быстрые действия</h3>
+          <div className="mt-6 grid gap-3 sm:grid-cols-2">
+            <QuickActionCard
+              title="Мои заявки"
+              description="Посмотреть статус моих запросов на прием"
+              onClick={() => setActiveTab('patient')}
+            />
+            {(currentUser.dentistProfile || actionableMemberships.length) ? (
+              <QuickActionCard
+                title="Профиль врача"
+                description="Отредактировать профиль и ответить на приглашения"
+                onClick={() => setActiveTab('doctor')}
+              />
+            ) : null}
+            {(currentUser.managedClinics.length || incomingAppointments.length) ? (
+              <QuickActionCard
+                title="Управление клиникой"
+                description="Открыть входящие заявки и клиники"
+                onClick={() => setActiveTab('clinic')}
+              />
+            ) : null}
+            <QuickActionCard
+              title="На главную"
+              description="Вернуться в каталог и продолжить поиск"
+              onClick={() => window.location.assign('/')}
+            />
+          </div>
+        </div>
+
+        <div className="rounded-2xl bg-white p-8 shadow-md">
+          <h3 className="text-xl font-semibold text-gray-900">Ваши роли</h3>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <RoleBadge label="Пациент" active />
+            <RoleBadge label="Врач" active={Boolean(currentUser.dentistProfile)} />
+            <RoleBadge label="Клиника" active={currentUser.managedClinics.length > 0} />
+          </div>
+
+          <div className="mt-6 space-y-3 text-sm text-slate-600">
+            <p>Телефон: {currentUser.phone}</p>
+            <p>Email: {currentUser.email}</p>
+            {currentUser.dentistProfile ? (
+              <p>Профиль врача: {currentUser.dentistProfile.status}</p>
+            ) : null}
+            {currentUser.managedClinics.length ? (
+              <p>Клиник в управлении: {currentUser.managedClinics.length}</p>
+            ) : null}
+          </div>
+        </div>
+      </section>
+    </div>
+  )
+
+  return (
+    <main className="max-w-6xl mx-auto px-4 py-12">
+      <div className="flex items-start justify-between gap-6 flex-wrap mb-8">
+        <div>
+          <p className="text-sm uppercase tracking-[0.2em] text-blue-600 font-semibold">
+            Личный кабинет
+          </p>
+          <h2 className="mt-2 text-4xl font-bold text-gray-900">
+            {currentUser.firstName} {currentUser.lastName ?? ''}
+          </h2>
+          <p className="mt-3 text-lg text-gray-600">
+            {currentUser.email} · {currentUser.phone}
+          </p>
+        </div>
+
+        <Button variant="outline" onClick={() => window.location.assign('/')}>
+          На главную
+        </Button>
       </div>
+
+      <section className="mb-8 rounded-2xl bg-white p-4 shadow-md">
+        <div className="flex flex-wrap gap-3">
+          {availableTabs.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id)}
+              className={[
+                'rounded-xl px-4 py-3 text-left transition-colors',
+                activeTab === tab.id ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200',
+              ].join(' ')}
+            >
+              <p className="font-semibold">{tab.label}</p>
+              <p className={`mt-1 text-sm ${activeTab === tab.id ? 'text-blue-50' : 'text-slate-500'}`}>
+                {tab.description}
+              </p>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {activeTab === 'overview' ? renderOverview() : null}
+      {activeTab === 'patient' ? renderPatientSection() : null}
+      {activeTab === 'doctor' ? renderDoctorSection() : null}
+      {activeTab === 'clinic' ? renderClinicSection() : null}
     </main>
   )
 }
+
+const QuickActionCard: React.FC<{ title: string; description: string; onClick: () => void }> = ({
+  title,
+  description,
+  onClick,
+}) => (
+  <button
+    type="button"
+    onClick={onClick}
+    className="rounded-2xl border border-slate-200 p-4 text-left transition hover:border-blue-200 hover:bg-blue-50"
+  >
+    <p className="font-semibold text-slate-900">{title}</p>
+    <p className="mt-2 text-sm text-slate-500">{description}</p>
+  </button>
+)
+
+const RoleBadge: React.FC<{ label: string; active: boolean }> = ({ label, active }) => (
+  <span
+    className={[
+      'rounded-full px-3 py-1 text-sm font-medium',
+      active ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500',
+    ].join(' ')}
+  >
+    {label}
+  </span>
+)
 
 function getAppointmentStatusLabel(status: string): string {
   switch (status) {
