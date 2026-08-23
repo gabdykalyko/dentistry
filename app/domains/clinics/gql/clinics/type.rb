@@ -11,6 +11,7 @@ module Clinics
         field :description, String
         field :address, String, null: false
         field :city, String, null: false
+        field :city_slug, String, null: false
         field :phone, String, null: false
         field :email, String, null: false
         field :status, String, null: false

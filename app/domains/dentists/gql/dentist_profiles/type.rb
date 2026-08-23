@@ -31,7 +31,7 @@ module Dentists
         end
 
         def full_name
-          [object.user.first_name, object.user.last_name].compact.join(' ')
+          object.user.full_name
         end
 
         def clinics

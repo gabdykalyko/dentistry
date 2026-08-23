@@ -39,6 +39,7 @@ type Clinic {
   address: String!
   branchNames: [String!]!
   city: String!
+  citySlug: String!
   createdAt: ISO8601DateTime!
   dentists: [DentistProfile!]!
   description: String
@@ -374,10 +375,31 @@ type Query {
   approvedClinics: [Clinic!]!
   approvedDentistProfiles: [DentistProfile!]!
   clinic(id: ID!): Clinic
-  clinics: [Clinic!]!
+  clinics(
+    """
+    City as it appears in landing page URLs, e.g. "almaty".
+    """
+    citySlug: String
+  ): [Clinic!]!
   currentUser: User
   dentist(id: ID!): DentistProfile
-  dentists(city: String, clinicId: ID, query: String, specializationId: ID): [DentistProfile!]!
+  dentists(
+    city: String
+
+    """
+    City as it appears in landing page URLs, e.g. "almaty".
+    """
+    citySlug: String
+    clinicId: ID
+    query: String
+
+    """
+    Procedure offered by a clinic the dentist works at.
+    """
+    serviceSlug: String
+    specializationId: ID
+    specializationSlug: String
+  ): [DentistProfile!]!
   incomingAppointmentRequests: [Appointment!]!
   myAppointmentRequests: [Appointment!]!
   myClinicMemberships: [ClinicMembership!]!
@@ -593,6 +615,7 @@ type Service {
   id: ID!
   name: String!
   serviceVariants: [ServiceVariant!]!
+  slug: String!
 }
 
 type ServiceVariant {
@@ -607,6 +630,7 @@ type Specialization {
   createdAt: ISO8601DateTime!
   id: ID!
   name: String!
+  slug: String!
 }
 
 """

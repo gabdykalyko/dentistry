@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_23_170000) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_23_180000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -121,6 +121,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_23_170000) do
   create_table "clinics", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.text "address", null: false
     t.string "city", null: false
+    t.string "city_slug", null: false
     t.datetime "created_at", null: false
     t.text "description"
     t.string "email", null: false
@@ -132,6 +133,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_23_170000) do
     t.datetime "submitted_at"
     t.datetime "updated_at", null: false
     t.index ["city"], name: "index_clinics_on_city"
+    t.index ["city_slug"], name: "index_clinics_on_city_slug"
     t.index ["name"], name: "index_clinics_on_name"
     t.index ["status"], name: "index_clinics_on_status"
   end
@@ -215,18 +217,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_23_170000) do
     t.datetime "created_at", null: false
     t.text "description"
     t.string "name", null: false
+    t.string "slug", null: false
     t.datetime "updated_at", null: false
     t.index ["category"], name: "index_services_on_category"
     t.index ["name"], name: "index_services_on_name", unique: true
+    t.index ["slug"], name: "index_services_on_slug", unique: true
   end
 
   create_table "specializations", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "category"
     t.datetime "created_at", null: false
     t.string "name", null: false
+    t.string "slug", null: false
     t.datetime "updated_at", null: false
     t.index ["category"], name: "index_specializations_on_category"
     t.index ["name"], name: "index_specializations_on_name", unique: true
+    t.index ["slug"], name: "index_specializations_on_slug", unique: true
   end
 
   create_table "users", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|

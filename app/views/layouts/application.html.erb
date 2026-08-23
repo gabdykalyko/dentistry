@@ -1,8 +1,18 @@
 <!DOCTYPE html>
 <html>
   <head>
-    <title>Dentistry</title>
+    <title><%= @page&.title || 'Dentistry' %></title>
+    <meta name="description" content="<%= @page&.description %>">
     <meta name="viewport" content="width=device-width,initial-scale=1">
+    <% if @page&.canonical %>
+      <link rel="canonical" href="<%= @page.canonical %>">
+    <% end %>
+    <% if @page&.noindex %>
+      <meta name="robots" content="noindex, nofollow">
+    <% end %>
+    <meta property="og:title" content="<%= @page&.title || 'Dentistry' %>">
+    <meta property="og:description" content="<%= @page&.description %>">
+    <meta property="og:type" content="website">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 

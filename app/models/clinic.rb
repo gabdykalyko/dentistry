@@ -20,6 +20,12 @@ class Clinic < ApplicationRecord
 
   enum :status, { pending: 'pending', approved: 'approved', rejected: 'rejected' }
 
+  # Cities are plain strings on the clinic, so the slug that appears in landing
+  # page URLs is kept alongside them rather than in a separate table.
+  before_validation :set_city_slug
+
+  validates :city_slug, presence: true
+
   validates :name, presence: true
   validates :city, presence: true
   validates :phone, presence: true
@@ -28,8 +34,20 @@ class Clinic < ApplicationRecord
 
   scope :approved, -> { where(status: :approved) }
   scope :in_city, ->(city) { where(city: city) }
+  scope :in_city_slug, ->(slug) { where(city_slug: slug.to_s.downcase) }
+
+  # City names for the pages that need to show them, keyed by slug.
+  def self.cities_by_slug
+    approved.distinct.pluck(:city_slug, :city).to_h
+  end
 
   def creator
     clinic_admins.order(:created_at).first&.user
+  end
+
+  private
+
+  def set_city_slug
+    self.city_slug = Slug.call(city) if city.present?
   end
 end

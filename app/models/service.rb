@@ -1,6 +1,10 @@
 # frozen_string_literal: true
 
 class Service < ApplicationRecord
+  include Sluggable
+
+  sluggable_from :name
+
   has_many :service_variants, dependent: :destroy
   has_many :clinic_services, dependent: :destroy
 

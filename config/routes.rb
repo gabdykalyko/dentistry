@@ -1,18 +1,44 @@
 # frozen_string_literal: true
 
 Rails.application.routes.draw do
+  # Local, not a constant: routes.rb is re-evaluated on reload.
+  slug = /[a-z0-9]+(?:-[a-z0-9]+)*/
+
   mount GraphiQL::Rails::Engine, at: '/graphiql', graphql_path: '/graphql' if Rails.env.development?
   post '/graphql', to: 'graphql#execute'
   devise_for :users
 
   get 'up' => 'rails/health#show', as: :rails_health_check
-  get 'admin/moderation' => 'pages#home'
-  get 'account' => 'pages#home'
-  get 'dentists' => 'pages#home'
-  get 'dentists/:id' => 'pages#home'
-  get 'clinics' => 'pages#home'
-  get 'clinics/:id' => 'pages#home'
-  get 'procedures' => 'pages#home'
+
+  get 'robots.txt' => 'sitemaps#robots', as: :robots, defaults: { format: 'text' }
+  get 'sitemap.xml' => 'sitemaps#show', as: :sitemap, defaults: { format: 'xml' }
+
+  # Public pages. Anything a stranger can land on gets a real address: these are
+  # what search engines index and what people paste into chats. Listings are
+  # plural and take slugs, a single profile is singular and takes an id, so the
+  # two can never be confused for each other.
+  get 'dentists' => 'pages#home', as: :dentists
+  get 'dentists/:city_slug' => 'pages#home', as: :city_dentists,
+      constraints: { city_slug: slug }
+  get 'dentists/:city_slug/:specialization_slug' => 'pages#home', as: :city_specialization_dentists,
+      constraints: { city_slug: slug, specialization_slug: slug }
+
+  get 'clinics' => 'pages#home', as: :clinics
+  get 'clinics/:city_slug' => 'pages#home', as: :city_clinics,
+      constraints: { city_slug: slug }
+
+  get 'procedures' => 'pages#home', as: :procedures
+  get 'procedures/:city_slug' => 'pages#home', as: :city_procedures,
+      constraints: { city_slug: slug }
+  get 'procedures/:city_slug/:service_slug' => 'pages#home', as: :city_service_procedures,
+      constraints: { city_slug: slug, service_slug: slug }
+
+  get 'dentist/:id' => 'pages#home', as: :dentist
+  get 'clinic/:id' => 'pages#home', as: :clinic
+
+  # Private surfaces: no search engine has any business here.
+  get 'account' => 'pages#home', as: :account
+  get 'admin/moderation' => 'pages#home', as: :admin_moderation
 
   root 'pages#home'
 end

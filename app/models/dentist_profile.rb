@@ -24,6 +24,16 @@ class DentistProfile < ApplicationRecord
   scope :with_specialization, lambda { |specialization_id|
     joins(:dentist_specializations).where(dentist_specializations: { specialization_id: specialization_id }).distinct
   }
+  scope :with_specialization_slug, lambda { |slug|
+    joins(:specializations).where(specializations: { slug: slug.to_s.downcase }).distinct
+  }
+  # Dentists reachable for a procedure: the clinics they work at offer it.
+  scope :offering_service_slug, lambda { |slug|
+    joins(clinics: :services).where(services: { slug: slug.to_s.downcase }).distinct
+  }
+  scope :in_city_slug, lambda { |slug|
+    joins(:clinics).merge(Clinic.in_city_slug(slug)).distinct
+  }
   scope :search, lambda { |query|
     normalized_query = "%#{sanitize_sql_like(query.to_s.strip)}%"
 
