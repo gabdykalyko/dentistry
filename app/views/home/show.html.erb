@@ -1,0 +1,124 @@
+<main>
+  <section class="relative overflow-hidden bg-[linear-gradient(135deg,#2f85b9_0%,#61b8d8_58%,#92d7df_100%)]">
+    <div class="absolute inset-y-0 right-[-10%] hidden w-136 rounded-full bg-white/15 blur-3xl lg:block"></div>
+    <div class="mx-auto max-w-7xl px-4 py-16 sm:py-20 lg:px-6 lg:py-24">
+      <div class="max-w-3xl">
+        <p class="text-sm font-semibold uppercase tracking-[0.28em] text-cyan-50/80">Dentistry marketplace</p>
+        <h1 class="mt-5 text-4xl font-bold leading-tight text-white sm:text-5xl">
+          Найдите врача, клинику или процедуру в вашем городе
+        </h1>
+        <p class="mt-5 max-w-2xl text-lg leading-8 text-cyan-50/90">
+          Начните с запроса и города, сравните стоматологов и отправьте заявку на приём без лишних шагов.
+        </p>
+
+        <%# A plain GET form: the search works with JavaScript switched off. The
+            dentists controller turns city_slug into the canonical address. %>
+        <div class="mt-8 rounded-3xl bg-white p-4 shadow-2xl shadow-sky-900/15">
+          <%= form_with url: dentists_path, method: :get, data: { turbo: false } do %>
+            <div class="grid gap-3 md:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)_auto]">
+              <input type="search" name="query"
+                     placeholder="Врач, клиника или процедура"
+                     class="h-14 rounded-2xl border border-slate-200 bg-slate-50 px-4 text-base outline-hidden transition focus:border-sky-400 focus:ring-4 focus:ring-sky-100">
+              <select name="city_slug"
+                      class="h-14 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 text-base text-slate-900 outline-hidden transition focus:border-sky-400 focus:ring-4 focus:ring-sky-100">
+                <option value="">Все города</option>
+                <% @cities.each do |slug, name| %>
+                  <option value="<%= slug %>"><%= name %></option>
+                <% end %>
+              </select>
+              <button type="submit"
+                      class="h-14 rounded-2xl bg-primary px-8 text-base font-medium text-primary-foreground transition hover:bg-primary/90">
+                Найти
+              </button>
+            </div>
+          <% end %>
+
+          <div class="mt-4 flex flex-wrap gap-3">
+            <% [['Врачи', 'Подбор врача под ваш запрос', dentists_path],
+                ['Клиники', 'Смотрите клиники по городу', clinics_path],
+                ['Процедуры', 'Ищите приём по процедурам', procedures_path]].each do |title, description, path| %>
+              <a href="<%= path %>"
+                 class="flex min-w-52 flex-1 items-center justify-between rounded-2xl bg-sky-50 px-5 py-4 text-left transition hover:bg-sky-100">
+                <span>
+                  <span class="block font-semibold text-sky-900"><%= title %></span>
+                  <span class="mt-1 block text-sm text-sky-700"><%= description %></span>
+                </span>
+                <span class="text-xl text-sky-500">→</span>
+              </a>
+            <% end %>
+          </div>
+        </div>
+
+        <div class="mt-6 flex flex-wrap items-center gap-4 text-sm text-cyan-50/90">
+          <span class="rounded-full bg-white/15 px-4 py-2">Без скрытых комиссий</span>
+          <span class="rounded-full bg-white/15 px-4 py-2">Быстрый поиск по городу</span>
+          <span class="rounded-full bg-white/15 px-4 py-2">Заявка на приём онлайн</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-4 py-12 sm:py-16 lg:px-6">
+    <div class="grid gap-6 lg:grid-cols-[1.3fr_0.7fr]">
+      <div class="rounded-3xl bg-white p-8 shadow-xs ring-1 ring-slate-200">
+        <div class="flex items-center justify-between gap-4 border-b border-slate-100 pb-4">
+          <div>
+            <h2 class="text-2xl font-bold text-slate-900">Популярные специализации</h2>
+            <p class="mt-2 text-sm text-slate-500">
+              Быстрый старт для тех, кто уже знает, какой врач нужен.
+            </p>
+          </div>
+          <span class="text-sm font-medium text-slate-400"><%= @specializations_count %></span>
+        </div>
+
+        <div class="mt-6 flex flex-wrap gap-3">
+          <% @specializations.each do |specialization| %>
+            <a href="<%= dentists_path(query: specialization.name) %>"
+               class="rounded-full border border-sky-100 bg-sky-50 px-4 py-2 text-sm font-medium text-sky-700 transition hover:border-sky-200 hover:bg-sky-100">
+              <%= specialization.name %>
+            </a>
+          <% end %>
+        </div>
+      </div>
+
+      <div class="rounded-3xl bg-slate-900 p-8 text-white shadow-xs">
+        <h2 class="text-2xl font-bold">Для врачей и клиник</h2>
+        <p class="mt-3 text-sm leading-6 text-slate-300">
+          Подключайте профиль врача, добавляйте клинику и принимайте заявки из каталога.
+        </p>
+        <div class="mt-6 space-y-3">
+          <a href="<%= account_path %>"
+             class="block w-full rounded-md bg-primary px-4 py-3 text-center font-medium text-primary-foreground transition hover:bg-primary/90">
+            Создать профиль врача
+          </a>
+          <a href="<%= account_path %>"
+             class="block w-full rounded-md border border-white/30 px-4 py-3 text-center font-medium text-white transition hover:bg-white/10">
+            Зарегистрировать клинику
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-6 rounded-3xl bg-white p-8 shadow-xs ring-1 ring-slate-200">
+      <div class="flex items-center justify-between gap-4 border-b border-slate-100 pb-4">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-900">Популярные процедуры</h2>
+          <p class="mt-2 text-sm text-slate-500">
+            Для тех, кто мыслит проблемой или услугой, а не названием специализации.
+          </p>
+        </div>
+        <span class="text-sm font-medium text-slate-400"><%= @services_count %></span>
+      </div>
+
+      <div class="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <% @services.each do |service| %>
+          <a href="<%= dentists_path(query: service.name) %>"
+             class="block rounded-2xl border border-slate-200 px-4 py-4 text-left transition hover:border-sky-200 hover:bg-sky-50">
+            <span class="block font-semibold text-slate-900"><%= service.name %></span>
+            <span class="mt-1 block text-sm text-slate-500"><%= service.category %></span>
+          </a>
+        <% end %>
+      </div>
+    </div>
+  </section>
+</main>

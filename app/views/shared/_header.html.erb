@@ -1,0 +1,29 @@
+<%# Server-rendered so the navigation exists in the HTML and the greeting needs
+    no JavaScript. Only the sign-in/register dialogs are a React island. %>
+<header class="bg-white shadow-xs">
+  <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center gap-6">
+    <div class="flex items-center gap-8">
+      <a href="<%= root_path %>" class="text-2xl font-bold text-blue-600">Dentistry</a>
+
+      <nav class="hidden items-center gap-2 md:flex">
+        <a href="<%= dentists_path %>" class="rounded-md px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Врачи</a>
+        <a href="<%= clinics_path %>" class="rounded-md px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Клиники</a>
+        <a href="<%= procedures_path %>" class="rounded-md px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Процедуры</a>
+      </nav>
+    </div>
+
+    <% if current_user %>
+      <div class="flex items-center gap-4">
+        <span class="text-gray-700">Привет, <strong><%= current_user.first_name %></strong></span>
+        <a href="<%= account_path %>" class="rounded-md px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Кабинет</a>
+        <% if current_user.moderator? || current_user.admin? %>
+          <a href="/admin" class="rounded-md px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Админка</a>
+        <% end %>
+        <%= button_to 'Выйти', destroy_user_session_path, method: :delete,
+                      class: 'rounded-md px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100' %>
+      </div>
+    <% else %>
+      <div data-island="auth-menu"></div>
+    <% end %>
+  </div>
+</header>

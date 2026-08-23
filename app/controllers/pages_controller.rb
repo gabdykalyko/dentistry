@@ -6,7 +6,12 @@
 # JavaScript still gets something true about the page it asked for, and an
 # address that resolves to nothing returns a real 404 instead of an empty shell.
 class PagesController < ApplicationController
-  SITE_NAME = 'Dentistry'
+  # These pages are still rendered by React; they get the SPA shell, not the
+  # server-rendered public layout.
+  layout 'application'
+
+  before_action :redirect_to_canonical_city_path
+
 
   def home
     @page = page_metadata
@@ -14,16 +19,36 @@ class PagesController < ApplicationController
 
   private
 
+  # The plain GET search form can only submit query parameters. A city belongs
+  # in the path, so send the browser to the address we actually index.
+  def redirect_to_canonical_city_path
+    city_slug = request.query_parameters[:city_slug]
+    return if city_slug.blank?
+
+    target =
+      case request.path
+      when '/dentists' then city_dentists_path(city_slug:)
+      when '/clinics' then city_clinics_path(city_slug:)
+      when '/procedures' then city_procedures_path(city_slug:)
+      end
+    return if target.nil?
+
+    redirect_to "#{target}#{query_string_without_city}", status: :moved_permanently
+  end
+
+  def query_string_without_city
+    rest = request.query_parameters.except('city_slug').compact_blank
+    rest.any? ? "?#{rest.to_query}" : ''
+  end
+
   def page_metadata
-    PageMetadata.new(
-      title: [page_heading, SITE_NAME].compact.join(' — '),
+    PageMetadata.build(
+      heading: page_heading,
       description: page_description,
-      canonical: request.original_url.split('?').first,
+      canonical: canonical_url,
       noindex: private_page?
     )
   end
-
-  PageMetadata = Struct.new(:title, :description, :canonical, :noindex, keyword_init: true)
 
   def private_page?
     request.path.start_with?('/account', '/admin')
@@ -32,7 +57,6 @@ class PagesController < ApplicationController
   # rubocop:disable Metrics/MethodLength
   def page_heading
     case request.path
-    when '/' then 'Стоматологи и клиники Казахстана'
     when '/dentists' then 'Стоматологи'
     when '/clinics' then 'Стоматологические клиники'
     when '/procedures' then 'Стоматологические процедуры и цены'

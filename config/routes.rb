@@ -43,5 +43,5 @@ Rails.application.routes.draw do
   # it has no design or SEO requirements, only a need to exist.
   mount_avo
 
-  root 'pages#home'
+  root 'home#show'
 end
