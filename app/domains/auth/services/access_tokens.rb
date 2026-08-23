@@ -1,0 +1,43 @@
+# frozen_string_literal: true
+
+module Auth
+  module Services
+    # Issues and revokes JWTs for API clients (the mobile app).
+    #
+    # devise-jwt normally dispatches tokens by matching request paths, which
+    # does not work here: every operation goes through POST /graphql, so the
+    # login mutation would not be distinguishable from any other. Tokens are
+    # therefore issued and revoked explicitly from the auth mutations.
+    module AccessTokens
+      module_function
+
+      def issue(user)
+        token, _payload = Warden::JWTAuth::UserEncoder.new.call(user, :user, nil)
+        token
+      end
+
+      # Returns true when the token was revoked, false when it was missing or
+      # unusable — a client sending us a broken token is not an error worth
+      # surfacing, it is already unauthenticated.
+      def revoke(token, user)
+        return false if token.blank?
+
+        payload = Warden::JWTAuth::TokenDecoder.new.call(token)
+        return false unless Warden::JWTAuth::PayloadUserHelper.scope_matches?(payload, :user)
+        return false unless payload['sub'] == String(user.jwt_subject)
+
+        JwtDenylist.revoke_jwt(payload, user)
+        true
+      rescue JWT::DecodeError
+        false
+      end
+
+      def from_authorization_header(header)
+        return nil if header.blank?
+
+        match = header.match(/\ABearer (?<token>.+)\z/)
+        match && match[:token]
+      end
+    end
+  end
+end

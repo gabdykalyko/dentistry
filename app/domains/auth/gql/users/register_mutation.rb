@@ -24,6 +24,8 @@ module Auth
         argument :last_name, String, required: false
 
         field :user, GQL::Users::Type, null: true
+        field :token, String, null: true,
+                              description: 'Bearer token for API clients. Browser clients can ignore it and rely on the session cookie.'
         field :errors, [ErrorType], null: false
 
         def resolve(**attributes)
@@ -31,9 +33,9 @@ module Auth
 
           if user.save
             sign_in_user!(user)
-            { user: user, errors: [] }
+            { user: user, token: Auth::Services::AccessTokens.issue(user), errors: [] }
           else
-            { user: nil, errors: validation_errors_for(user.errors, code_map: ERROR_CODES) }
+            { user: nil, token: nil, errors: validation_errors_for(user.errors, code_map: ERROR_CODES) }
           end
         end
       end

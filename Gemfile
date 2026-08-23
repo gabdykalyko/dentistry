@@ -11,6 +11,7 @@ ruby '3.3.11'
 
 gem 'bootsnap', '>= 1.16.0', require: false # Reduces boot times through caching; required in config/boot.rb
 gem 'devise', '~> 5.0'
+gem 'devise-jwt', '~> 0.13'
 gem 'dotenv-rails'
 gem 'factory_bot_rails', '~> 6.2'
 gem 'graphql', '~> 2.6'

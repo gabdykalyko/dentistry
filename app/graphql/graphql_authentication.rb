@@ -24,6 +24,15 @@ module GraphqlAuthentication
     context[:sign_out]&.call
   end
 
+  # Bearer token of the current request, when the caller is an API client.
+  def access_token
+    context[:access_token]
+  end
+
+  def request_ip
+    context[:request_ip]
+  end
+
   def require_moderator!
     user = require_current_user!
     return user if user.admin? || user.moderator?

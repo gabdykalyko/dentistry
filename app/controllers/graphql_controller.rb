@@ -1,10 +1,10 @@
 # frozen_string_literal: true
 
 class GraphqlController < ApplicationController
-  # If accessing from outside this domain, nullify the session
-  # This allows for outside API access while preventing CSRF attacks,
-  # but you'll have to authenticate your user separately
-  # protect_from_forgery with: :null_session
+  # Browser clients post from a page that carries the CSRF meta tag. API
+  # clients authenticate with a Bearer token and have no cookie session to
+  # protect, so there is nothing for CSRF to defend there.
+  skip_forgery_protection if: :bearer_request?
 
   def execute
     variables = prepare_variables(params[:variables])
@@ -12,6 +12,8 @@ class GraphqlController < ApplicationController
     operation_name = params[:operationName]
     context = {
       current_user: current_user,
+      access_token: bearer_token,
+      request_ip: request.remote_ip,
       sign_in: ->(user) { sign_in(user) },
       sign_out: -> { sign_out(current_user) }
     }
@@ -24,6 +26,14 @@ class GraphqlController < ApplicationController
   end
 
   private
+
+  def bearer_token
+    Auth::Services::AccessTokens.from_authorization_header(request.headers['Authorization'])
+  end
+
+  def bearer_request?
+    bearer_token.present?
+  end
 
   # Handle variables in form data, JSON body, or a blank value
   def prepare_variables(variables_param)

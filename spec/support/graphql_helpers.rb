@@ -8,6 +8,7 @@ module GraphqlHelpers
           user {
             id
           }
+          token
           errors {
             code
             field
@@ -17,16 +18,28 @@ module GraphqlHelpers
     GRAPHQL
   end
 
-  def graphql_request(query:, variables: {}, operation_name: nil)
+  def graphql_request(query:, variables: {}, operation_name: nil, token: nil)
     host! 'localhost'
 
-    post '/graphql', params: {
-      query:,
-      variables: variables.to_json,
-      operationName: operation_name
-    }
+    post '/graphql',
+         params: {
+           query:,
+           variables: variables.to_json,
+           operationName: operation_name
+         },
+         headers: token ? { 'Authorization' => "Bearer #{token}" } : {}
 
     JSON.parse(response.body)
+  end
+
+  # Runs a block with real CSRF protection on, the way development and
+  # production behave. The test environment disables it globally.
+  def with_forgery_protection
+    was_enabled = ActionController::Base.allow_forgery_protection
+    ActionController::Base.allow_forgery_protection = true
+    yield
+  ensure
+    ActionController::Base.allow_forgery_protection = was_enabled
   end
 
   def login_as(user, password: 'password123')

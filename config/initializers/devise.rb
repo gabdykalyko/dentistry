@@ -305,6 +305,17 @@ Devise.setup do |config|
   config.responder.error_status = :unprocessable_content
   config.responder.redirect_status = :see_other
 
+  # API clients (the mobile app) authenticate with a Bearer token instead of a
+  # cookie session. Tokens are issued and revoked by the GraphQL auth mutations
+  # via Auth::Services::AccessTokens, not by devise-jwt's path matching: every
+  # operation goes through POST /graphql, so paths carry no information here.
+  config.jwt do |jwt|
+    jwt.secret = ENV.fetch('DEVISE_JWT_SECRET_KEY') { Rails.application.secret_key_base }
+    jwt.expiration_time = 30.days.to_i
+    jwt.dispatch_requests = []
+    jwt.revocation_requests = []
+  end
+
   # ==> Configuration for :registerable
 
   # When set to false, does not sign a user in automatically after their password is

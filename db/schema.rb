@@ -10,29 +10,29 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_03_22_173000) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_23_161941) do
   # These are extensions that must be enabled in order to support this database
-  enable_extension "plpgsql"
+  enable_extension "pg_catalog.plpgsql"
 
   create_table "active_storage_attachments", force: :cascade do |t|
-    t.string "name", null: false
-    t.string "record_type", null: false
-    t.bigint "record_id", null: false
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
+    t.string "name", null: false
+    t.bigint "record_id", null: false
+    t.string "record_type", null: false
     t.index ["blob_id"], name: "index_active_storage_attachments_on_blob_id"
     t.index ["record_type", "record_id", "name", "blob_id"], name: "index_active_storage_attachments_uniqueness", unique: true
   end
 
   create_table "active_storage_blobs", force: :cascade do |t|
-    t.string "key", null: false
-    t.string "filename", null: false
-    t.string "content_type"
-    t.text "metadata"
-    t.string "service_name", null: false
     t.bigint "byte_size", null: false
     t.string "checksum"
+    t.string "content_type"
     t.datetime "created_at", null: false
+    t.string "filename", null: false
+    t.string "key", null: false
+    t.text "metadata"
+    t.string "service_name", null: false
     t.index ["key"], name: "index_active_storage_blobs_on_key", unique: true
   end
 
@@ -43,19 +43,19 @@ ActiveRecord::Schema[7.2].define(version: 2026_03_22_173000) do
   end
 
   create_table "appointments", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
-    t.uuid "patient_id"
-    t.uuid "dentist_profile_id", null: false
-    t.uuid "clinic_id", null: false
     t.uuid "clinic_branch_id"
-    t.datetime "requested_at", null: false
+    t.uuid "clinic_id", null: false
     t.text "comment"
-    t.string "status", default: "pending", null: false
-    t.datetime "responded_at"
-    t.datetime "scheduled_at"
     t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
+    t.uuid "dentist_profile_id", null: false
     t.string "guest_name"
     t.string "guest_phone"
+    t.uuid "patient_id"
+    t.datetime "requested_at", null: false
+    t.datetime "responded_at"
+    t.datetime "scheduled_at"
+    t.string "status", default: "pending", null: false
+    t.datetime "updated_at", null: false
     t.index ["clinic_branch_id"], name: "index_appointments_on_clinic_branch_id"
     t.index ["clinic_id"], name: "index_appointments_on_clinic_id"
     t.index ["dentist_profile_id"], name: "index_appointments_on_dentist_profile_id"
@@ -66,38 +66,38 @@ ActiveRecord::Schema[7.2].define(version: 2026_03_22_173000) do
   end
 
   create_table "clinic_admins", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
-    t.uuid "clinic_id", null: false
-    t.uuid "user_id", null: false
-    t.string "status", default: "pending", null: false
-    t.uuid "invited_by_id"
-    t.datetime "invited_at"
     t.datetime "accepted_at"
+    t.uuid "clinic_id", null: false
     t.datetime "created_at", null: false
+    t.datetime "invited_at"
+    t.uuid "invited_by_id"
+    t.string "status", default: "pending", null: false
     t.datetime "updated_at", null: false
+    t.uuid "user_id", null: false
     t.index ["clinic_id", "user_id"], name: "index_clinic_admins_on_clinic_id_and_user_id", unique: true
     t.index ["status"], name: "index_clinic_admins_on_status"
     t.index ["user_id"], name: "index_clinic_admins_on_user_id"
   end
 
   create_table "clinic_branches", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
-    t.uuid "clinic_id", null: false
-    t.string "name", null: false
     t.text "address", null: false
     t.string "city", null: false
-    t.string "phone", null: false
+    t.uuid "clinic_id", null: false
     t.datetime "created_at", null: false
+    t.string "name", null: false
+    t.string "phone", null: false
     t.datetime "updated_at", null: false
     t.index ["clinic_id"], name: "index_clinic_branches_on_clinic_id"
   end
 
   create_table "clinic_memberships", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
-    t.uuid "clinic_id", null: false
-    t.uuid "dentist_profile_id", null: false
     t.uuid "clinic_branch_id"
-    t.string "status", default: "pending_clinic", null: false
+    t.uuid "clinic_id", null: false
     t.datetime "confirmed_by_clinic_at"
     t.datetime "confirmed_by_dentist_at"
     t.datetime "created_at", null: false
+    t.uuid "dentist_profile_id", null: false
+    t.string "status", default: "pending_clinic", null: false
     t.datetime "updated_at", null: false
     t.index ["clinic_id", "dentist_profile_id"], name: "index_clinic_memberships_unique", unique: true
     t.index ["dentist_profile_id"], name: "index_clinic_memberships_on_dentist_profile_id"
@@ -106,12 +106,12 @@ ActiveRecord::Schema[7.2].define(version: 2026_03_22_173000) do
 
   create_table "clinic_services", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "clinic_id", null: false
-    t.uuid "service_id", null: false
-    t.uuid "service_variant_id"
+    t.datetime "created_at", null: false
+    t.text "notes"
     t.decimal "price_from", precision: 10, scale: 2
     t.decimal "price_to", precision: 10, scale: 2
-    t.text "notes"
-    t.datetime "created_at", null: false
+    t.uuid "service_id", null: false
+    t.uuid "service_variant_id"
     t.datetime "updated_at", null: false
     t.index ["clinic_id", "service_id", "service_variant_id"], name: "index_clinic_services_unique", unique: true
     t.index ["clinic_id"], name: "index_clinic_services_on_clinic_id"
@@ -119,17 +119,17 @@ ActiveRecord::Schema[7.2].define(version: 2026_03_22_173000) do
   end
 
   create_table "clinics", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
-    t.string "name", null: false
-    t.text "description"
     t.text "address", null: false
     t.string "city", null: false
-    t.string "phone", null: false
+    t.datetime "created_at", null: false
+    t.text "description"
     t.string "email", null: false
-    t.string "status", default: "pending", null: false
-    t.datetime "submitted_at"
+    t.string "name", null: false
+    t.string "phone", null: false
     t.datetime "reviewed_at"
     t.uuid "reviewed_by_id"
-    t.datetime "created_at", null: false
+    t.string "status", default: "pending", null: false
+    t.datetime "submitted_at"
     t.datetime "updated_at", null: false
     t.index ["city"], name: "index_clinics_on_city"
     t.index ["name"], name: "index_clinics_on_name"
@@ -137,87 +137,96 @@ ActiveRecord::Schema[7.2].define(version: 2026_03_22_173000) do
   end
 
   create_table "dentist_cases", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
-    t.uuid "dentist_profile_id", null: false
-    t.string "title", null: false
-    t.text "description"
-    t.string "procedure_type"
-    t.string "status", default: "pending", null: false
-    t.datetime "reviewed_at"
-    t.uuid "reviewed_by_id"
-    t.integer "views_count", default: 0, null: false
     t.datetime "completed_at"
     t.datetime "created_at", null: false
+    t.uuid "dentist_profile_id", null: false
+    t.text "description"
+    t.string "procedure_type"
+    t.datetime "reviewed_at"
+    t.uuid "reviewed_by_id"
+    t.string "status", default: "pending", null: false
+    t.string "title", null: false
     t.datetime "updated_at", null: false
+    t.integer "views_count", default: 0, null: false
     t.index ["dentist_profile_id"], name: "index_dentist_cases_on_dentist_profile_id"
     t.index ["procedure_type"], name: "index_dentist_cases_on_procedure_type"
     t.index ["status"], name: "index_dentist_cases_on_status"
   end
 
   create_table "dentist_profiles", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
-    t.uuid "user_id", null: false
-    t.integer "years_of_experience"
     t.text "bio"
-    t.string "status", default: "pending", null: false
-    t.datetime "submitted_at"
+    t.datetime "created_at", null: false
     t.datetime "reviewed_at"
     t.uuid "reviewed_by_id"
-    t.datetime "created_at", null: false
+    t.string "status", default: "pending", null: false
+    t.datetime "submitted_at"
     t.datetime "updated_at", null: false
+    t.uuid "user_id", null: false
+    t.integer "years_of_experience"
     t.index ["status"], name: "index_dentist_profiles_on_status"
     t.index ["user_id"], name: "index_dentist_profiles_on_user_id", unique: true
   end
 
   create_table "dentist_specializations", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.datetime "created_at", null: false
     t.uuid "dentist_profile_id", null: false
     t.uuid "specialization_id", null: false
-    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["dentist_profile_id", "specialization_id"], name: "index_dentist_specs_unique", unique: true
   end
 
-  create_table "service_variants", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
-    t.uuid "service_id", null: false
-    t.string "name", null: false
-    t.text "description"
-    t.integer "position", default: 0, null: false
+  create_table "jwt_denylists", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.datetime "created_at", null: false
+    t.datetime "exp", null: false
+    t.string "jti", null: false
+    t.datetime "updated_at", null: false
+    t.index ["exp"], name: "index_jwt_denylists_on_exp"
+    t.index ["jti"], name: "index_jwt_denylists_on_jti", unique: true
+  end
+
+  create_table "service_variants", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "name", null: false
+    t.integer "position", default: 0, null: false
+    t.uuid "service_id", null: false
     t.datetime "updated_at", null: false
     t.index ["service_id", "name"], name: "index_service_variants_on_service_id_and_name", unique: true
     t.index ["service_id"], name: "index_service_variants_on_service_id"
   end
 
   create_table "services", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
-    t.string "name", null: false
     t.string "category", null: false
-    t.text "description"
     t.datetime "created_at", null: false
+    t.text "description"
+    t.string "name", null: false
     t.datetime "updated_at", null: false
     t.index ["category"], name: "index_services_on_category"
     t.index ["name"], name: "index_services_on_name", unique: true
   end
 
   create_table "specializations", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
-    t.string "name", null: false
     t.string "category"
     t.datetime "created_at", null: false
+    t.string "name", null: false
     t.datetime "updated_at", null: false
     t.index ["category"], name: "index_specializations_on_category"
     t.index ["name"], name: "index_specializations_on_name", unique: true
   end
 
   create_table "users", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
-    t.string "phone", null: false
-    t.string "encrypted_password", null: false
+    t.datetime "created_at", null: false
     t.string "email", null: false
-    t.boolean "phone_verified", default: false, null: false
     t.boolean "email_verified", default: false, null: false
+    t.string "encrypted_password", null: false
     t.string "first_name", null: false
     t.string "last_name"
-    t.string "role", default: "user", null: false
-    t.string "reset_password_token"
-    t.datetime "reset_password_sent_at"
+    t.string "phone", null: false
+    t.boolean "phone_verified", default: false, null: false
     t.datetime "remember_created_at"
-    t.datetime "created_at", null: false
+    t.datetime "reset_password_sent_at"
+    t.string "reset_password_token"
+    t.string "role", default: "user", null: false
     t.datetime "updated_at", null: false
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["phone"], name: "index_users_on_phone", unique: true

@@ -10,6 +10,8 @@ module Auth
         argument :password, String, required: true
 
         field :user, GQL::Users::Type, null: true
+        field :token, String, null: true,
+                              description: 'Bearer token for API clients. Browser clients can ignore it and rely on the session cookie.'
         field :errors, [ErrorType], null: false
 
         def resolve(phone:, password:)
@@ -21,13 +23,13 @@ module Auth
 
           sign_in_user!(user)
 
-          { user: user, errors: [] }
+          { user: user, token: Auth::Services::AccessTokens.issue(user), errors: [] }
         end
 
         private
 
         def error_response(code)
-          { user: nil, errors: [mutation_error(code:)] }
+          { user: nil, token: nil, errors: [mutation_error(code:)] }
         end
       end
     end

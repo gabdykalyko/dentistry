@@ -195,6 +195,11 @@ type LoginUserPayload {
   """
   clientMutationId: String
   errors: [AuthError!]!
+
+  """
+  Bearer token for API clients. Browser clients can ignore it and rely on the session cookie.
+  """
+  token: String
   user: User
 }
 
@@ -367,6 +372,11 @@ type RegisterUserPayload {
   """
   clientMutationId: String
   errors: [AuthError!]!
+
+  """
+  Bearer token for API clients. Browser clients can ignore it and rely on the session cookie.
+  """
+  token: String
   user: User
 }
 
