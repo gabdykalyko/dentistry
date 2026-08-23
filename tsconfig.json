@@ -14,16 +14,12 @@
     "noEmit": true,
     "jsx": "react-jsx",
 
-    /* Path aliases */
-    "baseUrl": ".",
+    /* Path aliases (relative: baseUrl was removed in TypeScript 7) */
     "paths": {
-      "@app/*": ["app/javascript/app/*"],
-      "@pages/*": ["app/javascript/pages/*"],
-      "@domains/*": ["app/javascript/domains/*"],
-      "@widgets/*": ["app/javascript/widgets/*"],
-      "@features/*": ["app/javascript/features/*"],
-      "@entities/*": ["app/javascript/entities/*"],
-      "@shared/*": ["app/javascript/shared/*"]
+      "@app/*": ["./app/javascript/app/*"],
+      "@pages/*": ["./app/javascript/pages/*"],
+      "@widgets/*": ["./app/javascript/widgets/*"],
+      "@shared/*": ["./app/javascript/shared/*"]
     },
 
     /* Linting */

@@ -4,10 +4,14 @@ documents: 'app/javascript/**/*.graphql'
 generates:
   app/javascript/shared/api/generated/types.ts:
     plugins:
-      - typescript
+      # typescript-operations emits schema types itself since codegen 7;
+      # adding the `typescript` plugin here duplicates every declaration.
       - typescript-operations
       - typescript-rtk-query
     config:
+      scalars:
+        ISO8601DateTime: string
+        JSON: unknown
       skipTypename: false
       exportHooks: true
       exportFragmentSpreadSubTypes: true

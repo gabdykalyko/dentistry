@@ -9,7 +9,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@shared/ui/Dialog'
-import { AuthErrorCode } from '@shared/api/generated/types'
 import { useRegisterUserMutation } from '@shared/api/hooks'
 import { getAuthErrorMessages, getAuthErrorMessage } from '@shared/lib/i18n/errors'
 
@@ -36,7 +35,7 @@ export const RegisterDialog: React.FC<RegisterDialogProps> = React.memo(({ open,
     setError(null)
     
     if (formData.password !== formData.confirmPassword) {
-      setError(getAuthErrorMessage(AuthErrorCode.PASSWORDS_MISMATCH))
+      setError(getAuthErrorMessage('PASSWORDS_MISMATCH'))
       return
     }
 
