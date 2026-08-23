@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 10s
+          --health-timeout 5s --health-retries 5
+
+    env:
+      RAILS_ENV: test
+      PGHOST: 127.0.0.1
+      PGUSER: postgres
+      PGPASSWORD: postgres
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version-file: .ruby-version
+          bundler-cache: true
+
+      # Same major as the development machine on purpose: CI passing on a newer
+      # Node than the one you build on is a false sense of safety. Move both
+      # together (Node 20 is past EOL, and graphql-codegen already asks for 22).
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - run: npm ci
+
+      - run: bin/rails db:create db:schema:load
+
+      - name: Rubocop
+        run: bundle exec rubocop
+
+      - name: Zeitwerk
+        run: bundle exec rails zeitwerk:check
+
+      - name: RSpec
+        run: bundle exec rspec
+
+      - name: TypeScript
+        run: npx tsc --noEmit
+
+      # The generated GraphQL types are committed. If regenerating them changes
+      # anything, someone edited a document or the schema without running
+      # codegen, and the committed types are lying.
+      - name: GraphQL types are up to date
+        run: |
+          npm run codegen
+          git diff --exit-code -- app/graphql/schema.graphql app/javascript/shared/api/generated/types.ts
+
+      - name: Production build
+        run: bundle exec vite build
+        env:
+          RAILS_ENV: production
