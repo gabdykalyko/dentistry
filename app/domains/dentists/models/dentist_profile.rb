@@ -27,13 +27,15 @@ class DentistProfile < ApplicationRecord
   scope :search, lambda { |query|
     normalized_query = "%#{sanitize_sql_like(query.to_s.strip)}%"
 
-    left_joins(:user, :specializations, :clinics)
+    left_joins(:user, :specializations, clinics: :services)
       .where(
         <<~SQL.squish, query: normalized_query
           users.first_name ILIKE :query
           OR users.last_name ILIKE :query
           OR specializations.name ILIKE :query
           OR clinics.name ILIKE :query
+          OR services.name ILIKE :query
+          OR services.category ILIKE :query
         SQL
       )
       .distinct

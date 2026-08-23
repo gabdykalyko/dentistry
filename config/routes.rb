@@ -10,7 +10,9 @@ Rails.application.routes.draw do
   get 'account' => 'pages#home'
   get 'dentists' => 'pages#home'
   get 'dentists/:id' => 'pages#home'
+  get 'clinics' => 'pages#home'
   get 'clinics/:id' => 'pages#home'
+  get 'procedures' => 'pages#home'
 
   root 'pages#home'
 end
