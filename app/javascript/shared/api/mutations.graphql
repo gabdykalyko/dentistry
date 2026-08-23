@@ -238,30 +238,3 @@ mutation RemoveClinicMembership($input: RemoveClinicMembershipInput!) {
   }
 }
 
-mutation ReviewDentistProfile($input: ReviewDentistProfileInput!) {
-  reviewDentistProfile(input: $input) {
-    dentistProfile {
-      id
-      status
-    }
-    errors {
-      code
-      field
-      message
-    }
-  }
-}
-
-mutation ReviewClinic($input: ReviewClinicInput!) {
-  reviewClinic(input: $input) {
-    clinic {
-      id
-      status
-    }
-    errors {
-      code
-      field
-      message
-    }
-  }
-}

@@ -14,9 +14,6 @@ export const api = generatedApi.enhanceEndpoints({
     GetMyClinicMemberships: {
       providesTags: ['ClinicMembership'],
     },
-    GetModerationQueue: {
-      providesTags: ['ModerationQueue'],
-    },
     GetClinic: {
       providesTags: (_result, _error, arg) => [
         { type: 'Clinic' as const, id: arg.id },
@@ -51,10 +48,10 @@ export const api = generatedApi.enhanceEndpoints({
       invalidatesTags: ['CurrentUser', 'ClinicMembership'],
     },
     UpsertDentistProfile: {
-      invalidatesTags: ['CurrentUser', 'Dentist', 'ModerationQueue'],
+      invalidatesTags: ['CurrentUser', 'Dentist'],
     },
     CreateClinic: {
-      invalidatesTags: ['CurrentUser', 'Clinic', 'ModerationQueue'],
+      invalidatesTags: ['CurrentUser', 'Clinic'],
     },
     UpdateClinic: {
       invalidatesTags: (_result, _error, arg) => [
@@ -91,12 +88,6 @@ export const api = generatedApi.enhanceEndpoints({
     RemoveClinicMembership: {
       invalidatesTags: ['ClinicMembership', 'Clinic', 'Dentist', 'CurrentUser'],
     },
-    ReviewDentistProfile: {
-      invalidatesTags: ['ModerationQueue', 'Dentist'],
-    },
-    ReviewClinic: {
-      invalidatesTags: ['ModerationQueue', 'Clinic'],
-    },
   },
 })
 
@@ -115,8 +106,6 @@ export const {
   useInviteDentistToClinicMutation,
   useRespondClinicMembershipMutation,
   useRemoveClinicMembershipMutation,
-  useReviewDentistProfileMutation,
-  useReviewClinicMutation,
   useGetSpecializationsQuery,
   useLazyGetSpecializationsQuery,
   useGetServicesQuery,
@@ -137,6 +126,4 @@ export const {
   useLazyGetMyAppointmentRequestsQuery,
   useGetMyClinicMembershipsQuery,
   useLazyGetMyClinicMembershipsQuery,
-  useGetModerationQueueQuery,
-  useLazyGetModerationQueueQuery,
 } = api

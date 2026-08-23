@@ -5,7 +5,7 @@ require 'rails_helper'
 # Every client-side route must also exist server-side, otherwise opening the URL
 # directly (or reloading the page) hits a Rails 404 instead of the React app.
 RSpec.describe 'SPA routes', type: :request do
-  %w[/ /dentists /clinics /procedures /account /admin/moderation].each do |path|
+  %w[/ /dentists /clinics /procedures /account].each do |path|
     it "serves the React app at #{path}" do
       get path
 
@@ -36,6 +36,55 @@ RSpec.describe 'SPA routes', type: :request do
 
     expect(response).to have_http_status(:ok)
     expect(response.body).to include('id="root"')
+  end
+
+  describe 'the staff panel at /admin' do
+    it 'sends an anonymous visitor back to the public site' do
+      get '/admin'
+
+      expect(response).to redirect_to('/')
+    end
+
+    it 'sends a signed-in patient back to the public site' do
+      sign_in_as(create_user(role: :user))
+
+      get '/admin'
+
+      expect(response).to redirect_to('/')
+    end
+
+    it 'lets a moderator in' do
+      sign_in_as(create_user(role: :moderator, phone: '+77030000013', email: 'mod@example.com'))
+
+      get '/admin'
+
+      # Avo's root sends you on to the first resource.
+      expect(response).to redirect_to(%r{/admin/resources/})
+      follow_redirect!
+      expect(response).to have_http_status(:ok)
+    end
+
+    it 'keeps a patient out of a resource page, not just the root' do
+      sign_in_as(create_user(role: :user))
+
+      get '/admin/resources/dentist_profiles'
+
+      expect(response).to redirect_to('/')
+    end
+  end
+
+  def create_user(role:, phone: '+77030000012', email: 'user@example.com')
+    User.create!(
+      phone:, email:, first_name: 'Staff', role:,
+      password: 'password123', password_confirmation: 'password123'
+    )
+  end
+
+  def sign_in_as(user)
+    graphql_request(
+      query: login_mutation,
+      variables: { input: { phone: user.phone, password: 'password123' } }
+    )
   end
 
   def create_approved_clinic

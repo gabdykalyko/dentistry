@@ -38,7 +38,10 @@ Rails.application.routes.draw do
 
   # Private surfaces: no search engine has any business here.
   get 'account' => 'pages#home', as: :account
-  get 'admin/moderation' => 'pages#home', as: :admin_moderation
+
+  # Staff panel (Avo) at /admin. Moderation lives here rather than in the SPA:
+  # it has no design or SEO requirements, only a need to exist.
+  mount_avo
 
   root 'pages#home'
 end

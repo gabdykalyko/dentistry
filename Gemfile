@@ -9,6 +9,7 @@ ruby '3.3.11'
 # After adding a gem, run sort the gems in alphabetical order:
 # gem exec ordinare
 
+gem 'avo', '~> 4.1'
 gem 'bootsnap', '>= 1.16.0', require: false # Reduces boot times through caching; required in config/boot.rb
 gem 'devise', '~> 5.0'
 gem 'devise-jwt', '~> 0.13'
@@ -16,6 +17,7 @@ gem 'dotenv-rails'
 gem 'factory_bot_rails', '~> 6.2'
 gem 'graphql', '~> 2.6'
 gem 'pg', '>= 0.18', '< 2.0'
+gem 'propshaft' # Avo ships its own assets and needs a pipeline to serve them
 gem 'puma', '~> 7.0'
 gem 'rails', '~> 8.1'
 gem 'vite_rails', '~> 3.11'

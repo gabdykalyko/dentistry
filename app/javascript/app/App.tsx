@@ -11,7 +11,6 @@ import { ClinicsPage } from '@pages/ClinicsPage/ClinicsPage'
 import { ClinicProfilePage } from '@pages/ClinicProfilePage/ClinicProfilePage'
 import { ProceduresPage } from '@pages/ProceduresPage/ProceduresPage'
 import { AccountPage } from '@pages/AccountPage/AccountPage'
-import { ModerationPage } from '@pages/ModerationPage/ModerationPage'
 import { store } from '@app/store'
 
 // The route table mirrors config/routes.rb: the same addresses have to resolve
@@ -40,7 +39,6 @@ export const App: React.FC = () => (
             <Route path="/clinic/:id" element={<ClinicProfilePage />} />
 
             <Route path="/account" element={<AccountPage />} />
-            <Route path="/admin/moderation" element={<ModerationPage />} />
           </Routes>
           <Modals />
         </div>

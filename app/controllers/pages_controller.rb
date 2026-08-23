@@ -37,7 +37,6 @@ class PagesController < ApplicationController
     when '/clinics' then 'Стоматологические клиники'
     when '/procedures' then 'Стоматологические процедуры и цены'
     when '/account' then 'Личный кабинет'
-    when '/admin/moderation' then 'Модерация'
     else contextual_heading
     end
   end

@@ -63,8 +63,8 @@ export const Header: React.FC = React.memo(() => {
               Кабинет
             </Button>
             {currentUser.role === 'admin' || currentUser.role === 'moderator' ? (
-              <Button variant="ghost" onClick={() => navigate('/admin/moderation')}>
-                Модерация
+              <Button variant="ghost" onClick={() => { window.location.href = '/admin' }}>
+                Админка
               </Button>
             ) : null}
             <Button variant="ghost" onClick={handleLogoutClick}>

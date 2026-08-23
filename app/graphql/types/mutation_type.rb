@@ -22,8 +22,5 @@ module Types
     field :respond_clinic_membership, mutation: Clinics::GQL::ClinicMemberships::RespondMutation
     field :remove_clinic_membership, mutation: Clinics::GQL::ClinicMemberships::RemoveMutation
 
-    # Moderation
-    field :review_dentist_profile, mutation: Dentists::GQL::DentistProfiles::ReviewMutation
-    field :review_clinic, mutation: Clinics::GQL::Clinics::ReviewMutation
   end
 end
