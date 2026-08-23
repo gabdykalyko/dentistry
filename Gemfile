@@ -3,7 +3,7 @@
 source 'https://rubygems.org'
 git_source(:github) { |repo| "https://github.com/#{repo}.git" }
 
-ruby '3.2.8'
+ruby '3.3.11'
 
 # === Gems in alphabetical order ===
 # After adding a gem, run sort the gems in alphabetical order:
@@ -12,10 +12,6 @@ ruby '3.2.8'
 gem 'bootsnap', '>= 1.16.0', require: false # Reduces boot times through caching; required in config/boot.rb
 gem 'devise', '~> 4.9'
 gem 'dotenv-rails'
-gem 'dry-initializer', '~> 3.2.0'
-gem 'dry-monads', '~> 1.8.1'
-gem 'dry-struct', '~> 1.8.0'
-gem 'dry-validation', '1.11.1'
 gem 'factory_bot_rails', '~> 6.2'
 gem 'graphql', '~> 2.5.13'
 gem 'pg', '>= 0.18', '< 2.0'
