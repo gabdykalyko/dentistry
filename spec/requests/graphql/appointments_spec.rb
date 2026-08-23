@@ -117,8 +117,9 @@ RSpec.describe 'GraphQL appointments', type: :request do
       expect(appointment.clinic).to eq(clinic)
     end
 
-    it 'creates a pending appointment request for a guest patient' do
+    it 'creates a pending appointment request for a guest patient with a verified phone' do
       dentist_profile, clinic = create_approved_dentist_with_clinic
+      verify_phone!('+7 (777) 123-45-67')
 
       result = graphql_request(
         query: create_appointment_request_mutation,
@@ -141,6 +142,49 @@ RSpec.describe 'GraphQL appointments', type: :request do
       expect(appointment.guest_name).to eq('Алия')
       expect(appointment.guest_phone).to eq('+77771234567')
       expect(appointment.comment).to eq('Нужна первая консультация')
+      expect(PhoneVerification.for_phone('+77771234567').usable).to be_empty
+    end
+
+    it 'refuses a guest request when the phone was never verified' do
+      dentist_profile, clinic = create_approved_dentist_with_clinic
+
+      result = graphql_request(
+        query: create_appointment_request_mutation,
+        variables: {
+          input: {
+            dentistProfileId: dentist_profile.id,
+            clinicId: clinic.id,
+            requestedAt: 2.days.from_now.iso8601,
+            patientName: 'Алия',
+            patientPhone: '+7 (777) 123-45-67'
+          }
+        }
+      )
+
+      expect(result.dig('data', 'createAppointmentRequest', 'appointment')).to be_nil
+      expect(result.dig('data', 'createAppointmentRequest', 'errors')).to eq(
+        [{ 'code' => 'PHONE_NOT_VERIFIED', 'field' => 'patientPhone' }]
+      )
+      expect(Appointment.count).to be_zero
+    end
+
+    it 'does not ask a signed-in patient to verify a phone' do
+      patient = create_user(phone: '+77020000009', email: 'verified-patient@example.com', first_name: 'Patient')
+      dentist_profile, clinic = create_approved_dentist_with_clinic
+      login_as(patient)
+
+      result = graphql_request(
+        query: create_appointment_request_mutation,
+        variables: {
+          input: {
+            dentistProfileId: dentist_profile.id,
+            clinicId: clinic.id,
+            requestedAt: 2.days.from_now.iso8601
+          }
+        }
+      )
+
+      expect(result.dig('data', 'createAppointmentRequest', 'errors')).to eq([])
     end
 
     it 'returns a typed mismatch error when the clinic does not belong to the dentist' do

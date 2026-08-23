@@ -15,6 +15,10 @@ const authErrorMessages: Record<Locale, Record<AuthErrorCode, string>> = {
     PASSWORDS_MISMATCH: 'Пароли не совпадают',
     FIRST_NAME_BLANK: 'Введите имя',
     VALIDATION_ERROR: 'Ошибка валидации',
+    TOO_MANY_CODE_REQUESTS: 'Слишком много запросов кода, попробуйте позже',
+    VERIFICATION_NOT_FOUND: 'Код не найден или истёк, запросите новый',
+    INVALID_CODE: 'Неверный код',
+    TOO_MANY_ATTEMPTS: 'Слишком много попыток, запросите новый код',
   },
   kk: {
     USER_NOT_FOUND: 'Осы телефонмен қолданушы табылмады',
@@ -27,6 +31,10 @@ const authErrorMessages: Record<Locale, Record<AuthErrorCode, string>> = {
     PASSWORDS_MISMATCH: 'Құпия сөздер сәйкес келмейді',
     FIRST_NAME_BLANK: 'Атыңызды енгізіңіз',
     VALIDATION_ERROR: 'Валидация қатесі',
+    TOO_MANY_CODE_REQUESTS: 'Код сұрауы тым көп, кейінірек қайталаңыз',
+    VERIFICATION_NOT_FOUND: 'Код табылмады немесе мерзімі өтті, жаңасын сұраңыз',
+    INVALID_CODE: 'Код дұрыс емес',
+    TOO_MANY_ATTEMPTS: 'Тым көп әрекет, жаңа код сұраңыз',
   },
   en: {
     USER_NOT_FOUND: 'User with this phone not found',
@@ -39,6 +47,10 @@ const authErrorMessages: Record<Locale, Record<AuthErrorCode, string>> = {
     PASSWORDS_MISMATCH: 'Passwords do not match',
     FIRST_NAME_BLANK: 'First name is required',
     VALIDATION_ERROR: 'Validation error',
+    TOO_MANY_CODE_REQUESTS: 'Too many code requests, try again later',
+    VERIFICATION_NOT_FOUND: 'Code not found or expired, request a new one',
+    INVALID_CODE: 'Invalid code',
+    TOO_MANY_ATTEMPTS: 'Too many attempts, request a new code',
   },
 }
 

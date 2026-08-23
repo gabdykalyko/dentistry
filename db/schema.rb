@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_23_161941) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_23_170000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -182,6 +182,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_23_161941) do
     t.datetime "updated_at", null: false
     t.index ["exp"], name: "index_jwt_denylists_on_exp"
     t.index ["jti"], name: "index_jwt_denylists_on_jti", unique: true
+  end
+
+  create_table "phone_verifications", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.integer "attempts", default: 0, null: false
+    t.string "code_digest", null: false
+    t.datetime "consumed_at"
+    t.datetime "created_at", null: false
+    t.datetime "expires_at", null: false
+    t.string "phone", null: false
+    t.string "request_ip"
+    t.datetime "updated_at", null: false
+    t.datetime "verified_at"
+    t.index ["phone", "created_at"], name: "index_phone_verifications_on_phone_and_created_at"
+    t.index ["phone", "verified_at", "consumed_at"], name: "idx_on_phone_verified_at_consumed_at_2ed9e1f37e"
+    t.index ["request_ip", "created_at"], name: "index_phone_verifications_on_request_ip_and_created_at"
   end
 
   create_table "service_variants", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|

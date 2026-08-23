@@ -42,6 +42,32 @@ module GraphqlHelpers
     ActionController::Base.allow_forgery_protection = was_enabled
   end
 
+  # Walks a phone through the real request/confirm mutations, with the generated
+  # code pinned so the spec can type it back in.
+  def verify_phone!(phone, code: '123456')
+    allow(PhoneVerification).to receive(:generate_code).and_return(code)
+
+    request_result = graphql_request(
+      query: <<~GRAPHQL,
+        mutation RequestPhoneVerification($input: RequestPhoneVerificationInput!) {
+          requestPhoneVerification(input: $input) { success errors { code field } }
+        }
+      GRAPHQL
+      variables: { input: { phone: } }
+    )
+
+    confirm_result = graphql_request(
+      query: <<~GRAPHQL,
+        mutation ConfirmPhoneVerification($input: ConfirmPhoneVerificationInput!) {
+          confirmPhoneVerification(input: $input) { verified errors { code field } }
+        }
+      GRAPHQL
+      variables: { input: { phone:, code: } }
+    )
+
+    [request_result, confirm_result]
+  end
+
   def login_as(user, password: 'password123')
     graphql_request(
       query: login_mutation,

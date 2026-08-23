@@ -9,6 +9,7 @@ module Appointments
         DENTIST_NOT_FOUND_ERROR = 'DENTIST_NOT_FOUND'
         CLINIC_NOT_FOUND_ERROR = 'CLINIC_NOT_FOUND'
         DENTIST_CLINIC_MISMATCH_ERROR = 'DENTIST_CLINIC_MISMATCH'
+        PHONE_NOT_VERIFIED_ERROR = 'PHONE_NOT_VERIFIED'
 
         field :appointment, Type, null: true
         field :errors, [::Shared::Errors::Type], null: false
@@ -20,7 +21,6 @@ module Appointments
         argument :patient_name, String, required: false
         argument :patient_phone, String, required: false
 
-        # rubocop:disable Metrics/MethodLength
         def resolve(dentist_profile_id:, clinic_id:, requested_at:, comment: nil, patient_name: nil, patient_phone: nil)
           patient = current_user
           dentist_profile = find_dentist_profile(dentist_profile_id)
@@ -28,8 +28,11 @@ module Appointments
 
           clinic = find_clinic(clinic_id)
           return error_response(CLINIC_NOT_FOUND_ERROR, field: 'clinicId') unless clinic
-
           return invalid_clinic_response unless active_membership?(dentist_profile, clinic)
+
+          unless phone_verified?(patient:, patient_phone:)
+            return error_response(PHONE_NOT_VERIFIED_ERROR, field: 'patientPhone')
+          end
 
           appointment = build_appointment(
             patient:,
@@ -41,19 +44,42 @@ module Appointments
             patient_phone:
           )
 
-          return { appointment:, errors: [] } if appointment.save
-
-          {
-            appointment: nil,
-            errors: validation_errors_for(appointment.errors, code_map: {}).map do |error|
-              error[:field] = guest_field_name(error[:field]) if error[:field].present?
-              error
-            end
-          }
+          save_appointment(appointment, guest: patient.blank?, patient_phone:)
         end
-        # rubocop:enable Metrics/MethodLength
 
         private
+
+        def phone_verifier
+          @phone_verifier ||= ::Auth::Services::PhoneVerifier.new
+        end
+
+        # Signed-in patients are already reachable through their account. Guests
+        # have to prove the phone they typed is theirs, or the inbox becomes a
+        # spam target.
+        def phone_verified?(patient:, patient_phone:)
+          return true if patient.present? || patient_phone.blank?
+
+          phone_verifier.verified?(phone: patient_phone)
+        end
+
+        def save_appointment(appointment, guest:, patient_phone:)
+          unless appointment.save
+            return { appointment: nil, errors: guest_field_errors(appointment.errors) }
+          end
+
+          # Spend the verification only once the request actually exists, so a
+          # failed save does not force the guest to request a new code.
+          phone_verifier.consume_verified(phone: patient_phone) if guest
+
+          { appointment:, errors: [] }
+        end
+
+        def guest_field_errors(errors)
+          validation_errors_for(errors, code_map: {}).map do |error|
+            error[:field] = guest_field_name(error[:field]) if error[:field].present?
+            error
+          end
+        end
 
         def find_dentist_profile(id)
           DentistProfile.approved.find_by(id:)

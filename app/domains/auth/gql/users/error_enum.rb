@@ -16,6 +16,12 @@ module Auth
         value 'PASSWORDS_MISMATCH'
         value 'FIRST_NAME_BLANK'
         value 'VALIDATION_ERROR'
+
+        # Phone verification
+        value 'TOO_MANY_CODE_REQUESTS'
+        value 'VERIFICATION_NOT_FOUND'
+        value 'INVALID_CODE'
+        value 'TOO_MANY_ATTEMPTS'
       end
     end
   end
