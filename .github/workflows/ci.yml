@@ -26,17 +26,17 @@ jobs:
       PGPASSWORD: postgres
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
+      # No ruby-version given: the action reads .ruby-version.
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version-file: .ruby-version
           bundler-cache: true
 
       # Same major as the development machine on purpose: CI passing on a newer
       # Node than the one you build on is a false sense of safety. Move both
       # together (Node 20 is past EOL, and graphql-codegen already asks for 22).
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: '20'
           cache: npm
