@@ -62,3 +62,6 @@ node_modules
 # https://vitejs.dev/guide/env-and-mode.html#env-files
 *.local
 
+
+# RSpec persistence file (--only-failures)
+/.rspec_status

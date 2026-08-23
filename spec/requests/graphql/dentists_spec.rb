@@ -92,6 +92,31 @@ RSpec.describe 'GraphQL dentists', type: :request do
     )
   end
 
+  it 'finds dentists by a procedure offered at their clinic' do
+    user = create_user(phone: '+77030000004', email: 'implant@example.com', first_name: 'Dana', last_name: 'Yerlan')
+    clinic = create_approved_clinic(name: 'Dental Loft', city: 'Алматы', phone: '+77030000005', email: 'loft@example.com')
+    service = Service.create!(name: 'Имплантация зуба', category: 'Хирургия')
+    ClinicService.create!(clinic:, service:, price_from: 150_000)
+
+    dentist = DentistProfile.create!(
+      user:,
+      status: :approved,
+      years_of_experience: 7,
+      specializations: [Specialization.create!(name: 'Хирург')]
+    )
+    ClinicMembership.create!(
+      clinic:,
+      dentist_profile: dentist,
+      status: :active,
+      confirmed_by_clinic_at: Time.current,
+      confirmed_by_dentist_at: Time.current
+    )
+
+    result = graphql_request(query: dentists_query, variables: { city: 'Алматы', query: 'имплант' })
+
+    expect(result.dig('data', 'dentists').map { |row| row['id'] }).to eq([dentist.id])
+  end
+
   def create_user(phone:, email:, first_name:, last_name:)
     User.create!(
       phone:,

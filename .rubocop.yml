@@ -34,7 +34,7 @@ AllCops:
 # === Layout ===
 
 Layout/LineLength:
-  Max: 120
+  Max: 140
   Exclude:
     - 'db/migrate/*.rb'
 
@@ -50,10 +50,13 @@ Style/FrozenStringLiteralComment:
   Enabled: true
   EnforcedStyle: always
 
+Style/IfUnlessModifier:
+  Enabled: false  # Конфликтует с Layout/LineLength на guard-клозах
+
 # === Metrics ===
 
 Metrics/MethodLength:
-  Max: 10
+  Max: 20
   Exclude:
     - 'db/migrate/*.rb'  # Миграции могут быть длинными
 
@@ -65,8 +68,15 @@ Metrics/BlockLength:
     - 'spec/**/*.rb'
 
 Metrics/AbcSize:
+  Max: 26
   Exclude:
     - 'db/migrate/*.rb'
+
+Metrics/CyclomaticComplexity:
+  Max: 10
+
+Metrics/ParameterLists:
+  CountKeywordArgs: false  # Keyword-аргументы читаемы и не считаются
 
 # === Rails ===
 
@@ -74,6 +84,10 @@ Rails/Output:
   Enabled: true
   Exclude:
     - 'db/seeds.rb'
+
+Rails/BulkChangeTable:
+  Exclude:
+    - 'db/migrate/*.rb'  # Уже применённые миграции не переписываем
 
 # === RSpec ===
 
@@ -87,4 +101,5 @@ RSpec/ExampleLength:
   Max: 10
   Exclude:
     - 'spec/integration/**/*.rb'
+    - 'spec/requests/**/*.rb'  # Request-спекам нужна реальная подготовка данных
 

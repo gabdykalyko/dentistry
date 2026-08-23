@@ -27,7 +27,9 @@ module Appointments
 
           normalized_status = status.to_s
           return error_response(INVALID_APPOINTMENT_STATUS_ERROR, field: 'status') unless ALLOWED_STATUSES.include?(normalized_status)
-          return error_response(INVALID_APPOINTMENT_STATUS_TRANSITION_ERROR, field: 'status') unless valid_transition?(appointment.status, normalized_status)
+          unless valid_transition?(appointment.status, normalized_status)
+            return error_response(INVALID_APPOINTMENT_STATUS_TRANSITION_ERROR, field: 'status')
+          end
 
           appointment.status = normalized_status
           appointment.responded_at = Time.current

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require 'rails_helper'
-# rubocop:disable RSpec/ExampleLength, Metrics/MethodLength, RSpec/MultipleExpectations
+# rubocop:disable RSpec/ExampleLength, RSpec/MultipleExpectations
 
 RSpec.describe 'GraphQL appointments', type: :request do
   let(:create_appointment_request_mutation) do
@@ -343,4 +343,4 @@ RSpec.describe 'GraphQL appointments', type: :request do
     )
   end
 end
-# rubocop:enable RSpec/ExampleLength, Metrics/MethodLength, RSpec/MultipleExpectations
+# rubocop:enable RSpec/ExampleLength, RSpec/MultipleExpectations
