@@ -168,6 +168,59 @@ RSpec.describe 'GraphQL appointments', type: :request do
       expect(Appointment.count).to be_zero
     end
 
+    it 'caps how many requests one guest phone can file in an hour' do
+      dentist_profile, clinic = create_approved_dentist_with_clinic
+
+      (Appointment::GUEST_REQUESTS_PER_WINDOW + 1).times do
+        verify_phone!('+77771234567')
+        graphql_request(
+          query: create_appointment_request_mutation,
+          variables: {
+            input: {
+              dentistProfileId: dentist_profile.id,
+              clinicId: clinic.id,
+              requestedAt: 2.days.from_now.iso8601,
+              patientName: 'Алия',
+              patientPhone: '+77771234567'
+            }
+          }
+        )
+      end
+
+      expect(Appointment.count).to eq(Appointment::GUEST_REQUESTS_PER_WINDOW)
+    end
+
+    it 'reports the cap instead of silently dropping the request' do
+      dentist_profile, clinic = create_approved_dentist_with_clinic
+      Appointment::GUEST_REQUESTS_PER_WINDOW.times do |index|
+        Appointment.create!(
+          dentist_profile:,
+          clinic:,
+          guest_name: 'Алия',
+          guest_phone: '+77771234567',
+          requested_at: (index + 2).days.from_now,
+          status: :pending
+        )
+      end
+      verify_phone!('+77771234567')
+
+      result = graphql_request(
+        query: create_appointment_request_mutation,
+        variables: {
+          input: {
+            dentistProfileId: dentist_profile.id,
+            clinicId: clinic.id,
+            requestedAt: 9.days.from_now.iso8601,
+            patientName: 'Алия',
+            patientPhone: '+77771234567'
+          }
+        }
+      )
+
+      expect(result.dig('data', 'createAppointmentRequest', 'errors').pluck('code'))
+        .to eq(['TOO_MANY_APPOINTMENT_REQUESTS'])
+    end
+
     it 'does not ask a signed-in patient to verify a phone' do
       patient = create_user(phone: '+77020000009', email: 'verified-patient@example.com', first_name: 'Patient')
       dentist_profile, clinic = create_approved_dentist_with_clinic

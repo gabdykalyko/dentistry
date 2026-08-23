@@ -23,6 +23,26 @@ class Appointment < ApplicationRecord
   validate :branch_belongs_to_clinic
 
   scope :recent_first, -> { order(requested_at: :desc, created_at: :desc) }
+  scope :created_since, ->(time) { where(created_at: time..) }
+  scope :from_guest_phone, ->(phone) { where(guest_phone: User.normalize_phone_number(phone)) }
+
+  # A verified phone stops throwaway numbers, but one number can still hammer a
+  # clinic's inbox. These caps are deliberately generous for a real patient.
+  GUEST_REQUESTS_PER_WINDOW = 3
+  PATIENT_REQUESTS_PER_WINDOW = 10
+  REQUEST_WINDOW = 1.hour
+
+  def self.guest_limit_reached?(phone)
+    return false if phone.blank?
+
+    from_guest_phone(phone).created_since(REQUEST_WINDOW.ago).count >= GUEST_REQUESTS_PER_WINDOW
+  end
+
+  def self.patient_limit_reached?(patient)
+    return false if patient.blank?
+
+    where(patient: patient).created_since(REQUEST_WINDOW.ago).count >= PATIENT_REQUESTS_PER_WINDOW
+  end
 
   private
 

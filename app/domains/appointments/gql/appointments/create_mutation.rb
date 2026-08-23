@@ -10,6 +10,7 @@ module Appointments
         CLINIC_NOT_FOUND_ERROR = 'CLINIC_NOT_FOUND'
         DENTIST_CLINIC_MISMATCH_ERROR = 'DENTIST_CLINIC_MISMATCH'
         PHONE_NOT_VERIFIED_ERROR = 'PHONE_NOT_VERIFIED'
+        TOO_MANY_REQUESTS_ERROR = 'TOO_MANY_APPOINTMENT_REQUESTS'
 
         field :appointment, Type, null: true
         field :errors, [::Shared::Errors::Type], null: false
@@ -33,6 +34,8 @@ module Appointments
           unless phone_verified?(patient:, patient_phone:)
             return error_response(PHONE_NOT_VERIFIED_ERROR, field: 'patientPhone')
           end
+
+          return error_response(TOO_MANY_REQUESTS_ERROR) if request_limit_reached?(patient:, patient_phone:)
 
           appointment = build_appointment(
             patient:,
@@ -60,6 +63,12 @@ module Appointments
           return true if patient.present? || patient_phone.blank?
 
           phone_verifier.verified?(phone: patient_phone)
+        end
+
+        def request_limit_reached?(patient:, patient_phone:)
+          return Appointment.patient_limit_reached?(patient) if patient.present?
+
+          Appointment.guest_limit_reached?(patient_phone)
         end
 
         def save_appointment(appointment, guest:, patient_phone:)
