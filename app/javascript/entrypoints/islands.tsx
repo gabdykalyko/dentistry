@@ -1,7 +1,6 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { Provider } from 'react-redux'
-import '@app/index.css'
 import { store } from '@app/store'
 import { ModalProvider } from '@app/providers/ModalProvider'
 import { Modals } from '@app/components/Modals'

@@ -1,0 +1,5 @@
+/* CSS is its own entrypoint so the layout can put a plain <link rel="stylesheet">
+   in the head. Bundled through JavaScript it only arrives after the script
+   does, which means a flash of unstyled content on every load — and the HTML is
+   meaningful now, so that flash is the whole page. */
+@import "../app/index.css";
