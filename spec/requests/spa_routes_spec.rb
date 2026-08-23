@@ -88,14 +88,59 @@ RSpec.describe 'Page rendering', type: :request do
     end
   end
 
-  describe 'still rendered by React' do
-    %w[/clinics /procedures /account].each do |path|
-      it "serves the app shell at #{path}" do
-        get path
+  describe 'the clinic and procedure pages' do
+    let!(:clinic) do
+      Clinic.create!(
+        name: 'Dental Loft', description: 'Клиника у метро', city: 'Алматы', address: 'ул. Сатпаева 5',
+        phone: '+77030000016', email: 'loft@example.com', status: :approved
+      )
+    end
+    let!(:service) { Service.create!(name: 'Установка импланта', category: 'Имплантология') }
 
-        expect(response).to have_http_status(:ok)
-        expect(response.body).to include('id="root"')
-      end
+    it 'puts the clinic list in the HTML' do
+      get '/clinics'
+
+      expect(response.body).to include('Dental Loft', 'ул. Сатпаева 5')
+      expect(response.body).not_to include('id="root"')
+    end
+
+    it 'puts the clinic profile, its services and prices in the HTML' do
+      ClinicService.create!(clinic:, service:, price_from: 150_000, price_to: 300_000)
+
+      get "/clinic/#{clinic.id}"
+
+      expect(response.body).to include('Dental Loft', 'Установка импланта', '150000')
+    end
+
+    it 'lists procedures by category' do
+      get '/procedures'
+
+      expect(response.body).to include('Имплантология', 'Установка импланта')
+      expect(response.body).not_to include('id="root"')
+    end
+
+    it 'renders a procedure landing page with clinics and prices' do
+      ClinicService.create!(clinic:, service:, price_from: 150_000)
+
+      get '/procedures/almaty/ustanovka-implanta'
+
+      expect(response.body).to include('Установка импланта в городе Алматы')
+      expect(response.body).to include('Dental Loft', '150000')
+    end
+
+    it '404s on a procedure nobody offers under a city that does not exist' do
+      get '/procedures/atlantida/ustanovka-implanta'
+
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+
+  describe 'the account area' do
+    it 'is the only page still served as a React shell' do
+      get '/account'
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include('id="root"')
     end
   end
 

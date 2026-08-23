@@ -1,0 +1,88 @@
+<main class="mx-auto max-w-7xl px-4 py-12">
+  <section class="rounded-4xl bg-[linear-gradient(135deg,#eff8ff_0%,#f8fbff_100%)] p-8 shadow-xs ring-1 ring-sky-100">
+    <div class="flex items-start justify-between gap-6 flex-wrap">
+      <div class="max-w-3xl">
+        <p class="text-sm uppercase tracking-[0.2em] text-sky-600 font-semibold">Каталог клиник</p>
+        <h1 class="mt-2 text-4xl font-bold text-slate-900"><%= @page.title.split(' — ').first %></h1>
+        <p class="mt-3 text-lg text-slate-600">
+          Для пациентов, которые сначала выбирают клинику, а потом врача.
+        </p>
+      </div>
+      <a href="<%= root_path %>" class="rounded-md border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+        На главную
+      </a>
+    </div>
+
+    <%= form_with url: clinics_path, method: :get, data: { turbo: false } do %>
+      <div class="mt-8 grid gap-4 md:grid-cols-[1.6fr_1fr_auto]">
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-2">Название, адрес или описание</label>
+          <input type="search" name="query" value="<%= @query %>" placeholder="Например, Улыбка"
+                 class="h-12 w-full rounded-2xl border border-slate-200 bg-white px-4 outline-hidden focus:border-sky-400 focus:ring-4 focus:ring-sky-100">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-2">Город</label>
+          <select name="city_slug" class="h-12 w-full rounded-2xl border border-slate-200 bg-white px-4 text-slate-900 outline-hidden focus:border-sky-400 focus:ring-4 focus:ring-sky-100">
+            <option value="">Все города</option>
+            <% @cities.each do |slug, name| %>
+              <option value="<%= slug %>" <%= 'selected' if slug == params[:city_slug] %>><%= name %></option>
+            <% end %>
+          </select>
+        </div>
+        <div class="flex items-end">
+          <button type="submit" class="h-12 w-full rounded-2xl bg-primary px-6 font-medium text-primary-foreground transition hover:bg-primary/90">
+            Показать
+          </button>
+        </div>
+      </div>
+    <% end %>
+  </section>
+
+  <div class="mt-8 flex items-center justify-between gap-4 flex-wrap">
+    <div>
+      <h2 class="text-2xl font-bold text-slate-900">Результаты</h2>
+      <p class="mt-1 text-sm text-slate-500">
+        <%= @query.present? ? "По запросу «#{@query}»" : 'Все клиники каталога' %>
+      </p>
+    </div>
+    <p class="rounded-full bg-slate-100 px-4 py-2 text-sm font-medium text-slate-600"><%= @clinics.size %> найдено</p>
+  </div>
+
+  <% if @clinics.any? %>
+    <div class="mt-6 grid gap-4 lg:grid-cols-2">
+      <% @clinics.each do |clinic| %>
+        <article class="rounded-[1.75rem] bg-white p-8 shadow-xs ring-1 ring-slate-200">
+          <h3 class="text-xl font-semibold text-slate-900">
+            <a href="<%= clinic_path(clinic) %>" class="hover:text-sky-700"><%= clinic.name %></a>
+          </h3>
+          <p class="mt-2 text-sm text-slate-500"><%= clinic.city %>, <%= clinic.address %></p>
+          <p class="mt-4 text-slate-600 line-clamp-3"><%= clinic.description.presence || 'Описание пока не добавлено' %></p>
+
+          <% if clinic.clinic_branches.any? %>
+            <div class="mt-4 flex flex-wrap gap-2">
+              <% clinic.clinic_branches.each do |branch| %>
+                <span class="inline-flex rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-700"><%= branch.name %></span>
+              <% end %>
+            </div>
+          <% end %>
+
+          <div class="mt-6 flex gap-3">
+            <a href="<%= dentists_path(clinic_id: clinic.id) %>"
+               class="flex-1 rounded-md border border-slate-200 px-4 py-2 text-center text-sm font-medium text-slate-700 hover:bg-slate-50">
+              Врачи клиники
+            </a>
+            <a href="<%= clinic_path(clinic) %>"
+               class="flex-1 rounded-md bg-primary px-4 py-2 text-center text-sm font-medium text-primary-foreground hover:bg-primary/90">
+              О клинике
+            </a>
+          </div>
+        </article>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="mt-6 rounded-[1.75rem] bg-white p-10 text-center shadow-xs ring-1 ring-slate-200">
+      <h2 class="text-xl font-semibold text-slate-900">Ничего не найдено</h2>
+      <p class="mt-3 text-slate-500">Попробуйте другой запрос или выберите другой город.</p>
+    </div>
+  <% end %>
+</main>

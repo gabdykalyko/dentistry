@@ -23,21 +23,21 @@ Rails.application.routes.draw do
   get 'dentists/:city_slug/:specialization_slug' => 'dentists#index', as: :city_specialization_dentists,
       constraints: { city_slug: slug, specialization_slug: slug }
 
-  get 'clinics' => 'pages#home', as: :clinics
-  get 'clinics/:city_slug' => 'pages#home', as: :city_clinics,
+  get 'clinics' => 'clinics#index', as: :clinics
+  get 'clinics/:city_slug' => 'clinics#index', as: :city_clinics,
       constraints: { city_slug: slug }
 
-  get 'procedures' => 'pages#home', as: :procedures
-  get 'procedures/:city_slug' => 'pages#home', as: :city_procedures,
+  get 'procedures' => 'procedures#index', as: :procedures
+  get 'procedures/:city_slug' => 'procedures#index', as: :city_procedures,
       constraints: { city_slug: slug }
-  get 'procedures/:city_slug/:service_slug' => 'pages#home', as: :city_service_procedures,
+  get 'procedures/:city_slug/:service_slug' => 'procedures#show', as: :city_service_procedures,
       constraints: { city_slug: slug, service_slug: slug }
 
   get 'dentist/:id' => 'dentists#show', as: :dentist
-  get 'clinic/:id' => 'pages#home', as: :clinic
+  get 'clinic/:id' => 'clinics#show', as: :clinic
 
   # Private surfaces: no search engine has any business here.
-  get 'account' => 'pages#home', as: :account
+  get 'account' => 'account#show', as: :account
 
   # Staff panel (Avo) at /admin. Moderation lives here rather than in the SPA:
   # it has no design or SEO requirements, only a need to exist.
