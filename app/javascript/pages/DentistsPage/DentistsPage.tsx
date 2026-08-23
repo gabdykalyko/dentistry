@@ -104,7 +104,7 @@ export const DentistsPage: React.FC = () => {
 
   return (
     <main className="max-w-7xl mx-auto px-4 py-12">
-      <div className="rounded-[2rem] bg-[linear-gradient(135deg,#eff8ff_0%,#f8fbff_100%)] p-8 shadow-sm ring-1 ring-sky-100">
+      <div className="rounded-4xl bg-[linear-gradient(135deg,#eff8ff_0%,#f8fbff_100%)] p-8 shadow-xs ring-1 ring-sky-100">
         <div className="flex items-start justify-between gap-6 flex-wrap">
           <div className="max-w-3xl">
             <p className="text-sm uppercase tracking-[0.2em] text-sky-600 font-semibold">
@@ -145,7 +145,7 @@ export const DentistsPage: React.FC = () => {
               value={selectedCity ?? ''}
               onChange={(event) => handleFilterChange('city', event.target.value || undefined)}
               disabled={clinicsLoading || Boolean(clinicsError)}
-              className="h-12 w-full rounded-2xl border border-slate-200 bg-white px-4 text-slate-900 outline-none transition focus:border-sky-400 focus:ring-4 focus:ring-sky-100 disabled:cursor-not-allowed disabled:opacity-50"
+              className="h-12 w-full rounded-2xl border border-slate-200 bg-white px-4 text-slate-900 outline-hidden transition focus:border-sky-400 focus:ring-4 focus:ring-sky-100 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <option value="">Все города</option>
               {cities.map((city) => (
@@ -164,7 +164,7 @@ export const DentistsPage: React.FC = () => {
               value={selectedClinicId ?? ''}
               onChange={(event) => handleFilterChange('clinicId', event.target.value || undefined)}
               disabled={clinicsLoading || Boolean(clinicsError)}
-              className="h-12 w-full rounded-2xl border border-slate-200 bg-white px-4 text-slate-900 outline-none transition focus:border-sky-400 focus:ring-4 focus:ring-sky-100 disabled:cursor-not-allowed disabled:opacity-50"
+              className="h-12 w-full rounded-2xl border border-slate-200 bg-white px-4 text-slate-900 outline-hidden transition focus:border-sky-400 focus:ring-4 focus:ring-sky-100 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <option value="">Все клиники</option>
               {clinicOptions.map((clinic) => (
@@ -183,7 +183,7 @@ export const DentistsPage: React.FC = () => {
               value={selectedSpecializationId ?? ''}
               onChange={(event) => handleFilterChange('specializationId', event.target.value || undefined)}
               disabled={specializationsLoading || Boolean(specializationsError)}
-              className="h-12 w-full rounded-2xl border border-slate-200 bg-white px-4 text-slate-900 outline-none transition focus:border-sky-400 focus:ring-4 focus:ring-sky-100 disabled:cursor-not-allowed disabled:opacity-50"
+              className="h-12 w-full rounded-2xl border border-slate-200 bg-white px-4 text-slate-900 outline-hidden transition focus:border-sky-400 focus:ring-4 focus:ring-sky-100 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <option value="">Все специализации</option>
               {specializationsData?.specializations.map((specialization) => (
@@ -223,7 +223,7 @@ export const DentistsPage: React.FC = () => {
             return (
               <article
                 key={dentist.id}
-                className="rounded-[1.75rem] bg-white p-6 shadow-sm ring-1 ring-slate-200 transition hover:-translate-y-0.5 hover:shadow-md"
+                className="rounded-[1.75rem] bg-white p-6 shadow-xs ring-1 ring-slate-200 transition hover:-translate-y-0.5 hover:shadow-md"
               >
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex items-center gap-4">
@@ -292,7 +292,7 @@ export const DentistsPage: React.FC = () => {
           })}
         </div>
       ) : (
-        <div className="mt-6 bg-white rounded-[1.75rem] shadow-sm ring-1 ring-slate-200 p-10 text-center">
+        <div className="mt-6 bg-white rounded-[1.75rem] shadow-xs ring-1 ring-slate-200 p-10 text-center">
           <h3 className="text-xl font-semibold text-slate-900">Ничего не найдено</h3>
           <p className="mt-3 text-slate-500">
             Попробуйте изменить запрос, убрать часть фильтров или выбрать другой город.

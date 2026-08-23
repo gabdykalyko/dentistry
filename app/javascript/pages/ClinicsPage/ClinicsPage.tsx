@@ -53,7 +53,7 @@ export const ClinicsPage: React.FC = () => {
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-12">
-      <section className="rounded-[2rem] bg-[linear-gradient(135deg,#eff8ff_0%,#f8fbff_100%)] p-8 shadow-sm ring-1 ring-sky-100">
+      <section className="rounded-4xl bg-[linear-gradient(135deg,#eff8ff_0%,#f8fbff_100%)] p-8 shadow-xs ring-1 ring-sky-100">
         <div className="flex items-start justify-between gap-6 flex-wrap">
           <div className="max-w-3xl">
             <p className="text-sm uppercase tracking-[0.2em] text-sky-600 font-semibold">
@@ -91,7 +91,7 @@ export const ClinicsPage: React.FC = () => {
             <select
               value={filters.city ?? ''}
               onChange={(event) => setFilters((current) => ({ ...current, city: event.target.value || undefined }))}
-              className="h-12 w-full rounded-2xl border border-slate-200 bg-white px-4 text-slate-900 outline-none transition focus:border-sky-400 focus:ring-4 focus:ring-sky-100"
+              className="h-12 w-full rounded-2xl border border-slate-200 bg-white px-4 text-slate-900 outline-hidden transition focus:border-sky-400 focus:ring-4 focus:ring-sky-100"
             >
               <option value="">Все города</option>
               {cities.map((city) => (
@@ -127,7 +127,7 @@ export const ClinicsPage: React.FC = () => {
           {filteredClinics.map((clinic) => (
             <article
               key={clinic.id}
-              className="grid gap-6 rounded-[1.75rem] bg-white p-6 shadow-sm ring-1 ring-slate-200 lg:grid-cols-[auto_1.6fr_auto]"
+              className="grid gap-6 rounded-[1.75rem] bg-white p-6 shadow-xs ring-1 ring-slate-200 lg:grid-cols-[auto_1.6fr_auto]"
             >
               <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-sky-100 text-2xl font-semibold text-sky-700">
                 {getInitials(clinic.name)}
@@ -168,7 +168,7 @@ export const ClinicsPage: React.FC = () => {
           ))}
         </div>
       ) : (
-        <div className="mt-6 rounded-[1.75rem] bg-white p-10 text-center shadow-sm ring-1 ring-slate-200">
+        <div className="mt-6 rounded-[1.75rem] bg-white p-10 text-center shadow-xs ring-1 ring-slate-200">
           <h3 className="text-xl font-semibold text-slate-900">Клиники не найдены</h3>
           <p className="mt-3 text-slate-500">
             Попробуйте изменить город или сократить поисковый запрос.

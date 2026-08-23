@@ -359,7 +359,7 @@ export const DentistProfilePage: React.FC<DentistProfilePageProps> = ({ dentistI
             {dentist.clinics.length ? (
               <div className="space-y-4">
                 {dentist.clinics.map((clinic) => (
-                  <article key={clinic.id} className="rounded-lg bg-white p-4 shadow-sm">
+                  <article key={clinic.id} className="rounded-lg bg-white p-4 shadow-xs">
                     <h4 className="font-semibold text-gray-900">{clinic.name}</h4>
                     <p className="mt-1 text-sm text-gray-600">{clinic.city}</p>
                     <p className="mt-1 text-sm text-gray-500">{clinic.address}</p>

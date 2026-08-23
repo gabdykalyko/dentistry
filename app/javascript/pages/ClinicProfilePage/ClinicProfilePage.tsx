@@ -178,7 +178,7 @@ export const ClinicProfilePage: React.FC<ClinicProfilePageProps> = ({ clinicId }
             {clinic.dentists.length ? (
               <div className="space-y-4">
                 {clinic.dentists.map((dentist) => (
-                  <article key={dentist.id} className="rounded-lg bg-white p-4 shadow-sm">
+                  <article key={dentist.id} className="rounded-lg bg-white p-4 shadow-xs">
                     <h4 className="font-semibold text-gray-900">{dentist.fullName}</h4>
                     {dentist.yearsOfExperience ? (
                       <p className="mt-1 text-sm text-gray-500">

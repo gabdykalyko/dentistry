@@ -52,7 +52,7 @@ export const ProceduresPage: React.FC = () => {
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-12">
-      <section className="rounded-[2rem] bg-[linear-gradient(135deg,#f7fbff_0%,#eef6ff_100%)] p-8 shadow-sm ring-1 ring-sky-100">
+      <section className="rounded-4xl bg-[linear-gradient(135deg,#f7fbff_0%,#eef6ff_100%)] p-8 shadow-xs ring-1 ring-sky-100">
         <div className="flex items-start justify-between gap-6 flex-wrap">
           <div className="max-w-3xl">
             <p className="text-sm uppercase tracking-[0.2em] text-sky-600 font-semibold">
@@ -71,7 +71,7 @@ export const ProceduresPage: React.FC = () => {
             <select
               value={selectedCity}
               onChange={(event) => setSelectedCity(event.target.value)}
-              className="h-10 rounded-xl border border-slate-200 bg-white px-4 text-slate-900 outline-none transition focus:border-sky-400 focus:ring-4 focus:ring-sky-100"
+              className="h-10 rounded-xl border border-slate-200 bg-white px-4 text-slate-900 outline-hidden transition focus:border-sky-400 focus:ring-4 focus:ring-sky-100"
             >
               <option value="">Выберите город</option>
               {cities.map((city) => (
@@ -96,7 +96,7 @@ export const ProceduresPage: React.FC = () => {
       ) : (
         <div className="mt-8 space-y-6">
           {groupedServices.map(([category, services]) => (
-            <section key={category} className="rounded-[1.75rem] bg-white p-8 shadow-sm ring-1 ring-slate-200">
+            <section key={category} className="rounded-[1.75rem] bg-white p-8 shadow-xs ring-1 ring-slate-200">
               <div className="flex items-center justify-between gap-4 border-b border-slate-100 pb-4">
                 <div>
                   <h2 className="text-2xl font-bold text-slate-900">{category}</h2>
