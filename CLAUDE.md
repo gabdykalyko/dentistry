@@ -21,19 +21,25 @@ Planning docs:
 
 ## Current Stage
 
-Already implemented:
-- Rails + GraphQL + React/Vite foundation
-- authentication via GraphQL
-- `currentUser`
-- specialization list on the main page
-- domain model foundation for dentists, clinics, services, and memberships
+The V1 marketplace loop is built: search on query + city, dentist/clinic/
+procedure discovery, both profile types, ownership and membership flows,
+moderation, guest appointment requests behind phone verification, and a
+professional appointment inbox with status transitions. Auth works with a
+cookie session for the web client and with a Bearer token for API clients.
+
+See `README.md` for the current implemented/planned split, and
+`docs/implementation_plan.md` for what is left.
 
 Current priority:
-1. public dentist discovery
-2. dentist public profile
-3. clinic public profile
-4. ownership flows
-5. appointment requests
+1. decide how discovery gets rendered for search engines — everything is
+   client-rendered off one `pages#home` action with a single global title, so
+   the marketplace is invisible to crawlers. This blocks the repo shape for a
+   mobile client too.
+2. an SMS provider behind `Auth::Services::SmsDeliverer`
+3. pagination on the list resolvers
+4. reviews and portfolio/cases
+5. where dentists and clinics actually come from — no planning doc covers the
+   supply side
 
 ## Product Rules
 
@@ -60,33 +66,40 @@ Do not introduce separate login systems for patients, dentists, and clinics.
 
 ### Appointments
 
-Do not build full scheduling first.
+Do not build full scheduling first. Requests, not calendars.
 
-Start with appointment requests:
-- patient chooses dentist/clinic/time
-- request is submitted
-- clinic/dentist confirms or rejects later
+How it works now:
+- patient or guest chooses dentist/clinic/time and submits a request
+- a guest must confirm their phone with a one-time code first; the
+  confirmation is good for 30 minutes and is consumed by the request
+- the dentist and the clinic admins see it in their inbox and move it through
+  `pending -> confirmed/rejected/cancelled -> completed`
+- transitions are whitelisted in `UpdateStatusMutation`, not free-form updates
+- requests are capped per phone and per patient (see `Appointment`)
 
 ### Search
 
-Keep MVP search simple:
-- city
-- specialization
-- clinic
+Keep search simple. `DentistProfile.search` matches dentist name,
+specialization, clinic name and procedure (service name and category) with
+ILIKE, and the resolver filters by city, clinic and specialization.
 
-Do not start with complex geospatial or map-first infrastructure.
+Do not start with complex geospatial or map-first infrastructure, and do not
+reach for a search engine before ILIKE actually stops being enough.
+
+Missing and worth doing before real data volume: pagination. Every list
+resolver returns the full result set today.
 
 ## Backend Rules
 
 ## Domain Structure
 
 Current domains:
-- `auth`
+- `auth` — users, sessions, API tokens, phone verification
 - `dentists`
 - `clinics`
+- `appointments`
 
 Later domains when needed:
-- `appointments`
 - `reviews`
 - `search`
 
@@ -147,6 +160,12 @@ Instead:
 - guard private queries/mutations with auth helpers
 
 ### Auth Rules
+
+Two ways in, one identity: the web client rides a Devise cookie session, API
+clients send `Authorization: Bearer <jwt>`. `loginUser` and `registerUser`
+return a token; `Auth::Services::AccessTokens` issues and revokes it, because
+devise-jwt's path-based dispatch is meaningless when everything is one
+`POST /graphql`. `GraphqlController` skips CSRF only for Bearer requests.
 
 Shared auth helpers exist in:
 - `app/graphql/graphql_authentication.rb`
@@ -233,28 +252,12 @@ The UI should support a marketplace product:
 
 Do not spend too much time polishing internal cabinet UI before public pages exist.
 
-## Current Recommended Build Order
+## Build Order
 
-### Milestone 1
-- dentist public list query
-- dentist list page
-- specialization/city filters
-
-### Milestone 2
-- dentist public profile query
-- dentist profile page
-
-### Milestone 3
-- clinic public profile query
-- clinic profile page
-
-### Milestone 4
-- create/edit dentist profile
-- create/edit clinic
-- membership invitation/request flows
-
-### Milestone 5
-- appointment requests
+Milestones 1-5 of the original build order (dentist list, dentist profile,
+clinic profile, ownership and membership flows, appointment requests) are
+done, along with guest booking and the professional inbox. The remaining work
+is listed under Current Stage above and in `docs/implementation_plan.md`.
 
 ## Testing and Validation
 

@@ -11,40 +11,52 @@ The current direction is a marketplace-style product:
 ## Tech Stack
 
 **Backend:**
-- Ruby 3.2.8
-- Rails 7.2.3
+- Ruby 3.3.11
+- Rails 8.1
 - PostgreSQL
-- GraphQL
-- Dry-rb ecosystem
+- GraphQL (graphql-ruby)
+- Devise + devise-jwt
 
 **Frontend:**
-- React 18.3.1
-- TypeScript
-- Vite 5.4
+- React 19
+- TypeScript 7
+- Vite 7
+- Tailwind CSS
+- RTK Query + graphql-codegen
 
 **Architecture:**
-- Backend: Domain-Driven Design (DDD)
-- Frontend: Feature Sliced Design (FSD)
+- Backend: models flat in `app/models`, GraphQL grouped by domain under
+  `app/domains/*/gql`, domain services under `app/domains/*/services`
+- Frontend: Feature Sliced Design, only the layers that are actually used
+  (`app`, `pages`, `widgets`, `shared`)
 
 ## Current Status
 
-Implemented now:
-- user registration, login, logout
-- session-aware GraphQL auth
-- specialization list on the main page
-- public dentist list and profile pages
-- public clinic profile page
-- dentist and clinic ownership flows
-- dentist-clinic invitation/request/confirmation flows
+The V1 marketplace loop described in `docs/product_plan.md` is built.
+
+Implemented:
+- registration, login, logout — cookie session for the web client, Bearer
+  token (JWT) for API clients
+- home page search on query + city
+- dentist search by query, city, specialization and clinic, where the query
+  also matches procedure names
+- clinics list, procedures directory, dentist and clinic profile pages
+- dentist and clinic ownership, dentist-clinic invitation/request/confirmation
 - moderation for dentist profiles and clinics
-- appointment request creation and "my requests" list
-- domain model foundation for dentists, clinics, services, memberships, and appointments
+- appointment requests, including guest requests behind phone verification
+- appointment inbox for dentists and clinic admins, with status transitions
+- one-time phone codes, rate limited per phone and per IP
 
 Planned next:
-- expand public discovery filters beyond specialization
-- add clinic/dentist-side appointment inbox and status updates
-- add reviews and portfolio/cases
-- improve map/location search
+- decide how discovery pages get rendered for search engines: everything is
+  client-rendered off a single `pages#home` action today, with one global
+  `<title>`, so profiles and listings are invisible to crawlers
+- reviews, and portfolio/cases on dentist profiles
+- pagination — every list resolver currently returns the full result set
+- an SMS provider behind `Auth::Services::SmsDeliverer`; nothing is wired up,
+  so codes only reach the log
+- a mobile client (Expo); the token auth it needs is in place
+- CI
 
 ## Planning Docs
 
@@ -54,10 +66,10 @@ Planned next:
 
 ## Prerequisites
 
-- Ruby 3.2.8 (via rbenv or rvm)
+- Ruby 3.3.11 (mise, rbenv or rvm)
 - PostgreSQL 12+
-- Node.js 18+
-- Yarn or npm
+- Node.js 20.19+
+- npm (the lockfile is `package-lock.json`)
 
 ## Setup
 
@@ -65,9 +77,11 @@ Planned next:
 
 ```bash
 bundle install
-bin/rails db:create
-bin/rails db:migrate
+bin/rails db:setup   # create, load schema, seed
 ```
+
+If PostgreSQL does not listen on the default port, point the app at it with a
+local `.env` (dotenv is already loaded): `PGPORT=5433`.
 
 ### Frontend
 
@@ -105,6 +119,9 @@ Automated checks currently used:
 bundle exec rspec
 bundle exec rubocop
 ```
+
+Phone verification writes the code to the log instead of sending an SMS in
+development, so the guest booking flow is usable locally end to end.
 
 ### Validation
 

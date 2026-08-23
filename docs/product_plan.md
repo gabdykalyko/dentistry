@@ -332,6 +332,10 @@ MVP.
 
 ### Must Have
 
+All of the below is built as of 2026-08-23. See `docs/implementation_plan.md`
+for what is left.
+
+
 - home page centered on query + city
 - doctor-first results page
 - clinics results page
@@ -387,8 +391,19 @@ Risk:
 
 ## Recommended Next Product Moves
 
-1. Redesign the home page around query + city.
-2. Make dentist cards more booking-oriented.
-3. Add professional appointment inbox and status transitions.
-4. Expand search to support procedure and clinic intent, not only specialization.
-5. Add trust layers like reviews and cases only after the booking loop is usable.
+The five moves this section used to list — search-led home page, booking
+oriented cards, professional inbox with status transitions, procedure and
+clinic search intent, and holding trust layers until the loop worked — are
+done.
+
+What the product needs now is not more product:
+
+1. Be findable. Discovery pages do not exist for search engines, which removes
+   the acquisition channel this whole positioning depends on.
+2. Have supply. No document here answers where the dentists and clinics come
+   from, and the marketplace is worth nothing without them.
+3. Actually deliver the one-time codes, which means an SMS provider.
+4. Then the trust layer: reviews and portfolio/cases.
+5. Then mobile, professional side first — a patient needs a dentist once a
+   year and will not keep an app for that, but a clinic that answers slowly
+   breaks the loop.
