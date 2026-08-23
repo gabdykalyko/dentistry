@@ -17,10 +17,10 @@ Rails.application.routes.draw do
   # what search engines index and what people paste into chats. Listings are
   # plural and take slugs, a single profile is singular and takes an id, so the
   # two can never be confused for each other.
-  get 'dentists' => 'pages#home', as: :dentists
-  get 'dentists/:city_slug' => 'pages#home', as: :city_dentists,
+  get 'dentists' => 'dentists#index', as: :dentists
+  get 'dentists/:city_slug' => 'dentists#index', as: :city_dentists,
       constraints: { city_slug: slug }
-  get 'dentists/:city_slug/:specialization_slug' => 'pages#home', as: :city_specialization_dentists,
+  get 'dentists/:city_slug/:specialization_slug' => 'dentists#index', as: :city_specialization_dentists,
       constraints: { city_slug: slug, specialization_slug: slug }
 
   get 'clinics' => 'pages#home', as: :clinics
@@ -33,7 +33,7 @@ Rails.application.routes.draw do
   get 'procedures/:city_slug/:service_slug' => 'pages#home', as: :city_service_procedures,
       constraints: { city_slug: slug, service_slug: slug }
 
-  get 'dentist/:id' => 'pages#home', as: :dentist
+  get 'dentist/:id' => 'dentists#show', as: :dentist
   get 'clinic/:id' => 'pages#home', as: :clinic
 
   # Private surfaces: no search engine has any business here.

@@ -238,3 +238,23 @@ mutation RemoveClinicMembership($input: RemoveClinicMembershipInput!) {
   }
 }
 
+
+mutation RequestPhoneVerification($input: RequestPhoneVerificationInput!) {
+  requestPhoneVerification(input: $input) {
+    success
+    errors {
+      code
+      field
+    }
+  }
+}
+
+mutation ConfirmPhoneVerification($input: ConfirmPhoneVerificationInput!) {
+  confirmPhoneVerification(input: $input) {
+    verified
+    errors {
+      code
+      field
+    }
+  }
+}

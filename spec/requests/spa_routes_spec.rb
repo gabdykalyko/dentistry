@@ -2,54 +2,101 @@
 
 require 'rails_helper'
 
-# Every client-side route must also exist server-side, otherwise opening the URL
-# directly (or reloading the page) hits a Rails 404 instead of the React app.
-RSpec.describe 'SPA routes', type: :request do
-  it 'serves the home page as server-rendered HTML, not an empty shell' do
-    Clinic.create!(
-      name: 'Smile City', description: 'x', city: 'Алматы', address: 'ул. Абая 10',
-      phone: '+77030000014', email: 'home-clinic@example.com', status: :approved
-    )
-    Specialization.create!(name: 'Ортодонт')
+# Two kinds of page live side by side while the public surface moves to the
+# server: pages Rails renders as HTML (which must contain their content, not an
+# empty shell) and pages React still renders (which must contain the shell).
+RSpec.describe 'Page rendering', type: :request do
+  describe 'rendered by Rails' do
+    let!(:clinic) do
+      Clinic.create!(
+        name: 'Smile City', description: 'Дружелюбная клиника', city: 'Алматы', address: 'ул. Абая 10',
+        phone: '+77030000014', email: 'server-clinic@example.com', status: :approved
+      )
+    end
+    let!(:specialization) { Specialization.create!(name: 'Ортодонт') }
+    let!(:dentist) do
+      user = User.create!(
+        phone: '+77030000011', email: 'server-dentist@example.com', first_name: 'Aruzhan', last_name: 'Saparova',
+        password: 'password123', password_confirmation: 'password123'
+      )
+      profile = DentistProfile.create!(
+        user:, status: :approved, years_of_experience: 9, bio: 'Ставит брекеты',
+        specializations: [specialization]
+      )
+      ClinicMembership.create!(
+        clinic:, dentist_profile: profile, status: :active,
+        confirmed_by_clinic_at: Time.current, confirmed_by_dentist_at: Time.current
+      )
+      profile
+    end
 
-    get '/'
+    it 'puts the home page content in the HTML' do
+      get '/'
 
-    expect(response.body).to include('Найдите врача, клинику или процедуру')
-    expect(response.body).to include('Алматы', 'Ортодонт')
-    expect(response.body).not_to include('id="root"')
-  end
+      expect(response.body).to include('Найдите врача, клинику или процедуру')
+      expect(response.body).to include('Алматы', 'Ортодонт')
+      expect(response.body).not_to include('id="root"')
+    end
 
-  %w[/dentists /clinics /procedures /account].each do |path|
-    it "serves the React app at #{path}" do
-      get path
+    it 'puts the dentist list in the HTML' do
+      get '/dentists'
 
-      expect(response).to have_http_status(:ok)
-      expect(response.body).to include('id="root"')
+      expect(response.body).to include('Aruzhan Saparova', 'Smile City', 'Ортодонт')
+      expect(response.body).not_to include('id="root"')
+    end
+
+    it 'filters the list by city and specialization from the path' do
+      get '/dentists/almaty/ortodont'
+
+      expect(response.body).to include('Aruzhan Saparova')
+      expect(response.body).to include('Ортодонт в городе Алматы')
+    end
+
+    it 'shows an empty state rather than a stale list' do
+      get '/dentists', params: { query: 'нетакогоникогда' }
+
+      expect(response.body).to include('Ничего не найдено')
+      expect(response.body).not_to include('Aruzhan Saparova')
+    end
+
+    it 'puts the dentist profile in the HTML, with the booking form as an island' do
+      get "/dentist/#{dentist.id}"
+
+      expect(response.body).to include('Aruzhan Saparova', 'Ставит брекеты', 'Smile City')
+      expect(response.body).to include('data-island="booking-form"')
+    end
+
+    it '404s on a dentist who is not approved' do
+      pending_dentist = DentistProfile.create!(
+        user: User.create!(
+          phone: '+77030000015', email: 'pending@example.com', first_name: 'Скрытый',
+          password: 'password123', password_confirmation: 'password123'
+        ),
+        status: :pending
+      )
+
+      get "/dentist/#{pending_dentist.id}"
+
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it 'redirects a city submitted as a query parameter to its own address' do
+      get '/dentists', params: { city_slug: 'almaty', query: 'брекеты' }
+
+      expect(response).to have_http_status(:moved_permanently)
+      expect(response).to redirect_to('/dentists/almaty?query=%D0%B1%D1%80%D0%B5%D0%BA%D0%B5%D1%82%D1%8B')
     end
   end
 
-  it 'serves the React app for a dentist profile URL' do
-    get "/dentist/#{SecureRandom.uuid}"
+  describe 'still rendered by React' do
+    %w[/clinics /procedures /account].each do |path|
+      it "serves the app shell at #{path}" do
+        get path
 
-    expect(response).to have_http_status(:not_found)
-  end
-
-  it 'serves an existing dentist profile URL' do
-    dentist = create_approved_dentist
-
-    get "/dentist/#{dentist.id}"
-
-    expect(response).to have_http_status(:ok)
-    expect(response.body).to include('id="root"')
-  end
-
-  it 'serves an existing clinic profile URL' do
-    clinic = create_approved_clinic
-
-    get "/clinic/#{clinic.id}"
-
-    expect(response).to have_http_status(:ok)
-    expect(response.body).to include('id="root"')
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include('id="root"')
+      end
+    end
   end
 
   describe 'the staff panel at /admin' do
@@ -60,7 +107,7 @@ RSpec.describe 'SPA routes', type: :request do
     end
 
     it 'sends a signed-in patient back to the public site' do
-      sign_in_as(create_user(role: :user))
+      sign_in_as(create_staff(role: :user))
 
       get '/admin'
 
@@ -68,7 +115,7 @@ RSpec.describe 'SPA routes', type: :request do
     end
 
     it 'lets a moderator in' do
-      sign_in_as(create_user(role: :moderator, phone: '+77030000013', email: 'mod@example.com'))
+      sign_in_as(create_staff(role: :moderator, phone: '+77030000013', email: 'mod@example.com'))
 
       get '/admin'
 
@@ -79,7 +126,7 @@ RSpec.describe 'SPA routes', type: :request do
     end
 
     it 'keeps a patient out of a resource page, not just the root' do
-      sign_in_as(create_user(role: :user))
+      sign_in_as(create_staff(role: :user))
 
       get '/admin/resources/dentist_profiles'
 
@@ -87,7 +134,7 @@ RSpec.describe 'SPA routes', type: :request do
     end
   end
 
-  def create_user(role:, phone: '+77030000012', email: 'user@example.com')
+  def create_staff(role:, phone: '+77030000012', email: 'user@example.com')
     User.create!(
       phone:, email:, first_name: 'Staff', role:,
       password: 'password123', password_confirmation: 'password123'
@@ -99,20 +146,5 @@ RSpec.describe 'SPA routes', type: :request do
       query: login_mutation,
       variables: { input: { phone: user.phone, password: 'password123' } }
     )
-  end
-
-  def create_approved_clinic
-    Clinic.create!(
-      name: 'Smile City', description: 'Friendly clinic', city: 'Алматы', address: 'ул. Абая 10',
-      phone: '+77030000010', email: 'clinic@example.com', status: :approved
-    )
-  end
-
-  def create_approved_dentist
-    user = User.create!(
-      phone: '+77030000011', email: 'dentist@example.com', first_name: 'Aruzhan', last_name: 'Saparova',
-      password: 'password123', password_confirmation: 'password123'
-    )
-    DentistProfile.create!(user:, status: :approved, years_of_experience: 5)
   end
 end

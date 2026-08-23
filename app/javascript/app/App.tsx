@@ -4,9 +4,6 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { Header } from '@widgets/Header'
 import { ModalProvider } from '@app/providers/ModalProvider'
 import { Modals } from '@app/components/Modals'
-import { HomePage } from '@pages/HomePage/HomePage'
-import { DentistsPage } from '@pages/DentistsPage/DentistsPage'
-import { DentistProfilePage } from '@pages/DentistProfilePage/DentistProfilePage'
 import { ClinicsPage } from '@pages/ClinicsPage/ClinicsPage'
 import { ClinicProfilePage } from '@pages/ClinicProfilePage/ClinicProfilePage'
 import { ProceduresPage } from '@pages/ProceduresPage/ProceduresPage'
@@ -22,12 +19,6 @@ export const App: React.FC = () => (
         <div className="min-h-screen bg-gray-50">
           <Header />
           <Routes>
-            <Route path="/" element={<HomePage />} />
-
-            <Route path="/dentists" element={<DentistsPage />} />
-            <Route path="/dentists/:citySlug" element={<DentistsPage />} />
-            <Route path="/dentists/:citySlug/:specializationSlug" element={<DentistsPage />} />
-
             <Route path="/clinics" element={<ClinicsPage />} />
             <Route path="/clinics/:citySlug" element={<ClinicsPage />} />
 
@@ -35,7 +26,6 @@ export const App: React.FC = () => (
             <Route path="/procedures/:citySlug" element={<ProceduresPage />} />
             <Route path="/procedures/:citySlug/:serviceSlug" element={<ProceduresPage />} />
 
-            <Route path="/dentist/:id" element={<DentistProfilePage />} />
             <Route path="/clinic/:id" element={<ClinicProfilePage />} />
 
             <Route path="/account" element={<AccountPage />} />

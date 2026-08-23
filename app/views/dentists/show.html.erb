@@ -1,0 +1,93 @@
+<main class="max-w-5xl mx-auto px-4 py-12">
+  <div class="flex items-start justify-between gap-6 flex-wrap mb-8">
+    <div>
+      <p class="text-sm uppercase tracking-[0.2em] text-blue-600 font-semibold">Профиль врача</p>
+      <h1 class="mt-2 text-4xl font-bold text-gray-900"><%= @dentist.user.full_name %></h1>
+      <% if @dentist.years_of_experience %>
+        <p class="mt-3 text-lg text-gray-600">Опыт работы: <%= @dentist.years_of_experience %> лет</p>
+      <% end %>
+    </div>
+
+    <div class="flex gap-3 flex-wrap items-center">
+      <% if @managed_clinics.any? %>
+        <div data-island="dentist-invite"
+             data-props="<%= { dentistProfileId: @dentist.id,
+                               clinics: @managed_clinics.map { |clinic| { id: clinic.id, name: clinic.name } } }.to_json %>"></div>
+      <% end %>
+      <a href="<%= dentists_path %>" class="rounded-md border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+        К списку врачей
+      </a>
+    </div>
+  </div>
+
+  <section class="bg-white rounded-xl shadow-md p-8">
+    <div class="grid gap-8 lg:grid-cols-[2fr_1fr]">
+      <div>
+        <h2 class="text-xl font-semibold text-gray-900 mb-3">О враче</h2>
+        <p class="text-gray-600 leading-7"><%= @dentist.bio.presence || 'Описание пока не добавлено.' %></p>
+
+        <div class="mt-8">
+          <h2 class="text-xl font-semibold text-gray-900 mb-3">Специализации</h2>
+          <div class="flex flex-wrap gap-2">
+            <% if @dentist.specializations.any? %>
+              <% @dentist.specializations.each do |specialization| %>
+                <% path = @clinics.first ? "#{dentists_path}/#{@clinics.first.city_slug}/#{specialization.slug}" : dentists_path(query: specialization.name) %>
+                <a href="<%= path %>" class="inline-flex rounded-full bg-blue-50 px-3 py-1 text-sm text-blue-700 hover:bg-blue-100">
+                  <%= specialization.name %>
+                </a>
+              <% end %>
+            <% else %>
+              <p class="text-sm text-slate-400">Пока не указаны.</p>
+            <% end %>
+          </div>
+        </div>
+
+        <div class="mt-8 rounded-xl border border-slate-200 p-6">
+          <h2 class="text-xl font-semibold text-gray-900 mb-3">Запросить приём</h2>
+          <div data-island="booking-form"
+               data-props="<%= { dentistProfileId: @dentist.id,
+                                 signedIn: current_user.present?,
+                                 patientName: current_user&.full_name,
+                                 patientPhone: current_user&.phone,
+                                 clinics: @clinics.map { |clinic| { id: clinic.id, name: clinic.name, city: clinic.city } } }.to_json %>">
+            <noscript>
+              <p class="text-sm text-slate-500">
+                Для отправки заявки нужен включённый JavaScript. Телефоны клиник указаны справа.
+              </p>
+            </noscript>
+          </div>
+        </div>
+      </div>
+
+      <aside>
+        <h2 class="text-xl font-semibold text-gray-900 mb-3">Где принимает</h2>
+        <% if @clinics.any? %>
+          <ul class="space-y-4">
+            <% @clinics.each do |clinic| %>
+              <li class="rounded-xl border border-slate-200 p-4">
+                <a href="<%= clinic_path(clinic) %>" class="font-semibold text-slate-900 hover:text-sky-700">
+                  <%= clinic.name %>
+                </a>
+                <p class="mt-1 text-sm text-slate-500"><%= clinic.city %>, <%= clinic.address %></p>
+                <p class="mt-2 text-sm text-slate-600"><%= clinic.phone %></p>
+              </li>
+            <% end %>
+          </ul>
+        <% else %>
+          <p class="text-sm text-slate-500">Врач пока не привязан к клинике.</p>
+        <% end %>
+
+        <% if @dentist.dentist_cases.any? %>
+          <h2 class="mt-8 text-xl font-semibold text-gray-900 mb-3">Работы</h2>
+          <ul class="space-y-3">
+            <% @dentist.dentist_cases.each do |dentist_case| %>
+              <li class="rounded-xl border border-slate-200 p-4 text-sm text-slate-600">
+                <%= dentist_case.try(:title) || dentist_case.try(:description) || 'Случай без описания' %>
+              </li>
+            <% end %>
+          </ul>
+        <% end %>
+      </aside>
+    </div>
+  </section>
+</main>

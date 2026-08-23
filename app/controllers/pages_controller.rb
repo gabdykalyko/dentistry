@@ -10,7 +10,7 @@ class PagesController < ApplicationController
   # server-rendered public layout.
   layout 'application'
 
-  before_action :redirect_to_canonical_city_path
+  include CanonicalCityPath
 
 
   def home
@@ -18,28 +18,6 @@ class PagesController < ApplicationController
   end
 
   private
-
-  # The plain GET search form can only submit query parameters. A city belongs
-  # in the path, so send the browser to the address we actually index.
-  def redirect_to_canonical_city_path
-    city_slug = request.query_parameters[:city_slug]
-    return if city_slug.blank?
-
-    target =
-      case request.path
-      when '/dentists' then city_dentists_path(city_slug:)
-      when '/clinics' then city_clinics_path(city_slug:)
-      when '/procedures' then city_procedures_path(city_slug:)
-      end
-    return if target.nil?
-
-    redirect_to "#{target}#{query_string_without_city}", status: :moved_permanently
-  end
-
-  def query_string_without_city
-    rest = request.query_parameters.except('city_slug').compact_blank
-    rest.any? ? "?#{rest.to_query}" : ''
-  end
 
   def page_metadata
     PageMetadata.build(
