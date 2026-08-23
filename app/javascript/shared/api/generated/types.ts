@@ -271,27 +271,30 @@ export type ReviewClinicMutation = { reviewClinic: { clinic: { id: string, statu
 export type GetSpecializationsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type GetSpecializationsQuery = { specializations: Array<{ id: string, name: string, category: string | null }> };
+export type GetSpecializationsQuery = { specializations: Array<{ id: string, name: string, slug: string, category: string | null }> };
 
 export type GetServicesQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type GetServicesQuery = { services: Array<{ id: string, name: string, category: string, description: string | null, serviceVariants: Array<{ id: string, name: string, description: string | null, position: number }> }> };
+export type GetServicesQuery = { services: Array<{ id: string, name: string, slug: string, category: string, description: string | null, serviceVariants: Array<{ id: string, name: string, description: string | null, position: number }> }> };
 
-export type GetClinicsQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type GetClinicsQuery = { clinics: Array<{ id: string, name: string, description: string | null, city: string, address: string, phone: string, dentists: Array<{ id: string }> }> };
-
-export type GetDentistsQueryVariables = Exact<{
-  city?: string | null | undefined;
-  clinicId?: string | number | null | undefined;
-  query?: string | null | undefined;
-  specializationId?: string | number | null | undefined;
+export type GetClinicsQueryVariables = Exact<{
+  citySlug?: string | null | undefined;
 }>;
 
 
-export type GetDentistsQuery = { dentists: Array<{ id: string, firstName: string, lastName: string | null, fullName: string, bio: string | null, yearsOfExperience: number | null, specializations: Array<{ id: string, name: string }>, clinics: Array<{ id: string, name: string, city: string }> }> };
+export type GetClinicsQuery = { clinics: Array<{ id: string, name: string, description: string | null, city: string, citySlug: string, address: string, phone: string, dentists: Array<{ id: string }> }> };
+
+export type GetDentistsQueryVariables = Exact<{
+  citySlug?: string | null | undefined;
+  clinicId?: string | number | null | undefined;
+  query?: string | null | undefined;
+  specializationSlug?: string | null | undefined;
+  serviceSlug?: string | null | undefined;
+}>;
+
+
+export type GetDentistsQuery = { dentists: Array<{ id: string, firstName: string, lastName: string | null, fullName: string, bio: string | null, yearsOfExperience: number | null, specializations: Array<{ id: string, name: string, slug: string }>, clinics: Array<{ id: string, name: string, city: string, citySlug: string }> }> };
 
 export type GetDentistQueryVariables = Exact<{
   id: string | number;
@@ -640,6 +643,7 @@ export const GetSpecializationsDocument = new TypedDocumentString(`
   specializations {
     id
     name
+    slug
     category
   }
 }
@@ -649,6 +653,7 @@ export const GetServicesDocument = new TypedDocumentString(`
   services {
     id
     name
+    slug
     category
     description
     serviceVariants {
@@ -661,12 +666,13 @@ export const GetServicesDocument = new TypedDocumentString(`
 }
     `);
 export const GetClinicsDocument = new TypedDocumentString(`
-    query GetClinics {
-  clinics {
+    query GetClinics($citySlug: String) {
+  clinics(citySlug: $citySlug) {
     id
     name
     description
     city
+    citySlug
     address
     phone
     dentists {
@@ -676,12 +682,13 @@ export const GetClinicsDocument = new TypedDocumentString(`
 }
     `);
 export const GetDentistsDocument = new TypedDocumentString(`
-    query GetDentists($city: String, $clinicId: ID, $query: String, $specializationId: ID) {
+    query GetDentists($citySlug: String, $clinicId: ID, $query: String, $specializationSlug: String, $serviceSlug: String) {
   dentists(
-    city: $city
+    citySlug: $citySlug
     clinicId: $clinicId
     query: $query
-    specializationId: $specializationId
+    specializationSlug: $specializationSlug
+    serviceSlug: $serviceSlug
   ) {
     id
     firstName
@@ -692,11 +699,13 @@ export const GetDentistsDocument = new TypedDocumentString(`
     specializations {
       id
       name
+      slug
     }
     clinics {
       id
       name
       city
+      citySlug
     }
   }
 }

@@ -1,4 +1,5 @@
 import React from 'react'
+import { useNavigate } from 'react-router-dom'
 import {
   useGetCurrentUserQuery,
   useGetModerationQueueQuery,
@@ -8,6 +9,7 @@ import {
 import { Button } from '@shared/ui/Button'
 
 export const ModerationPage: React.FC = () => {
+  const navigate = useNavigate()
   const { data: currentUserData, isLoading: currentUserLoading } = useGetCurrentUserQuery()
   const currentUser = currentUserData?.currentUser
   const canModerate = currentUser?.role === 'admin' || currentUser?.role === 'moderator'
@@ -66,7 +68,7 @@ export const ModerationPage: React.FC = () => {
             Профили врачей и клиники появляются публично только после одобрения.
           </p>
         </div>
-        <Button variant="outline" onClick={() => window.location.assign('/account')}>
+        <Button variant="outline" onClick={() => navigate('/account')}>
           В кабинет
         </Button>
       </div>

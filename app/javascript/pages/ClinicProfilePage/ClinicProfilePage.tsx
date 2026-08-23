@@ -1,4 +1,5 @@
 import React from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
 import {
   useGetClinicQuery,
   useGetCurrentUserQuery,
@@ -7,11 +8,9 @@ import {
 import { Button } from '@shared/ui/Button'
 import { getMutationErrorMessages } from '@shared/lib/i18n/errors'
 
-interface ClinicProfilePageProps {
-  clinicId?: string
-}
-
-export const ClinicProfilePage: React.FC<ClinicProfilePageProps> = ({ clinicId }) => {
+export const ClinicProfilePage: React.FC = () => {
+  const navigate = useNavigate()
+  const { id: clinicId } = useParams()
   const { data: currentUserData } = useGetCurrentUserQuery()
   const { data, error, isLoading } = useGetClinicQuery(
     { id: clinicId ?? '' },
@@ -33,7 +32,7 @@ export const ClinicProfilePage: React.FC<ClinicProfilePageProps> = ({ clinicId }
         setMembershipError(getMutationErrorMessages(result.requestClinicMembership.errors))
         return
       }
-      window.location.assign('/account')
+      navigate('/account')
     } catch (submitError) {
       console.error('Membership request error:', submitError)
       setMembershipError('Не удалось отправить заявку в клинику.')
@@ -99,7 +98,7 @@ export const ClinicProfilePage: React.FC<ClinicProfilePageProps> = ({ clinicId }
               {isRequestingMembership ? 'Отправка...' : 'Запросить работу в клинике'}
             </Button>
           ) : null}
-          <Button variant="outline" onClick={() => window.history.back()}>
+          <Button variant="outline" onClick={() => navigate(-1)}>
             Назад
           </Button>
         </div>
@@ -193,7 +192,7 @@ export const ClinicProfilePage: React.FC<ClinicProfilePageProps> = ({ clinicId }
                     <Button
                       variant="outline"
                       className="mt-3"
-                      onClick={() => window.location.assign(`/dentists/${dentist.id}`)}
+                      onClick={() => navigate(`/dentist/${dentist.id}`)}
                     >
                       Профиль врача
                     </Button>

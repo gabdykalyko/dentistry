@@ -1,4 +1,5 @@
 import React from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import {
   useCreateClinicMutation,
   useGetCurrentUserQuery,
@@ -27,6 +28,8 @@ import {
 type AccountTab = 'overview' | 'patient' | 'doctor' | 'clinic'
 
 export const AccountPage: React.FC = () => {
+  const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
   const { data, error, isLoading } = useGetCurrentUserQuery()
   const { data: incomingAppointmentsData } = useGetIncomingAppointmentRequestsQuery()
   const { data: appointmentsData } = useGetMyAppointmentRequestsQuery()
@@ -332,8 +335,10 @@ export const AccountPage: React.FC = () => {
     return tabs
   }, [actionableMemberships.length, currentUser?.dentistProfile, currentUser?.managedClinics.length, incomingAppointments.length])
 
+  // The open tab lives in the query string so a reload keeps it. Going through
+  // the router rather than window.history keeps the two in sync.
   React.useEffect(() => {
-    const tabFromUrl = new URLSearchParams(window.location.search).get('tab') as AccountTab | null
+    const tabFromUrl = searchParams.get('tab') as AccountTab | null
     const allowedIds = availableTabs.map((tab) => tab.id)
 
     if (tabFromUrl && allowedIds.includes(tabFromUrl)) {
@@ -342,13 +347,15 @@ export const AccountPage: React.FC = () => {
     }
 
     setActiveTab((current) => (allowedIds.includes(current) ? current : 'overview'))
-  }, [availableTabs])
+  }, [availableTabs, searchParams])
 
   React.useEffect(() => {
-    const url = new URL(window.location.href)
-    url.searchParams.set('tab', activeTab)
-    window.history.replaceState({}, '', `${url.pathname}${url.search}`)
-  }, [activeTab])
+    if (searchParams.get('tab') === activeTab) return
+
+    const next = new URLSearchParams(searchParams)
+    next.set('tab', activeTab)
+    setSearchParams(next, { replace: true })
+  }, [activeTab, searchParams, setSearchParams])
 
   if (error) {
     return (
@@ -376,7 +383,7 @@ export const AccountPage: React.FC = () => {
           <p className="mt-3 text-gray-600">
             Войдите в систему, чтобы управлять профилем врача и клиниками.
           </p>
-          <Button className="mt-6" onClick={() => window.location.assign('/')}>
+          <Button className="mt-6" onClick={() => navigate('/')}>
             На главную
           </Button>
         </div>
@@ -773,7 +780,7 @@ export const AccountPage: React.FC = () => {
                     <Button variant="outline" onClick={() => startEditingClinicServices(clinic.id)}>
                       Услуги
                     </Button>
-                    <Button variant="outline" onClick={() => window.location.assign(`/clinics/${clinic.id}`)}>
+                    <Button variant="outline" onClick={() => navigate(`/clinic/${clinic.id}`)}>
                       Публичная страница
                     </Button>
                   </div>
@@ -1042,7 +1049,7 @@ export const AccountPage: React.FC = () => {
             <QuickActionCard
               title="На главную"
               description="Вернуться в каталог и продолжить поиск"
-              onClick={() => window.location.assign('/')}
+              onClick={() => navigate('/')}
             />
           </div>
         </div>
@@ -1085,7 +1092,7 @@ export const AccountPage: React.FC = () => {
           </p>
         </div>
 
-        <Button variant="outline" onClick={() => window.location.assign('/')}>
+        <Button variant="outline" onClick={() => navigate('/')}>
           На главную
         </Button>
       </div>

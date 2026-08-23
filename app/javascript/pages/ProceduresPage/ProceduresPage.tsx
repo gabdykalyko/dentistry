@@ -1,42 +1,32 @@
 import React from 'react'
-import { useGetClinicsQuery, useGetServicesQuery } from '@shared/api/hooks'
+import { useNavigate, useParams } from 'react-router-dom'
+import { useGetClinicsQuery, useGetDentistsQuery, useGetServicesQuery } from '@shared/api/hooks'
 import { Button } from '@shared/ui/Button'
 
 export const ProceduresPage: React.FC = () => {
+  const navigate = useNavigate()
+  // /procedures, /procedures/:city and /procedures/:city/:service are three
+  // views of the same page: the directory, the directory for a city, and the
+  // landing page for one procedure in that city.
+  const { citySlug, serviceSlug } = useParams()
   const { data: servicesData, error, isLoading } = useGetServicesQuery()
   const { data: clinicsData } = useGetClinicsQuery()
-  const [selectedCity, setSelectedCity] = React.useState<string>('')
 
-  const cities = React.useMemo(() => (
-    Array.from(new Set((clinicsData?.clinics ?? []).map((clinic) => clinic.city))).sort((left, right) => (
-      left.localeCompare(right, 'ru')
-    ))
+  const cityNames = React.useMemo(() => (
+    new Map((clinicsData?.clinics ?? []).map((clinic) => [clinic.citySlug, clinic.city]))
   ), [clinicsData?.clinics])
+  const cities = React.useMemo(() => (
+    Array.from(cityNames.entries()).sort((left, right) => left[1].localeCompare(right[1], 'ru'))
+  ), [cityNames])
+  const cityName = citySlug ? cityNames.get(citySlug) ?? citySlug : undefined
+  const service = serviceSlug
+    ? servicesData?.services.find((item) => item.slug === serviceSlug)
+    : undefined
 
-  React.useEffect(() => {
-    const searchParams = new URLSearchParams(window.location.search)
-    const city = searchParams.get('city') || ''
-
-    if (city) {
-      setSelectedCity(city)
-      return
-    }
-
-    if (!selectedCity && cities.length) {
-      setSelectedCity(cities[0] ?? '')
-    }
-  }, [cities, selectedCity])
-
-  React.useEffect(() => {
-    const url = new URL(window.location.href)
-    if (selectedCity) {
-      url.searchParams.set('city', selectedCity)
-    } else {
-      url.searchParams.delete('city')
-    }
-    window.history.replaceState({}, '', `${url.pathname}${url.search}`)
-  }, [selectedCity])
-
+  const { data: dentistsData } = useGetDentistsQuery(
+    { citySlug, serviceSlug },
+    { skip: !serviceSlug }
+  )
   const groupedServices = React.useMemo(() => {
     const groups = new Map<string, Array<NonNullable<typeof servicesData>['services'][number]>>()
 
@@ -59,7 +49,7 @@ export const ProceduresPage: React.FC = () => {
               Процедуры
             </p>
             <h1 className="mt-2 text-4xl font-bold text-slate-900">
-              Процедуры{selectedCity ? ` в городе ${selectedCity}` : ''}
+              {service ? service.name : 'Процедуры'}{cityName ? ` в городе ${cityName}` : ''}
             </h1>
             <p className="mt-3 text-lg text-slate-600">
               Для пользователей, которые мыслят услугой или проблемой. Выберите
@@ -69,25 +59,67 @@ export const ProceduresPage: React.FC = () => {
 
           <div className="flex gap-3 flex-wrap">
             <select
-              value={selectedCity}
-              onChange={(event) => setSelectedCity(event.target.value)}
+              value={citySlug ?? ''}
+              onChange={(event) => navigate(event.target.value ? `/procedures/${event.target.value}` : '/procedures')}
               className="h-10 rounded-xl border border-slate-200 bg-white px-4 text-slate-900 outline-hidden transition focus:border-sky-400 focus:ring-4 focus:ring-sky-100"
             >
               <option value="">Выберите город</option>
-              {cities.map((city) => (
-                <option key={city} value={city}>
-                  {city}
+              {cities.map(([slug, name]) => (
+                <option key={slug} value={slug}>
+                  {name}
                 </option>
               ))}
             </select>
-            <Button variant="outline" onClick={() => window.location.assign('/')}>
+            <Button variant="outline" onClick={() => navigate('/')}>
               На главную
             </Button>
           </div>
         </div>
       </section>
 
-      {error ? (
+      {service ? (
+        <section className="mt-8 rounded-[1.75rem] bg-white p-8 shadow-xs ring-1 ring-slate-200">
+          <div className="flex items-center justify-between gap-4 border-b border-slate-100 pb-4 flex-wrap">
+            <div>
+              <h2 className="text-2xl font-bold text-slate-900">
+                Врачи, выполняющие процедуру{cityName ? ` в городе ${cityName}` : ''}
+              </h2>
+              {service.description ? (
+                <p className="mt-2 max-w-3xl text-sm text-slate-500">{service.description}</p>
+              ) : null}
+            </div>
+            <p className="rounded-full bg-slate-100 px-4 py-2 text-sm font-medium text-slate-600">
+              {dentistsData?.dentists.length ?? 0} найдено
+            </p>
+          </div>
+
+          {(dentistsData?.dentists ?? []).length === 0 ? (
+            <p className="mt-6 text-slate-500">
+              Пока никто не добавил эту процедуру{cityName ? ` в городе ${cityName}` : ''}.
+              Посмотрите другие города или весь каталог врачей.
+            </p>
+          ) : (
+            <div className="mt-6 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+              {(dentistsData?.dentists ?? []).map((dentist) => (
+                <button
+                  key={dentist.id}
+                  type="button"
+                  onClick={() => navigate(`/dentist/${dentist.id}`)}
+                  className="rounded-2xl border border-slate-200 px-4 py-4 text-left transition hover:border-sky-200 hover:bg-sky-50"
+                >
+                  <p className="font-semibold text-slate-900">{dentist.fullName}</p>
+                  <p className="mt-1 text-sm text-slate-500">
+                    {dentist.specializations.map((item) => item.name).join(', ')}
+                  </p>
+                  <p className="mt-2 text-sm text-slate-400">
+                    {dentist.clinics.map((clinic) => clinic.name).join(', ')}
+                  </p>
+                </button>
+              ))}
+            </div>
+          )}
+        </section>
+      ) : error ? (
         <div className="mt-6 rounded-xl border border-red-200 bg-red-50 p-6 text-red-700">
           Не удалось загрузить процедуры.
         </div>
@@ -111,7 +143,9 @@ export const ProceduresPage: React.FC = () => {
                   <button
                     key={service.id}
                     type="button"
-                    onClick={() => window.location.assign(`/dentists?query=${encodeURIComponent(service.name)}${selectedCity ? `&city=${encodeURIComponent(selectedCity)}` : ''}`)}
+                    onClick={() => navigate(citySlug
+                      ? `/procedures/${citySlug}/${service.slug}`
+                      : `/dentists?query=${encodeURIComponent(service.name)}`)}
                     className="rounded-2xl border border-slate-200 px-4 py-4 text-left transition hover:border-sky-200 hover:bg-sky-50"
                   >
                     <p className="font-semibold text-slate-900">{service.name}</p>

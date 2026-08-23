@@ -1,4 +1,5 @@
 import React from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
 import {
   useCreateAppointmentRequestMutation,
   useGetCurrentUserQuery,
@@ -11,11 +12,9 @@ import { Input } from '@shared/ui/Input'
 import { PhoneInput } from '@shared/ui/PhoneInput'
 import { getMutationErrorMessages } from '@shared/lib/i18n/errors'
 
-interface DentistProfilePageProps {
-  dentistId?: string
-}
-
-export const DentistProfilePage: React.FC<DentistProfilePageProps> = ({ dentistId }) => {
+export const DentistProfilePage: React.FC = () => {
+  const navigate = useNavigate()
+  const { id: dentistId } = useParams()
   const { data: currentUserData } = useGetCurrentUserQuery()
   const currentUser = currentUserData?.currentUser
   const managedClinics = currentUser?.managedClinics ?? []
@@ -82,7 +81,7 @@ export const DentistProfilePage: React.FC<DentistProfilePageProps> = ({ dentistI
         return
       }
 
-      window.location.assign('/account')
+      navigate('/account')
     } catch (submitError) {
       console.error('Clinic invite error:', submitError)
       setInviteError('Не удалось пригласить врача в клинику.')
@@ -206,7 +205,7 @@ export const DentistProfilePage: React.FC<DentistProfilePageProps> = ({ dentistI
               </Button>
             </>
           ) : null}
-          <Button variant="outline" onClick={() => window.location.assign('/dentists')}>
+          <Button variant="outline" onClick={() => navigate('/dentists')}>
             К списку врачей
           </Button>
         </div>
@@ -340,7 +339,7 @@ export const DentistProfilePage: React.FC<DentistProfilePageProps> = ({ dentistI
                       {isRequestingAppointment ? 'Отправка...' : 'Отправить заявку'}
                     </Button>
                     {currentUser ? (
-                      <Button variant="outline" onClick={() => window.location.assign('/account')}>
+                      <Button variant="outline" onClick={() => navigate('/account')}>
                         Мои заявки
                       </Button>
                     ) : null}
@@ -370,7 +369,7 @@ export const DentistProfilePage: React.FC<DentistProfilePageProps> = ({ dentistI
                     <Button
                       variant="outline"
                       className="mt-3"
-                      onClick={() => window.location.assign(`/clinics/${clinic.id}`)}
+                      onClick={() => navigate(`/clinic/${clinic.id}`)}
                     >
                       Профиль клиники
                     </Button>

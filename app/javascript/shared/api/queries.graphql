@@ -2,6 +2,7 @@ query GetSpecializations {
   specializations {
     id
     name
+    slug
     category
   }
 }
@@ -10,6 +11,7 @@ query GetServices {
   services {
     id
     name
+    slug
     category
     description
     serviceVariants {
@@ -21,12 +23,13 @@ query GetServices {
   }
 }
 
-query GetClinics {
-  clinics {
+query GetClinics($citySlug: String) {
+  clinics(citySlug: $citySlug) {
     id
     name
     description
     city
+    citySlug
     address
     phone
     dentists {
@@ -35,8 +38,8 @@ query GetClinics {
   }
 }
 
-query GetDentists($city: String, $clinicId: ID, $query: String, $specializationId: ID) {
-  dentists(city: $city, clinicId: $clinicId, query: $query, specializationId: $specializationId) {
+query GetDentists($citySlug: String, $clinicId: ID, $query: String, $specializationSlug: String, $serviceSlug: String) {
+  dentists(citySlug: $citySlug, clinicId: $clinicId, query: $query, specializationSlug: $specializationSlug, serviceSlug: $serviceSlug) {
     id
     firstName
     lastName
@@ -46,11 +49,13 @@ query GetDentists($city: String, $clinicId: ID, $query: String, $specializationI
     specializations {
       id
       name
+      slug
     }
     clinics {
       id
       name
       city
+      citySlug
     }
   }
 }

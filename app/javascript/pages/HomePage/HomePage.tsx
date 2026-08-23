@@ -1,53 +1,44 @@
 import React from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useGetClinicsQuery, useGetServicesQuery, useGetSpecializationsQuery } from '@shared/api/hooks'
 import { Button } from '@shared/ui/Button'
 import { Input } from '@shared/ui/Input'
 
 export const HomePage: React.FC = () => {
+  const navigate = useNavigate()
   const [query, setQuery] = React.useState('')
-  const [selectedCity, setSelectedCity] = React.useState<string>('')
+  const [selectedCitySlug, setSelectedCitySlug] = React.useState<string>('')
   const { data: clinicsData } = useGetClinicsQuery()
   const { data: specializationsData } = useGetSpecializationsQuery()
   const { data: servicesData } = useGetServicesQuery()
 
-  const cities = React.useMemo(() => (
-    Array.from(new Set((clinicsData?.clinics ?? []).map((clinic) => clinic.city))).sort((left, right) => (
-      left.localeCompare(right, 'ru')
-    ))
-  ), [clinicsData?.clinics])
+  const cities = React.useMemo(() => {
+    const names = new Map((clinicsData?.clinics ?? []).map((clinic) => [clinic.citySlug, clinic.city]))
+
+    return Array.from(names.entries()).sort((left, right) => left[1].localeCompare(right[1], 'ru'))
+  }, [clinicsData?.clinics])
 
   React.useEffect(() => {
-    if (selectedCity || !cities.length) return
-    setSelectedCity(cities[0] ?? '')
-  }, [cities, selectedCity])
+    if (selectedCitySlug || !cities.length) return
+    setSelectedCitySlug(cities[0]?.[0] ?? '')
+  }, [cities, selectedCitySlug])
+
+  // The city is a path segment, the text query is a refinement.
+  const dentistsPath = React.useCallback((text?: string) => {
+    const base = selectedCitySlug ? `/dentists/${selectedCitySlug}` : '/dentists'
+    const trimmed = text?.trim()
+
+    return trimmed ? `${base}?query=${encodeURIComponent(trimmed)}` : base
+  }, [selectedCitySlug])
 
   const handleSearch = React.useCallback(() => {
-    const url = new URL('/dentists', window.location.origin)
-    const normalizedQuery = query.trim()
-
-    if (normalizedQuery) {
-      url.searchParams.set('query', normalizedQuery)
-    }
-
-    if (selectedCity) {
-      url.searchParams.set('city', selectedCity)
-    }
-
-    window.location.assign(`${url.pathname}${url.search}`)
-  }, [query, selectedCity])
+    navigate(dentistsPath(query))
+  }, [dentistsPath, navigate, query])
 
   const handleQuickSearch = React.useCallback((nextQuery: string) => {
     setQuery(nextQuery)
-
-    const url = new URL('/dentists', window.location.origin)
-    url.searchParams.set('query', nextQuery)
-
-    if (selectedCity) {
-      url.searchParams.set('city', selectedCity)
-    }
-
-    window.location.assign(`${url.pathname}${url.search}`)
-  }, [selectedCity])
+    navigate(dentistsPath(nextQuery))
+  }, [dentistsPath, navigate])
 
   const popularSpecializations = React.useMemo(() => (
     (specializationsData?.specializations ?? []).slice(0, 6)
@@ -83,14 +74,14 @@ export const HomePage: React.FC = () => {
                   className="h-14 rounded-2xl border-slate-200 bg-slate-50 px-4 text-base shadow-none"
                 />
                 <select
-                  value={selectedCity}
-                  onChange={(event) => setSelectedCity(event.target.value)}
+                  value={selectedCitySlug}
+                  onChange={(event) => setSelectedCitySlug(event.target.value)}
                   className="h-14 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 text-base text-slate-900 outline-hidden transition focus:border-sky-400 focus:ring-4 focus:ring-sky-100"
                 >
                   <option value="">Выберите город</option>
-                  {cities.map((city) => (
-                    <option key={city} value={city}>
-                      {city}
+                  {cities.map(([slug, name]) => (
+                    <option key={slug} value={slug}>
+                      {name}
                     </option>
                   ))}
                 </select>
@@ -98,7 +89,7 @@ export const HomePage: React.FC = () => {
                   size="lg"
                   className="h-14 rounded-2xl px-8"
                   onClick={handleSearch}
-                  disabled={!selectedCity}
+                  disabled={!selectedCitySlug}
                 >
                   Найти
                 </Button>
@@ -108,17 +99,17 @@ export const HomePage: React.FC = () => {
                 <QuickLink
                   title="Врачи"
                   description="Подбор врача под ваш запрос"
-                  onClick={() => window.location.assign(`/dentists${selectedCity ? `?city=${encodeURIComponent(selectedCity)}` : ''}`)}
+                  onClick={() => navigate(selectedCitySlug ? `/dentists/${selectedCitySlug}` : '/dentists')}
                 />
                 <QuickLink
                   title="Клиники"
                   description="Смотрите клиники по городу"
-                  onClick={() => window.location.assign(`/clinics${selectedCity ? `?city=${encodeURIComponent(selectedCity)}` : ''}`)}
+                  onClick={() => navigate(selectedCitySlug ? `/clinics/${selectedCitySlug}` : '/clinics')}
                 />
                 <QuickLink
                   title="Процедуры"
                   description="Ищите прием по процедурам"
-                  onClick={() => window.location.assign(`/procedures${selectedCity ? `?city=${encodeURIComponent(selectedCity)}` : ''}`)}
+                  onClick={() => navigate(selectedCitySlug ? `/procedures/${selectedCitySlug}` : '/procedures')}
                 />
               </div>
             </div>
@@ -152,7 +143,9 @@ export const HomePage: React.FC = () => {
                 <button
                   key={specialization.id}
                   type="button"
-                  onClick={() => handleQuickSearch(specialization.name)}
+                  onClick={() => (selectedCitySlug
+                    ? navigate(`/dentists/${selectedCitySlug}/${specialization.slug}`)
+                    : handleQuickSearch(specialization.name))}
                   className="rounded-full border border-sky-100 bg-sky-50 px-4 py-2 text-sm font-medium text-sky-700 transition hover:border-sky-200 hover:bg-sky-100"
                 >
                   {specialization.name}
@@ -198,7 +191,9 @@ export const HomePage: React.FC = () => {
               <button
                 key={service.id}
                 type="button"
-                onClick={() => handleQuickSearch(service.name)}
+                onClick={() => (selectedCitySlug
+                  ? navigate(`/procedures/${selectedCitySlug}/${service.slug}`)
+                  : handleQuickSearch(service.name))}
                 className="rounded-2xl border border-slate-200 px-4 py-4 text-left transition hover:border-sky-200 hover:bg-sky-50"
               >
                 <p className="font-semibold text-slate-900">{service.name}</p>

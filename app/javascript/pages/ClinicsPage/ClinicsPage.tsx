@@ -1,56 +1,49 @@
 import React from 'react'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useGetClinicsQuery } from '@shared/api/hooks'
 import { Button } from '@shared/ui/Button'
 import { Input } from '@shared/ui/Input'
 
-const getInitialState = (): { city?: string; query?: string } => {
-  const searchParams = new URLSearchParams(window.location.search)
-
-  return {
-    city: searchParams.get('city') || undefined,
-    query: searchParams.get('query') || undefined,
-  }
-}
-
 export const ClinicsPage: React.FC = () => {
-  const [filters, setFilters] = React.useState(getInitialState)
-  const { data, error, isLoading } = useGetClinicsQuery()
+  const navigate = useNavigate()
+  // The city is part of the address; the text filter is a refinement.
+  const { citySlug } = useParams()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const textQuery = searchParams.get('query') ?? undefined
+  const { data, error, isLoading } = useGetClinicsQuery({ citySlug })
+  // The city list has to come from an unfiltered query: taking it from the
+  // filtered one would leave the dropdown holding only the city you already
+  // picked, with no way back.
+  const { data: allClinicsData } = useGetClinicsQuery({})
 
+  const cityNames = React.useMemo(() => (
+    new Map((allClinicsData?.clinics ?? []).map((clinic) => [clinic.citySlug, clinic.city]))
+  ), [allClinicsData?.clinics])
   const cities = React.useMemo(() => (
-    Array.from(new Set((data?.clinics ?? []).map((clinic) => clinic.city))).sort((left, right) => (
-      left.localeCompare(right, 'ru')
-    ))
-  ), [data?.clinics])
+    Array.from(cityNames.entries()).sort((left, right) => left[1].localeCompare(right[1], 'ru'))
+  ), [cityNames])
+  const cityName = citySlug ? cityNames.get(citySlug) ?? citySlug : undefined
 
-  React.useEffect(() => {
-    const url = new URL(window.location.href)
-    setOrDeleteSearchParam(url, 'city', filters.city)
-    setOrDeleteSearchParam(url, 'query', filters.query)
-    window.history.replaceState({}, '', `${url.pathname}${url.search}`)
-  }, [filters.city, filters.query])
+  const setTextQuery = React.useCallback((value?: string) => {
+    const next = new URLSearchParams(searchParams)
+    if (value) next.set('query', value)
+    else next.delete('query')
+    setSearchParams(next, { replace: true })
+  }, [searchParams, setSearchParams])
 
   const filteredClinics = React.useMemo(() => {
-    const normalizedQuery = filters.query?.trim().toLocaleLowerCase('ru')
+    const normalizedQuery = textQuery?.trim().toLocaleLowerCase('ru')
+    if (!normalizedQuery) return data?.clinics ?? []
 
-    return (data?.clinics ?? []).filter((clinic) => {
-      const matchesCity = !filters.city || clinic.city === filters.city
-      if (!matchesCity) return false
-      if (!normalizedQuery) return true
+    return (data?.clinics ?? []).filter((clinic) => [
+      clinic.name,
+      clinic.description ?? '',
+      clinic.address,
+      clinic.city,
+    ].some((value) => value.toLocaleLowerCase('ru').includes(normalizedQuery)))
+  }, [data?.clinics, textQuery])
 
-      return [
-        clinic.name,
-        clinic.description ?? '',
-        clinic.address,
-        clinic.city,
-      ].some((value) => value.toLocaleLowerCase('ru').includes(normalizedQuery))
-    })
-  }, [data?.clinics, filters.city, filters.query])
-
-  const resultTitle = React.useMemo(() => {
-    if (filters.city) return `Клиники в городе ${filters.city}`
-    return 'Каталог клиник'
-  }, [filters.city])
-
+  const resultTitle = cityName ? `Клиники в городе ${cityName}` : 'Каталог клиник'
   return (
     <main className="mx-auto max-w-7xl px-4 py-12">
       <section className="rounded-4xl bg-[linear-gradient(135deg,#eff8ff_0%,#f8fbff_100%)] p-8 shadow-xs ring-1 ring-sky-100">
@@ -66,7 +59,7 @@ export const ClinicsPage: React.FC = () => {
             </p>
           </div>
 
-          <Button variant="outline" onClick={() => window.location.assign('/')}>
+          <Button variant="outline" onClick={() => navigate('/')}>
             На главную
           </Button>
         </div>
@@ -77,8 +70,8 @@ export const ClinicsPage: React.FC = () => {
               Поиск клиники
             </label>
             <Input
-              value={filters.query ?? ''}
-              onChange={(event) => setFilters((current) => ({ ...current, query: event.target.value || undefined }))}
+              value={textQuery ?? ''}
+              onChange={(event) => setTextQuery(event.target.value || undefined)}
               placeholder="Название, адрес или район"
               className="h-12 rounded-2xl border-slate-200 bg-white px-4 shadow-none"
             />
@@ -89,14 +82,14 @@ export const ClinicsPage: React.FC = () => {
               Город
             </label>
             <select
-              value={filters.city ?? ''}
-              onChange={(event) => setFilters((current) => ({ ...current, city: event.target.value || undefined }))}
+              value={citySlug ?? ''}
+              onChange={(event) => navigate(event.target.value ? `/clinics/${event.target.value}` : '/clinics')}
               className="h-12 w-full rounded-2xl border border-slate-200 bg-white px-4 text-slate-900 outline-hidden transition focus:border-sky-400 focus:ring-4 focus:ring-sky-100"
             >
               <option value="">Все города</option>
-              {cities.map((city) => (
-                <option key={city} value={city}>
-                  {city}
+              {cities.map(([slug, name]) => (
+                <option key={slug} value={slug}>
+                  {name}
                 </option>
               ))}
             </select>
@@ -108,7 +101,7 @@ export const ClinicsPage: React.FC = () => {
         <div>
           <h2 className="text-2xl font-bold text-slate-900">Результаты</h2>
           <p className="mt-1 text-sm text-slate-500">
-            {filters.query ? `По запросу “${filters.query}”` : 'Все клиники каталога'}
+            {textQuery ? `По запросу “${textQuery}”` : 'Все клиники каталога'}
           </p>
         </div>
         <p className="rounded-full bg-slate-100 px-4 py-2 text-sm font-medium text-slate-600">
@@ -156,10 +149,10 @@ export const ClinicsPage: React.FC = () => {
                 </div>
 
                 <div className="mt-4 flex gap-3">
-                  <Button variant="outline" className="flex-1" onClick={() => window.location.assign(`/dentists?clinicId=${clinic.id}${filters.city ? `&city=${encodeURIComponent(filters.city)}` : ''}`)}>
+                  <Button variant="outline" className="flex-1" onClick={() => navigate(`/dentists${clinic.citySlug ? `/${clinic.citySlug}` : ''}?clinicId=${clinic.id}`)}>
                     Врачи
                   </Button>
-                  <Button className="flex-1" onClick={() => window.location.assign(`/clinics/${clinic.id}`)}>
+                  <Button className="flex-1" onClick={() => navigate(`/clinic/${clinic.id}`)}>
                     Профиль
                   </Button>
                 </div>
@@ -179,14 +172,6 @@ export const ClinicsPage: React.FC = () => {
   )
 }
 
-function setOrDeleteSearchParam(url: URL, key: string, value?: string): void {
-  if (value) {
-    url.searchParams.set(key, value)
-    return
-  }
-
-  url.searchParams.delete(key)
-}
 
 function getInitials(value: string): string {
   return value

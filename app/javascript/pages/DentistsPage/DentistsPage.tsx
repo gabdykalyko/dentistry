@@ -1,30 +1,18 @@
 import React from 'react'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useGetClinicsQuery, useGetDentistsQuery, useGetSpecializationsQuery } from '@shared/api/hooks'
 import { Button } from '@shared/ui/Button'
 import { Input } from '@shared/ui/Input'
 
-const getInitialFilters = (): {
-  city?: string
-  clinicId?: string
-  query?: string
-  specializationId?: string
-} => {
-  const searchParams = new URLSearchParams(window.location.search)
-
-  return {
-    city: searchParams.get('city') || undefined,
-    clinicId: searchParams.get('clinicId') || undefined,
-    query: searchParams.get('query') || undefined,
-    specializationId: searchParams.get('specializationId') || undefined,
-  }
-}
-
 export const DentistsPage: React.FC = () => {
-  const [filters, setFilters] = React.useState(getInitialFilters)
-  const selectedCity = filters.city
-  const selectedClinicId = filters.clinicId
-  const selectedQuery = filters.query
-  const selectedSpecializationId = filters.specializationId
+  const navigate = useNavigate()
+  // City and specialization live in the path because those are the addresses we
+  // want indexed and shared. The free-text query and the clinic filter stay in
+  // the query string: they are refinements, not pages.
+  const { citySlug, specializationSlug } = useParams()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const selectedQuery = searchParams.get('query') ?? undefined
+  const selectedClinicId = searchParams.get('clinicId') ?? undefined
 
   const {
     data: clinicsData,
@@ -41,66 +29,61 @@ export const DentistsPage: React.FC = () => {
     error: dentistsError,
     isLoading: dentistsLoading,
   } = useGetDentistsQuery({
-    city: selectedCity,
+    citySlug,
     clinicId: selectedClinicId,
     query: selectedQuery,
-    specializationId: selectedSpecializationId,
+    specializationSlug,
   })
 
-  React.useEffect(() => {
-    const url = new URL(window.location.href)
-
-    setOrDeleteSearchParam(url, 'city', selectedCity)
-    setOrDeleteSearchParam(url, 'clinicId', selectedClinicId)
-    setOrDeleteSearchParam(url, 'query', selectedQuery)
-    setOrDeleteSearchParam(url, 'specializationId', selectedSpecializationId)
-
-    window.history.replaceState({}, '', `${url.pathname}${url.search}`)
-  }, [selectedCity, selectedClinicId, selectedQuery, selectedSpecializationId])
-
-  const cities = React.useMemo(() => (
-    Array.from(new Set((clinicsData?.clinics ?? []).map((clinic) => clinic.city))).sort((left, right) => (
-      left.localeCompare(right, 'ru')
-    ))
+  const cityNames = React.useMemo(() => (
+    new Map((clinicsData?.clinics ?? []).map((clinic) => [clinic.citySlug, clinic.city]))
   ), [clinicsData?.clinics])
 
-  const clinicOptions = React.useMemo(() => (
-    (clinicsData?.clinics ?? []).filter((clinic) => !selectedCity || clinic.city === selectedCity)
-  ), [clinicsData?.clinics, selectedCity])
+  const selectedCity = citySlug ? cityNames.get(citySlug) ?? citySlug : undefined
+  const selectedSpecialization = specializationSlug
+    ? specializationsData?.specializations.find((item) => item.slug === specializationSlug)
+    : undefined
 
+  // Changing a path filter is a navigation; changing a refinement is not.
+  const goToFilters = React.useCallback((next: { citySlug?: string; specializationSlug?: string }) => {
+    const path = next.citySlug
+      ? ['/dentists', next.citySlug, next.specializationSlug].filter(Boolean).join('/')
+      : '/dentists'
+    const search = searchParams.toString()
+
+    navigate(search ? `${path}?${search}` : path)
+  }, [navigate, searchParams])
+
+  const setRefinement = React.useCallback((key: 'query' | 'clinicId', value?: string) => {
+    const next = new URLSearchParams(searchParams)
+    if (value) next.set(key, value)
+    else next.delete(key)
+    setSearchParams(next, { replace: true })
+  }, [searchParams, setSearchParams])
+
+  const cities = React.useMemo(() => (
+    Array.from(cityNames.entries()).sort((left, right) => left[1].localeCompare(right[1], 'ru'))
+  ), [cityNames])
+
+  const clinicOptions = React.useMemo(() => (
+    (clinicsData?.clinics ?? []).filter((clinic) => !citySlug || clinic.citySlug === citySlug)
+  ), [clinicsData?.clinics, citySlug])
+
+  // A clinic filter that no longer belongs to the chosen city is meaningless.
   React.useEffect(() => {
     if (!selectedClinicId) return
     if (clinicOptions.some((clinic) => clinic.id === selectedClinicId)) return
 
-    setFilters((current) => ({ ...current, clinicId: undefined }))
-  }, [clinicOptions, selectedClinicId])
-
-  const handleFilterChange = React.useCallback((
-    key: 'city' | 'clinicId' | 'query' | 'specializationId',
-    value?: string
-  ) => {
-    setFilters((current) => {
-      if (key === 'city') {
-        return {
-          ...current,
-          city: value,
-          clinicId: undefined,
-        }
-      }
-
-      return {
-        ...current,
-        [key]: value,
-      }
-    })
-  }, [])
+    setRefinement('clinicId', undefined)
+  }, [clinicOptions, selectedClinicId, setRefinement])
 
   const resultTitle = React.useMemo(() => {
+    if (selectedSpecialization && selectedCity) return `${selectedSpecialization.name}, ${selectedCity}`
     if (selectedQuery && selectedCity) return `${selectedQuery}, ${selectedCity}`
     if (selectedQuery) return selectedQuery
     if (selectedCity) return `Стоматологи, ${selectedCity}`
     return 'Каталог стоматологов'
-  }, [selectedCity, selectedQuery])
+  }, [selectedCity, selectedQuery, selectedSpecialization])
 
   return (
     <main className="max-w-7xl mx-auto px-4 py-12">
@@ -119,7 +102,7 @@ export const DentistsPage: React.FC = () => {
             </p>
           </div>
 
-          <Button variant="outline" onClick={() => window.location.assign('/')}>
+          <Button variant="outline" onClick={() => navigate('/')}>
             На главную
           </Button>
         </div>
@@ -131,7 +114,7 @@ export const DentistsPage: React.FC = () => {
             </label>
             <Input
               value={selectedQuery ?? ''}
-              onChange={(event) => handleFilterChange('query', event.target.value || undefined)}
+              onChange={(event) => setRefinement('query', event.target.value || undefined)}
               placeholder="Например, имплантация или ортодонт"
               className="h-12 rounded-2xl border-slate-200 bg-white px-4 shadow-none"
             />
@@ -142,15 +125,15 @@ export const DentistsPage: React.FC = () => {
               Город
             </label>
             <select
-              value={selectedCity ?? ''}
-              onChange={(event) => handleFilterChange('city', event.target.value || undefined)}
+              value={citySlug ?? ''}
+              onChange={(event) => goToFilters({ citySlug: event.target.value || undefined, specializationSlug })}
               disabled={clinicsLoading || Boolean(clinicsError)}
               className="h-12 w-full rounded-2xl border border-slate-200 bg-white px-4 text-slate-900 outline-hidden transition focus:border-sky-400 focus:ring-4 focus:ring-sky-100 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <option value="">Все города</option>
-              {cities.map((city) => (
-                <option key={city} value={city}>
-                  {city}
+              {cities.map(([slug, name]) => (
+                <option key={slug} value={slug}>
+                  {name}
                 </option>
               ))}
             </select>
@@ -162,7 +145,7 @@ export const DentistsPage: React.FC = () => {
             </label>
             <select
               value={selectedClinicId ?? ''}
-              onChange={(event) => handleFilterChange('clinicId', event.target.value || undefined)}
+              onChange={(event) => setRefinement('clinicId', event.target.value || undefined)}
               disabled={clinicsLoading || Boolean(clinicsError)}
               className="h-12 w-full rounded-2xl border border-slate-200 bg-white px-4 text-slate-900 outline-hidden transition focus:border-sky-400 focus:ring-4 focus:ring-sky-100 disabled:cursor-not-allowed disabled:opacity-50"
             >
@@ -180,14 +163,14 @@ export const DentistsPage: React.FC = () => {
               Специализация
             </label>
             <select
-              value={selectedSpecializationId ?? ''}
-              onChange={(event) => handleFilterChange('specializationId', event.target.value || undefined)}
-              disabled={specializationsLoading || Boolean(specializationsError)}
+              value={specializationSlug ?? ''}
+              onChange={(event) => goToFilters({ citySlug, specializationSlug: event.target.value || undefined })}
+              disabled={specializationsLoading || Boolean(specializationsError) || !citySlug}
               className="h-12 w-full rounded-2xl border border-slate-200 bg-white px-4 text-slate-900 outline-hidden transition focus:border-sky-400 focus:ring-4 focus:ring-sky-100 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <option value="">Все специализации</option>
+              <option value="">{citySlug ? 'Все специализации' : 'Сначала выберите город'}</option>
               {specializationsData?.specializations.map((specialization) => (
-                <option key={specialization.id} value={specialization.id}>
+                <option key={specialization.id} value={specialization.slug}>
                   {specialization.name}
                 </option>
               ))}
@@ -242,7 +225,7 @@ export const DentistsPage: React.FC = () => {
                     </div>
                   </div>
 
-                  <Button variant="outline" onClick={() => window.location.assign(`/dentists/${dentist.id}`)}>
+                  <Button variant="outline" onClick={() => navigate(`/dentist/${dentist.id}`)}>
                     Профиль
                   </Button>
                 </div>
@@ -283,7 +266,7 @@ export const DentistsPage: React.FC = () => {
                       Откройте профиль врача и выберите клинику для записи.
                     </p>
                   </div>
-                  <Button onClick={() => window.location.assign(`/dentists/${dentist.id}`)}>
+                  <Button onClick={() => navigate(`/dentist/${dentist.id}`)}>
                     Записаться
                   </Button>
                 </div>
@@ -301,15 +284,6 @@ export const DentistsPage: React.FC = () => {
       )}
     </main>
   )
-}
-
-function setOrDeleteSearchParam(url: URL, key: string, value?: string): void {
-  if (value) {
-    url.searchParams.set(key, value)
-    return
-  }
-
-  url.searchParams.delete(key)
 }
 
 function getInitials(fullName: string): string {

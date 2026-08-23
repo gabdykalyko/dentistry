@@ -1,9 +1,11 @@
 import React, { useCallback } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useGetCurrentUserQuery, useLogoutUserMutation } from '@shared/api/hooks'
 import { Button } from '@shared/ui/Button'
 import { useModal, ModalType } from '@app/providers/ModalProvider'
 
 export const Header: React.FC = React.memo(() => {
+  const navigate = useNavigate()
   const { openModal } = useModal()
   const { data, isLoading } = useGetCurrentUserQuery()
   const [logoutUser] = useLogoutUserMutation()
@@ -32,19 +34,19 @@ export const Header: React.FC = React.memo(() => {
         <div className="flex items-center gap-8">
           <button
             type="button"
-            onClick={() => window.location.assign('/')}
+            onClick={() => navigate('/')}
             className="text-2xl font-bold text-blue-600"
           >
             Dentistry
           </button>
           <nav className="hidden md:flex items-center gap-2">
-            <Button variant="ghost" onClick={() => window.location.assign('/dentists')}>
+            <Button variant="ghost" onClick={() => navigate('/dentists')}>
               Врачи
             </Button>
-            <Button variant="ghost" onClick={() => window.location.assign('/clinics')}>
+            <Button variant="ghost" onClick={() => navigate('/clinics')}>
               Клиники
             </Button>
-            <Button variant="ghost" onClick={() => window.location.assign('/procedures')}>
+            <Button variant="ghost" onClick={() => navigate('/procedures')}>
               Процедуры
             </Button>
           </nav>
@@ -57,11 +59,11 @@ export const Header: React.FC = React.memo(() => {
             <span className="text-gray-700">
               Привет, <strong>{currentUser.firstName}</strong>
             </span>
-            <Button variant="ghost" onClick={() => window.location.assign('/account')}>
+            <Button variant="ghost" onClick={() => navigate('/account')}>
               Кабинет
             </Button>
             {currentUser.role === 'admin' || currentUser.role === 'moderator' ? (
-              <Button variant="ghost" onClick={() => window.location.assign('/admin/moderation')}>
+              <Button variant="ghost" onClick={() => navigate('/admin/moderation')}>
                 Модерация
               </Button>
             ) : null}
