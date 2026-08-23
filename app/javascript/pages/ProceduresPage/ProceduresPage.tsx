@@ -38,7 +38,7 @@ export const ProceduresPage: React.FC = () => {
   }, [selectedCity])
 
   const groupedServices = React.useMemo(() => {
-    const groups = new Map<string, Array<(typeof servicesData.services)[number]>>()
+    const groups = new Map<string, Array<NonNullable<typeof servicesData>['services'][number]>>()
 
     for (const service of servicesData?.services ?? []) {
       const key = service.category || 'Другое'
