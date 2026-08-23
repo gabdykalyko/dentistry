@@ -90,12 +90,23 @@ Later domains when needed:
 - `reviews`
 - `search`
 
-Use domain folders under `app/domains`.
+Use domain folders under `app/domains` for GraphQL types/resolvers/mutations
+and for domain services.
+
+Models are deliberately **not** in domain folders — see below.
 
 ### Models
 
 Models live in:
-- `app/domains/*/models`
+- `app/models` (flat)
+
+Rationale: the models were briefly kept in `app/domains/*/models` with a
+custom Zeitwerk `collapse` initializer so they would still resolve as
+top-level constants (`User`, not `Auth::Models::User`). That cost ~30 lines
+of autoload plumbing and gave nothing back at this size, and the newest
+model (`Appointment`) had already drifted into `app/models` anyway. Domain
+folders solve a coordination problem between many engineers; this project
+does not have one. Keep models flat until it actually hurts.
 
 Rules:
 - prefer UUID-backed entities
@@ -269,6 +280,13 @@ High-priority future tests:
 
 ## Things To Avoid
 
+- copying a large team's architecture wholesale: patterns that pay for
+  themselves across many engineers (deep domain folders, monad/validation
+  layers, observability plumbing) are pure overhead for one developer.
+  Copy the habits — structured error codes, invariants in model
+  validations, request tests at the API boundary — not the structure.
+  If a pattern needs a workaround to keep working, it is not paying rent.
+- adding gems before there is code that uses them
 - full public/private schema split too early
 - full scheduling engine too early
 - overly abstract DDD services before business logic exists

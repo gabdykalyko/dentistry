@@ -26,14 +26,5 @@ module Dentistry
     # not contain `.rb` files, or that should not be reloaded or eager loaded.
     # Common ones are `templates`, `generators`, or `middleware`, for example.
     config.autoload_lib(ignore: %w[assets tasks])
-
-    # DDD: Load models from domains (collapsed - no Models:: namespace)
-    config.autoload_paths += Rails.root.glob('app/domains/*/models')
-    config.eager_load_paths += Rails.root.glob('app/domains/*/models')
-
-    # GQL: Add app/domains to autoload so Zeitwerk finds Auth::GQL::Users::Type
-    # from path app/domains/auth/gql/users/type.rb
-    config.autoload_paths << Rails.root.join('app/domains')
-    config.eager_load_paths << Rails.root.join('app/domains')
   end
 end
