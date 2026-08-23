@@ -114,7 +114,7 @@ RSpec.describe 'GraphQL dentists', type: :request do
 
     result = graphql_request(query: dentists_query, variables: { city: 'Алматы', query: 'имплант' })
 
-    expect(result.dig('data', 'dentists').map { |row| row['id'] }).to eq([dentist.id])
+    expect(result.dig('data', 'dentists').pluck('id')).to eq([dentist.id])
   end
 
   def create_user(phone:, email:, first_name:, last_name:)

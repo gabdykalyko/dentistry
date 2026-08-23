@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require 'rails_helper'
-# rubocop:disable RSpec/ExampleLength, Metrics/MethodLength, RSpec/MultipleMemoizedHelpers
+# rubocop:disable Metrics/MethodLength, RSpec/MultipleMemoizedHelpers
 
 RSpec.describe 'GraphQL mutations', type: :request do
   let(:create_clinic_mutation) do
@@ -449,4 +449,4 @@ RSpec.describe 'GraphQL mutations', type: :request do
     )
   end
 end
-# rubocop:enable RSpec/ExampleLength, Metrics/MethodLength, RSpec/MultipleMemoizedHelpers
+# rubocop:enable Metrics/MethodLength, RSpec/MultipleMemoizedHelpers

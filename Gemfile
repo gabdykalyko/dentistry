@@ -10,22 +10,22 @@ ruby '3.3.11'
 # gem exec ordinare
 
 gem 'bootsnap', '>= 1.16.0', require: false # Reduces boot times through caching; required in config/boot.rb
-gem 'devise', '~> 4.9'
+gem 'devise', '~> 5.0'
 gem 'dotenv-rails'
 gem 'factory_bot_rails', '~> 6.2'
-gem 'graphql', '~> 2.5.13'
+gem 'graphql', '~> 2.6'
 gem 'pg', '>= 0.18', '< 2.0'
-gem 'puma', '6.6.0'
-gem 'rails', '~> 7.2'
-gem 'vite_rails', '~> 3.0'
+gem 'puma', '~> 7.0'
+gem 'rails', '~> 8.1'
+gem 'vite_rails', '~> 3.11'
 
 group :development, :test do
   gem 'pry-byebug', '~> 3.10'
   gem 'pry-rails', '~> 0.3.9'
-  gem 'rspec-rails', '~> 6.1'
-  gem 'rubocop', '~> 1.75.1', require: false
-  gem 'rubocop-rails', '~> 2.31.0', require: false
-  gem 'rubocop-rspec', '~> 3.5.0', require: false
+  gem 'rspec-rails', '~> 8.0'
+  gem 'rubocop', '~> 1.80', require: false
+  gem 'rubocop-rails', '~> 2.34', require: false
+  gem 'rubocop-rspec', '~> 3.7', require: false
 end
 
 group :development do
@@ -34,5 +34,5 @@ group :development do
 end
 
 group :test do
-  gem 'shoulda-matchers', '~> 6.2.0'
+  gem 'shoulda-matchers', '~> 6.5'
 end
