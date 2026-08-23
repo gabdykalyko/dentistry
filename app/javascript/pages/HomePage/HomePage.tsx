@@ -60,7 +60,7 @@ export const HomePage: React.FC = () => {
   return (
     <main className="bg-slate-50">
       <section className="relative overflow-hidden bg-[linear-gradient(135deg,#2f85b9_0%,#61b8d8_58%,#92d7df_100%)]">
-        <div className="absolute inset-y-0 right-[-10%] hidden w-[34rem] rounded-full bg-white/15 blur-3xl lg:block" />
+        <div className="absolute inset-y-0 right-[-10%] hidden w-136 rounded-full bg-white/15 blur-3xl lg:block" />
         <div className="mx-auto max-w-7xl px-4 py-16 sm:py-20 lg:px-6 lg:py-24">
           <div className="max-w-3xl">
             <p className="text-sm font-semibold uppercase tracking-[0.28em] text-cyan-50/80">
@@ -85,7 +85,7 @@ export const HomePage: React.FC = () => {
                 <select
                   value={selectedCity}
                   onChange={(event) => setSelectedCity(event.target.value)}
-                  className="h-14 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 text-base text-slate-900 outline-none transition focus:border-sky-400 focus:ring-4 focus:ring-sky-100"
+                  className="h-14 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 text-base text-slate-900 outline-hidden transition focus:border-sky-400 focus:ring-4 focus:ring-sky-100"
                 >
                   <option value="">Выберите город</option>
                   {cities.map((city) => (
@@ -134,7 +134,7 @@ export const HomePage: React.FC = () => {
 
       <section className="mx-auto max-w-7xl px-4 py-12 sm:py-16 lg:px-6">
         <div className="grid gap-6 lg:grid-cols-[1.3fr_0.7fr]">
-          <div className="rounded-3xl bg-white p-8 shadow-sm ring-1 ring-slate-200">
+          <div className="rounded-3xl bg-white p-8 shadow-xs ring-1 ring-slate-200">
             <div className="flex items-center justify-between gap-4 border-b border-slate-100 pb-4">
               <div>
                 <h2 className="text-2xl font-bold text-slate-900">Популярные специализации</h2>
@@ -161,7 +161,7 @@ export const HomePage: React.FC = () => {
             </div>
           </div>
 
-          <div className="rounded-3xl bg-slate-900 p-8 text-white shadow-sm">
+          <div className="rounded-3xl bg-slate-900 p-8 text-white shadow-xs">
             <h2 className="text-2xl font-bold">Для врачей и клиник</h2>
             <p className="mt-3 text-sm leading-6 text-slate-300">
               Подключайте профиль врача, добавляйте клинику и принимайте заявки из
@@ -179,7 +179,7 @@ export const HomePage: React.FC = () => {
           </div>
         </div>
 
-        <div className="mt-6 rounded-3xl bg-white p-8 shadow-sm ring-1 ring-slate-200">
+        <div className="mt-6 rounded-3xl bg-white p-8 shadow-xs ring-1 ring-slate-200">
           <div className="flex items-center justify-between gap-4 border-b border-slate-100 pb-4">
             <div>
               <h2 className="text-2xl font-bold text-slate-900">Популярные процедуры</h2>
@@ -222,7 +222,7 @@ const QuickLink: React.FC<QuickLinkProps> = ({ title, description, onClick }) =>
   <button
     type="button"
     onClick={onClick}
-    className="flex min-w-[13rem] flex-1 items-center justify-between rounded-2xl bg-sky-50 px-5 py-4 text-left transition hover:bg-sky-100"
+    className="flex min-w-52 flex-1 items-center justify-between rounded-2xl bg-sky-50 px-5 py-4 text-left transition hover:bg-sky-100"
   >
     <div>
       <p className="font-semibold text-sky-900">{title}</p>

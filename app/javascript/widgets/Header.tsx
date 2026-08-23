@@ -27,7 +27,7 @@ export const Header: React.FC = React.memo(() => {
   }, [logoutUser])
 
   return (
-    <header className="bg-white shadow-sm">
+    <header className="bg-white shadow-xs">
       <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center gap-6">
         <div className="flex items-center gap-8">
           <button

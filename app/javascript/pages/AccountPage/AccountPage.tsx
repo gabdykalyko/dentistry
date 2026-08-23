@@ -508,7 +508,7 @@ export const AccountPage: React.FC = () => {
                 onChange={(event) => setBio(event.target.value)}
                 rows={5}
                 disabled={isSavingProfile}
-                className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
+                className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-2xs outline-hidden focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
                 placeholder="Расскажите о своем опыте, подходе и специализации"
               />
             </div>
@@ -741,7 +741,7 @@ export const AccountPage: React.FC = () => {
                 value={clinicForm.description}
                 onChange={handleClinicFormChange('description')}
                 disabled={isCreatingClinic}
-                className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
+                className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-2xs outline-hidden focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
               />
             </div>
 
@@ -820,7 +820,7 @@ export const AccountPage: React.FC = () => {
                         value={clinicForm.description}
                         onChange={handleClinicFormChange('description')}
                         disabled={isUpdatingClinic}
-                        className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
+                        className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-2xs outline-hidden focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
                       />
                     </div>
 
@@ -929,7 +929,7 @@ export const AccountPage: React.FC = () => {
                           value={clinicServiceForm.notes}
                           onChange={handleClinicServiceFormChange('notes')}
                           disabled={clinicServiceActionsDisabled}
-                          className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
+                          className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-2xs outline-hidden focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
                         />
                       </div>
 
