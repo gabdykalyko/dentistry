@@ -10,6 +10,7 @@ ruby '3.3.11'
 # gem exec ordinare
 
 gem 'avo', '~> 4.1'
+gem 'aws-sdk-s3', require: false # ActiveStorage on any S3-compatible bucket
 gem 'bootsnap', '>= 1.16.0', require: false # Reduces boot times through caching; required in config/boot.rb
 gem 'devise', '~> 5.0'
 gem 'devise-jwt', '~> 0.13'

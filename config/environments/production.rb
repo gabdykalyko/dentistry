@@ -33,7 +33,9 @@ Rails.application.configure do
   # config.action_dispatch.x_sendfile_header = "X-Accel-Redirect" # for NGINX
 
   # Store uploaded files on the local file system (see config/storage.yml for options).
-  config.active_storage.service = :local
+  # Uploads live on the container disk until an S3-compatible bucket is
+  # configured, which means a redeploy loses them. See config/storage.yml.
+  config.active_storage.service = ENV.fetch('ACTIVE_STORAGE_SERVICE', 'local').to_sym
 
   # Mount Action Cable outside main process or domain.
   # config.action_cable.mount_path = nil
@@ -68,6 +70,16 @@ Rails.application.configure do
   # config.active_job.queue_name_prefix = "dentistry_production"
 
   config.action_mailer.perform_caching = false
+
+  # Links in mail need to know the host; without this Devise generates broken
+  # URLs. Delivery itself is not configured yet — see docs/deployment.md.
+  if ENV['APP_HOST'].present?
+    config.action_mailer.default_url_options = { host: ENV.fetch('APP_HOST'), protocol: 'https' }
+  end
+
+  # Reject requests for hosts we do not serve, once we know what we serve.
+  config.hosts << ENV.fetch('APP_HOST') if ENV['APP_HOST'].present?
+  config.hosts << /.*\.onrender\.com/ if ENV['RENDER'].present?
 
   # Ignore bad email addresses and do not raise email delivery errors.
   # Set this to true and configure the email server for immediate delivery to raise delivery errors.
