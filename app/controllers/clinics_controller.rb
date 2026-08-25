@@ -4,12 +4,14 @@
 # people who trust an organisation before they trust a name.
 class ClinicsController < ApplicationController
   include CanonicalCityPath
+  include Paginated
 
   def index
     @city = resolve_city
     @query = params[:query].presence
 
-    @clinics = filtered_clinics
+    @clinics = paginate(filtered_clinics)
+    @total_clinics = filtered_clinics.count(:all)
     @cities = Clinic.cities_by_slug.sort_by(&:last)
 
     @page = PageMetadata.build(

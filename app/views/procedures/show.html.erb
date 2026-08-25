@@ -20,7 +20,7 @@
   <div class="mt-8 grid gap-6 lg:grid-cols-[1.2fr_1fr]">
     <section class="rounded-[1.75rem] bg-white p-8 shadow-xs ring-1 ring-slate-200">
       <h2 class="text-2xl font-bold text-slate-900">Врачи</h2>
-      <p class="mt-1 text-sm text-slate-500"><%= @dentists.size %> найдено</p>
+      <p class="mt-1 text-sm text-slate-500"><%= @total_dentists %> найдено</p>
 
       <% if @dentists.any? %>
         <div class="mt-6 space-y-3">
@@ -38,6 +38,7 @@
             </article>
           <% end %>
         </div>
+        <%= render 'shared/pagination' %>
       <% else %>
         <p class="mt-6 text-slate-500">
           Пока никто не добавил эту процедуру в городе <%= @city %>. Посмотрите другие города или весь каталог врачей.

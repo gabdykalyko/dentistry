@@ -45,7 +45,7 @@
         <%= @query.present? ? "По запросу «#{@query}»" : 'Все клиники каталога' %>
       </p>
     </div>
-    <p class="rounded-full bg-slate-100 px-4 py-2 text-sm font-medium text-slate-600"><%= @clinics.size %> найдено</p>
+    <p class="rounded-full bg-slate-100 px-4 py-2 text-sm font-medium text-slate-600"><%= @total_clinics %> найдено</p>
   </div>
 
   <% if @clinics.any? %>
@@ -79,6 +79,7 @@
         </article>
       <% end %>
     </div>
+    <%= render 'shared/pagination' %>
   <% else %>
     <div class="mt-6 rounded-[1.75rem] bg-white p-10 text-center shadow-xs ring-1 ring-slate-200">
       <h2 class="text-xl font-semibold text-slate-900">Ничего не найдено</h2>

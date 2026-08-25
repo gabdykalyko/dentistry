@@ -5,6 +5,7 @@
 # intent pages the marketplace has.
 class ProceduresController < ApplicationController
   include CanonicalCityPath
+  include Paginated
 
   def index
     @city = resolve_city
@@ -25,6 +26,8 @@ class ProceduresController < ApplicationController
                               .includes(:user, :specializations, clinic_memberships: :clinic)
                               .offering_service_slug(params[:service_slug])
     @dentists = @dentists.in_city_slug(params[:city_slug]) if @city
+    @total_dentists = @dentists.count(:all)
+    @dentists = paginate(@dentists)
     @clinic_services = clinic_services_for_city
 
     @page = PageMetadata.build(

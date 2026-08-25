@@ -72,7 +72,7 @@
       </p>
     </div>
     <p class="rounded-full bg-slate-100 px-4 py-2 text-sm font-medium text-slate-600">
-      <%= @dentists.size %> найдено
+      <%= @total_dentists %> найдено
     </p>
   </div>
 
@@ -140,6 +140,7 @@
         </article>
       <% end %>
     </div>
+    <%= render 'shared/pagination' %>
   <% else %>
     <div class="mt-6 bg-white rounded-[1.75rem] shadow-xs ring-1 ring-slate-200 p-10 text-center">
       <h2 class="text-xl font-semibold text-slate-900">Ничего не найдено</h2>

@@ -4,6 +4,7 @@
 # marketplace has to be found by.
 class DentistsController < ApplicationController
   include CanonicalCityPath
+  include Paginated
 
   def index
     @city = resolve_city
@@ -11,7 +12,8 @@ class DentistsController < ApplicationController
     @query = params[:query].presence
     @clinic_id = params[:clinic_id].presence
 
-    @dentists = filtered_dentists
+    @dentists = paginate(filtered_dentists)
+    @total_dentists = filtered_dentists.count(:all)
     @cities = Clinic.cities_by_slug.sort_by(&:last)
     @specializations = Specialization.order(:name)
     @clinics = @city ? Clinic.approved.in_city_slug(params[:city_slug]).order(:name) : Clinic.approved.order(:name)
