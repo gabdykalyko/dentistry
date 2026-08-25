@@ -42,21 +42,23 @@ Implemented:
   also matches procedure names
 - clinics list, procedures directory, dentist and clinic profile pages
 - dentist and clinic ownership, dentist-clinic invitation/request/confirmation
-- moderation for dentist profiles and clinics
+- moderation and an admin panel for every model, in Avo at /admin
 - appointment requests, including guest requests behind phone verification
 - appointment inbox for dentists and clinic admins, with status transitions
 - one-time phone codes, rate limited per phone and per IP
+- every public page rendered by Rails as HTML, with real addresses,
+  server-computed metadata, a sitemap and pagination; React is left with the
+  account area and four islands
 
 Planned next:
-- decide how discovery pages get rendered for search engines: everything is
-  client-rendered off a single `pages#home` action today, with one global
-  `<title>`, so profiles and listings are invisible to crawlers
+- deploy: nothing runs anywhere yet, which is what the rendering work is
+  waiting on. See `docs/deployment.md`
+- an SMS provider behind `Auth::Services::SmsDeliverer`; it raises in
+  production on purpose, so guest booking needs it before launch
+- password reset by SMS code — Devise's email flow is enabled but has no
+  delivery and email is optional in this product
 - reviews, and portfolio/cases on dentist profiles
-- pagination — every list resolver currently returns the full result set
-- an SMS provider behind `Auth::Services::SmsDeliverer`; nothing is wired up,
-  so codes only reach the log
 - a mobile client (Expo); the token auth it needs is in place
-- CI
 
 ## Planning Docs
 

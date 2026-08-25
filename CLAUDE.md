@@ -21,25 +21,30 @@ Planning docs:
 
 ## Current Stage
 
-The V1 marketplace loop is built: search on query + city, dentist/clinic/
-procedure discovery, both profile types, ownership and membership flows,
-moderation, guest appointment requests behind phone verification, and a
-professional appointment inbox with status transitions. Auth works with a
-cookie session for the web client and with a Bearer token for API clients.
+The V1 marketplace loop is built and the public pages are server-rendered.
+Search on query + city, dentist/clinic/procedure discovery with real addresses
+and pagination, both profile types, ownership and membership flows, guest
+appointment requests behind a one-time phone code, and a professional
+appointment inbox. Moderation and admin live in Avo at /admin. Auth works with
+a cookie session for the web client and a Bearer token for API clients.
+
+Rendering rule, settled: a page a stranger has to find through search is served
+as HTML by the server; a page behind a login is rendered by the client. React is
+down to the account area and four islands.
 
 See `README.md` for the current implemented/planned split, and
 `docs/implementation_plan.md` for what is left.
 
 Current priority:
-1. decide how discovery gets rendered for search engines — everything is
-   client-rendered off one `pages#home` action with a single global title, so
-   the marketplace is invisible to crawlers. This blocks the repo shape for a
-   mobile client too.
-2. an SMS provider behind `Auth::Services::SmsDeliverer`
-3. pagination on the list resolvers
-4. reviews and portfolio/cases
-5. where dentists and clinics actually come from — no planning doc covers the
+1. deploy — nothing runs anywhere, so the rendering and URL work earns nothing
+   yet, and the operational debt (secrets, backups, error tracking) keeps
+   accumulating unseen. See `docs/deployment.md`.
+2. an SMS provider behind `Auth::Services::SmsDeliverer`, moved into a
+   background job
+3. password reset by SMS code; the Devise email flow is enabled but broken
+4. where dentists and clinics actually come from — no planning doc covers the
    supply side
+5. reviews and portfolio/cases
 
 ## Product Rules
 

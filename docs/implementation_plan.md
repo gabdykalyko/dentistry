@@ -1,8 +1,8 @@
 # Dentistry Implementation Plan
 
-Status as of 2026-08-23. The previous version of this file planned the V1
-marketplace build; that work is done, so this one plans what is left. The old
-plan is in git history if the reasoning behind a shipped decision is needed.
+Status as of 2026-08-25. The previous version planned the V1 marketplace build;
+that work is done, so this one plans what is left. Old versions are in git
+history if the reasoning behind a shipped decision is needed.
 
 ## Where The Product Stands
 
@@ -14,102 +14,97 @@ The V1 loop from `docs/product_plan.md` works end to end:
 - clinics list and a procedures directory
 - dentist and clinic profile pages
 - dentist and clinic onboarding, dentist-clinic invitations and join requests
-- moderation for dentist profiles and clinics
+- moderation in the Avo panel at /admin, which also manages every other model
 - appointment requests from signed-in patients and from guests, the latter
   behind a one-time phone code
 - appointment inbox for dentists and clinic admins with whitelisted status
   transitions
 - auth for both a browser (cookie session) and an API client (Bearer token)
 
-So the product is no longer short of features for a first version. What it is
-short of is everything around them: discoverability, real content, delivery,
-and the operational parts.
+Every public page is server-rendered HTML with real addresses and pagination.
+So the product is no longer short of features, and no longer invisible to a
+crawler. What it is short of is everything around it: a place to run, a way to
+deliver codes, real content, and the operational parts.
 
-## The One Architectural Decision Still Open
+## The Rendering Decision — Settled
 
-**How discovery pages get rendered.**
+Discovery pages are rendered by Rails as HTML; React is left with the account
+area and four islands (auth dialogs, booking form, invite a dentist, ask to
+join a clinic). The rule that settled it: **a page a stranger has to find
+through search is served as HTML by the server; a page behind a login is
+rendered by the client, whichever is easier.**
 
-Today every page is client-rendered from a single `pages#home` action. The
-layout ships one `<title>Dentistry</title>`, there are no per-page meta tags,
-no sitemap, and `robots.txt` is the default stub. Navigation is a hand-rolled
-`window.location.pathname` match in `App.tsx`, so every click is a full page
-load.
+Next.js was rejected. Its one extra benefit over this — a data layer shared
+with a future Expo app — is available without it, because the Radix and
+Tailwind UI cannot be shared with React Native anyway.
 
-Marketplace discovery lives on organic search. As it stands, no dentist
-profile, clinic profile or procedure page exists as far as a crawler is
-concerned, which removes the main acquisition channel for a product whose
-entire value is being found.
-
-Options, cheapest first:
-
-1. per-page `<title>` and meta tags from Rails, plus a sitemap. Improves
-   almost nothing for content that only exists after JS runs, but it is a day
-   of work and it is not wrong.
-2. render the discovery pages (dentist list, dentist profile, clinic profile,
-   procedures) server-side in ERB and keep React for the interactive parts —
-   booking, account, moderation. Keeps one deployable, no JS backend.
-3. move the web client to Next.js with Rails as a GraphQL backend. Most work,
-   best result for SEO, and it also gives a mobile client a shared data layer
-   in one monorepo.
-
-This decision also fixes the repo shape for the mobile app, so it should come
-before that work starts. Adopt a router (react-router) as part of whichever
-option wins.
+Measured after the move: text visible without running any JavaScript is 935
+characters on the home page, 1824 on the dentist list, 791 on a specialisation
+landing. All were zero before.
 
 ## Remaining Work, In Order
 
-### 1. Rendering and SEO
+### 1. Deploy
 
-Pick one of the options above. Add react-router so navigation stops reloading
-the page. Add a sitemap and a real `robots.txt`.
+Nothing runs anywhere. Until it does, the rendering and URL work earns
+nothing — a crawler cannot reach localhost — and the operational debt keeps
+accumulating out of sight. See `docs/deployment.md` for the image, the
+environment variables and what is still missing.
 
-### 2. Supply
+Needs decisions that are not mine: the host (Render is the recommendation),
+the domain, an S3-compatible bucket, and an SMS provider.
 
-No planning document says where dentists and clinics come from. A marketplace
-with no supply is a directory of nothing, and this is the most likely reason
-for the product to fail regardless of code quality. Needs an owner, a target
-number of clinics per city, and an onboarding path that does not require the
-clinic to understand the product.
+### 2. Delivery of one-time codes
 
-### 3. Delivery of one-time codes
+`Auth::Services::SmsDeliverer` raises in production on purpose, so guest
+booking cannot work until a provider is wired in. It should move into a
+background job at the same time: the send currently happens inside the
+mutation, so a slow provider slows every booking. There are no jobs in the app
+yet.
 
-`Auth::Services::SmsDeliverer` logs the code in development and raises in
-production on purpose. Plug in a provider (Mobizon and SMSC are the usual
-choices for KZ; WhatsApp is how clinics already talk to patients) before any
-launch.
+### 3. Password reset
 
-### 4. Pagination
+Devise's `:recoverable` is on but nothing delivers mail, so "forgot password"
+fails. Email is optional in this product — people sign in with a phone — so
+the honest fix is a reset by SMS code rather than an email provider.
 
-Every list resolver returns the full result set. Fine for seeds, wrong for a
-city's worth of dentists. Add limit/offset or connections to the dentist,
-clinic and service lists, and surface it in the UI.
+### 4. Supply
+
+No document here says where dentists and clinics come from. A marketplace with
+an empty catalogue is indexable nothing, and no amount of engineering fixes
+that. Needs an owner, a target number of clinics in the first city, and an
+onboarding path that does not assume the clinic understands the product.
 
 ### 5. Trust layer
 
-Reviews and portfolio/cases. `DentistCase` and the attached certificates exist
-in the database and are not exposed in GraphQL at all. Reviews have no model
-yet — the association that pretended otherwise was removed. This is what makes
-a profile persuasive, so it matters, but only once people are arriving.
+Reviews have no model at all. Portfolio does: `dentist_cases` and the attached
+certificates exist in the database and are exposed nowhere. This is what makes
+a profile persuasive, so it matters — once people are arriving.
 
-### 6. Operations
+### 6. Weight of the public pages
 
-- CI: there is no `.github/` at all. Run rubocop, rspec, zeitwerk:check and
-  tsc on every push.
-- Deployment: a Dockerfile exists, nothing else. No host, no secrets story, no
-  backups.
-- Error tracking and uptime monitoring.
+The islands entrypoint is small but shares a 480 kB chunk with the account
+app, because the auth dialogs go through RTK Query. Loading them on first
+click instead would make public pages nearly JavaScript-free. The HTML is
+already complete, so this is about weight, not function.
 
 ### 7. Mobile client
 
-The blocker is gone: token auth, phone-based identity and rate limits are in
-place. Expo, mirroring the layout of the `duel` project. Start with the
-professional side (login, appointment inbox, status changes, push) rather than
-the patient side — a patient needs a dentist once a year and will not keep an
-app for it, while a clinic that answers requests slowly kills the loop.
+The blocker is gone: token auth, phone identity and rate limits are in place.
+Expo, mirroring the layout of the `duel` project, professional side first — a
+patient needs a dentist once a year and will not keep an app for that, while a
+clinic that answers slowly breaks the loop. Cheaper first step: notify the
+clinic of a new request over WhatsApp or Telegram.
 
-Before that: a notification channel for new requests. WhatsApp or Telegram to
-the clinic is days of work against months for an app, and it solves the same
-problem.
+### Done since this file was last written
+
+- URL structure with landing pages, slugs, server-rendered metadata, sitemap
+- react-router, then Rails rendering for every public page
+- CI on GitHub Actions for this project and for `duel`
+- moderation moved to Avo, along with an admin panel for every model
+- pagination on the dentist, clinic and procedure lists
+- the app made deployable: the image builds a frontend now, secrets come from
+  the environment, storage can move to a bucket with one variable
 
 ## Not In Scope
 
