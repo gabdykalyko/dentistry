@@ -1,0 +1,12 @@
+<%# Compact rating for a list card: the number first, because that is what the
+    eye looks for, then how many opinions are behind it. %>
+<% if rating.present? && count.to_i.positive? %>
+  <span class="inline-flex items-center gap-2">
+    <span class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-sm font-semibold text-amber-700">
+      ★ <%= format('%.1f', rating) %>
+    </span>
+    <span class="text-sm text-slate-500"><%= pluralize_reviews(count) %></span>
+  </span>
+<% else %>
+  <span class="text-sm text-slate-400">Пока без отзывов</span>
+<% end %>

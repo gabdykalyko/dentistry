@@ -55,6 +55,7 @@
           <h3 class="text-xl font-semibold text-slate-900">
             <a href="<%= clinic_path(clinic) %>" class="hover:text-sky-700"><%= clinic.name %></a>
           </h3>
+          <p class="mt-2"><%= render 'shared/rating', rating: clinic.rating_average, count: clinic.reviews_count %></p>
           <p class="mt-2 text-sm text-slate-500"><%= clinic.city %>, <%= clinic.address %></p>
           <p class="mt-4 text-slate-600 line-clamp-3"><%= clinic.description.presence || 'Описание пока не добавлено' %></p>
 

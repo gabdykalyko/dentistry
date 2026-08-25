@@ -28,6 +28,7 @@ class ClinicsController < ApplicationController
     @dentists = @clinic.clinic_memberships.active.includes(dentist_profile: %i[user specializations])
                        .map(&:dentist_profile)
     @can_request_membership = current_user&.dentist_profile.present?
+    @reviews = @clinic.reviews.visible.includes(:author).recent_first.limit(20)
 
     @page = PageMetadata.build(
       heading: "#{@clinic.name} — стоматология в городе #{@clinic.city}",

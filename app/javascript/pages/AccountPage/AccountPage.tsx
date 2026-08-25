@@ -462,6 +462,14 @@ export const AccountPage: React.FC = () => {
               {appointment.comment ? (
                 <p className="mt-2 text-sm text-gray-500">{appointment.comment}</p>
               ) : null}
+              {appointment.reviewable ? (
+                <a
+                  href={`/appointments/${appointment.id}/review/new`}
+                  className="mt-3 inline-flex rounded-md border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                >
+                  Оставить отзыв
+                </a>
+              ) : null}
             </article>
           ))}
         </div>

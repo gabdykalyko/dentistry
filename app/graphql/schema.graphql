@@ -7,6 +7,11 @@ type Appointment {
   patientName: String
   patientPhone: String
   requestedAt: ISO8601DateTime!
+
+  """
+  The patient may leave a review: the visit happened and none was left yet.
+  """
+  reviewable: Boolean!
   status: String!
   updatedAt: ISO8601DateTime!
 }

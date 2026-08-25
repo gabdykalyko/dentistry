@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_23_180000) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_25_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -127,14 +127,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_23_180000) do
     t.string "email", null: false
     t.string "name", null: false
     t.string "phone", null: false
+    t.decimal "rating_average", precision: 3, scale: 2
     t.datetime "reviewed_at"
     t.uuid "reviewed_by_id"
+    t.integer "reviews_count", default: 0, null: false
     t.string "status", default: "pending", null: false
     t.datetime "submitted_at"
     t.datetime "updated_at", null: false
     t.index ["city"], name: "index_clinics_on_city"
     t.index ["city_slug"], name: "index_clinics_on_city_slug"
     t.index ["name"], name: "index_clinics_on_name"
+    t.index ["rating_average"], name: "index_clinics_on_rating_average"
     t.index ["status"], name: "index_clinics_on_status"
   end
 
@@ -158,13 +161,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_23_180000) do
   create_table "dentist_profiles", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.text "bio"
     t.datetime "created_at", null: false
+    t.decimal "rating_average", precision: 3, scale: 2
     t.datetime "reviewed_at"
     t.uuid "reviewed_by_id"
+    t.integer "reviews_count", default: 0, null: false
     t.string "status", default: "pending", null: false
     t.datetime "submitted_at"
     t.datetime "updated_at", null: false
     t.uuid "user_id", null: false
     t.integer "years_of_experience"
+    t.index ["rating_average"], name: "index_dentist_profiles_on_rating_average"
     t.index ["status"], name: "index_dentist_profiles_on_status"
     t.index ["user_id"], name: "index_dentist_profiles_on_user_id", unique: true
   end
@@ -199,6 +205,26 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_23_180000) do
     t.index ["phone", "created_at"], name: "index_phone_verifications_on_phone_and_created_at"
     t.index ["phone", "verified_at", "consumed_at"], name: "idx_on_phone_verified_at_consumed_at_2ed9e1f37e"
     t.index ["request_ip", "created_at"], name: "index_phone_verifications_on_request_ip_and_created_at"
+  end
+
+  create_table "reviews", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "appointment_id", null: false
+    t.uuid "author_id", null: false
+    t.text "body"
+    t.datetime "created_at", null: false
+    t.integer "rating", null: false
+    t.uuid "reviewable_id", null: false
+    t.string "reviewable_type", null: false
+    t.datetime "reviewed_at"
+    t.uuid "reviewed_by_id"
+    t.string "status", default: "approved", null: false
+    t.datetime "updated_at", null: false
+    t.index ["appointment_id"], name: "index_reviews_on_appointment_id", unique: true
+    t.index ["author_id"], name: "index_reviews_on_author_id"
+    t.index ["reviewable_type", "reviewable_id", "status"], name: "index_reviews_on_reviewable_type_and_reviewable_id_and_status"
+    t.index ["reviewable_type", "reviewable_id"], name: "index_reviews_on_reviewable"
+    t.index ["reviewed_by_id"], name: "index_reviews_on_reviewed_by_id"
+    t.check_constraint "rating >= 1 AND rating <= 5", name: "reviews_rating_range"
   end
 
   create_table "service_variants", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -278,5 +304,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_23_180000) do
   add_foreign_key "dentist_profiles", "users", column: "reviewed_by_id"
   add_foreign_key "dentist_specializations", "dentist_profiles"
   add_foreign_key "dentist_specializations", "specializations"
+  add_foreign_key "reviews", "appointments"
+  add_foreign_key "reviews", "users", column: "author_id"
+  add_foreign_key "reviews", "users", column: "reviewed_by_id"
   add_foreign_key "service_variants", "services"
 end

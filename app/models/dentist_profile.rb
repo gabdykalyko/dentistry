@@ -14,6 +14,7 @@ class DentistProfile < ApplicationRecord
 
   has_many :dentist_cases, dependent: :destroy
   has_many :appointments, dependent: :destroy
+  has_many :reviews, as: :reviewable, dependent: :destroy
 
   enum :status, { pending: 'pending', approved: 'approved', rejected: 'rejected' }
 

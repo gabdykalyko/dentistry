@@ -39,6 +39,11 @@ Rails.application.routes.draw do
   # Private surfaces: no search engine has any business here.
   get 'account' => 'account#show', as: :account
 
+  # Leaving a review: entitled by a completed appointment, so the appointment is
+  # the route's subject.
+  get 'appointments/:appointment_id/review/new' => 'reviews#new', as: :new_appointment_review
+  post 'appointments/:appointment_id/review' => 'reviews#create', as: :appointment_review
+
   # Staff panel (Avo) at /admin. Moderation lives here rather than in the SPA:
   # it has no design or SEO requirements, only a need to exist.
   mount_avo

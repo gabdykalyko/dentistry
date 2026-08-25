@@ -189,6 +189,7 @@ query GetMyAppointmentRequests {
   myAppointmentRequests {
     id
     status
+    reviewable
     requestedAt
     comment
     patientName

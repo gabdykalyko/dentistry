@@ -11,6 +11,7 @@ class User < ApplicationRecord
   has_many :clinic_admins, dependent: :destroy
   has_many :managed_clinics, through: :clinic_admins, source: :clinic
   has_many :appointments, foreign_key: :patient_id, dependent: :destroy, inverse_of: :patient
+  has_many :reviews, foreign_key: :author_id, dependent: :destroy, inverse_of: :author
 
   enum :role, { user: 'user', moderator: 'moderator', admin: 'admin' }
 

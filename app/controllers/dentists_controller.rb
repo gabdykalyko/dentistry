@@ -27,6 +27,7 @@ class DentistsController < ApplicationController
                              .find(params[:id])
     @clinics = @dentist.clinic_memberships.active.includes(:clinic).map(&:clinic)
     @managed_clinics = current_user&.managed_clinics.to_a
+    @reviews = @dentist.reviews.visible.includes(:author).recent_first.limit(20)
 
     @page = PageMetadata.build(
       heading: show_heading,

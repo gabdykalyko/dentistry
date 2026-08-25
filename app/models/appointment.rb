@@ -6,6 +6,8 @@ class Appointment < ApplicationRecord
   belongs_to :clinic
   belongs_to :clinic_branch, optional: true
 
+  has_one :review, dependent: :destroy
+
   enum :status, {
     pending: 'pending',
     confirmed: 'confirmed',
