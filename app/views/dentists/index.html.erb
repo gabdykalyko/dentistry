@@ -16,7 +16,7 @@
     <%# A plain GET form: filters work without JavaScript. City and specialization
         are submitted as parameters and redirected to their canonical path. %>
     <%= form_with url: dentists_path, method: :get, data: { turbo: false } do %>
-      <div class="mt-8 grid gap-4 xl:grid-cols-[1.4fr_0.9fr_1fr_1fr_auto]">
+      <div class="mt-8 grid gap-4 xl:grid-cols-[1.4fr_0.8fr_0.9fr_0.9fr_0.8fr_auto]">
         <div>
           <label class="block text-sm font-medium text-slate-700 mb-2">Врач, клиника или процедура</label>
           <input type="search" name="query" value="<%= @query %>" placeholder="Например, имплантация"
@@ -51,6 +51,15 @@
               <option value="<%= specialization.slug %>" <%= 'selected' if specialization.slug == params[:specialization_slug] %>>
                 <%= specialization.name %>
               </option>
+            <% end %>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-2">Сортировка</label>
+          <select name="sort" class="h-12 w-full rounded-2xl border border-slate-200 bg-white px-4 text-slate-900 outline-hidden focus:border-sky-400 focus:ring-4 focus:ring-sky-100">
+            <% [['', 'По умолчанию'], %w[rating Рейтингу], %w[price Цене], %w[experience Стажу]].each do |value, label| %>
+              <option value="<%= value %>" <%= 'selected' if value == @sort.to_s %>><%= label %></option>
             <% end %>
           </select>
         </div>
@@ -104,11 +113,18 @@
             </a>
           </div>
 
-          <div class="mt-5 grid gap-4 sm:grid-cols-2">
+          <div class="mt-5 grid gap-4 sm:grid-cols-3">
             <div class="rounded-2xl bg-slate-50 p-4">
               <p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Опыт</p>
               <p class="mt-2 text-lg font-semibold text-slate-900">
                 <%= dentist.years_of_experience ? "#{dentist.years_of_experience} лет" : 'Уточняется' %>
+              </p>
+            </div>
+
+            <div class="rounded-2xl bg-slate-50 p-4">
+              <p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Приём</p>
+              <p class="mt-2 text-lg font-semibold text-slate-900">
+                <%= dentist.consultation_price_from ? "от #{money(dentist.consultation_price_from)}" : 'Цена по запросу' %>
               </p>
             </div>
 

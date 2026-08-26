@@ -13,8 +13,13 @@ class ClinicMembership < ApplicationRecord
   }
 
   validates :dentist_profile_id, uniqueness: { scope: :clinic_id }
+  validates :consultation_price, numericality: { greater_than_or_equal_to: 0, only_integer: true }, allow_nil: true
 
   scope :active, -> { where(status: :active) }
+  scope :priced, -> { where.not(consultation_price: nil) }
+
+  after_destroy :refresh_dentist_price_from
+  after_save :refresh_dentist_price_from
 
   def confirm_by_clinic!
     update!(confirmed_by_clinic_at: Time.current)
@@ -27,6 +32,16 @@ class ClinicMembership < ApplicationRecord
   end
 
   private
+
+  # Cached on the dentist so a list page can show and sort by price without an
+  # aggregate join per row.
+  def refresh_dentist_price_from
+    cheapest = dentist_profile.clinic_memberships.active.priced.minimum(:consultation_price)
+
+    # update_column on purpose: a cached figure, and running the profile's
+    # callbacks from here would come straight back.
+    dentist_profile.update_column(:consultation_price_from, cheapest) # rubocop:disable Rails/SkipsModelValidations
+  end
 
   def activate_if_both_confirmed!
     return unless confirmed_by_clinic_at? && confirmed_by_dentist_at?

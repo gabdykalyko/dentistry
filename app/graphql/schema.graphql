@@ -61,6 +61,11 @@ type ClinicMembership {
   clinic: Clinic!
   confirmedByClinicAt: ISO8601DateTime
   confirmedByDentistAt: ISO8601DateTime
+
+  """
+  Price of a visit to this dentist at this clinic, in tenge.
+  """
+  consultationPrice: Int
   createdAt: ISO8601DateTime!
   dentistProfile: DentistProfile!
   id: ID!
@@ -161,6 +166,11 @@ type CreateClinicPayload {
 type DentistProfile {
   bio: String
   clinics: [Clinic!]!
+
+  """
+  Cheapest visit price across the clinics where the dentist works.
+  """
+  consultationPriceFrom: Int
   createdAt: ISO8601DateTime!
   firstName: String!
   fullName: String!

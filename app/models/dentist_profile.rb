@@ -35,6 +35,22 @@ class DentistProfile < ApplicationRecord
   scope :in_city_slug, lambda { |slug|
     joins(:clinics).merge(Clinic.in_city_slug(slug)).distinct
   }
+  # Columns are table-qualified: the search and filter scopes join clinics and
+  # specializations, which have columns of the same name, and an unqualified
+  # order clause then fails as ambiguous.
+  SORTS = {
+    'rating' => 'dentist_profiles.rating_average DESC NULLS LAST, dentist_profiles.reviews_count DESC',
+    'price' => 'dentist_profiles.consultation_price_from ASC NULLS LAST',
+    'experience' => 'dentist_profiles.years_of_experience DESC NULLS LAST'
+  }.freeze
+  DEFAULT_SORT = 'dentist_profiles.updated_at DESC'
+
+  # The key is looked up in a whitelist, never interpolated: an order clause
+  # built from user input is how a filter becomes an injection.
+  scope :sorted_by, lambda { |key|
+    order(Arel.sql(SORTS.fetch(key.to_s, DEFAULT_SORT)))
+  }
+
   scope :search, lambda { |query|
     normalized_query = "%#{sanitize_sql_like(query.to_s.strip)}%"
 

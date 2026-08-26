@@ -109,7 +109,7 @@ RSpec.describe 'Page rendering', type: :request do
 
       get "/clinic/#{clinic.id}"
 
-      expect(response.body).to include('Dental Loft', 'Установка импланта', '150000')
+      expect(response.body).to include('Dental Loft', 'Установка импланта', '150 000 ₸')
     end
 
     it 'lists procedures by category' do
@@ -125,7 +125,7 @@ RSpec.describe 'Page rendering', type: :request do
       get '/procedures/almaty/ustanovka-implanta'
 
       expect(response.body).to include('Установка импланта в городе Алматы')
-      expect(response.body).to include('Dental Loft', '150000')
+      expect(response.body).to include('Dental Loft', '150 000 ₸')
     end
 
     it '404s on a procedure nobody offers under a city that does not exist' do

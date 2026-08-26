@@ -11,6 +11,8 @@ module Dentists
         field :last_name, String, null: true
         field :full_name, String, null: false
         field :bio, String
+        field :consultation_price_from, Integer, null: true,
+                                                 description: 'Cheapest visit price across the clinics where the dentist works.'
         field :years_of_experience, Integer
         field :status, String, null: false
         field :submitted_at, GraphQL::Types::ISO8601DateTime

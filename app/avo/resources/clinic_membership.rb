@@ -16,6 +16,7 @@ class Avo::Resources::ClinicMembership < Avo::BaseResource
     field :clinic_id, as: :text
     field :dentist_profile_id, as: :text
     field :clinic_branch_id, as: :text
+    field :consultation_price, as: :number, name: 'Цена приёма, ₸'
     field :status, as: :select, enum: ::ClinicMembership.statuses
     field :confirmed_by_clinic_at, as: :date_time
     field :confirmed_by_dentist_at, as: :date_time

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_25_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_25_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -95,6 +95,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_25_120000) do
     t.uuid "clinic_id", null: false
     t.datetime "confirmed_by_clinic_at"
     t.datetime "confirmed_by_dentist_at"
+    t.integer "consultation_price"
     t.datetime "created_at", null: false
     t.uuid "dentist_profile_id", null: false
     t.string "status", default: "pending_clinic", null: false
@@ -160,6 +161,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_25_120000) do
 
   create_table "dentist_profiles", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.text "bio"
+    t.integer "consultation_price_from"
     t.datetime "created_at", null: false
     t.decimal "rating_average", precision: 3, scale: 2
     t.datetime "reviewed_at"
@@ -170,6 +172,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_25_120000) do
     t.datetime "updated_at", null: false
     t.uuid "user_id", null: false
     t.integer "years_of_experience"
+    t.index ["consultation_price_from"], name: "index_dentist_profiles_on_consultation_price_from"
     t.index ["rating_average"], name: "index_dentist_profiles_on_rating_average"
     t.index ["status"], name: "index_dentist_profiles_on_status"
     t.index ["user_id"], name: "index_dentist_profiles_on_user_id", unique: true

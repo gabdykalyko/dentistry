@@ -64,7 +64,7 @@
               <% end %>
               <% if clinic_service.price_from || clinic_service.price_to %>
                 <p class="mt-2 text-sm font-medium text-blue-700">
-                  от <%= clinic_service.price_from || '—' %> до <%= clinic_service.price_to || '—' %> тг
+                  <%= price_range(from: clinic_service.price_from, to: clinic_service.price_to) %>
                 </p>
               <% else %>
                 <p class="mt-2 text-sm text-slate-400">Цена по запросу</p>

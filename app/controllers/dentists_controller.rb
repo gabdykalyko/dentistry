@@ -10,6 +10,7 @@ class DentistsController < ApplicationController
     @city = resolve_city
     @specialization = resolve_specialization
     @query = params[:query].presence
+    @sort = DentistProfile::SORTS.key?(params[:sort]) ? params[:sort] : nil
     @clinic_id = params[:clinic_id].presence
 
     @dentists = paginate(filtered_dentists)
@@ -25,7 +26,8 @@ class DentistsController < ApplicationController
     @dentist = DentistProfile.approved
                              .includes(:user, :specializations, :dentist_cases, clinic_memberships: :clinic)
                              .find(params[:id])
-    @clinics = @dentist.clinic_memberships.active.includes(:clinic).map(&:clinic)
+    @memberships = @dentist.clinic_memberships.active.includes(:clinic).order('clinics.name')
+    @clinics = @memberships.map(&:clinic)
     @managed_clinics = current_user&.managed_clinics.to_a
     @reviews = @dentist.reviews.visible.includes(:author).recent_first.limit(20)
 
@@ -44,7 +46,7 @@ class DentistsController < ApplicationController
     scope = scope.with_specialization_slug(params[:specialization_slug]) if @specialization
     scope = scope.joins(:clinic_memberships).where(clinic_memberships: { clinic_id: @clinic_id }).distinct if @clinic_id
     scope = scope.search(@query) if @query
-    scope.order(updated_at: :desc)
+    scope.sorted_by(@sort)
   end
 
   # An address for a city or a specialization that does not exist must 404, not

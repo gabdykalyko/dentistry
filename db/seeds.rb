@@ -184,12 +184,12 @@ CLINICS = [
 ].freeze
 
 MEMBERSHIPS = [
-  { clinic: 'Стоматология Улыбка', user_email: 'ivan.ivanov@dentistry.kz' },
-  { clinic: 'Стоматология Улыбка', user_email: 'marat.nur@dentistry.kz' },
-  { clinic: 'Family Dental Clinic', user_email: 'aliya.serik@dentistry.kz' },
+  { clinic: 'Стоматология Улыбка', user_email: 'ivan.ivanov@dentistry.kz', consultation_price: 8_000 },
+  { clinic: 'Стоматология Улыбка', user_email: 'marat.nur@dentistry.kz', consultation_price: 12_000 },
+  { clinic: 'Family Dental Clinic', user_email: 'aliya.serik@dentistry.kz', consultation_price: 15_000 },
   { clinic: 'Family Dental Clinic', user_email: 'dana.bek@dentistry.kz' },
-  { clinic: 'Aстана Smile Studio', user_email: 'timur.sapar@dentistry.kz' },
-  { clinic: 'Aстана Smile Studio', user_email: 'marat.nur@dentistry.kz' }
+  { clinic: 'Aстана Smile Studio', user_email: 'timur.sapar@dentistry.kz', consultation_price: 10_000 },
+  { clinic: 'Aстана Smile Studio', user_email: 'marat.nur@dentistry.kz', consultation_price: 9_000 }
 ].freeze
 
 def create_specializations
@@ -313,6 +313,7 @@ def create_memberships(users, clinics)
       record.confirmed_by_clinic_at = 2.days.ago
       record.confirmed_by_dentist_at = 2.days.ago
       record.clinic_branch = clinic.clinic_branches.first
+      record.consultation_price = attributes.fetch(:consultation_price, nil)
     end
   end
 end

@@ -64,13 +64,16 @@
         <h2 class="text-xl font-semibold text-gray-900 mb-3">Где принимает</h2>
         <% if @clinics.any? %>
           <ul class="space-y-4">
-            <% @clinics.each do |clinic| %>
+            <% @memberships.each do |membership| %>
               <li class="rounded-xl border border-slate-200 p-4">
-                <a href="<%= clinic_path(clinic) %>" class="font-semibold text-slate-900 hover:text-sky-700">
-                  <%= clinic.name %>
+                <a href="<%= clinic_path(membership.clinic) %>" class="font-semibold text-slate-900 hover:text-sky-700">
+                  <%= membership.clinic.name %>
                 </a>
-                <p class="mt-1 text-sm text-slate-500"><%= clinic.city %>, <%= clinic.address %></p>
-                <p class="mt-2 text-sm text-slate-600"><%= clinic.phone %></p>
+                <p class="mt-1 text-sm text-slate-500"><%= membership.clinic.city %>, <%= membership.clinic.address %></p>
+                <p class="mt-2 text-sm text-slate-600"><%= membership.clinic.phone %></p>
+                <p class="mt-2 text-sm font-medium text-blue-700">
+                  <%= membership.consultation_price ? "Приём: #{money(membership.consultation_price)}" : 'Цена приёма по запросу' %>
+                </p>
               </li>
             <% end %>
           </ul>
