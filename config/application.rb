@@ -26,5 +26,16 @@ module Dentistry
     # not contain `.rb` files, or that should not be reloaded or eager loaded.
     # Common ones are `templates`, `generators`, or `middleware`, for example.
     config.autoload_lib(ignore: %w[assets tasks])
+
+    # The product is Kazakh: every time a patient or a clinic sees is local
+    # time. Timestamps stay UTC in the database, only interpretation changes —
+    # without this a 09:00 slot means 09:00 UTC, which is 14:00 in Almaty.
+    config.time_zone = 'Asia/Almaty'
+
+    # Wall-clock columns must not be shifted by the zone: a schedule's "09:00"
+    # means nine in the morning where the clinic stands, not an instant. With
+    # :time in this list Rails converted it and a 00:00–23:30 day came out of
+    # the database as 19:00–18:30, failing its own check constraint.
+    config.active_record.time_zone_aware_types = [:datetime]
   end
 end
