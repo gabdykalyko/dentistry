@@ -14,7 +14,7 @@
     </div>
 
     <%= form_with url: clinics_path, method: :get, data: { turbo: false } do %>
-      <div class="mt-8 grid gap-4 md:grid-cols-[1.6fr_1fr_1fr_auto]">
+      <div class="mt-8 grid gap-4 md:grid-cols-[1.4fr_0.9fr_0.9fr_0.9fr_auto]">
         <div>
           <label class="block text-sm font-medium text-slate-700 mb-2">Название, адрес или описание</label>
           <input type="search" name="query" value="<%= @query %>" placeholder="Например, Улыбка"
@@ -29,6 +29,13 @@
             <% end %>
           </select>
         </div>
+        <div class="flex items-end">
+          <label class="flex h-12 items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 text-sm text-slate-700">
+            <input type="checkbox" name="open_now" value="1" <%= 'checked' if @open_now %>>
+            Открыто сейчас
+          </label>
+        </div>
+
         <% if @districts.any? %>
           <div>
             <label class="block text-sm font-medium text-slate-700 mb-2">Район</label>
@@ -67,7 +74,10 @@
           <h3 class="text-xl font-semibold text-slate-900">
             <a href="<%= clinic_path(clinic) %>" class="hover:text-sky-700"><%= clinic.name %></a>
           </h3>
-          <p class="mt-2"><%= render 'shared/rating', rating: clinic.rating_average, count: clinic.reviews_count %></p>
+          <p class="mt-2 flex flex-wrap items-center gap-3">
+            <%= render 'shared/rating', rating: clinic.rating_average, count: clinic.reviews_count %>
+            <%= render 'shared/opening_status', clinic: clinic %>
+          </p>
           <p class="mt-2 text-sm text-slate-500"><%= [clinic.city, clinic.district, clinic.address].compact_blank.join(', ') %></p>
           <p class="mt-4 text-slate-600 line-clamp-3"><%= clinic.description.presence || 'Описание пока не добавлено' %></p>
 

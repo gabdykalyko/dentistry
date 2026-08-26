@@ -1,0 +1,23 @@
+<%# Whether you can walk in right now, which is the first thing anyone wants to
+    know from a clinic card. Silent when the clinic has not filled its hours in:
+    a guess here is worse than nothing. %>
+<% status = clinic.opening_status %>
+<% if status.present? %>
+  <% if status[:round_the_clock] %>
+    <span class="inline-flex rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700">
+      Круглосуточно
+    </span>
+  <% elsif status[:open] %>
+    <span class="inline-flex rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700">
+      Открыто до <%= status[:until] %>
+    </span>
+  <% elsif status[:next_time] %>
+    <span class="inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
+      Закрыто · откроется <%= status[:next_day] %> в <%= status[:next_time] %>
+    </span>
+  <% else %>
+    <span class="inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
+      Закрыто
+    </span>
+  <% end %>
+<% end %>

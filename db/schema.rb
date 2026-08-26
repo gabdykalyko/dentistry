@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_26_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_26_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -198,6 +198,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_26_100000) do
     t.index ["jti"], name: "index_jwt_denylists_on_jti", unique: true
   end
 
+  create_table "opening_hours", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "clinic_id", null: false
+    t.time "closes_at", null: false
+    t.datetime "created_at", null: false
+    t.time "opens_at", null: false
+    t.datetime "updated_at", null: false
+    t.integer "weekday", null: false
+    t.index ["clinic_id", "weekday", "opens_at"], name: "index_opening_hours_on_clinic_id_and_weekday_and_opens_at", unique: true
+    t.index ["clinic_id"], name: "index_opening_hours_on_clinic_id"
+    t.check_constraint "closes_at > opens_at", name: "opening_hours_closes_after_opens"
+    t.check_constraint "weekday >= 0 AND weekday <= 6", name: "opening_hours_weekday_range"
+  end
+
   create_table "phone_verifications", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.integer "attempts", default: 0, null: false
     t.string "code_digest", null: false
@@ -323,6 +336,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_26_100000) do
   add_foreign_key "dentist_profiles", "users", column: "reviewed_by_id"
   add_foreign_key "dentist_specializations", "dentist_profiles"
   add_foreign_key "dentist_specializations", "specializations"
+  add_foreign_key "opening_hours", "clinics"
   add_foreign_key "reviews", "appointments"
   add_foreign_key "reviews", "users", column: "author_id"
   add_foreign_key "reviews", "users", column: "reviewed_by_id"

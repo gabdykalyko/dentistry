@@ -322,6 +322,32 @@ def create_memberships(users, clinics)
   end
 
   create_work_schedules
+  create_opening_hours
+end
+
+# Clinic doors, separate from when a given dentist is in.
+def create_opening_hours
+  puts 'Creating opening hours...'
+
+  Clinic.approved.find_each.with_index do |clinic, index|
+    if index.zero?
+      (0..6).each do |weekday|
+        OpeningHour.find_or_create_by!(clinic: clinic, weekday: weekday, opens_at: '00:00') do |record|
+          record.closes_at = '23:59'
+        end
+      end
+      next
+    end
+
+    (1..5).each do |weekday|
+      OpeningHour.find_or_create_by!(clinic: clinic, weekday: weekday, opens_at: '09:00') do |record|
+        record.closes_at = '20:00'
+      end
+    end
+    OpeningHour.find_or_create_by!(clinic: clinic, weekday: 6, opens_at: '10:00') do |record|
+      record.closes_at = '16:00'
+    end
+  end
 end
 
 # Weekday hours, so the booking form has real slots to offer locally.

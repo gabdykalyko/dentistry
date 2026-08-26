@@ -11,6 +11,7 @@ class ClinicsController < ApplicationController
     @query = params[:query].presence
     @districts = @city ? Clinic.districts_by_slug(params[:city_slug]) : {}
     @district = params[:district].presence if @districts.key?(params[:district])
+    @open_now = params[:open_now].present?
 
     @clinics = paginate(filtered_clinics)
     @total_clinics = filtered_clinics.count(:all)
@@ -25,7 +26,7 @@ class ClinicsController < ApplicationController
 
   def show
     @clinic = Clinic.approved
-                    .includes(:clinic_branches, clinic_services: %i[service service_variant])
+                    .includes(:clinic_branches, :opening_hours, clinic_services: %i[service service_variant])
                     .find(params[:id])
     @dentists = @clinic.clinic_memberships.active.includes(dentist_profile: %i[user specializations])
                        .map(&:dentist_profile)
@@ -42,9 +43,10 @@ class ClinicsController < ApplicationController
   private
 
   def filtered_clinics
-    scope = Clinic.approved.includes(:clinic_branches).order(:city, :name)
+    scope = Clinic.approved.includes(:clinic_branches, :opening_hours).order(:city, :name)
     scope = scope.in_city_slug(params[:city_slug]) if @city
     scope = scope.in_district_slug(@district) if @district
+    scope = scope.open_at(Time.current) if @open_now
     return scope if @query.blank?
 
     pattern = "%#{Clinic.sanitize_sql_like(@query)}%"

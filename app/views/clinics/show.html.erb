@@ -4,7 +4,10 @@
       <p class="text-sm uppercase tracking-[0.2em] text-blue-600 font-semibold">Клиника</p>
       <h1 class="mt-2 text-4xl font-bold text-gray-900"><%= @clinic.name %></h1>
       <p class="mt-3 text-lg text-gray-600"><%= [@clinic.city, @clinic.district, @clinic.address].compact_blank.join(', ') %></p>
-      <p class="mt-3"><%= render 'shared/rating', rating: @clinic.rating_average, count: @clinic.reviews_count %></p>
+      <p class="mt-3 flex flex-wrap items-center gap-3">
+        <%= render 'shared/rating', rating: @clinic.rating_average, count: @clinic.reviews_count %>
+        <%= render 'shared/opening_status', clinic: @clinic %>
+      </p>
     </div>
 
     <div class="flex gap-3 flex-wrap items-center">
@@ -30,6 +33,24 @@
             <p>Телефон: <a href="tel:<%= @clinic.phone %>" class="text-sky-700 hover:underline"><%= @clinic.phone %></a></p>
             <p>Email: <a href="mailto:<%= @clinic.email %>" class="text-sky-700 hover:underline"><%= @clinic.email %></a></p>
           </div>
+        </div>
+
+        <div class="mt-8">
+          <h2 class="text-xl font-semibold text-gray-900 mb-3">Часы работы</h2>
+          <% hours = @clinic.hours_by_weekday %>
+          <% if hours.any? %>
+            <dl class="space-y-1 text-gray-600">
+              <% (1..7).map { |day| day % 7 }.each do |weekday| %>
+                <% rows = hours[weekday] %>
+                <div class="flex gap-3">
+                  <dt class="w-10 font-medium text-slate-700"><%= WorkSchedule::WEEKDAY_NAMES[weekday] %></dt>
+                  <dd><%= rows ? rows.map(&:to_range_s).join(', ') : 'закрыто' %></dd>
+                </div>
+              <% end %>
+            </dl>
+          <% else %>
+            <p class="text-gray-500">Клиника не указала часы работы.</p>
+          <% end %>
         </div>
 
         <div class="mt-8">
