@@ -23,7 +23,12 @@
                       class: 'rounded-md px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100' %>
       </div>
     <% else %>
-      <div data-island="auth-menu"></div>
+      <div class="flex items-center gap-2">
+        <a href="<%= visits_path %>" class="rounded-md px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">
+          Мои записи
+        </a>
+        <div data-island="auth-menu"></div>
+      </div>
     <% end %>
   </div>
 </header>

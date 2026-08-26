@@ -39,6 +39,12 @@ Rails.application.routes.draw do
   # Private surfaces: no search engine has any business here.
   get 'account' => 'account#show', as: :account
 
+  # A guest's own visits, opened by proving the phone with a one-time code.
+  get 'visits' => 'visits#show', as: :visits
+  post 'visits/code' => 'visits#create_code', as: :visits_code
+  post 'visits' => 'visits#create'
+  delete 'visits/:id' => 'visits#destroy', as: :visit
+
   # Leaving a review: entitled by a completed appointment, so the appointment is
   # the route's subject.
   get 'appointments/:appointment_id/review/new' => 'reviews#new', as: :new_appointment_review

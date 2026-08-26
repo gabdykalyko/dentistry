@@ -17,7 +17,7 @@
               <span class="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700">
                 После приёма
               </span>
-              <span class="text-sm text-slate-400"><%= review.created_at.strftime('%d.%m.%Y') %></span>
+              <span class="text-sm text-slate-400"><%= date_ru(review.created_at) %></span>
             </div>
           </div>
           <% if review.body.present? %>

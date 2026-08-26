@@ -1,7 +1,7 @@
 <main class="mx-auto max-w-2xl px-4 py-12">
   <h1 class="text-3xl font-bold text-slate-900">Оставить отзыв</h1>
   <p class="mt-2 text-slate-600">
-    Приём <%= l(@appointment.requested_at, format: :long) rescue @appointment.requested_at.strftime('%d.%m.%Y %H:%M') %>,
+    Приём <%= datetime_ru(@appointment.requested_at) %>,
     <%= @appointment.dentist_profile.user.full_name %>, <%= @appointment.clinic.name %>.
   </p>
 
