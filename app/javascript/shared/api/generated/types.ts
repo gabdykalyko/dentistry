@@ -329,6 +329,14 @@ export type GetIncomingAppointmentRequestsQueryVariables = Exact<{ [key: string]
 
 export type GetIncomingAppointmentRequestsQuery = { incomingAppointmentRequests: Array<{ id: string, status: string, requestedAt: string, comment: string | null, patientName: string | null, patientPhone: string | null, clinic: { id: string, name: string, city: string }, dentistProfile: { id: string, fullName: string } }> };
 
+export type GetAvailableSlotsQueryVariables = Exact<{
+  dentistProfileId: string | number;
+  clinicId: string | number;
+}>;
+
+
+export type GetAvailableSlotsQuery = { availableSlots: Array<{ date: string, times: Array<string> }> };
+
 export class TypedDocumentString<TResult, TVariables>
   extends String
   implements DocumentTypeDecoration<TResult, TVariables>
@@ -868,6 +876,14 @@ export const GetIncomingAppointmentRequestsDocument = new TypedDocumentString(`
   }
 }
     `);
+export const GetAvailableSlotsDocument = new TypedDocumentString(`
+    query GetAvailableSlots($dentistProfileId: ID!, $clinicId: ID!) {
+  availableSlots(dentistProfileId: $dentistProfileId, clinicId: $clinicId) {
+    date
+    times
+  }
+}
+    `);
 
 const injectedRtkApi = api.injectEndpoints({
   endpoints: (build) => ({
@@ -949,9 +965,12 @@ const injectedRtkApi = api.injectEndpoints({
     GetIncomingAppointmentRequests: build.query<GetIncomingAppointmentRequestsQuery, GetIncomingAppointmentRequestsQueryVariables | void>({
       query: (variables) => ({ document: GetIncomingAppointmentRequestsDocument as unknown as string, variables })
     }),
+    GetAvailableSlots: build.query<GetAvailableSlotsQuery, GetAvailableSlotsQueryVariables>({
+      query: (variables) => ({ document: GetAvailableSlotsDocument as unknown as string, variables })
+    }),
   }),
 });
 
 export { injectedRtkApi as api };
-export const { useRegisterUserMutation, useLoginUserMutation, useLogoutUserMutation, useUpsertDentistProfileMutation, useCreateClinicMutation, useUpdateClinicMutation, useCreateAppointmentRequestMutation, useUpdateAppointmentStatusMutation, useUpsertClinicServiceMutation, useRemoveClinicServiceMutation, useRequestClinicMembershipMutation, useInviteDentistToClinicMutation, useRespondClinicMembershipMutation, useRemoveClinicMembershipMutation, useRequestPhoneVerificationMutation, useConfirmPhoneVerificationMutation, useGetSpecializationsQuery, useLazyGetSpecializationsQuery, useGetServicesQuery, useLazyGetServicesQuery, useGetClinicsQuery, useLazyGetClinicsQuery, useGetDentistsQuery, useLazyGetDentistsQuery, useGetDentistQuery, useLazyGetDentistQuery, useGetClinicQuery, useLazyGetClinicQuery, useGetCurrentUserQuery, useLazyGetCurrentUserQuery, useGetMyClinicMembershipsQuery, useLazyGetMyClinicMembershipsQuery, useGetMyAppointmentRequestsQuery, useLazyGetMyAppointmentRequestsQuery, useGetIncomingAppointmentRequestsQuery, useLazyGetIncomingAppointmentRequestsQuery } = injectedRtkApi;
+export const { useRegisterUserMutation, useLoginUserMutation, useLogoutUserMutation, useUpsertDentistProfileMutation, useCreateClinicMutation, useUpdateClinicMutation, useCreateAppointmentRequestMutation, useUpdateAppointmentStatusMutation, useUpsertClinicServiceMutation, useRemoveClinicServiceMutation, useRequestClinicMembershipMutation, useInviteDentistToClinicMutation, useRespondClinicMembershipMutation, useRemoveClinicMembershipMutation, useRequestPhoneVerificationMutation, useConfirmPhoneVerificationMutation, useGetSpecializationsQuery, useLazyGetSpecializationsQuery, useGetServicesQuery, useLazyGetServicesQuery, useGetClinicsQuery, useLazyGetClinicsQuery, useGetDentistsQuery, useLazyGetDentistsQuery, useGetDentistQuery, useLazyGetDentistQuery, useGetClinicQuery, useLazyGetClinicQuery, useGetCurrentUserQuery, useLazyGetCurrentUserQuery, useGetMyClinicMembershipsQuery, useLazyGetMyClinicMembershipsQuery, useGetMyAppointmentRequestsQuery, useLazyGetMyAppointmentRequestsQuery, useGetIncomingAppointmentRequestsQuery, useLazyGetIncomingAppointmentRequestsQuery, useGetAvailableSlotsQuery, useLazyGetAvailableSlotsQuery } = injectedRtkApi;
 

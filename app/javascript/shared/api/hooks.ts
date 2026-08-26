@@ -60,6 +60,9 @@ export const api = generatedApi.enhanceEndpoints({
         'CurrentUser',
       ],
     },
+    GetAvailableSlots: {
+      providesTags: ['Appointment'],
+    },
     RequestPhoneVerification: {
       invalidatesTags: [],
     },
@@ -105,6 +108,7 @@ export const {
   useCreateClinicMutation,
   useUpdateClinicMutation,
   useCreateAppointmentRequestMutation,
+  useGetAvailableSlotsQuery,
   useRequestPhoneVerificationMutation,
   useConfirmPhoneVerificationMutation,
   useUpdateAppointmentStatusMutation,

@@ -316,6 +316,21 @@ def create_memberships(users, clinics)
       record.consultation_price = attributes.fetch(:consultation_price, nil)
     end
   end
+
+  create_work_schedules
+end
+
+# Weekday hours, so the booking form has real slots to offer locally.
+def create_work_schedules
+  puts 'Creating work schedules...'
+
+  ClinicMembership.active.find_each do |membership|
+    [1, 2, 3, 4, 5].each do |weekday|
+      WorkSchedule.find_or_create_by!(clinic_membership: membership, weekday: weekday, starts_at: '09:00') do |record|
+        record.ends_at = '17:00'
+      end
+    end
+  end
 end
 # rubocop:enable Metrics/AbcSize, Metrics/MethodLength, Metrics/BlockLength
 

@@ -11,6 +11,7 @@ module Appointments
         DENTIST_CLINIC_MISMATCH_ERROR = 'DENTIST_CLINIC_MISMATCH'
         PHONE_NOT_VERIFIED_ERROR = 'PHONE_NOT_VERIFIED'
         TOO_MANY_REQUESTS_ERROR = 'TOO_MANY_APPOINTMENT_REQUESTS'
+        SLOT_TAKEN_ERROR = 'SLOT_UNAVAILABLE'
 
         field :appointment, Type, null: true
         field :errors, [::Shared::Errors::Type], null: false
@@ -84,7 +85,9 @@ module Appointments
         end
 
         def guest_field_errors(errors)
-          validation_errors_for(errors, code_map: {}).map do |error|
+          code_map = { %i[requested_at invalid] => SLOT_TAKEN_ERROR }
+
+          validation_errors_for(errors, code_map:).map do |error|
             error[:field] = guest_field_name(error[:field]) if error[:field].present?
             error
           end

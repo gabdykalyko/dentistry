@@ -26,7 +26,7 @@ class DentistsController < ApplicationController
     @dentist = DentistProfile.approved
                              .includes(:user, :specializations, :dentist_cases, clinic_memberships: :clinic)
                              .find(params[:id])
-    @memberships = @dentist.clinic_memberships.active.includes(:clinic).order('clinics.name')
+    @memberships = @dentist.clinic_memberships.active.includes(:clinic, :work_schedules).order('clinics.name')
     @clinics = @memberships.map(&:clinic)
     @managed_clinics = current_user&.managed_clinics.to_a
     @reviews = @dentist.reviews.visible.includes(:author).recent_first.limit(20)

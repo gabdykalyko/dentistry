@@ -15,6 +15,8 @@ rescue ActiveRecord::PendingMigrationError => e
 end
 
 RSpec.configure do |config|
+  # travel_to for the specs that depend on "now"
+  config.include ActiveSupport::Testing::TimeHelpers
   config.use_transactional_fixtures = true
   config.infer_spec_type_from_file_location!
   config.filter_rails_from_backtrace!

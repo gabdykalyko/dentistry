@@ -2,6 +2,7 @@ import React from 'react'
 import {
   useConfirmPhoneVerificationMutation,
   useCreateAppointmentRequestMutation,
+  useGetAvailableSlotsQuery,
   useRequestPhoneVerificationMutation,
 } from '@shared/api/hooks'
 import { Button } from '@shared/ui/Button'
@@ -22,6 +23,12 @@ interface BookingFormProps {
   patientName?: string
   patientPhone?: string
 }
+
+const formatDay = (date: string): string =>
+  new Date(date).toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'short' })
+
+const formatTime = (time: string): string =>
+  new Date(time).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
 
 const buildDefaultRequestedAt = (): string => {
   const date = new Date()
@@ -45,6 +52,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
 }) => {
   const [clinicId, setClinicId] = React.useState(clinics[0]?.id ?? '')
   const [requestedAt, setRequestedAt] = React.useState(buildDefaultRequestedAt)
+  const [selectedDate, setSelectedDate] = React.useState('')
   const [comment, setComment] = React.useState('')
   const [name, setName] = React.useState(patientName)
   const [phone, setPhone] = React.useState(patientPhone)
@@ -54,6 +62,28 @@ export const BookingForm: React.FC<BookingFormProps> = ({
   const [error, setError] = React.useState<string | null>(null)
   const [notice, setNotice] = React.useState<string | null>(null)
   const [success, setSuccess] = React.useState<string | null>(null)
+
+  // Free times for this dentist at the chosen clinic. When the clinic has no
+  // schedule on file the list is empty and the form asks for a time instead,
+  // which is how the product worked before schedules existed.
+  const { data: slotsData, isFetching: isLoadingSlots } = useGetAvailableSlotsQuery(
+    { dentistProfileId, clinicId },
+    { skip: !clinicId }
+  )
+  const days = slotsData?.availableSlots ?? []
+  const hasSchedule = days.length > 0
+  const activeDay = days.find((day) => day.date === selectedDate) ?? days[0]
+
+  React.useEffect(() => {
+    if (!activeDay || selectedDate === activeDay.date) return
+    setSelectedDate(activeDay.date)
+  }, [activeDay, selectedDate])
+
+  React.useEffect(() => {
+    if (!hasSchedule) return
+    const first = activeDay?.times[0]
+    if (first && !activeDay?.times.includes(requestedAt)) setRequestedAt(first)
+  }, [activeDay, hasSchedule, requestedAt])
 
   const [requestCode, { isLoading: isSendingCode }] = useRequestPhoneVerificationMutation()
   const [confirmCode, { isLoading: isConfirmingCode }] = useConfirmPhoneVerificationMutation()
@@ -217,7 +247,45 @@ export const BookingForm: React.FC<BookingFormProps> = ({
         </div>
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      {hasSchedule ? (
+        <div>
+          <label className="mb-2 block text-sm font-medium text-gray-700">Когда</label>
+
+          <div className="flex flex-wrap gap-2">
+            {days.map((day) => (
+              <button
+                key={day.date}
+                type="button"
+                onClick={() => setSelectedDate(day.date)}
+                className={`rounded-xl border px-3 py-2 text-sm transition ${
+                  day.date === activeDay?.date
+                    ? 'border-sky-300 bg-sky-50 text-sky-900'
+                    : 'border-slate-200 text-slate-700 hover:bg-slate-50'
+                }`}
+              >
+                {formatDay(day.date)}
+              </button>
+            ))}
+          </div>
+
+          <div className="mt-3 flex flex-wrap gap-2">
+            {activeDay?.times.map((time) => (
+              <button
+                key={time}
+                type="button"
+                onClick={() => setRequestedAt(time)}
+                className={`rounded-lg border px-3 py-2 text-sm transition ${
+                  time === requestedAt
+                    ? 'border-sky-400 bg-sky-100 font-medium text-sky-900'
+                    : 'border-slate-200 text-slate-700 hover:bg-slate-50'
+                }`}
+              >
+                {formatTime(time)}
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : (
         <div>
           <label className="mb-2 block text-sm font-medium text-gray-700">Желаемое время</label>
           <input
@@ -226,11 +294,17 @@ export const BookingForm: React.FC<BookingFormProps> = ({
             onChange={(event) => setRequestedAt(event.target.value)}
             className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
           />
+          <p className="mt-2 text-sm text-slate-500">
+            {isLoadingSlots
+              ? 'Проверяем свободное время...'
+              : 'Клиника не публикует расписание, поэтому укажите удобное время — она подтвердит или предложит другое.'}
+          </p>
         </div>
-        <div>
-          <label className="mb-2 block text-sm font-medium text-gray-700">Комментарий</label>
-          <Input value={comment} onChange={(event) => setComment(event.target.value)} placeholder="Что беспокоит" />
-        </div>
+      )}
+
+      <div>
+        <label className="mb-2 block text-sm font-medium text-gray-700">Комментарий</label>
+        <Input value={comment} onChange={(event) => setComment(event.target.value)} placeholder="Что беспокоит" />
       </div>
 
       {error ? (

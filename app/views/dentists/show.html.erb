@@ -74,6 +74,12 @@
                 <p class="mt-2 text-sm font-medium text-blue-700">
                   <%= membership.consultation_price ? "Приём: #{money(membership.consultation_price)}" : 'Цена приёма по запросу' %>
                 </p>
+                <% schedules = membership.work_schedules.in_order %>
+                <% if schedules.any? %>
+                  <p class="mt-2 text-sm text-slate-600">
+                    <%= schedules.group_by(&:weekday).map { |weekday, rows| "#{WorkSchedule::WEEKDAY_NAMES[weekday]} #{rows.map(&:to_range_s).join(', ')}" }.join(' · ') %>
+                  </p>
+                <% end %>
               </li>
             <% end %>
           </ul>

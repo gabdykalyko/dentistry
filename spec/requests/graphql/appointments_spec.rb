@@ -221,6 +221,70 @@ RSpec.describe 'GraphQL appointments', type: :request do
         .to eq(['TOO_MANY_APPOINTMENT_REQUESTS'])
     end
 
+    it 'refuses a time the dentist does not work, once a schedule exists' do
+      patient = create_user(phone: '+77020000011', email: 'slot-patient@example.com', first_name: 'Patient')
+      dentist_profile, clinic = create_approved_dentist_with_clinic
+      membership = dentist_profile.clinic_memberships.active.first
+      tomorrow = Date.current + 1
+      WorkSchedule.create!(clinic_membership: membership, weekday: tomorrow.wday, starts_at: '09:00', ends_at: '10:00')
+      login_as(patient)
+
+      result = graphql_request(
+        query: create_appointment_request_mutation,
+        variables: {
+          input: {
+            dentistProfileId: dentist_profile.id,
+            clinicId: clinic.id,
+            requestedAt: Time.zone.local(tomorrow.year, tomorrow.month, tomorrow.day, 21, 0).iso8601
+          }
+        }
+      )
+
+      expect(result.dig('data', 'createAppointmentRequest', 'appointment')).to be_nil
+      expect(result.dig('data', 'createAppointmentRequest', 'errors').pluck('code')).to eq(['SLOT_UNAVAILABLE'])
+    end
+
+    it 'accepts a time the dentist does work' do
+      patient = create_user(phone: '+77020000012', email: 'slot-patient-2@example.com', first_name: 'Patient')
+      dentist_profile, clinic = create_approved_dentist_with_clinic
+      membership = dentist_profile.clinic_memberships.active.first
+      tomorrow = Date.current + 1
+      WorkSchedule.create!(clinic_membership: membership, weekday: tomorrow.wday, starts_at: '09:00', ends_at: '10:00')
+      login_as(patient)
+
+      result = graphql_request(
+        query: create_appointment_request_mutation,
+        variables: {
+          input: {
+            dentistProfileId: dentist_profile.id,
+            clinicId: clinic.id,
+            requestedAt: Time.zone.local(tomorrow.year, tomorrow.month, tomorrow.day, 9, 30).iso8601
+          }
+        }
+      )
+
+      expect(result.dig('data', 'createAppointmentRequest', 'errors')).to eq([])
+    end
+
+    it 'still accepts any time when the clinic publishes no schedule' do
+      patient = create_user(phone: '+77020000013', email: 'slot-patient-3@example.com', first_name: 'Patient')
+      dentist_profile, clinic = create_approved_dentist_with_clinic
+      login_as(patient)
+
+      result = graphql_request(
+        query: create_appointment_request_mutation,
+        variables: {
+          input: {
+            dentistProfileId: dentist_profile.id,
+            clinicId: clinic.id,
+            requestedAt: 4.days.from_now.change(hour: 23, min: 15).iso8601
+          }
+        }
+      )
+
+      expect(result.dig('data', 'createAppointmentRequest', 'errors')).to eq([])
+    end
+
     it 'does not ask a signed-in patient to verify a phone' do
       patient = create_user(phone: '+77020000009', email: 'verified-patient@example.com', first_name: 'Patient')
       dentist_profile, clinic = create_approved_dentist_with_clinic

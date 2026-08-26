@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_25_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_25_160000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -284,6 +284,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_25_140000) do
     t.index ["role"], name: "index_users_on_role"
   end
 
+  create_table "work_schedules", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "clinic_membership_id", null: false
+    t.datetime "created_at", null: false
+    t.time "ends_at", null: false
+    t.time "starts_at", null: false
+    t.datetime "updated_at", null: false
+    t.integer "weekday", null: false
+    t.index ["clinic_membership_id", "weekday", "starts_at"], name: "index_work_schedules_unique_slot", unique: true
+    t.index ["clinic_membership_id"], name: "index_work_schedules_on_clinic_membership_id"
+    t.check_constraint "ends_at > starts_at", name: "work_schedules_ends_after_starts"
+    t.check_constraint "weekday >= 0 AND weekday <= 6", name: "work_schedules_weekday_range"
+  end
+
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "appointments", "clinic_branches"
@@ -311,4 +324,5 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_25_140000) do
   add_foreign_key "reviews", "users", column: "author_id"
   add_foreign_key "reviews", "users", column: "reviewed_by_id"
   add_foreign_key "service_variants", "services"
+  add_foreign_key "work_schedules", "clinic_memberships"
 end

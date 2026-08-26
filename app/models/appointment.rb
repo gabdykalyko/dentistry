@@ -22,6 +22,7 @@ class Appointment < ApplicationRecord
   validates :guest_phone, format: { with: /\A\+7\d{10}\z/, message: :invalid_phone_format }, allow_blank: true
   validate :patient_identity_present
   validate :dentist_works_in_clinic
+  validate :requested_at_is_available, on: :create
   validate :branch_belongs_to_clinic
 
   scope :recent_first, -> { order(requested_at: :desc, created_at: :desc) }
@@ -54,6 +55,22 @@ class Appointment < ApplicationRecord
 
     errors.add(:guest_name, :blank) if guest_name.blank?
     errors.add(:guest_phone, :blank) if guest_phone.blank?
+  end
+
+  # Only when the dentist actually has a schedule at this clinic. Without one
+  # the product still works the old way — a request for any time — so clinics we
+  # have not onboarded properly do not become unbookable.
+  def requested_at_is_available
+    return if dentist_profile_id.blank? || clinic_id.blank? || requested_at.blank?
+
+    membership = dentist_profile.clinic_memberships.active.find_by(clinic_id:)
+    return if membership.nil?
+
+    finder = ::Appointments::Services::SlotFinder.new(membership)
+    return unless finder.schedule?
+    return if finder.available?(requested_at)
+
+    errors.add(:requested_at, :invalid)
   end
 
   def dentist_works_in_clinic

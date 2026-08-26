@@ -5,6 +5,8 @@ class ClinicMembership < ApplicationRecord
   belongs_to :dentist_profile
   belongs_to :clinic_branch, optional: true
 
+  has_many :work_schedules, dependent: :destroy
+
   enum :status, {
     pending_clinic: 'pending_clinic',
     pending_dentist: 'pending_dentist',

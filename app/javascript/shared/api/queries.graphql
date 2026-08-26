@@ -226,3 +226,10 @@ query GetIncomingAppointmentRequests {
   }
 }
 
+
+query GetAvailableSlots($dentistProfileId: ID!, $clinicId: ID!) {
+  availableSlots(dentistProfileId: $dentistProfileId, clinicId: $clinicId) {
+    date
+    times
+  }
+}

@@ -40,6 +40,11 @@ enum AuthErrorCode {
   VERIFICATION_NOT_FOUND
 }
 
+type AvailableDay {
+  date: ISO8601Date!
+  times: [ISO8601DateTime!]!
+}
+
 type Clinic {
   address: String!
   branchNames: [String!]!
@@ -183,6 +188,11 @@ type DentistProfile {
   updatedAt: ISO8601DateTime!
   yearsOfExperience: Int
 }
+
+"""
+An ISO 8601-encoded date
+"""
+scalar ISO8601Date @specifiedBy(url: "https://tools.ietf.org/html/rfc3339")
 
 """
 An ISO 8601-encoded datetime
@@ -377,6 +387,15 @@ type MutationError {
 type Query {
   approvedClinics: [Clinic!]!
   approvedDentistProfiles: [DentistProfile!]!
+  availableSlots(
+    clinicId: ID!
+
+    """
+    How many days with free time to return, newest first. Default 14.
+    """
+    days: Int
+    dentistProfileId: ID!
+  ): [AvailableDay!]!
   clinic(id: ID!): Clinic
   clinics(
     """
