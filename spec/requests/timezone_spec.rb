@@ -4,7 +4,7 @@ require 'rails_helper'
 
 # The product is Kazakh, so every time anyone sees is Almaty time. Two separate
 # rules make that work, and both are easy to lose in a config edit.
-RSpec.describe 'Time handling' do
+RSpec.describe 'Time handling', type: :request do # rubocop:disable RSpec/DescribeClass
   it 'runs in Almaty time' do
     expect(Time.zone.name).to eq('Asia/Almaty')
   end
