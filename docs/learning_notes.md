@@ -199,3 +199,69 @@ a limiter that silently permits everything is worse than no limiter.
 - whether Tailwind 4's browser floor (Safari 16.4+, Chrome 111+) is acceptable
   for the real audience
 
+## Session 3 (2026-08-25/26): Catching Up To The Reference
+
+Compared the product against `doq.kz`, which is what the developer actually
+uses to book a dentist. Two things stood out: the URL scheme we had arrived at
+independently matched theirs almost exactly (`/doctors/[city]/[specialty]` vs
+our `/dentists/almaty/ortodont`), and their cards carried five things ours did
+not — rating, review count, price, photo, and free time slots.
+
+### What shipped
+
+Reviews with ratings, the price of a visit, sorting, a district filter, clinic
+opening hours, and — the one that changes how the product feels — picking a
+free half hour from the dentist's published hours instead of sending a wish and
+waiting.
+
+### The bug the timezone hid
+
+The app ran in UTC while serving a Kazakh product, so every hour anyone saw was
+five off: a slot offered as "09:00" was two in the afternoon in Almaty. Nothing
+was deployed, so it cost one line to fix.
+
+The sharper half: Rails treats `time` columns as zone-aware, so a schedule's
+"09:00" was converted like an instant and a 00:00–23:30 working day came back
+out of the database as 19:00–18:30, failing its own check constraint. A
+schedule is **wall-clock**, not a moment on a timeline. `:time` is out of
+`time_zone_aware_types` now, with a spec pinning it, because a future config
+edit would silently undo it.
+
+### Where I was wrong and the code was right
+
+Three times a "failure" was my own test mechanics, not the app:
+
+- 422 on the review form, twice. First I forgot to persist cookies in curl;
+  then I grabbed the first `authenticity_token` on the page, which belonged to
+  the sign-out button. Rails uses per-form CSRF tokens, so a token is bound to
+  the form it was rendered in.
+- a district spec asserted a clinic name was absent while that same word sat in
+  the search field's placeholder, which I had written myself.
+- a slot spec asked for a time that was not on a half-hour boundary, so it
+  could never appear in the list.
+
+Worth remembering because each cost more time than the feature: when a check
+fails, suspect the harness before the code.
+
+### Two decisions worth keeping
+
+**Reviews are earned.** Only a patient with a completed appointment can leave
+one. That link is why the rating means anything, and it removes the need for a
+moderation queue in front of every honest review — the reference site cannot
+put "После приёма" on a review, and we can.
+
+**Slots without a booking engine.** The dentist publishes hours; the patient
+picks a free half hour; the request still goes to the clinic to confirm. No
+holds, no reschedules, no calendar sync. A membership with no schedule keeps
+the old free-form behaviour, so the feature shipped without migrating anyone's
+data and without making an unprepared clinic unbookable.
+
+### Habit that keeps paying
+
+Every cached figure (ratings, cheapest price) and every derived list (slots,
+sitemap entries) got a spec for the case that is easy to get wrong rather than
+the happy path: hiding a review moves the average, an inactive membership does
+not contribute a price, a cancelled appointment frees its slot, a landing page
+appears in the sitemap only when something backs it. Those are the assertions
+that will still be earning their keep in six months.
+

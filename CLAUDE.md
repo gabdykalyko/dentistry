@@ -32,6 +32,10 @@ Rendering rule, settled: a page a stranger has to find through search is served
 as HTML by the server; a page behind a login is rendered by the client. React is
 down to the account area and four islands.
 
+Since then: reviews with ratings, the price of a visit with sorting, a time
+picked from the dentist's published hours, a district filter and clinic opening
+hours.
+
 See `README.md` for the current implemented/planned split, and
 `docs/implementation_plan.md` for what is left.
 
@@ -44,7 +48,7 @@ Current priority:
 3. password reset by SMS code; the Devise email flow is enabled but broken
 4. where dentists and clinics actually come from — no planning doc covers the
    supply side
-5. reviews and portfolio/cases
+5. portfolio/cases on dentist profiles (photos need a bucket first)
 
 ## Product Rules
 
@@ -79,7 +83,15 @@ How it works now:
   confirmation is good for 30 minutes and is consumed by the request
 - the dentist and the clinic admins see it in their inbox and move it through
   `pending -> confirmed/rejected/cancelled -> completed`
-- transitions are whitelisted in `UpdateStatusMutation`, not free-form updates
+- transitions are whitelisted in `UpdateStatusMutation`, not free-form updates,
+  and permissions are computed per actor: a manager gets the full table, the
+  patient gets `cancelled` and nothing else
+- when the dentist publishes hours for that clinic, the patient picks a free
+  half hour from `Appointments::Services::SlotFinder`; a membership with no
+  schedule falls back to a free-form time, so a clinic we have not onboarded
+  properly never becomes unbookable
+- the model validates the time too, not just the form: it can arrive from a
+  stale page or straight from the API
 - requests are capped per phone and per patient (see `Appointment`)
 
 ### Search
@@ -150,6 +162,36 @@ Good candidates for service objects later:
 - dentist join request flow
 - appointment request creation
 - profile moderation/approval
+
+### Time
+
+The app runs in `Asia/Almaty` and stores timestamps as UTC.
+
+`:time` is deliberately **out** of `time_zone_aware_types`: schedule and opening
+hour columns are wall-clock — nine in the morning where the clinic stands, not
+an instant — and letting Rails convert them turned a 00:00–23:30 day into
+19:00–18:30. Do not put it back.
+
+### Reviews
+
+A review is earned by a completed appointment: the appointment is both the
+entitlement and the proof. Reviews publish immediately, and moderation exists to
+take abuse down rather than to let honest ones through. One review per visit,
+for the dentist or the clinic.
+
+### Cached figures
+
+Ratings (`rating_average`, `reviews_count`) and the cheapest visit price
+(`consultation_price_from`) are cached on the record so a list page can show and
+sort by them without an aggregate join per row. They are recomputed with
+`update_column` from the writing model's callback — validations there would
+recurse.
+
+### Money
+
+Prices go through the `money` helper. Rails' default delimiter is a comma and
+the price columns are decimals, so a raw `number_with_delimiter` renders
+"150 000.0" with a comma.
 
 ## GraphQL Rules
 

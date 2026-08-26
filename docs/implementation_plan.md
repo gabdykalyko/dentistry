@@ -1,6 +1,6 @@
 # Dentistry Implementation Plan
 
-Status as of 2026-08-25. The previous version planned the V1 marketplace build;
+Status as of 2026-08-26. The previous version planned the V1 marketplace build;
 that work is done, so this one plans what is left. Old versions are in git
 history if the reasoning behind a shipped decision is needed.
 
@@ -18,7 +18,14 @@ The V1 loop from `docs/product_plan.md` works end to end:
 - appointment requests from signed-in patients and from guests, the latter
   behind a one-time phone code
 - appointment inbox for dentists and clinic admins with whitelisted status
-  transitions
+  transitions, and a patient who can call off their own visit
+- a time picked from the dentist's published hours at that clinic, not a wish
+  sent into the void — free half hours only, taken ones gone, cancelled ones
+  back on offer
+- reviews and ratings, earned by a completed visit, on dentists and clinics
+- price of a visit per dentist per clinic, and sorting by price, rating or
+  experience
+- district filter, and clinic opening hours with an "open now" filter
 - auth for both a browser (cookie session) and an API client (Bearer token)
 
 Every public page is server-rendered HTML with real addresses and pagination.
@@ -75,11 +82,12 @@ an empty catalogue is indexable nothing, and no amount of engineering fixes
 that. Needs an owner, a target number of clinics in the first city, and an
 onboarding path that does not assume the clinic understands the product.
 
-### 5. Trust layer
+### 5. Portfolio
 
-Reviews have no model at all. Portfolio does: `dentist_cases` and the attached
-certificates exist in the database and are exposed nowhere. This is what makes
-a profile persuasive, so it matters — once people are arriving.
+Reviews shipped. What is left of the trust layer is the portfolio: `dentist_cases`
+and the attached certificates exist in the database and are exposed nowhere.
+Cases with text can ship immediately; anything with a photo waits for a bucket,
+because uploads to a container disk vanish on the next deploy.
 
 ### 6. Weight of the public pages
 
@@ -105,6 +113,13 @@ clinic of a new request over WhatsApp or Telegram.
 - pagination on the dentist, clinic and procedure lists
 - the app made deployable: the image builds a frontend now, secrets come from
   the environment, storage can move to a bucket with one variable
+- reviews and ratings, earned by a completed appointment
+- the price of a visit, and sorting by price, rating or experience
+- a time picked from the dentist's actual hours, with the slot released again
+  when anyone cancels
+- district filter, clinic opening hours, and an "open now" filter
+- the app moved to Almaty time — it had been serving a Kazakh product in UTC,
+  so every hour anyone saw was five off
 
 ## Not In Scope
 

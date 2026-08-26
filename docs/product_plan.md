@@ -350,7 +350,11 @@ for what is left.
 ### Should Wait
 
 - separate account systems
-- live scheduling slots
+- live scheduling slots — **partly revisited**: the dentist publishes hours and
+  the patient picks a free half hour, but there is no holds-and-reschedules
+  engine and the clinic still confirms. That middle step was worth taking early
+  because the reference product books by time, and a request into the void
+  loses against it.
 - advanced geo search
 - heavy map UX
 - payments
@@ -403,7 +407,8 @@ What the product needs now is not more product:
 2. Have supply. No document here answers where the dentists and clinics come
    from, and the marketplace is worth nothing without them.
 3. Actually deliver the one-time codes, which means an SMS provider.
-4. Then the trust layer: reviews and portfolio/cases.
+4. Then the rest of the trust layer: reviews shipped, portfolio and cases have
+   not.
 5. Then mobile, professional side first — a patient needs a dentist once a
    year and will not keep an app for that, but a clinic that answers slowly
    breaks the loop.

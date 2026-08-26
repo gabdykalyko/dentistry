@@ -44,7 +44,13 @@ Implemented:
 - dentist and clinic ownership, dentist-clinic invitation/request/confirmation
 - moderation and an admin panel for every model, in Avo at /admin
 - appointment requests, including guest requests behind phone verification
-- appointment inbox for dentists and clinic admins, with status transitions
+- appointment inbox for dentists and clinic admins, with status transitions;
+  patients can cancel their own visit
+- booking a specific free half hour from the dentist's published hours at that
+  clinic, falling back to asking for a time when a clinic publishes none
+- reviews and ratings, earned by a completed visit
+- price of a visit per dentist per clinic; sorting by price, rating, experience
+- district filter, clinic opening hours, and an "open now" filter
 - one-time phone codes, rate limited per phone and per IP
 - every public page rendered by Rails as HTML, with real addresses,
   server-computed metadata, a sitemap and pagination; React is left with the
@@ -57,7 +63,7 @@ Planned next:
   production on purpose, so guest booking needs it before launch
 - password reset by SMS code — Devise's email flow is enabled but has no
   delivery and email is optional in this product
-- reviews, and portfolio/cases on dentist profiles
+- portfolio/cases on dentist profiles (text now, photos once there is a bucket)
 - a mobile client (Expo); the token auth it needs is in place
 
 ## Planning Docs
