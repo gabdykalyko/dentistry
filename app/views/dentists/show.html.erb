@@ -1,3 +1,6 @@
+<%= json_ld dentist_structured_data(@dentist, clinics: @clinics, reviews: @reviews) %>
+<%= json_ld breadcrumbs_structured_data([['Стоматологи', dentists_url], [@dentist.user.full_name, dentist_url(@dentist)]]) %>
+
 <main class="max-w-5xl mx-auto px-4 py-12">
   <div class="flex items-start justify-between gap-6 flex-wrap mb-8">
     <div>

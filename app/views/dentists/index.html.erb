@@ -1,3 +1,8 @@
+<% crumbs = [['Стоматологи', dentists_url]] %>
+<% crumbs << [@city, city_dentists_url(city_slug: params[:city_slug])] if @city %>
+<% crumbs << [@specialization.name, city_specialization_dentists_url(city_slug: params[:city_slug], specialization_slug: params[:specialization_slug])] if @specialization %>
+<%= json_ld breadcrumbs_structured_data(crumbs) %>
+
 <main class="max-w-7xl mx-auto px-4 py-12">
   <div class="rounded-4xl bg-[linear-gradient(135deg,#eff8ff_0%,#f8fbff_100%)] p-8 shadow-xs ring-1 ring-sky-100">
     <div class="flex items-start justify-between gap-6 flex-wrap">

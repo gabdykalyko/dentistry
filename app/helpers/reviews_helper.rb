@@ -5,7 +5,7 @@ module ReviewsHelper
     form =
       if count % 10 == 1 && count % 100 != 11
         'отзыв'
-      elsif [2, 3, 4].include?(count % 10) && ![12, 13, 14].include?(count % 100)
+      elsif [2, 3, 4].include?(count % 10) && [12, 13, 14].exclude?(count % 100)
         'отзыва'
       else
         'отзывов'
@@ -15,6 +15,6 @@ module ReviewsHelper
   end
 
   def review_stars(rating)
-    '★' * rating + '☆' * (Review::RATING_RANGE.max - rating)
+    ('★' * rating) + ('☆' * (Review::RATING_RANGE.max - rating))
   end
 end
