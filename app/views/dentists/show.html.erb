@@ -90,12 +90,31 @@
           <p class="text-sm text-slate-500">Врач пока не привязан к клинике.</p>
         <% end %>
 
-        <% if @dentist.dentist_cases.any? %>
+        <% if @cases.any? %>
           <h2 class="mt-8 text-xl font-semibold text-gray-900 mb-3">Работы</h2>
           <ul class="space-y-3">
-            <% @dentist.dentist_cases.each do |dentist_case| %>
-              <li class="rounded-xl border border-slate-200 p-4 text-sm text-slate-600">
-                <%= dentist_case.try(:title) || dentist_case.try(:description) || 'Случай без описания' %>
+            <% @cases.each do |dentist_case| %>
+              <li class="rounded-xl border border-slate-200 p-4">
+                <p class="font-medium text-slate-900"><%= dentist_case.title %></p>
+
+                <% if dentist_case.procedure_type.present? %>
+                  <% page = @procedure_pages[Slug.call(dentist_case.procedure_type)] %>
+                  <p class="mt-1 text-sm">
+                    <% if page %>
+                      <a href="<%= page %>" class="text-sky-700 hover:underline"><%= dentist_case.procedure_type %></a>
+                    <% else %>
+                      <span class="text-slate-500"><%= dentist_case.procedure_type %></span>
+                    <% end %>
+                  </p>
+                <% end %>
+
+                <% if dentist_case.description.present? %>
+                  <p class="mt-2 text-sm text-slate-600"><%= dentist_case.description %></p>
+                <% end %>
+
+                <% if dentist_case.completed_at %>
+                  <p class="mt-2 text-xs text-slate-400">Завершено <%= date_ru(dentist_case.completed_at) %></p>
+                <% end %>
               </li>
             <% end %>
           </ul>

@@ -26,12 +26,16 @@ class DentistsController < ApplicationController
 
   def show
     @dentist = DentistProfile.approved
-                             .includes(:user, :specializations, :dentist_cases, clinic_memberships: :clinic)
+                             .includes(:user, :specializations, clinic_memberships: :clinic)
                              .find(params[:id])
+    # Approved only: a case is moderated content, and the status column existed
+    # while the page showed everything.
+    @cases = @dentist.dentist_cases.approved.order(completed_at: :desc, created_at: :desc)
     @memberships = @dentist.clinic_memberships.active.includes(:clinic, :work_schedules).order('clinics.name')
     @clinics = @memberships.map(&:clinic)
     @managed_clinics = current_user&.managed_clinics.to_a
     @reviews = @dentist.reviews.visible.includes(:author).recent_first.limit(20)
+    @procedure_pages = procedure_pages_for(@cases)
 
     @page = PageMetadata.build(
       heading: show_heading,
@@ -41,6 +45,21 @@ class DentistsController < ApplicationController
   end
 
   private
+
+  # A case names a procedure as free text. Where that matches a real service we
+  # link to its landing page in the dentist's city — internal links a search
+  # engine can follow, and a reader can act on.
+  def procedure_pages_for(cases)
+    city_slug = @clinics.first&.city_slug
+    return {} if city_slug.blank?
+
+    slugs = cases.map { |dentist_case| Slug.call(dentist_case.procedure_type) }.compact_blank.uniq
+    return {} if slugs.empty?
+
+    Service.where(slug: slugs).to_h do |service|
+      [service.slug, city_service_procedures_path(city_slug:, service_slug: service.slug)]
+    end
+  end
 
   def filtered_dentists
     scope = DentistProfile.approved.includes(:user, :specializations, clinic_memberships: :clinic)

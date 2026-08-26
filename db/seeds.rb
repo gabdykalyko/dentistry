@@ -323,6 +323,21 @@ def create_memberships(users, clinics)
 
   create_work_schedules
   create_opening_hours
+  create_dentist_cases
+end
+
+# A couple of approved cases, so a profile has a portfolio locally.
+def create_dentist_cases
+  puts 'Creating dentist cases...'
+
+  DentistProfile.approved.limit(3).each_with_index do |dentist, index|
+    DentistCase.find_or_create_by!(dentist_profile: dentist, title: "Работа №#{index + 1}") do |record|
+      record.status = :approved
+      record.procedure_type = Service.order(:name).offset(index % [Service.count, 1].max).first&.name
+      record.description = 'Лечение прошло за один визит, пациент вернулся на профилактику через полгода.'
+      record.completed_at = (index + 1).months.ago
+    end
+  end
 end
 
 # Clinic doors, separate from when a given dentist is in.
