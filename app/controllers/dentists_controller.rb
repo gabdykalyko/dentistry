@@ -11,6 +11,8 @@ class DentistsController < ApplicationController
     @specialization = resolve_specialization
     @query = params[:query].presence
     @sort = DentistProfile::SORTS.key?(params[:sort]) ? params[:sort] : nil
+    @districts = @city ? Clinic.districts_by_slug(params[:city_slug]) : {}
+    @district = params[:district].presence if @districts.key?(params[:district])
     @clinic_id = params[:clinic_id].presence
 
     @dentists = paginate(filtered_dentists)
@@ -43,6 +45,7 @@ class DentistsController < ApplicationController
   def filtered_dentists
     scope = DentistProfile.approved.includes(:user, :specializations, clinic_memberships: :clinic)
     scope = scope.in_city_slug(params[:city_slug]) if @city
+    scope = scope.in_district_slug(@district) if @district
     scope = scope.with_specialization_slug(params[:specialization_slug]) if @specialization
     scope = scope.joins(:clinic_memberships).where(clinic_memberships: { clinic_id: @clinic_id }).distinct if @clinic_id
     scope = scope.search(@query) if @query

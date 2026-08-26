@@ -463,6 +463,94 @@ RSpec.describe 'GraphQL appointments', type: :request do
       expect(appointment.reload).to be_confirmed
       expect(appointment.responded_at).to be_present
     end
+
+    # A patient could only ever wait before: calling off a visit was the
+    # clinic's privilege, which is not how anyone expects a booking to work.
+    context 'when the patient acts on their own visit' do
+      # A round time, because slots fall on the half hour and one of these
+      # examples checks that cancelling puts the slot back on offer.
+      def patient_appointment(status: :pending)
+        patient = create_user(phone: '+77020000031', email: 'own-patient@example.com', first_name: 'Patient')
+        dentist_profile, clinic = create_approved_dentist_with_clinic
+        requested_at = 3.days.from_now.change(hour: 10, min: 0, sec: 0)
+        appointment = Appointment.create!(patient:, dentist_profile:, clinic:, requested_at:, status:)
+
+        [patient, appointment]
+      end
+
+      def act(appointment, status)
+        graphql_request(
+          query: update_appointment_status_mutation,
+          variables: { input: { id: appointment.id, status: } }
+        )
+      end
+
+      it 'cancels a request that is still pending' do
+        patient, appointment = patient_appointment
+        login_as(patient)
+
+        result = act(appointment, 'cancelled')
+
+        expect(result.dig('data', 'updateAppointmentStatus', 'errors')).to eq([])
+        expect(appointment.reload).to be_cancelled
+      end
+
+      it 'cancels a visit the clinic already confirmed' do
+        patient, appointment = patient_appointment(status: :confirmed)
+        login_as(patient)
+
+        act(appointment, 'cancelled')
+
+        expect(appointment.reload).to be_cancelled
+      end
+
+      it 'frees the slot again' do
+        patient, appointment = patient_appointment(status: :confirmed)
+        membership = appointment.dentist_profile.clinic_memberships.active.first
+        WorkSchedule.create!(clinic_membership: membership, weekday: appointment.requested_at.wday,
+                             starts_at: '00:00', ends_at: '23:30')
+        finder = Appointments::Services::SlotFinder.new(membership)
+        taken_at = appointment.requested_at.change(sec: 0, usec: 0)
+        expect(finder.slots_on(taken_at.to_date)).not_to include(taken_at)
+
+        login_as(patient)
+        act(appointment, 'cancelled')
+
+        expect(Appointments::Services::SlotFinder.new(membership).slots_on(taken_at.to_date)).to include(taken_at)
+      end
+
+      it 'refuses to confirm their own visit — that is the clinic\'s word' do
+        patient, appointment = patient_appointment
+        login_as(patient)
+
+        result = act(appointment, 'confirmed')
+
+        expect(result.dig('data', 'updateAppointmentStatus', 'errors').pluck('code')).to eq(['INVALID_APPOINTMENT_STATUS'])
+        expect(appointment.reload).to be_pending
+      end
+
+      it 'refuses to mark it completed' do
+        patient, appointment = patient_appointment(status: :confirmed)
+        login_as(patient)
+
+        result = act(appointment, 'completed')
+
+        expect(result.dig('data', 'updateAppointmentStatus', 'errors').pluck('code')).to eq(['INVALID_APPOINTMENT_STATUS'])
+        expect(appointment.reload).to be_confirmed
+      end
+
+      it 'refuses to touch somebody else\'s visit' do
+        _patient, appointment = patient_appointment
+        stranger = create_user(phone: '+77020000032', email: 'stranger@example.com', first_name: 'Stranger')
+        login_as(stranger)
+
+        result = act(appointment, 'cancelled')
+
+        expect(result.dig('data', 'updateAppointmentStatus', 'errors').pluck('code'))
+          .to eq(['APPOINTMENT_ACCESS_DENIED'])
+        expect(appointment.reload).to be_pending
+      end
+    end
   end
 
   def create_user(phone:, email:, first_name:)

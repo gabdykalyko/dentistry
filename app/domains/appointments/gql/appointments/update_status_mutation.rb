@@ -12,6 +12,9 @@ module Appointments
         INVALID_APPOINTMENT_STATUS_TRANSITION_ERROR = 'INVALID_APPOINTMENT_STATUS_TRANSITION'
 
         ALLOWED_STATUSES = %w[confirmed rejected cancelled completed].freeze
+        # A patient may call off their own visit and nothing else: confirming or
+        # completing it is the clinic's word, not theirs.
+        PATIENT_STATUSES = %w[cancelled].freeze
 
         field :appointment, Type, null: true
         field :errors, [::Shared::Errors::Type], null: false
@@ -23,10 +26,11 @@ module Appointments
           user = require_current_user!
           appointment = Appointment.find_by(id:)
           return error_response(APPOINTMENT_NOT_FOUND_ERROR, field: 'id') unless appointment
-          return error_response(APPOINTMENT_ACCESS_DENIED_ERROR) unless can_manage_appointment?(user, appointment)
 
           normalized_status = status.to_s
-          return error_response(INVALID_APPOINTMENT_STATUS_ERROR, field: 'status') unless ALLOWED_STATUSES.include?(normalized_status)
+          allowed = allowed_statuses_for(user, appointment)
+          return error_response(APPOINTMENT_ACCESS_DENIED_ERROR) if allowed.empty?
+          return error_response(INVALID_APPOINTMENT_STATUS_ERROR, field: 'status') unless allowed.include?(normalized_status)
           unless valid_transition?(appointment.status, normalized_status)
             return error_response(INVALID_APPOINTMENT_STATUS_TRANSITION_ERROR, field: 'status')
           end
@@ -42,7 +46,16 @@ module Appointments
 
         private
 
-        def can_manage_appointment?(user, appointment)
+        # What this particular person is allowed to do with this particular
+        # appointment. Empty means they have no business with it at all.
+        def allowed_statuses_for(user, appointment)
+          return ALLOWED_STATUSES if manages_appointment?(user, appointment)
+          return PATIENT_STATUSES if appointment.patient_id == user.id
+
+          []
+        end
+
+        def manages_appointment?(user, appointment)
           user.can_manage_clinic?(appointment.clinic) || user.dentist_profile&.id == appointment.dentist_profile_id
         end
 

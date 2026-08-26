@@ -35,6 +35,9 @@ class DentistProfile < ApplicationRecord
   scope :in_city_slug, lambda { |slug|
     joins(:clinics).merge(Clinic.in_city_slug(slug)).distinct
   }
+  scope :in_district_slug, lambda { |slug|
+    joins(:clinics).merge(Clinic.in_district_slug(slug)).distinct
+  }
   # Columns are table-qualified: the search and filter scopes join clinics and
   # specializations, which have columns of the same name, and an unqualified
   # order clause then fails as ambiguous.

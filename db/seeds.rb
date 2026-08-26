@@ -134,6 +134,7 @@ CLINICS = [
     description: 'Современная стоматологическая клиника с терапией, хирургией и ортопедией.',
     address: 'ул. Абая 150',
     city: 'Алматы',
+    district: 'Бостандыкский район',
     phone: '+77272345678',
     email: 'info@ulybka.kz',
     status: :approved,
@@ -151,6 +152,7 @@ CLINICS = [
     description: 'Семейная клиника с акцентом на детскую стоматологию и ортодонтию.',
     address: 'пр. Назарбаева 88',
     city: 'Алматы',
+    district: 'Медеуский район',
     phone: '+77272340011',
     email: 'hello@familydental.kz',
     status: :approved,
@@ -169,6 +171,7 @@ CLINICS = [
     description: 'Клиника для сложных ортопедических и хирургических случаев.',
     address: 'ул. Кабанбай батыра 21',
     city: 'Астана',
+    district: 'Есильский район',
     phone: '+77172223344',
     email: 'contact@astanasmile.kz',
     status: :approved,
@@ -264,6 +267,7 @@ def create_clinics(users, services)
       record.description = attributes[:description]
       record.address = attributes[:address]
       record.city = attributes[:city]
+      record.district = attributes[:district]
       record.phone = attributes[:phone]
       record.email = attributes[:email]
       record.status = attributes[:status]

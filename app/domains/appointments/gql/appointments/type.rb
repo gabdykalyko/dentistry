@@ -14,6 +14,8 @@ module Appointments
         field :patient_phone, String, null: true
         field :clinic, ::Clinics::GQL::Clinics::Type, null: false
         field :dentist_profile, ::Dentists::GQL::DentistProfiles::Type, null: false
+        field :cancellable, Boolean, null: false,
+                                     description: 'The patient may still call this visit off.'
         field :reviewable, Boolean, null: false,
                                     description: 'The patient may leave a review: the visit happened and none was left yet.'
         field :created_at, GraphQL::Types::ISO8601DateTime, null: false
@@ -25,7 +27,11 @@ module Appointments
           [object.patient&.first_name, object.patient&.last_name].compact.join(' ').presence
         end
 
-        # Name matches the GraphQL field, which cannot end in a question mark.
+        # Names match the GraphQL fields, which cannot end in a question mark.
+        def cancellable # rubocop:disable Naming/PredicateMethod
+          object.pending? || object.confirmed?
+        end
+
         def reviewable # rubocop:disable Naming/PredicateMethod
           object.completed? && object.review.blank?
         end

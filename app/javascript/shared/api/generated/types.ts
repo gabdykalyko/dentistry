@@ -322,7 +322,7 @@ export type GetMyClinicMembershipsQuery = { myClinicMemberships: Array<{ id: str
 export type GetMyAppointmentRequestsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type GetMyAppointmentRequestsQuery = { myAppointmentRequests: Array<{ id: string, status: string, reviewable: boolean, requestedAt: string, comment: string | null, patientName: string | null, patientPhone: string | null, clinic: { id: string, name: string, city: string }, dentistProfile: { id: string, fullName: string } }> };
+export type GetMyAppointmentRequestsQuery = { myAppointmentRequests: Array<{ id: string, status: string, reviewable: boolean, cancellable: boolean, requestedAt: string, comment: string | null, patientName: string | null, patientPhone: string | null, clinic: { id: string, name: string, city: string }, dentistProfile: { id: string, fullName: string } }> };
 
 export type GetIncomingAppointmentRequestsQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -839,6 +839,7 @@ export const GetMyAppointmentRequestsDocument = new TypedDocumentString(`
     id
     status
     reviewable
+    cancellable
     requestedAt
     comment
     patientName

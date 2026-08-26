@@ -9,6 +9,8 @@ class ClinicsController < ApplicationController
   def index
     @city = resolve_city
     @query = params[:query].presence
+    @districts = @city ? Clinic.districts_by_slug(params[:city_slug]) : {}
+    @district = params[:district].presence if @districts.key?(params[:district])
 
     @clinics = paginate(filtered_clinics)
     @total_clinics = filtered_clinics.count(:all)
@@ -42,6 +44,7 @@ class ClinicsController < ApplicationController
   def filtered_clinics
     scope = Clinic.approved.includes(:clinic_branches).order(:city, :name)
     scope = scope.in_city_slug(params[:city_slug]) if @city
+    scope = scope.in_district_slug(@district) if @district
     return scope if @query.blank?
 
     pattern = "%#{Clinic.sanitize_sql_like(@query)}%"

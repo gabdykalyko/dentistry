@@ -16,6 +16,7 @@ class Avo::Resources::Clinic < Avo::BaseResource
     field :description, as: :textarea
     field :address, as: :textarea
     field :city, as: :text
+    field :district, as: :text
     field :phone, as: :text
     field :email, as: :text
     field :status, as: :select, enum: ::Clinic.statuses

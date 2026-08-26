@@ -462,14 +462,25 @@ export const AccountPage: React.FC = () => {
               {appointment.comment ? (
                 <p className="mt-2 text-sm text-gray-500">{appointment.comment}</p>
               ) : null}
-              {appointment.reviewable ? (
-                <a
-                  href={`/appointments/${appointment.id}/review/new`}
-                  className="mt-3 inline-flex rounded-md border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-                >
-                  Оставить отзыв
-                </a>
-              ) : null}
+              <div className="mt-3 flex flex-wrap gap-2">
+                {appointment.reviewable ? (
+                  <a
+                    href={`/appointments/${appointment.id}/review/new`}
+                    className="inline-flex rounded-md border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                  >
+                    Оставить отзыв
+                  </a>
+                ) : null}
+                {appointment.cancellable ? (
+                  <Button
+                    variant="outline"
+                    disabled={isUpdatingAppointmentStatus}
+                    onClick={() => handleUpdateAppointmentStatus(appointment.id, 'cancelled')}
+                  >
+                    Отменить запись
+                  </Button>
+                ) : null}
+              </div>
             </article>
           ))}
         </div>

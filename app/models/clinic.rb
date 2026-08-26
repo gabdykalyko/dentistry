@@ -24,6 +24,7 @@ class Clinic < ApplicationRecord
   # Cities are plain strings on the clinic, so the slug that appears in landing
   # page URLs is kept alongside them rather than in a separate table.
   before_validation :set_city_slug
+  before_validation :set_district_slug
 
   validates :city_slug, presence: true
 
@@ -36,10 +37,18 @@ class Clinic < ApplicationRecord
   scope :approved, -> { where(status: :approved) }
   scope :in_city, ->(city) { where(city: city) }
   scope :in_city_slug, ->(slug) { where(city_slug: slug.to_s.downcase) }
+  scope :in_district_slug, ->(slug) { where(district_slug: slug.to_s.downcase) }
 
   # City names for the pages that need to show them, keyed by slug.
   def self.cities_by_slug
     approved.distinct.pluck(:city_slug, :city).to_h
+  end
+
+  # Districts of one city, keyed by slug. Empty for cities nobody has filled in,
+  # and the filter then simply does not appear.
+  def self.districts_by_slug(city_slug)
+    approved.in_city_slug(city_slug).where.not(district: nil)
+            .distinct.pluck(:district_slug, :district).sort_by(&:last).to_h
   end
 
   def creator
@@ -50,5 +59,9 @@ class Clinic < ApplicationRecord
 
   def set_city_slug
     self.city_slug = Slug.call(city) if city.present?
+  end
+
+  def set_district_slug
+    self.district_slug = district.present? ? Slug.call(district) : nil
   end
 end

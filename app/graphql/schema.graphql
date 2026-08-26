@@ -1,4 +1,8 @@
 type Appointment {
+  """
+  The patient may still call this visit off.
+  """
+  cancellable: Boolean!
   clinic: Clinic!
   comment: String
   createdAt: ISO8601DateTime!
