@@ -61,6 +61,10 @@ Metrics/MethodLength:
   Exclude:
     - 'db/migrate/*.rb'  # Миграции могут быть длинными
 
+Metrics/ClassLength:
+  Exclude:
+    - 'db/migrate/*.rb'  # Solid Queue's schema is one long change method
+
 Metrics/BlockLength:
   Exclude:
     - 'config/routes.rb'

@@ -14,16 +14,22 @@ gem 'aws-sdk-s3', require: false # ActiveStorage on any S3-compatible bucket
 gem 'bootsnap', '>= 1.16.0', require: false # Reduces boot times through caching; required in config/boot.rb
 gem 'devise', '~> 5.0'
 gem 'devise-jwt', '~> 0.13'
-gem 'dotenv-rails'
-gem 'factory_bot_rails', '~> 6.2'
 gem 'graphql', '~> 2.6'
 gem 'pg', '>= 0.18', '< 2.0'
 gem 'propshaft' # Avo ships its own assets and needs a pipeline to serve them
 gem 'puma', '~> 7.0'
 gem 'rails', '~> 8.1'
+# Russian and Kazakh plural rules, month names and Active Record error
+# messages. Hand-rolling "1 врач / 2 врача / 5 врачей" is a known way to get
+# it wrong, and without this every model error renders in English.
+gem 'rails-i18n', '~> 8.0'
+gem 'sentry-rails', '~> 6.7' # No-op without SENTRY_DSN; see config/initializers/sentry.rb
+gem 'solid_queue', '~> 1.7'
 gem 'vite_rails', '~> 3.11'
 
 group :development, :test do
+  gem 'dotenv-rails'
+  gem 'factory_bot_rails', '~> 6.2'
   gem 'pry-byebug', '~> 3.10'
   gem 'pry-rails', '~> 0.3.9'
   gem 'rspec-rails', '~> 8.0'
