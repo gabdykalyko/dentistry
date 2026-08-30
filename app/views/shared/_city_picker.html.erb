@@ -1,0 +1,30 @@
+<%# One city is a fact, not a choice: showing a dropdown with a single entry
+    invites a click that leads nowhere. With more than one it is a <details>
+    disclosure holding a real form, so switching city works with JavaScript
+    switched off like everything else on these pages. %>
+<% if current_city_name.blank? %>
+<% elsif available_cities.size == 1 %>
+  <span class="text-sm text-ink-soft"><%= current_city_name %></span>
+<% else %>
+  <details class="relative" name="header-menu">
+    <summary class="flex cursor-pointer list-none items-center gap-1 text-sm text-ink-soft transition hover:text-ink">
+      <%= current_city_name %>
+      <span aria-hidden="true" class="text-xs">▾</span>
+    </summary>
+
+    <div class="absolute left-0 z-20 mt-2 w-56 rounded-lg border border-line bg-surface p-1 shadow-lg shadow-black/5">
+      <p class="px-3 py-2 text-xs font-medium uppercase tracking-wider text-ink-faint">
+        <%= t('city.choose') %>
+      </p>
+      <%= form_with url: city_path, method: :post, data: { turbo: false } do %>
+        <input type="hidden" name="from" value="<%= controller_name %>">
+        <% available_cities.each do |slug, name| %>
+          <button type="submit" name="city_slug" value="<%= slug %>"
+                  class="block w-full rounded-md px-3 py-2 text-left text-sm transition hover:bg-sand <%= slug == current_city_slug ? 'font-medium text-pine' : 'text-ink' %>">
+            <%= name %>
+          </button>
+        <% end %>
+      <% end %>
+    </div>
+  </details>
+<% end %>

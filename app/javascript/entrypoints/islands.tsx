@@ -1,45 +1,76 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
-import { Provider } from 'react-redux'
-import { store } from '@app/store'
 import { ModalProvider } from '@app/providers/ModalProvider'
 import { Modals } from '@app/components/Modals'
 import { AuthMenu } from '@widgets/AuthMenu'
-import { BookingForm } from '@widgets/BookingForm'
-import { ClinicJoin } from '@widgets/ClinicJoin'
-import { DentistInvite } from '@widgets/DentistInvite'
+
+const StoreProvider = React.lazy(() => import('@app/providers/StoreProvider'))
+
+type Island = React.FC<Record<string, unknown>>
 
 // Public pages are HTML rendered by Rails. The few genuinely interactive bits —
 // the auth dialogs, the booking form — are mounted into placeholders the server
 // leaves behind, so a page still means something without JavaScript.
-const ISLANDS: Record<string, React.FC<Record<string, unknown>>> = {
-  'auth-menu': AuthMenu as React.FC<Record<string, unknown>>,
-  'booking-form': BookingForm as unknown as React.FC<Record<string, unknown>>,
-  'dentist-invite': DentistInvite as unknown as React.FC<Record<string, unknown>>,
-  'clinic-join': ClinicJoin as unknown as React.FC<Record<string, unknown>>,
+//
+// AuthMenu is the only one loaded up front: it sits in the header of every page
+// and it talks to nothing, so it costs almost nothing. The rest speak GraphQL,
+// which means the Redux store, which means 150 kB gzipped that a page has no
+// business downloading before somebody asks for it.
+const EAGER_ISLANDS: Record<string, Island> = {
+  'auth-menu': AuthMenu as Island,
+}
+
+const API_ISLANDS: Record<string, React.LazyExoticComponent<Island>> = {
+  'booking-form': React.lazy(() =>
+    import('@widgets/BookingForm').then((m) => ({ default: m.BookingForm as unknown as Island }))
+  ),
+  'dentist-invite': React.lazy(() =>
+    import('@widgets/DentistInvite').then((m) => ({ default: m.DentistInvite as unknown as Island }))
+  ),
+  'clinic-join': React.lazy(() =>
+    import('@widgets/ClinicJoin').then((m) => ({ default: m.ClinicJoin as unknown as Island }))
+  ),
+  'booking-dialog': React.lazy(() =>
+    import('@widgets/BookingDialog').then((m) => ({ default: m.BookingDialog as unknown as Island }))
+  ),
+}
+
+const render = (name: string, props: Record<string, unknown>): React.ReactNode | null => {
+  const Eager = EAGER_ISLANDS[name]
+  if (Eager) {
+    return (
+      <ModalProvider>
+        <Eager {...props} />
+        <Modals />
+      </ModalProvider>
+    )
+  }
+
+  const Lazy = API_ISLANDS[name]
+  if (Lazy) {
+    return (
+      <React.Suspense fallback={null}>
+        <StoreProvider>
+          <Lazy {...props} />
+        </StoreProvider>
+      </React.Suspense>
+    )
+  }
+
+  return null
 }
 
 const mount = (element: HTMLElement) => {
   const name = element.dataset.island
-  const Component = name ? ISLANDS[name] : undefined
+  const props = element.dataset.props ? JSON.parse(element.dataset.props) : {}
+  const content = name ? render(name, props) : null
 
-  if (!Component) {
+  if (!content) {
     console.warn(`Unknown island: ${name}`)
     return
   }
 
-  const props = element.dataset.props ? JSON.parse(element.dataset.props) : {}
-
-  ReactDOM.createRoot(element).render(
-    <React.StrictMode>
-      <Provider store={store}>
-        <ModalProvider>
-          <Component {...props} />
-          <Modals />
-        </ModalProvider>
-      </Provider>
-    </React.StrictMode>
-  )
+  ReactDOM.createRoot(element).render(<React.StrictMode>{content}</React.StrictMode>)
 }
 
 document.querySelectorAll<HTMLElement>('[data-island]').forEach(mount)

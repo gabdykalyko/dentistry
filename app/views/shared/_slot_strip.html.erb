@@ -1,0 +1,59 @@
+<%# The free half hours of one dentist at one clinic, a column per day.
+    Rendered by the server, so the times are in the HTML a crawler reads and a
+    patient sees before any JavaScript arrives.
+
+    Every slot is a link to the dentist's profile with the time in the address.
+    That is the no-JavaScript path, and it is also what the booking island
+    intercepts: with JavaScript the click opens the dialog instead of loading a
+    page. A slot that only works as a button would be a dead end for anyone the
+    script has not reached yet. %>
+<% membership = local_assigns.fetch(:membership) %>
+<% board = local_assigns.fetch(:board) %>
+<% dentist = membership.dentist_profile %>
+<% clinic = membership.clinic %>
+<% slots = board.slots_for(membership) %>
+
+<% if slots.empty? %>
+  <div class="flex h-full flex-col items-start justify-center gap-3 p-5 text-sm">
+    <p class="text-ink-faint"><%= t('slots.none') %></p>
+    <a href="<%= dentist_path(id: dentist) %>" class="font-medium text-pine transition hover:text-pine-strong">
+      <%= t('slots.open_profile') %> →
+    </a>
+  </div>
+<% else %>
+  <div class="grid grid-cols-3 gap-x-2 p-4 sm:grid-cols-4">
+    <% board.dates.first(4).each do |date| %>
+      <div class="min-w-0">
+        <p class="truncate pb-2 text-center text-xs <%= date == Date.current ? 'font-medium text-ink' : 'text-ink-faint' %>">
+          <%= slot_day_label(date) %>
+        </p>
+
+        <div class="space-y-1.5">
+          <% times = slots[date] || [] %>
+          <% if times.empty? %>
+            <p class="text-center text-sm text-line-strong" aria-hidden="true">—</p>
+          <% else %>
+            <% times.first(4).each do |time| %>
+              <a href="<%= dentist_path(id: dentist, at: time.iso8601, clinic_id: clinic.id) %>"
+                 data-slot-at="<%= time.iso8601 %>"
+                 data-slot-dentist-id="<%= dentist.id %>"
+                 data-slot-dentist-name="<%= dentist.user.full_name %>"
+                 data-slot-clinic-id="<%= clinic.id %>"
+                 data-slot-clinic-name="<%= clinic.name %>"
+                 data-slot-price="<%= dentist.consultation_price_from %>"
+                 class="block rounded-md border border-line bg-surface py-1.5 text-center text-sm text-ink transition hover:border-pine hover:bg-pine-tint hover:text-pine-strong">
+                <%= l(time, format: :hour) %>
+              </a>
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+
+  <p class="px-4 pb-4 text-center text-sm">
+    <a href="<%= dentist_path(id: dentist) %>" class="font-medium text-pine transition hover:text-pine-strong">
+      <%= t('slots.more') %>
+    </a>
+  </p>
+<% end %>

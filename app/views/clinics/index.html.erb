@@ -1,102 +1,83 @@
-<main class="mx-auto max-w-7xl px-4 py-12">
-  <section class="rounded-4xl bg-[linear-gradient(135deg,#eff8ff_0%,#f8fbff_100%)] p-8 shadow-xs ring-1 ring-sky-100">
-    <div class="flex items-start justify-between gap-6 flex-wrap">
-      <div class="max-w-3xl">
-        <p class="text-sm uppercase tracking-[0.2em] text-sky-600 font-semibold">Каталог клиник</p>
-        <h1 class="mt-2 text-4xl font-bold text-slate-900"><%= @page.title.split(' — ').first %></h1>
-        <p class="mt-3 text-lg text-slate-600">
-          Для пациентов, которые сначала выбирают клинику, а потом врача.
-        </p>
-      </div>
-      <a href="<%= root_path %>" class="rounded-md border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
-        На главную
-      </a>
-    </div>
+<main class="mx-auto max-w-6xl px-4 py-10 lg:px-6">
+  <nav aria-label="<%= t('breadcrumbs.label') %>" class="text-sm text-ink-faint">
+    <a href="<%= root_path %>" class="transition hover:text-ink"><%= t('breadcrumbs.home') %></a>
+    <span aria-hidden="true" class="px-1.5">/</span>
+    <span class="text-ink"><%= t('clinics.index.crumb', city: current_city_name) %></span>
+  </nav>
 
-    <%= form_with url: clinics_path, method: :get, data: { turbo: false } do %>
-      <div class="mt-8 grid gap-4 md:grid-cols-[1.4fr_0.9fr_0.9fr_0.9fr_auto]">
-        <div>
-          <label class="block text-sm font-medium text-slate-700 mb-2">Название, адрес или описание</label>
-          <input type="search" name="query" value="<%= @query %>" placeholder="Например, Улыбка"
-                 class="h-12 w-full rounded-2xl border border-slate-200 bg-white px-4 outline-hidden focus:border-sky-400 focus:ring-4 focus:ring-sky-100">
-        </div>
-        <div>
-          <label class="block text-sm font-medium text-slate-700 mb-2">Город</label>
-          <select name="city_slug" class="h-12 w-full rounded-2xl border border-slate-200 bg-white px-4 text-slate-900 outline-hidden focus:border-sky-400 focus:ring-4 focus:ring-sky-100">
-            <option value="">Все города</option>
-            <% @cities.each do |slug, name| %>
-              <option value="<%= slug %>" <%= 'selected' if slug == params[:city_slug] %>><%= name %></option>
-            <% end %>
-          </select>
-        </div>
-        <div class="flex items-end">
-          <label class="flex h-12 items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 text-sm text-slate-700">
-            <input type="checkbox" name="open_now" value="1" <%= 'checked' if @open_now %>>
-            Открыто сейчас
-          </label>
-        </div>
+  <header class="mt-4">
+    <h1 class="text-3xl font-semibold text-ink sm:text-4xl">
+      <%= t('clinics.index.heading', city: current_city_name) %>
+      <span class="text-ink-faint"><%= t('clinics.index.count', count: @total_count) %></span>
+    </h1>
 
-        <% if @districts.any? %>
-          <div>
-            <label class="block text-sm font-medium text-slate-700 mb-2">Район</label>
-            <select name="district" class="h-12 w-full rounded-2xl border border-slate-200 bg-white px-4 text-slate-900 outline-hidden focus:border-sky-400 focus:ring-4 focus:ring-sky-100">
-              <option value="">Все районы</option>
-              <% @districts.each do |slug, name| %>
-                <option value="<%= slug %>" <%= 'selected' if slug == @district %>><%= name %></option>
-              <% end %>
-            </select>
-          </div>
-        <% end %>
-
-        <div class="flex items-end">
-          <button type="submit" class="h-12 w-full rounded-2xl bg-primary px-6 font-medium text-primary-foreground transition hover:bg-primary/90">
-            Показать
-          </button>
-        </div>
-      </div>
+    <%= form_with url: city_clinics_path(city_slug: current_city_slug), method: :get, data: { turbo: false },
+                  class: 'mt-6 flex max-w-xl gap-2' do %>
+      <% if @district.present? %><input type="hidden" name="district" value="<%= @district %>"><% end %>
+      <% if @open_now %><input type="hidden" name="open_now" value="1"><% end %>
+      <label class="sr-only" for="clinics-query"><%= t('clinics.index.search_placeholder') %></label>
+      <input type="search" name="query" id="clinics-query" value="<%= @query %>"
+             placeholder="<%= t('clinics.index.search_placeholder') %>"
+             class="h-12 flex-1 rounded-lg border border-line bg-surface px-4 text-ink outline-hidden transition placeholder:text-ink-faint focus:border-pine focus:ring-4 focus:ring-pine-tint">
+      <button type="submit" class="h-12 rounded-lg bg-pine px-6 text-sm font-medium text-white transition hover:bg-pine-strong">
+        <%= t('search.submit') %>
+      </button>
     <% end %>
-  </section>
+  </header>
 
-  <div class="mt-8 flex items-center justify-between gap-4 flex-wrap">
-    <div>
-      <h2 class="text-2xl font-bold text-slate-900">Результаты</h2>
-      <p class="mt-1 text-sm text-slate-500">
-        <%= @query.present? ? "По запросу «#{@query}»" : 'Все клиники каталога' %>
-      </p>
-    </div>
-    <p class="rounded-full bg-slate-100 px-4 py-2 text-sm font-medium text-slate-600"><%= @total_clinics %> найдено</p>
+  <%# Two chips instead of a filter panel: a clinic list has far less to narrow
+      down than a dentist list, and the city is settled in the header. %>
+  <div class="mt-6 flex flex-wrap items-center gap-2">
+    <a href="<%= url_for(request.query_parameters.merge(open_now: @open_now ? nil : '1', page: nil).compact) %>"
+       class="<%= filter_chip_classes(active: @open_now) %>">
+      <%= t('clinics.index.open_now') %>
+    </a>
+
+    <% if @districts.any? %>
+      <details class="relative" name="clinic-filters">
+        <summary class="<%= filter_chip_classes(active: @district.present?) %> cursor-pointer list-none">
+          <%= @district.present? ? @districts[@district] : t('filters.district') %>
+          <span aria-hidden="true" class="text-xs">▾</span>
+        </summary>
+        <div class="absolute left-0 z-30 mt-2 w-64 rounded-xl border border-line bg-surface p-1 shadow-xl shadow-black/5">
+          <a href="<%= url_for(request.query_parameters.merge(district: nil, page: nil).compact) %>"
+             class="block rounded-md px-3 py-2 text-sm transition hover:bg-sand <%= @district.blank? ? 'font-medium text-pine' : 'text-ink' %>">
+            <%= t('filters.district_any') %>
+          </a>
+          <% @districts.each do |slug, name| %>
+            <a href="<%= url_for(request.query_parameters.merge(district: slug, page: nil).compact) %>"
+               class="block rounded-md px-3 py-2 text-sm transition hover:bg-sand <%= slug == @district ? 'font-medium text-pine' : 'text-ink' %>">
+              <%= name %>
+            </a>
+          <% end %>
+        </div>
+      </details>
+    <% end %>
   </div>
 
   <% if @clinics.any? %>
     <div class="mt-6 grid gap-4 lg:grid-cols-2">
       <% @clinics.each do |clinic| %>
-        <article class="rounded-[1.75rem] bg-white p-8 shadow-xs ring-1 ring-slate-200">
-          <h3 class="text-xl font-semibold text-slate-900">
-            <a href="<%= clinic_path(clinic) %>" class="hover:text-sky-700"><%= clinic.name %></a>
+        <article data-clinic-card class="rounded-xl border border-line bg-surface p-5 sm:p-6">
+          <h3 class="text-lg font-semibold text-ink">
+            <a href="<%= clinic_path(id: clinic) %>" class="transition hover:text-pine"><%= clinic.name %></a>
           </h3>
+
           <p class="mt-2 flex flex-wrap items-center gap-3">
             <%= render 'shared/rating', rating: clinic.rating_average, count: clinic.reviews_count %>
             <%= render 'shared/opening_status', clinic: clinic %>
           </p>
-          <p class="mt-2 text-sm text-slate-500"><%= [clinic.city, clinic.district, clinic.address].compact_blank.join(', ') %></p>
-          <p class="mt-4 text-slate-600 line-clamp-3"><%= clinic.description.presence || 'Описание пока не добавлено' %></p>
 
-          <% if clinic.clinic_branches.any? %>
-            <div class="mt-4 flex flex-wrap gap-2">
-              <% clinic.clinic_branches.each do |branch| %>
-                <span class="inline-flex rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-700"><%= branch.name %></span>
-              <% end %>
-            </div>
+          <p class="mt-3 text-sm text-ink-faint"><%= [clinic.district, clinic.address].compact_blank.join(', ') %></p>
+
+          <% if clinic.description.present? %>
+            <p class="mt-3 line-clamp-2 text-sm text-ink-soft"><%= clinic.description %></p>
           <% end %>
 
-          <div class="mt-6 flex gap-3">
-            <a href="<%= dentists_path(clinic_id: clinic.id) %>"
-               class="flex-1 rounded-md border border-slate-200 px-4 py-2 text-center text-sm font-medium text-slate-700 hover:bg-slate-50">
-              Врачи клиники
-            </a>
-            <a href="<%= clinic_path(clinic) %>"
-               class="flex-1 rounded-md bg-primary px-4 py-2 text-center text-sm font-medium text-primary-foreground hover:bg-primary/90">
-              О клинике
+          <div class="mt-5 flex gap-3 border-t border-line pt-4">
+            <a href="<%= city_dentists_path(city_slug: current_city_slug, clinic_id: clinic.id) %>"
+               class="text-sm font-medium text-pine transition hover:text-pine-strong">
+              <%= t('clinics.index.dentists_of_clinic') %> →
             </a>
           </div>
         </article>
@@ -104,9 +85,9 @@
     </div>
     <%= render 'shared/pagination' %>
   <% else %>
-    <div class="mt-6 rounded-[1.75rem] bg-white p-10 text-center shadow-xs ring-1 ring-slate-200">
-      <h2 class="text-xl font-semibold text-slate-900">Ничего не найдено</h2>
-      <p class="mt-3 text-slate-500">Попробуйте другой запрос или выберите другой город.</p>
+    <div class="mt-6 rounded-xl border border-line bg-surface p-10 text-center">
+      <h2 class="text-lg font-semibold text-ink"><%= t('clinics.index.empty_title') %></h2>
+      <p class="mt-2 text-ink-soft"><%= t('clinics.index.empty_body') %></p>
     </div>
   <% end %>
 </main>

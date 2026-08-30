@@ -1,4 +1,5 @@
 import React from 'react'
+import { pickCopy } from '@shared/lib/i18n/copy'
 import { useInviteDentistToClinicMutation } from '@shared/api/hooks'
 import { Button } from '@shared/ui/Button'
 import { getMutationErrorMessages } from '@shared/lib/i18n/errors'
@@ -10,6 +11,11 @@ interface DentistInviteProps {
 
 // Shown on a dentist profile only to someone who administers a clinic, so the
 // server decides whether to render the placeholder at all.
+const COPY = pickCopy({
+  ru: { failed: 'Не удалось пригласить врача в клинику.', sending: 'Отправка…', submit: 'Пригласить в клинику', sent: 'Приглашение отправлено. Ответ появится в кабинете.', from: 'Пригласить от' },
+  kk: { failed: 'Дәрігерді клиникаға шақыру мүмкін болмады.', sending: 'Жіберілуде…', submit: 'Клиникаға шақыру', sent: 'Шақыру жіберілді. Жауап кабинетте көрінеді.', from: 'Шақыру:' },
+})
+
 export const DentistInvite: React.FC<DentistInviteProps> = ({ dentistProfileId, clinics }) => {
   const [clinicId, setClinicId] = React.useState(clinics[0]?.id ?? '')
   const [error, setError] = React.useState<string | null>(null)
@@ -30,12 +36,12 @@ export const DentistInvite: React.FC<DentistInviteProps> = ({ dentistProfileId, 
 
       setSent(true)
     } catch {
-      setError('Не удалось пригласить врача в клинику.')
+      setError(COPY.failed)
     }
   }
 
   if (sent) {
-    return <p className="text-sm text-emerald-700">Приглашение отправлено. Ответ появится в кабинете.</p>
+    return <p className="text-sm text-emerald-700">{COPY.sent}</p>
   }
 
   return (
@@ -47,12 +53,12 @@ export const DentistInvite: React.FC<DentistInviteProps> = ({ dentistProfileId, 
       >
         {clinics.map((clinic) => (
           <option key={clinic.id} value={clinic.id}>
-            Пригласить от {clinic.name}
+            {COPY.from} {clinic.name}
           </option>
         ))}
       </select>
       <Button onClick={handleInvite} disabled={isLoading || !clinicId}>
-        {isLoading ? 'Отправка...' : 'Пригласить в клинику'}
+        {isLoading ? COPY.sending : COPY.submit}
       </Button>
       {error ? <p className="text-sm text-red-700">{error}</p> : null}
     </div>

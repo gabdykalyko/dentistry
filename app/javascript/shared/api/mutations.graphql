@@ -32,6 +32,40 @@ mutation LoginUser($input: LoginUserInput!) {
   }
 }
 
+mutation ResetPassword($input: ResetPasswordInput!) {
+  resetPassword(input: $input) {
+    user {
+      id
+      phone
+      email
+      firstName
+      lastName
+      role
+    }
+    errors {
+      code
+      field
+    }
+  }
+}
+
+mutation LoginWithPhoneCode($input: LoginWithPhoneCodeInput!) {
+  loginWithPhoneCode(input: $input) {
+    user {
+      id
+      phone
+      email
+      firstName
+      lastName
+      role
+    }
+    errors {
+      code
+      field
+    }
+  }
+}
+
 mutation LogoutUser {
   logoutUser(input: {}) {
     success

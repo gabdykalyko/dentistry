@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="<%= I18n.locale %>">
   <head>
-    <title><%= @page&.title || 'Dentistry' %></title>
+    <title><%= @page&.title || t('app.name') %></title>
     <meta name="description" content="<%= @page&.description %>">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <% if @page&.canonical %>
@@ -10,7 +10,14 @@
     <% if @page&.noindex %>
       <meta name="robots" content="noindex, nofollow">
     <% end %>
-    <meta property="og:title" content="<%= @page&.title || 'Dentistry' %>">
+
+    <%# The same page in the other language. Without this a crawler reads the
+        Kazakh pages as duplicates of the Russian ones and drops them. %>
+    <% alternate_locale_urls.each do |locale, url| %>
+      <link rel="alternate" hreflang="<%= locale %>" href="<%= url %>">
+    <% end %>
+
+    <meta property="og:title" content="<%= @page&.title || t('app.name') %>">
     <meta property="og:description" content="<%= @page&.description %>">
     <meta property="og:type" content="website">
     <%= csrf_meta_tags %>
@@ -23,8 +30,9 @@
     <%= vite_typescript_tag 'islands.tsx' %>
   </head>
 
-  <body class="min-h-screen bg-gray-50">
+  <body class="min-h-screen bg-canvas text-ink antialiased">
     <%= render 'shared/header' %>
     <%= yield %>
+    <%= render 'shared/footer' %>
   </body>
 </html>

@@ -1,24 +1,24 @@
 <%# Prev/next keep whatever filters are in the query string, so paging does not
     silently drop the search you were looking at. %>
 <% if @total_pages.to_i > 1 %>
-  <nav class="mt-8 flex items-center justify-between gap-4" aria-label="Страницы">
+  <nav class="mt-8 flex items-center justify-between gap-4" aria-label="<%= t('pagination.label') %>">
     <% if @page_number > 1 %>
       <a href="<%= url_for(request.query_parameters.merge(page: @page_number - 1 == 1 ? nil : @page_number - 1).compact) %>"
          rel="prev"
-         class="rounded-md border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
-        ← Назад
+         class="rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium text-ink-soft hover:bg-sand">
+        ← <%= t('pagination.previous') %>
       </a>
     <% else %>
       <span></span>
     <% end %>
 
-    <span class="text-sm text-slate-500">Страница <%= @page_number %> из <%= @total_pages %></span>
+    <span class="text-sm text-ink-faint"><%= t('pagination.position', page: @page_number, total: @total_pages) %></span>
 
     <% if @page_number < @total_pages %>
       <a href="<%= url_for(request.query_parameters.merge(page: @page_number + 1)) %>"
          rel="next"
-         class="rounded-md border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
-        Вперёд →
+         class="rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium text-ink-soft hover:bg-sand">
+        <%= t('pagination.next') %> →
       </a>
     <% else %>
       <span></span>

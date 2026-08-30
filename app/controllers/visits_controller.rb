@@ -83,10 +83,15 @@ class VisitsController < ApplicationController
     session.delete(:visits_verified_at)
   end
 
-  # Only what a guest could still call off: their own future visits that nobody
-  # has closed yet.
+  # Only what the patient could still call off: their own future visits that
+  # nobody has closed yet.
+  #
+  # Matched on the phone rather than on one column: booking creates a patient
+  # account now, so a recent visit hangs off patient_id while anything booked
+  # before that still sits in guest_phone. Both are the same person's.
   def upcoming_visits(phone)
-    Appointment.where(guest_phone: phone, status: %i[pending confirmed])
+    Appointment.for_phone(phone)
+               .where(status: %i[pending confirmed])
                .where(requested_at: Time.current..)
                .includes(:clinic, dentist_profile: :user)
                .order(:requested_at)

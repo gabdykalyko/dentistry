@@ -1,0 +1,17 @@
+<%# Plain links to the same page in the other language: no JavaScript, and a
+    crawler follows them straight to the alternate it was promised in <head>. %>
+<% urls = alternate_locale_urls %>
+<% if urls.size > 1 %>
+  <nav aria-label="<%= t('locale.label') %>" class="flex items-center gap-1 text-sm">
+    <% urls.each_with_index do |(locale, url), index| %>
+      <% if index.positive? %><span aria-hidden="true" class="text-line-strong">/</span><% end %>
+      <% if locale == I18n.locale %>
+        <span class="font-medium text-ink"><%= t("locale.short.#{locale}") %></span>
+      <% else %>
+        <a href="<%= url %>" hreflang="<%= locale %>" class="text-ink-faint transition hover:text-ink">
+          <%= t("locale.short.#{locale}") %>
+        </a>
+      <% end %>
+    <% end %>
+  </nav>
+<% end %>

@@ -65,14 +65,16 @@ Rails.application.configure do
   # Use a different cache store in production.
   # config.cache_store = :mem_cache_store
 
-  # Use a real queuing backend for Active Job (and separate queues per environment).
-  # config.active_job.queue_adapter = :resque
-  # config.active_job.queue_name_prefix = "dentistry_production"
+  # Solid Queue runs on the application's own database (no `connects_to`, so it
+  # uses the primary connection), which means it needs the worker process from
+  # the Dockerfile to be running. Nothing enqueued is lost on a restart.
+  config.active_job.queue_adapter = :solid_queue
 
   config.action_mailer.perform_caching = false
 
-  # Links in mail need to know the host; without this Devise generates broken
-  # URLs. Delivery itself is not configured yet — see docs/deployment.md.
+  # Nothing sends mail today — Devise's :recoverable is gone and the password
+  # reset runs on an SMS code — but a mailer that appears later needs a host to
+  # build links against, and it is one line.
   if ENV['APP_HOST'].present?
     config.action_mailer.default_url_options = { host: ENV.fetch('APP_HOST'), protocol: 'https' }
   end
@@ -87,8 +89,6 @@ Rails.application.configure do
 
   # Enable locale fallbacks for I18n (makes lookups for any locale fall back to
   # the I18n.default_locale when a translation cannot be found).
-  config.i18n.fallbacks = true
-
   # Don't log any deprecations.
   config.active_support.report_deprecations = false
 

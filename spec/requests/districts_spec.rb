@@ -46,8 +46,16 @@ RSpec.describe 'District filter', type: :request do
     expect(Clinic.districts_by_slug('almaty').values).to eq(['Бостандыкский район', 'Медеуский район'])
   end
 
-  it 'offers the filter only inside a city' do
-    get '/clinics'
+  # There is no "all cities" listing any more — the city is chosen once in the
+  # header — so what is worth checking is that a city nobody has filled in
+  # districts for shows no district control at all.
+  it 'offers the filter only in a city that has districts' do
+    Clinic.create!(
+      name: 'Астана Дентал', description: 'x', city: 'Астана', address: 'ул. Кенесары 1',
+      phone: '+77030000099', email: 'astana@example.com', status: :approved
+    )
+
+    get '/clinics/astana'
     expect(response.body).not_to include('Все районы')
 
     get '/clinics/almaty'
@@ -59,7 +67,7 @@ RSpec.describe 'District filter', type: :request do
 
     expect(response.body).to include('Family Dental')
     expect(response.body).not_to include('Бостандык Дентал')
-    expect(response.body).to include('1 найдено')
+    expect(response.body).to include(I18n.t('clinics.index.count', count: 1))
   end
 
   it 'narrows the dentist list by the district of the clinic they work at' do
@@ -75,12 +83,12 @@ RSpec.describe 'District filter', type: :request do
   it 'ignores a district that does not belong to the city' do
     get '/clinics/almaty', params: { district: 'esilskiy-rayon' }
 
-    expect(response.body).to include('3 найдено')
+    expect(response.body).to include(I18n.t('clinics.index.count', count: 3))
   end
 
   it 'shows the district on the card and the profile' do
     get '/clinics/almaty'
-    expect(response.body).to include('Алматы, Бостандыкский район, ул. Абая 150')
+    expect(response.body).to include('Бостандыкский район, ул. Абая 150')
 
     get "/clinic/#{bostandyk.id}"
     expect(response.body).to include('Бостандыкский район')

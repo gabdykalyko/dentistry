@@ -1,0 +1,61 @@
+<% dentist = local_assigns.fetch(:dentist) %>
+<% membership = local_assigns[:membership] %>
+<% board = local_assigns[:board] %>
+<% clinic = membership&.clinic %>
+
+<article data-dentist-card class="overflow-hidden rounded-xl border border-line bg-surface">
+  <div class="grid lg:grid-cols-[1fr_20rem]">
+    <div class="p-5 sm:p-6">
+      <div class="flex items-start gap-4">
+        <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-sand text-sm font-medium text-ink-soft">
+          <%= dentist.user.full_name.split.first(2).filter_map { |part| part[0] }.join.upcase %>
+        </span>
+
+        <div class="min-w-0">
+          <h3 class="text-lg font-semibold leading-snug text-ink">
+            <a href="<%= dentist_path(id: dentist) %>" class="transition hover:text-pine"><%= dentist.user.full_name %></a>
+          </h3>
+
+          <p class="mt-1 text-sm text-ink-soft">
+            <% parts = [] %>
+            <% parts << dentist.specializations.map(&:name).join(', ') if dentist.specializations.any? %>
+            <% parts << t('dentists.card.experience', count: dentist.years_of_experience) if dentist.years_of_experience %>
+            <%= parts.any? ? parts.join(' · ') : t('dentists.card.no_specialization') %>
+          </p>
+
+          <p class="mt-2"><%= render 'shared/rating', rating: dentist.rating_average, count: dentist.reviews_count %></p>
+        </div>
+      </div>
+
+      <div class="mt-5 flex flex-wrap items-baseline gap-x-6 gap-y-2">
+        <p class="text-lg font-semibold text-ink">
+          <%= dentist.consultation_price_from ? t('dentists.card.price_from', price: money(dentist.consultation_price_from)) : t('dentists.card.price_unknown') %>
+        </p>
+      </div>
+
+      <% if clinic %>
+        <div class="mt-4 border-t border-line pt-4">
+          <a href="<%= clinic_path(id: clinic) %>" class="text-sm font-medium text-ink transition hover:text-pine">
+            <%= clinic.name %>
+          </a>
+          <p class="mt-1 text-sm text-ink-faint">
+            <%= [clinic.address, clinic.district].compact_blank.join(', ') %>
+          </p>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="border-t border-line bg-canvas lg:border-l lg:border-t-0">
+      <% if membership && board %>
+        <%= render 'shared/slot_strip', membership: membership, board: board %>
+      <% else %>
+        <div class="flex h-full flex-col items-start justify-center gap-3 p-5 text-sm">
+          <p class="text-ink-faint"><%= t('slots.no_clinic') %></p>
+          <a href="<%= dentist_path(id: dentist) %>" class="font-medium text-pine transition hover:text-pine-strong">
+            <%= t('slots.open_profile') %> →
+          </a>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</article>

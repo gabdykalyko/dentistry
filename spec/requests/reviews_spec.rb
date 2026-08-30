@@ -155,7 +155,7 @@ RSpec.describe 'Reviews', type: :request do
       appointment = create_appointment(status: :completed)
       Review.create!(author: patient, appointment:, reviewable: dentist, rating: 5, body: 'Аккуратно и без боли')
 
-      get '/dentists'
+      get '/dentists/almaty'
       expect(response.body).to include('★ 5.0', '1 отзыв')
 
       get "/dentist/#{dentist.id}"

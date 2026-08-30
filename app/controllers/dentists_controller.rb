@@ -6,20 +6,27 @@ class DentistsController < ApplicationController
   include CanonicalCityPath
   include Paginated
 
+  # How far ahead the "coming in on" chips reach. Past that a patient is
+  # planning, not booking, and the calendar on the profile serves them better.
+  DATE_FILTER_HORIZON = 30
+
   def index
-    @city = resolve_city
     @specialization = resolve_specialization
     @query = params[:query].presence
     @sort = DentistProfile::SORTS.key?(params[:sort]) ? params[:sort] : nil
-    @districts = @city ? Clinic.districts_by_slug(params[:city_slug]) : {}
+    @districts = Clinic.districts_by_slug(current_city_slug)
     @district = params[:district].presence if @districts.key?(params[:district])
     @clinic_id = params[:clinic_id].presence
+    @date = resolve_date
+    # What the "Filters" button counts on its badge: only the values that
+    # survived validation, so an unknown district never inflates it.
+    @applied_filters = [@sort, @district, @clinic_id, @date].compact_blank
 
-    @dentists = paginate(filtered_dentists)
-    @total_dentists = filtered_dentists.count(:all)
-    @cities = Clinic.cities_by_slug.sort_by(&:last)
+    @dentists = paginate(listed_dentists)
+    @clinics = Clinic.approved.in_city_slug(current_city_slug).order(:name)
     @specializations = Specialization.order(:name)
-    @clinics = @city ? Clinic.approved.in_city_slug(params[:city_slug]).order(:name) : Clinic.approved.order(:name)
+
+    load_slot_board
 
     @page = PageMetadata.build(heading: index_heading, description: index_description, canonical: canonical_url)
   end
@@ -36,6 +43,7 @@ class DentistsController < ApplicationController
     @managed_clinics = current_user&.managed_clinics.to_a
     @reviews = @dentist.reviews.visible.includes(:author).recent_first.limit(20)
     @procedure_pages = procedure_pages_for(@cases)
+    @board = Appointments::Services::SlotBoard.new(@memberships)
 
     @page = PageMetadata.build(
       heading: show_heading,
@@ -45,6 +53,17 @@ class DentistsController < ApplicationController
   end
 
   private
+
+  # One membership per dentist — the clinic the card names — and one board for
+  # the whole page, so twenty cards cost two queries rather than a hundred.
+  def load_slot_board
+    @primary_memberships = @dentists.filter_map do |dentist|
+      membership = dentist.clinic_memberships.select(&:active?).min_by(&:created_at)
+      [dentist.id, membership] if membership
+    end.to_h
+
+    @board = Appointments::Services::SlotBoard.new(@primary_memberships.values)
+  end
 
   # A case names a procedure as free text. Where that matches a real service we
   # link to its landing page in the dentist's city — internal links a search
@@ -61,9 +80,15 @@ class DentistsController < ApplicationController
     end
   end
 
+  def listed_dentists
+    scope = filtered_dentists
+    scope = scope.where(id: dentist_ids_free_on(@date)) if @date
+
+    scope.includes(:user, :specializations, clinic_memberships: %i[clinic work_schedules])
+  end
+
   def filtered_dentists
-    scope = DentistProfile.approved.includes(:user, :specializations, clinic_memberships: :clinic)
-    scope = scope.in_city_slug(params[:city_slug]) if @city
+    scope = DentistProfile.approved.in_city_slug(current_city_slug)
     scope = scope.in_district_slug(@district) if @district
     scope = scope.with_specialization_slug(params[:specialization_slug]) if @specialization
     scope = scope.joins(:clinic_memberships).where(clinic_memberships: { clinic_id: @clinic_id }).distinct if @clinic_id
@@ -71,14 +96,30 @@ class DentistsController < ApplicationController
     scope.sorted_by(@sort)
   end
 
-  # An address for a city or a specialization that does not exist must 404, not
-  # render an empty list: an indexed soft 404 is worse than an error.
-  def resolve_city
-    return nil if params[:city_slug].blank?
+  # Exact, not "works on that weekday": a day whose every half hour is already
+  # taken must not be offered. It costs two queries over the dentists that pass
+  # the other filters, which is cheap at this catalogue's size and the first
+  # thing to revisit when it is not.
+  def dentist_ids_free_on(date)
+    memberships = ClinicMembership.active
+                                  .where(dentist_profile_id: filtered_dentists.reorder(nil).distinct.pluck(:id))
+                                  .includes(:work_schedules)
 
-    Clinic.cities_by_slug.fetch(params[:city_slug]) { raise ActiveRecord::RecordNotFound }
+    Appointments::Services::SlotBoard.new(memberships, dates: [date]).dentist_profile_ids_with_slots
   end
 
+  def resolve_date
+    raw = params[:date].presence
+    return nil if raw.blank?
+
+    date = Date.parse(raw)
+    date.between?(Date.current, Date.current + DATE_FILTER_HORIZON) ? date : nil
+  rescue Date::Error
+    nil
+  end
+
+  # An address for a specialization that does not exist must 404, not render an
+  # empty list: an indexed soft 404 is worse than an error.
   def resolve_specialization
     return nil if params[:specialization_slug].blank?
 
@@ -86,20 +127,17 @@ class DentistsController < ApplicationController
   end
 
   def index_heading
-    return "#{@specialization.name} в городе #{@city}" if @specialization && @city
-    return "Стоматологи в городе #{@city}" if @city
+    city = current_city_name
+    return t('dentists.index.heading_specialization', specialization: @specialization.name, city:) if @specialization
 
-    'Стоматологи'
+    t('dentists.index.heading', city:)
   end
 
   def index_description
-    if @specialization && @city
-      "#{@specialization.name} в городе #{@city}: профили врачей, клиники, опыт и запись на приём."
-    elsif @city
-      "Стоматологи в городе #{@city}: профили, клиники, специализации и запись на приём."
-    else
-      'Каталог стоматологов: поиск по городу, специализации, клинике и процедуре.'
-    end
+    city = current_city_name
+    return t('dentists.index.meta_specialization', specialization: @specialization.name, city:) if @specialization
+
+    t('dentists.index.meta', city:)
   end
 
   def show_heading
@@ -109,9 +147,9 @@ class DentistsController < ApplicationController
   def show_description
     parts = [@dentist.user.full_name]
     parts << @dentist.specializations.map(&:name).join(', ') if @dentist.specializations.any?
-    parts << "опыт #{@dentist.years_of_experience} лет" if @dentist.years_of_experience
+    parts << t('dentists.show.experience_years', count: @dentist.years_of_experience) if @dentist.years_of_experience
     parts << @clinics.map(&:name).join(', ') if @clinics.any?
 
-    "#{parts.join(' · ')}. Запись на приём онлайн."
+    t('dentists.show.meta', summary: parts.join(' · '))
   end
 end

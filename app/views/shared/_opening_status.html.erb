@@ -4,20 +4,20 @@
 <% status = clinic.opening_status %>
 <% if status.present? %>
   <% if status[:round_the_clock] %>
-    <span class="inline-flex rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700">
-      Круглосуточно
+    <span class="inline-flex rounded-full bg-pine-tint px-2.5 py-1 text-xs font-medium text-pine">
+      <%= t('opening.round_the_clock') %>
     </span>
   <% elsif status[:open] %>
-    <span class="inline-flex rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700">
-      Открыто до <%= status[:until] %>
+    <span class="inline-flex rounded-full bg-pine-tint px-2.5 py-1 text-xs font-medium text-pine">
+      <%= t('opening.open_until', time: status[:until]) %>
     </span>
   <% elsif status[:next_time] %>
-    <span class="inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
-      Закрыто · откроется <%= status[:next_day] %> в <%= status[:next_time] %>
+    <span class="inline-flex rounded-full bg-sand px-2.5 py-1 text-xs font-medium text-ink-soft">
+      <%= t('opening.opens_at', day: status[:next_day], time: status[:next_time]) %>
     </span>
   <% else %>
-    <span class="inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
-      Закрыто
+    <span class="inline-flex rounded-full bg-sand px-2.5 py-1 text-xs font-medium text-ink-soft">
+      <%= t('opening.closed') %>
     </span>
   <% end %>
 <% end %>

@@ -1,13 +1,13 @@
 <%= json_ld dentist_structured_data(@dentist, clinics: @clinics, reviews: @reviews) %>
-<%= json_ld breadcrumbs_structured_data([['Стоматологи', dentists_url], [@dentist.user.full_name, dentist_url(@dentist)]]) %>
+<%= json_ld breadcrumbs_structured_data([[t('breadcrumbs.home'), root_url], [t('dentists.index.crumb', city: current_city_name), city_dentists_url(city_slug: current_city_slug)], [@dentist.user.full_name, dentist_url(id: @dentist)]]) %>
 
 <main class="max-w-5xl mx-auto px-4 py-12">
   <div class="flex items-start justify-between gap-6 flex-wrap mb-8">
     <div>
-      <p class="text-sm uppercase tracking-[0.2em] text-blue-600 font-semibold">Профиль врача</p>
-      <h1 class="mt-2 text-4xl font-bold text-gray-900"><%= @dentist.user.full_name %></h1>
+      <p class="text-sm uppercase tracking-[0.2em] text-pine font-semibold"><%= t('dentists.show.eyebrow') %></p>
+      <h1 class="mt-2 text-4xl font-bold text-ink"><%= @dentist.user.full_name %></h1>
       <% if @dentist.years_of_experience %>
-        <p class="mt-3 text-lg text-gray-600">Опыт работы: <%= @dentist.years_of_experience %> лет</p>
+        <p class="mt-3 text-lg text-ink-soft"><%= t('dentists.show.experience_years', count: @dentist.years_of_experience) %></p>
       <% end %>
       <p class="mt-3"><%= render 'shared/rating', rating: @dentist.rating_average, count: @dentist.reviews_count %></p>
     </div>
@@ -18,36 +18,36 @@
              data-props="<%= { dentistProfileId: @dentist.id,
                                clinics: @managed_clinics.map { |clinic| { id: clinic.id, name: clinic.name } } }.to_json %>"></div>
       <% end %>
-      <a href="<%= dentists_path %>" class="rounded-md border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
-        К списку врачей
+      <a href="<%= dentists_path %>" class="rounded-md border border-line px-4 py-2 text-sm font-medium text-ink-soft hover:bg-sand">
+        <%= t('dentists.show.back_to_list') %>
       </a>
     </div>
   </div>
 
-  <section class="bg-white rounded-xl shadow-md p-8">
+  <section class="bg-surface rounded-xl shadow-md p-8">
     <div class="grid gap-8 lg:grid-cols-[2fr_1fr]">
       <div>
-        <h2 class="text-xl font-semibold text-gray-900 mb-3">О враче</h2>
-        <p class="text-gray-600 leading-7"><%= @dentist.bio.presence || 'Описание пока не добавлено.' %></p>
+        <h2 class="text-xl font-semibold text-ink mb-3"><%= t('dentists.show.about') %></h2>
+        <p class="text-ink-soft leading-7"><%= @dentist.bio.presence || t('dentists.show.no_bio') %></p>
 
         <div class="mt-8">
-          <h2 class="text-xl font-semibold text-gray-900 mb-3">Специализации</h2>
+          <h2 class="text-xl font-semibold text-ink mb-3"><%= t('dentists.show.specializations') %></h2>
           <div class="flex flex-wrap gap-2">
             <% if @dentist.specializations.any? %>
               <% @dentist.specializations.each do |specialization| %>
                 <% path = @clinics.first ? "#{dentists_path}/#{@clinics.first.city_slug}/#{specialization.slug}" : dentists_path(query: specialization.name) %>
-                <a href="<%= path %>" class="inline-flex rounded-full bg-blue-50 px-3 py-1 text-sm text-blue-700 hover:bg-blue-100">
+                <a href="<%= path %>" class="inline-flex rounded-full bg-pine-tint px-3 py-1 text-sm text-pine-strong hover:bg-pine-tint">
                   <%= specialization.name %>
                 </a>
               <% end %>
             <% else %>
-              <p class="text-sm text-slate-400">Пока не указаны.</p>
+              <p class="text-sm text-ink-faint"><%= t('dentists.show.none_yet') %></p>
             <% end %>
           </div>
         </div>
 
-        <div class="mt-8 rounded-xl border border-slate-200 p-6">
-          <h2 class="text-xl font-semibold text-gray-900 mb-3">Запросить приём</h2>
+        <div class="mt-8 rounded-xl border border-line p-6">
+          <h2 class="text-xl font-semibold text-ink mb-3"><%= t('dentists.show.request') %></h2>
           <div data-island="booking-form"
                data-props="<%= { dentistProfileId: @dentist.id,
                                  signedIn: current_user.present?,
@@ -55,8 +55,8 @@
                                  patientPhone: current_user&.phone,
                                  clinics: @clinics.map { |clinic| { id: clinic.id, name: clinic.name, city: clinic.city } } }.to_json %>">
             <noscript>
-              <p class="text-sm text-slate-500">
-                Для отправки заявки нужен включённый JavaScript. Телефоны клиник указаны справа.
+              <p class="text-sm text-ink-faint">
+                <%= t('dentists.show.needs_javascript') %>
               </p>
             </noscript>
           </div>
@@ -64,22 +64,22 @@
       </div>
 
       <aside>
-        <h2 class="text-xl font-semibold text-gray-900 mb-3">Где принимает</h2>
+        <h2 class="text-xl font-semibold text-ink mb-3"><%= t('dentists.show.where') %></h2>
         <% if @clinics.any? %>
           <ul class="space-y-4">
             <% @memberships.each do |membership| %>
-              <li class="rounded-xl border border-slate-200 p-4">
-                <a href="<%= clinic_path(membership.clinic) %>" class="font-semibold text-slate-900 hover:text-sky-700">
+              <li class="rounded-xl border border-line p-4">
+                <a href="<%= clinic_path(id: membership.clinic) %>" class="font-semibold text-ink hover:text-pine">
                   <%= membership.clinic.name %>
                 </a>
-                <p class="mt-1 text-sm text-slate-500"><%= membership.clinic.city %>, <%= membership.clinic.address %></p>
-                <p class="mt-2 text-sm text-slate-600"><%= membership.clinic.phone %></p>
-                <p class="mt-2 text-sm font-medium text-blue-700">
-                  <%= membership.consultation_price ? "Приём: #{money(membership.consultation_price)}" : 'Цена приёма по запросу' %>
+                <p class="mt-1 text-sm text-ink-faint"><%= membership.clinic.city %>, <%= membership.clinic.address %></p>
+                <p class="mt-2 text-sm text-ink-soft"><%= membership.clinic.phone %></p>
+                <p class="mt-2 text-sm font-medium text-pine-strong">
+                  <%= membership.consultation_price ? t('dentists.show.visit_price', price: money(membership.consultation_price)) : t('prices.on_request') %>
                 </p>
                 <% schedules = membership.work_schedules.in_order %>
                 <% if schedules.any? %>
-                  <p class="mt-2 text-sm text-slate-600">
+                  <p class="mt-2 text-sm text-ink-soft">
                     <%= schedules.group_by(&:weekday).map { |weekday, rows| "#{WorkSchedule::WEEKDAY_NAMES[weekday]} #{rows.map(&:to_range_s).join(', ')}" }.join(' · ') %>
                   </p>
                 <% end %>
@@ -87,33 +87,33 @@
             <% end %>
           </ul>
         <% else %>
-          <p class="text-sm text-slate-500">Врач пока не привязан к клинике.</p>
+          <p class="text-sm text-ink-faint"><%= t('dentists.show.no_clinic') %></p>
         <% end %>
 
         <% if @cases.any? %>
-          <h2 class="mt-8 text-xl font-semibold text-gray-900 mb-3">Работы</h2>
+          <h2 class="mt-8 text-xl font-semibold text-ink mb-3"><%= t('dentists.show.portfolio') %></h2>
           <ul class="space-y-3">
             <% @cases.each do |dentist_case| %>
-              <li class="rounded-xl border border-slate-200 p-4">
-                <p class="font-medium text-slate-900"><%= dentist_case.title %></p>
+              <li class="rounded-xl border border-line p-4">
+                <p class="font-medium text-ink"><%= dentist_case.title %></p>
 
                 <% if dentist_case.procedure_type.present? %>
                   <% page = @procedure_pages[Slug.call(dentist_case.procedure_type)] %>
                   <p class="mt-1 text-sm">
                     <% if page %>
-                      <a href="<%= page %>" class="text-sky-700 hover:underline"><%= dentist_case.procedure_type %></a>
+                      <a href="<%= page %>" class="text-pine hover:underline"><%= dentist_case.procedure_type %></a>
                     <% else %>
-                      <span class="text-slate-500"><%= dentist_case.procedure_type %></span>
+                      <span class="text-ink-faint"><%= dentist_case.procedure_type %></span>
                     <% end %>
                   </p>
                 <% end %>
 
                 <% if dentist_case.description.present? %>
-                  <p class="mt-2 text-sm text-slate-600"><%= dentist_case.description %></p>
+                  <p class="mt-2 text-sm text-ink-soft"><%= dentist_case.description %></p>
                 <% end %>
 
                 <% if dentist_case.completed_at %>
-                  <p class="mt-2 text-xs text-slate-400">Завершено <%= date_ru(dentist_case.completed_at) %></p>
+                  <p class="mt-2 text-xs text-ink-faint"><%= t('dentists.show.completed_on', date: date_local(dentist_case.completed_at)) %></p>
                 <% end %>
               </li>
             <% end %>

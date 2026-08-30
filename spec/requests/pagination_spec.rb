@@ -31,10 +31,10 @@ RSpec.describe 'Pagination', type: :request do
   it 'shows one page worth of dentists and offers the next' do
     create_dentists(Paginated::DEFAULT_PER_PAGE + 3)
 
-    get '/dentists'
+    get '/dentists/almaty'
 
-    expect(response.body.scan('Готовы отправить заявку?').size).to eq(Paginated::DEFAULT_PER_PAGE)
-    expect(response.body).to include('Страница 1 из 2')
+    expect(response.body.scan('data-dentist-card').size).to eq(Paginated::DEFAULT_PER_PAGE)
+    expect(response.body).to include(I18n.t('pagination.position', page: 1, total: 2))
     expect(response.body).to include('rel="next"')
     expect(response.body).not_to include('rel="prev"')
   end
@@ -43,17 +43,17 @@ RSpec.describe 'Pagination', type: :request do
     total = Paginated::DEFAULT_PER_PAGE + 3
     create_dentists(total)
 
-    get '/dentists'
+    get '/dentists/almaty'
 
-    expect(response.body).to include("#{total} найдено")
+    expect(response.body).to include(I18n.t('dentists.index.count', count: total))
   end
 
   it 'shows the rest on the second page' do
     create_dentists(Paginated::DEFAULT_PER_PAGE + 3)
 
-    get '/dentists', params: { page: 2 }
+    get '/dentists/almaty', params: { page: 2 }
 
-    expect(response.body.scan('Готовы отправить заявку?').size).to eq(3)
+    expect(response.body.scan('data-dentist-card').size).to eq(3)
     expect(response.body).to include('Страница 2 из 2')
     expect(response.body).to include('rel="prev"')
     expect(response.body).not_to include('rel="next"')
@@ -62,9 +62,9 @@ RSpec.describe 'Pagination', type: :request do
   it 'keeps the page in the canonical URL, so page 2 is not declared a copy of page 1' do
     create_dentists(Paginated::DEFAULT_PER_PAGE + 3)
 
-    get '/dentists', params: { page: 2 }
+    get '/dentists/almaty', params: { page: 2 }
 
-    expect(response.body).to include('rel="canonical" href="http://www.example.com/dentists?page=2"')
+    expect(response.body).to include('rel="canonical" href="http://www.example.com/dentists/almaty?page=2"')
   end
 
   it 'keeps the filters when paging' do
@@ -79,16 +79,16 @@ RSpec.describe 'Pagination', type: :request do
   it '404s past the last page instead of serving empty pages forever' do
     create_dentists(3)
 
-    get '/dentists', params: { page: 99 }
+    get '/dentists/almaty', params: { page: 99 }
 
     expect(response).to have_http_status(:not_found)
   end
 
   it 'still renders an empty result set on page 1' do
-    get '/dentists', params: { query: 'нетакогоникогда' }
+    get '/dentists/almaty', params: { query: 'нетакогоникогда' }
 
     expect(response).to have_http_status(:ok)
-    expect(response.body).to include('Ничего не найдено')
+    expect(response.body).to include(I18n.t('dentists.index.empty_title'))
   end
 
   it 'paginates the clinic list too' do
@@ -99,8 +99,8 @@ RSpec.describe 'Pagination', type: :request do
       )
     end
 
-    get '/clinics'
+    get '/clinics/astana'
 
-    expect(response.body).to include('Страница 1 из 2')
+    expect(response.body).to include(I18n.t('pagination.position', page: 1, total: 2))
   end
 end

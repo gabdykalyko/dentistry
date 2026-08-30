@@ -33,13 +33,13 @@ RSpec.describe 'Page rendering', type: :request do
     it 'puts the home page content in the HTML' do
       get '/'
 
-      expect(response.body).to include('Найдите врача, клинику или процедуру')
+      expect(response.body).to include('Найти стоматолога')
       expect(response.body).to include('Алматы', 'Ортодонт')
       expect(response.body).not_to include('id="root"')
     end
 
     it 'puts the dentist list in the HTML' do
-      get '/dentists'
+      get '/dentists/almaty'
 
       expect(response.body).to include('Aruzhan Saparova', 'Smile City', 'Ортодонт')
       expect(response.body).not_to include('id="root"')
@@ -49,13 +49,13 @@ RSpec.describe 'Page rendering', type: :request do
       get '/dentists/almaty/ortodont'
 
       expect(response.body).to include('Aruzhan Saparova')
-      expect(response.body).to include('Ортодонт в городе Алматы')
+      expect(response.body).to include('Ортодонт в Алматы')
     end
 
     it 'shows an empty state rather than a stale list' do
-      get '/dentists', params: { query: 'нетакогоникогда' }
+      get '/dentists/almaty', params: { query: 'нетакогоникогда' }
 
-      expect(response.body).to include('Ничего не найдено')
+      expect(response.body).to include('Ничего не нашлось')
       expect(response.body).not_to include('Aruzhan Saparova')
     end
 
@@ -98,7 +98,7 @@ RSpec.describe 'Page rendering', type: :request do
     let!(:service) { Service.create!(name: 'Установка импланта', category: 'Имплантология') }
 
     it 'puts the clinic list in the HTML' do
-      get '/clinics'
+      get '/clinics/almaty'
 
       expect(response.body).to include('Dental Loft', 'ул. Сатпаева 5')
       expect(response.body).not_to include('id="root"')
@@ -113,7 +113,7 @@ RSpec.describe 'Page rendering', type: :request do
     end
 
     it 'lists procedures by category' do
-      get '/procedures'
+      get '/procedures/almaty'
 
       expect(response.body).to include('Имплантология', 'Установка импланта')
       expect(response.body).not_to include('id="root"')
@@ -124,7 +124,7 @@ RSpec.describe 'Page rendering', type: :request do
 
       get '/procedures/almaty/ustanovka-implanta'
 
-      expect(response.body).to include('Установка импланта в городе Алматы')
+      expect(response.body).to include('Установка импланта в Алматы')
       expect(response.body).to include('Dental Loft', '150 000 ₸')
     end
 

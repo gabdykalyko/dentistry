@@ -1,48 +1,30 @@
-<main class="mx-auto max-w-7xl px-4 py-12">
-  <section class="rounded-4xl bg-[linear-gradient(135deg,#f7fbff_0%,#eef6ff_100%)] p-8 shadow-xs ring-1 ring-sky-100">
-    <div class="flex items-start justify-between gap-6 flex-wrap">
-      <div class="max-w-3xl">
-        <p class="text-sm uppercase tracking-[0.2em] text-sky-600 font-semibold">Процедуры</p>
-        <h1 class="mt-2 text-4xl font-bold text-slate-900"><%= @page.title.split(' — ').first %></h1>
-        <p class="mt-3 text-lg text-slate-600">
-          Для тех, кто мыслит услугой или проблемой. Выберите процедуру и перейдите к врачам в нужном городе.
-        </p>
-      </div>
+<main class="mx-auto max-w-6xl px-4 py-10 lg:px-6">
+  <nav aria-label="<%= t('breadcrumbs.label') %>" class="text-sm text-ink-faint">
+    <a href="<%= root_path %>" class="transition hover:text-ink"><%= t('breadcrumbs.home') %></a>
+    <span aria-hidden="true" class="px-1.5">/</span>
+    <span class="text-ink"><%= t('procedures.index.crumb') %></span>
+  </nav>
 
-      <%= form_with url: procedures_path, method: :get, data: { turbo: false }, class: 'flex gap-3 flex-wrap items-end' do %>
-        <select name="city_slug" class="h-10 rounded-xl border border-slate-200 bg-white px-4 text-slate-900 outline-hidden focus:border-sky-400 focus:ring-4 focus:ring-sky-100">
-          <option value="">Выберите город</option>
-          <% @cities.each do |slug, name| %>
-            <option value="<%= slug %>" <%= 'selected' if slug == params[:city_slug] %>><%= name %></option>
-          <% end %>
-        </select>
-        <button type="submit" class="h-10 rounded-xl bg-primary px-5 text-sm font-medium text-primary-foreground hover:bg-primary/90">
-          Показать
-        </button>
-      <% end %>
-    </div>
-  </section>
+  <header class="mt-4 max-w-2xl">
+    <h1 class="text-3xl font-semibold text-ink sm:text-4xl">
+      <%= t('procedures.index.heading', city: current_city_name) %>
+    </h1>
+    <p class="mt-4 text-lg leading-8 text-ink-soft"><%= t('procedures.index.lead') %></p>
+  </header>
 
-  <div class="mt-8 space-y-6">
+  <div class="mt-10 space-y-10">
     <% @grouped_services.each do |category, services| %>
-      <section class="rounded-[1.75rem] bg-white p-8 shadow-xs ring-1 ring-slate-200">
-        <div class="flex items-center justify-between gap-4 border-b border-slate-100 pb-4">
-          <div>
-            <h2 class="text-2xl font-bold text-slate-900"><%= category %></h2>
-            <p class="mt-1 text-sm text-slate-500"><%= services.size %> в этой категории</p>
-          </div>
-        </div>
+      <section>
+        <h2 class="border-b border-line pb-3 text-xl font-semibold text-ink"><%= category %></h2>
 
-        <div class="mt-6 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        <div class="mt-4 grid gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
           <% services.each do |service| %>
-            <% path = params[:city_slug].present? ? city_service_procedures_path(city_slug: params[:city_slug], service_slug: service.slug) : dentists_path(query: service.name) %>
-            <a href="<%= path %>" class="block rounded-2xl border border-slate-200 px-4 py-4 text-left transition hover:border-sky-200 hover:bg-sky-50">
-              <span class="block font-semibold text-slate-900"><%= service.name %></span>
-              <% if service.description.present? %>
-                <span class="mt-2 block line-clamp-2 text-sm text-slate-500"><%= service.description %></span>
-              <% else %>
-                <span class="mt-2 block text-sm text-slate-400">Перейти к врачам и клиникам по этой процедуре.</span>
-              <% end %>
+            <a href="<%= city_service_procedures_path(city_slug: current_city_slug, service_slug: service.slug) %>"
+               class="group bg-surface px-5 py-5 transition hover:bg-pine-tint">
+              <span class="block font-medium text-ink group-hover:text-pine-strong"><%= service.name %></span>
+              <span class="mt-1.5 block line-clamp-2 text-sm text-ink-faint">
+                <%= service.description.presence || t('procedures.index.go_to_dentists') %>
+              </span>
             </a>
           <% end %>
         </div>

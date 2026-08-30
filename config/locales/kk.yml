@@ -1,0 +1,243 @@
+kk:
+  app:
+    name: Dentistry
+
+  date:
+    formats:
+      default: "%d.%m.%Y"
+      day_month: "%-d %b, %a"
+  time:
+    formats:
+      long: "%-d %B %Y, %H:%M"
+      hour: "%H:%M"
+
+  dates:
+    today: бүгін
+    tomorrow: ертең
+
+  breadcrumbs:
+    label: Навигация
+    home: Басты бет
+
+  locale:
+    label: Бет тілі
+    short:
+      ru: RU
+      kk: ҚАЗ
+
+  city:
+    default_name: Алматы
+    choose: Қаланы таңдаңыз
+
+  header:
+    account: Кабинет
+    admin: Әкімші
+    sign_out: Шығу
+
+  search:
+    placeholder: Дәрігер, клиника немесе процедура
+    submit: Іздеу
+
+  prices:
+    up_to: "%{price} дейін"
+    on_request: Бағасы сұраныс бойынша
+
+  pagination:
+    label: Беттер
+    previous: Артқа
+    next: Алға
+    position: "%{total} беттің %{page}-беті"
+
+  opening:
+    round_the_clock: Тәулік бойы
+    open_until: "%{time} дейін ашық"
+    opens_at: "Жабық · %{day} күні %{time} ашылады"
+    closed: Жабық
+    closed_short: жабық
+
+  home:
+    heading: Стоматолог табу
+    heading_city: "%{city} қаласында"
+    subheading: Дәрігерді таңдаңыз, бос уақытты қараңыз және қабылдауға жазылыңыз — қоңырауcыз және тіркелусіз.
+    often_looked_for: Жиі іздейді
+    procedures_heading: Процедуралар
+    procedures_subheading: Мамандық атауын емес, мәселені ойлайтындар үшін.
+    all_procedures:
+      one: "Барлық %{count} процедура"
+      other: "Барлық %{count} процедура"
+    meta:
+      country: Қазақстан
+      heading: "%{city} стоматологтары: онлайн жазылу"
+      description: Стоматолог табыңыз, бос уақытты қараңыз және онлайн жазылыңыз.
+
+  slots:
+    none: Бос уақыт әзірге жоқ
+    no_clinic: Клиника көрсетілмеген
+    open_profile: Профильді ашу
+    more: Басқа уақыт
+
+  filters:
+    title: Сүзгілер
+    sort: Сұрыптау
+    sort_default: Әдепкі бойынша
+    sort_rating: Рейтинг бойынша
+    sort_price: Баға бойынша
+    sort_experience: Өтіл бойынша
+    date: Қабылдау күні
+    district: Аудан
+    district_any: Барлық аудандар
+    clinic: Клиника
+    clinic_any: Барлық клиникалар
+    today: Бүгін
+    tomorrow: Ертең
+    reset: Тазалау
+    reset_all: Сүзгілерді тазалау
+    apply:
+      one: "%{count} дәрігерді көрсету"
+      other: "%{count} дәрігерді көрсету"
+
+  dentists:
+    card:
+      experience:
+        one: "өтілі %{count} жыл"
+        other: "өтілі %{count} жыл"
+      no_specialization: Мамандығы көрсетілмеген
+      price_from: "%{price} бастап"
+      price_unknown: Бағасы сұраныс бойынша
+    index:
+      title: Стоматологтар
+      crumb: "Стоматологтар, %{city}"
+      count:
+        one: "· %{count} дәрігер"
+        other: "· %{count} дәрігер"
+      heading: "%{city} қаласындағы стоматологтар"
+      heading_specialization: "%{city} қаласындағы %{specialization}"
+      meta: "%{city} қаласындағы стоматологтар: бос уақыт, бағалар және онлайн жазылу."
+      meta_specialization: "%{city} қаласындағы %{specialization}: бос уақыт, бағалар және онлайн жазылу."
+      empty_title: Ештеңе табылмады
+      empty_body: Сұранысты өзгертіп немесе сүзгілердің бір бөлігін алып көріңіз.
+    show:
+      eyebrow: Дәрігер профилі
+      experience_years:
+        one: "Өтілі %{count} жыл"
+        other: "Өтілі %{count} жыл"
+      meta: "%{summary}. Қабылдауға онлайн жазылу."
+      back_to_list: Дәрігерлер тізіміне
+      about: Дәрігер туралы
+      no_bio: Сипаттама әзірге қосылмаған.
+      specializations: Мамандықтары
+      none_yet: Әзірге көрсетілмеген.
+      request: Қабылдауға жазылу
+      needs_javascript: Жазылу үшін JavaScript қосулы болуы керек. Клиника телефондары оң жақта.
+      where: Қайда қабылдайды
+      visit_price: "Қабылдау: %{price}"
+      no_clinic: Дәрігер әзірге клиникаға байланбаған.
+      portfolio: Жұмыстары
+      completed_on: "%{date} аяқталды"
+
+  clinics:
+    index:
+      crumb: "Клиникалар, %{city}"
+      heading: "%{city} қаласындағы стоматологиялық клиникалар"
+      count:
+        one: "· %{count} клиника"
+        other: "· %{count} клиника"
+      search_placeholder: Атауы, мекенжайы немесе сипаттамасы
+      open_now: Қазір ашық
+      dentists_of_clinic: Клиника дәрігерлері
+      empty_title: Ештеңе табылмады
+      empty_body: Басқа сұраныс қолданып немесе сүзгілерді алып көріңіз.
+      meta_heading: "%{city} қаласындағы стоматологиялық клиникалар"
+      meta: "%{city} қаласындағы стоматологиялық клиникалар: мекенжайлар, қызметтер, бағалар және дәрігерлер."
+    show:
+      eyebrow: Клиника
+      all_in_city: "%{city} клиникалары"
+      about: Клиника туралы
+      no_description: Клиника сипаттамасы әзірге қосылмаған.
+      contacts: Байланыс
+      phone: Телефон
+      hours: Жұмыс уақыты
+      no_hours: Клиника жұмыс уақытын көрсетпеген.
+      branches: Филиалдар
+      no_branches: Филиалдар әзірге көрсетілмеген.
+      services: Қызметтер мен бағалар
+      no_services: Қызметтер әзірге қосылмаған.
+      dentists: Клиника дәрігерлері
+      no_dentists: Дәрігерлер әзірге қосылмаған.
+      meta_heading: "%{clinic} — %{city} қаласындағы стоматология"
+      meta: "%{summary}. Қабылдауға онлайн жазылу."
+      meta_services: "қызметтер: %{services}"
+      meta_dentists:
+        one: "дәрігерлер: %{count}"
+        other: "дәрігерлер: %{count}"
+
+  procedures:
+    index:
+      crumb: Процедуралар
+      heading: "%{city} қаласындағы стоматологиялық процедуралар"
+      lead: Процедураны таңдап, оның дәрігерлері мен бағаларын қараңыз.
+      go_to_dentists: Осы процедураның дәрігерлері мен бағалары.
+      meta_heading: "%{city} қаласындағы стоматологиялық процедуралар — бағалары"
+      meta: "%{city} қаласындағы стоматологиялық процедуралар: санаттар, клиникалар және бағалар."
+    show:
+      heading: "%{city} қаласындағы %{service}"
+      dentists: Дәрігерлер
+      clinics: Клиникалар мен бағалар
+      no_dentists: "%{city} қаласында бұл процедураны әзірге ешкім қоспаған."
+      no_prices: Клиникалар бұл процедураның бағасын әзірге көрсетпеген.
+      meta_heading: "%{city} қаласындағы %{service} — бағалары мен дәрігерлері"
+      meta: "%{city} қаласында %{service} қайда жасауға болады: клиникалар, бағалар және дәрігерлер. Онлайн жазылу."
+
+  reviews:
+    heading: Пікірлер
+    after_visit: Қабылдаудан кейін
+    empty: Пікірлер әзірге жоқ. Оларды тек қабылдаудан өткен пациенттер қалдыра алады.
+    none_yet: Әзірге пікірсіз
+    count:
+      one: "%{count} пікір"
+      other: "%{count} пікір"
+    new:
+      heading: Пікір қалдыру
+      visit_at: "Қабылдау %{at}"
+      about: Кім туралы пікір
+      target_clinic: "Клиника: %{name}"
+      target_dentist: "Дәрігер: %{name}"
+      rating: Бағасы
+      body: Не ұнады, не ұнамады
+      body_placeholder: Міндетті емес, бірақ пікір пайдалырақ болады
+      publish: Жариялау
+      cancel: Болдырмау
+
+  visits:
+    heading: Менің жазбаларым
+    lead: Егер аккаунтсыз жазылған болсаңыз, сол телефон нөмірін енгізіңіз — код жібереміз, сіз жазбаларыңызды көресіз.
+    phone: Телефон
+    get_code: Кодты алу
+    code: Хабарламадағы код
+    show_visits: Жазбаларды көрсету
+    confirmed: "%{phone} нөмірі расталды."
+    status_pending: Клиниканың растауын күтуде
+    status_confirmed: Клиника растады
+    cancel: Болдырмау
+    empty: Алдағы жазбалар жоқ. Өткен және болдырмаған жазбалар мұнда көрсетілмейді.
+
+  notifications:
+    clinic:
+      new_request: "Жаңа өтінім: %{patient}, %{phone}. Дәрігер: %{dentist}, %{at}. Dentistry кабинетінде жауап беріңіз."
+    patient:
+      confirmed: "Қабылдау расталды: %{dentist}, %{clinic}, %{at}."
+      rejected: "%{clinic} клиникасы %{at} өтінімін қабылдай алмады. Dentistry-де басқа уақыт таңдаңыз."
+      cancelled: "Жазба болдырылмады: %{dentist}, %{clinic}, %{at}."
+
+  footer:
+    tagline: Стоматолог табуға және қабылдауға жазылуға көмектесеміз.
+    catalogue: Каталог
+    dentists: Стоматологтар
+    clinics: Клиникалар
+    procedures: Процедуралар
+    patients: Пациенттерге
+    my_visits: Менің жазбаларым
+    professionals: Дәрігерлер мен клиникаларға
+    for_dentists: Дәрігер профилі
+    for_clinics: Клиниканы тіркеу
+    copyright: "© %{year} Dentistry"

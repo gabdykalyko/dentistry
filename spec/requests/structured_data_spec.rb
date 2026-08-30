@@ -92,7 +92,7 @@ RSpec.describe 'Structured data', type: :request do
       get "/dentist/#{dentist.id}"
 
       crumbs = blocks.find { |block| block['@type'] == 'BreadcrumbList' }
-      expect(crumbs['itemListElement'].pluck('name')).to eq(['Стоматологи', 'Aruzhan Saparova'])
+      expect(crumbs['itemListElement'].pluck('name')).to eq(['Главная', 'Стоматологи, Алматы', 'Aruzhan Saparova'])
     end
   end
 
@@ -125,7 +125,7 @@ RSpec.describe 'Structured data', type: :request do
       get '/dentists/almaty/ortodont'
 
       crumbs = blocks.find { |block| block['@type'] == 'BreadcrumbList' }
-      expect(crumbs['itemListElement'].pluck('name')).to eq(%w[Стоматологи Алматы Ортодонт])
+      expect(crumbs['itemListElement'].pluck('name')).to eq(['Главная', 'Стоматологи, Алматы', 'Ортодонт'])
     end
   end
 

@@ -14,6 +14,21 @@ module Appointments
       HORIZON_DAYS = 30
       TAKEN_STATUSES = %w[pending confirmed].freeze
 
+      # The half hours a schedule covers on one date. Shared with SlotBoard,
+      # which needs the same arithmetic for a whole page of dentists at once.
+      def self.times_within(date, schedule)
+        current = Time.zone.local(date.year, date.month, date.day, schedule.starts_at.hour, schedule.starts_at.min)
+        closing = Time.zone.local(date.year, date.month, date.day, schedule.ends_at.hour, schedule.ends_at.min)
+        times = []
+
+        while current + SLOT_MINUTES.minutes <= closing
+          times << current
+          current += SLOT_MINUTES.minutes
+        end
+
+        times
+      end
+
       def initialize(membership)
         @membership = membership
       end
@@ -29,7 +44,7 @@ module Appointments
         taken = taken_at_times(date)
 
         schedules.select { |schedule| schedule.weekday == date.wday }
-                 .flat_map { |schedule| step_through(date, schedule) }
+                 .flat_map { |schedule| self.class.times_within(date, schedule) }
                  .reject { |time| time <= Time.current || taken.include?(time) }
                  .sort
       end
@@ -65,19 +80,6 @@ module Appointments
 
       def out_of_horizon?(date)
         date < Date.current || date > Date.current + HORIZON_DAYS
-      end
-
-      def step_through(date, schedule)
-        current = Time.zone.local(date.year, date.month, date.day, schedule.starts_at.hour, schedule.starts_at.min)
-        closing = Time.zone.local(date.year, date.month, date.day, schedule.ends_at.hour, schedule.ends_at.min)
-        times = []
-
-        while current + SLOT_MINUTES.minutes <= closing
-          times << current
-          current += SLOT_MINUTES.minutes
-        end
-
-        times
       end
 
       def taken_at_times(date)

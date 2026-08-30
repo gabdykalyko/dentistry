@@ -13,7 +13,7 @@ module PricesHelper
 
   def price_range(from:, to:)
     return money(from) if to.blank? || from == to
-    return "до #{money(to)}" if from.blank?
+    return t('prices.up_to', price: money(to)) if from.blank?
 
     "#{money(from)} — #{money(to)}"
   end

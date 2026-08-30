@@ -9,6 +9,7 @@ import { Button } from '@shared/ui/Button'
 import { Input } from '@shared/ui/Input'
 import { PhoneInput } from '@shared/ui/PhoneInput'
 import { getMutationErrorMessages } from '@shared/lib/i18n/errors'
+import { pickCopy, intlLocale } from '@shared/lib/i18n/copy'
 
 interface Clinic {
   id: string
@@ -25,10 +26,10 @@ interface BookingFormProps {
 }
 
 const formatDay = (date: string): string =>
-  new Date(date).toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'short' })
+  new Date(date).toLocaleDateString(intlLocale(), { weekday: 'short', day: 'numeric', month: 'short' })
 
 const formatTime = (time: string): string =>
-  new Date(time).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
+  new Date(time).toLocaleTimeString(intlLocale(), { hour: '2-digit', minute: '2-digit' })
 
 const buildDefaultRequestedAt = (): string => {
   const date = new Date()
@@ -39,6 +40,67 @@ const buildDefaultRequestedAt = (): string => {
 
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`
 }
+
+const COPY = pickCopy({
+  ru: {
+    noClinics: 'У врача пока нет активных клиник, поэтому заявку отправить нельзя.',
+    guestHint: 'Можно отправить заявку без входа в аккаунт: подтвердите телефон кодом, и клиника свяжется с вами.',
+    clinic: 'Клиника',
+    name: 'Как к вам обращаться',
+    namePlaceholder: 'Имя пациента',
+    phone: 'Телефон',
+    confirmHint: 'Телефон нужно подтвердить: мы отправим на него одноразовый код.',
+    getCode: 'Получить код',
+    resendCode: 'Отправить код снова',
+    sending: 'Отправка…',
+    code: 'Код из сообщения',
+    checking: 'Проверка…',
+    confirm: 'Подтвердить',
+    when: 'Когда',
+    desiredTime: 'Желаемое время',
+    loadingSlots: 'Проверяем свободное время…',
+    noSchedule: 'Клиника не публикует расписание, поэтому укажите удобное время — она подтвердит или предложит другое.',
+    comment: 'Комментарий',
+    commentPlaceholder: 'Что беспокоит',
+    submit: 'Отправить заявку',
+    codeSent: 'Код отправлен. Введите его ниже.',
+    phoneConfirmed: 'Телефон подтверждён.',
+    doneSignedIn: 'Заявка отправлена. Следите за ней в личном кабинете.',
+    doneGuest: 'Заявка отправлена. Клиника свяжется с вами по указанному телефону. Посмотреть или отменить запись можно на странице «Мои записи».',
+    failedCode: 'Не удалось отправить код.',
+    failedConfirm: 'Не удалось подтвердить код.',
+    failedSubmit: 'Не удалось отправить заявку на приём.',
+  },
+  kk: {
+    noClinics: 'Дәрігердің белсенді клиникалары әзірге жоқ, сондықтан өтінім жіберу мүмкін емес.',
+    guestHint: 'Аккаунтқа кірмей-ақ өтінім жіберуге болады: телефонды кодпен растаңыз, клиника сізбен хабарласады.',
+    clinic: 'Клиника',
+    name: 'Сізге қалай жүгінейік',
+    namePlaceholder: 'Пациенттің аты',
+    phone: 'Телефон',
+    confirmHint: 'Телефонды растау керек: оған біржолғы код жібереміз.',
+    getCode: 'Кодты алу',
+    resendCode: 'Кодты қайта жіберу',
+    sending: 'Жіберілуде…',
+    code: 'Хабарламадағы код',
+    checking: 'Тексерілуде…',
+    confirm: 'Растау',
+    when: 'Қашан',
+    desiredTime: 'Қалаған уақыт',
+    loadingSlots: 'Бос уақыт тексерілуде…',
+    noSchedule: 'Клиника кестесін жарияламайды, сондықтан ыңғайлы уақытты көрсетіңіз — ол растайды немесе басқасын ұсынады.',
+    comment: 'Пікір',
+    commentPlaceholder: 'Не мазалайды',
+    submit: 'Өтінім жіберу',
+    codeSent: 'Код жіберілді. Оны төменге енгізіңіз.',
+    phoneConfirmed: 'Телефон расталды.',
+    doneSignedIn: 'Өтінім жіберілді. Оны жеке кабинетте қадағалаңыз.',
+    doneGuest: 'Өтінім жіберілді. Клиника көрсетілген телефон арқылы хабарласады. Жазбаны «Менің жазбаларым» бетінен көруге немесе болдырмауға болады.',
+    failedCode: 'Кодты жіберу мүмкін болмады.',
+    failedConfirm: 'Кодты растау мүмкін болмады.',
+    failedSubmit: 'Қабылдауға өтінім жіберу мүмкін болмады.',
+  },
+})
 
 // The only genuinely interactive part of a dentist profile. A guest has to
 // confirm the phone with a one-time code before the request is accepted, so the
@@ -103,9 +165,9 @@ export const BookingForm: React.FC<BookingFormProps> = ({
       }
 
       setCodeSent(true)
-      setNotice('Код отправлен. Введите его ниже.')
+      setNotice(COPY.codeSent)
     } catch {
-      setError('Не удалось отправить код.')
+      setError(COPY.failedCode)
     }
   }
 
@@ -123,9 +185,9 @@ export const BookingForm: React.FC<BookingFormProps> = ({
       }
 
       setPhoneConfirmed(true)
-      setNotice('Телефон подтверждён.')
+      setNotice(COPY.phoneConfirmed)
     } catch {
-      setError('Не удалось подтвердить код.')
+      setError(COPY.failedConfirm)
     }
   }
 
@@ -157,17 +219,17 @@ export const BookingForm: React.FC<BookingFormProps> = ({
       setCodeSent(false)
       if (!signedIn) setPhoneConfirmed(false)
       setSuccess(signedIn
-        ? 'Заявка отправлена. Следите за ней в личном кабинете.'
-        : 'Заявка отправлена. Клиника свяжется с вами по указанному телефону. Посмотреть или отменить запись можно на странице «Мои записи».')
+        ? COPY.doneSignedIn
+        : COPY.doneGuest)
     } catch {
-      setError('Не удалось отправить заявку на приём.')
+      setError(COPY.failedSubmit)
     }
   }
 
   if (!clinics.length) {
     return (
       <p className="text-sm text-gray-500">
-        У врача пока нет активных клиник, поэтому заявку отправить нельзя.
+        {COPY.noClinics}
       </p>
     )
   }
@@ -176,13 +238,12 @@ export const BookingForm: React.FC<BookingFormProps> = ({
     <form className="space-y-4" onSubmit={handleSubmit}>
       {!signedIn ? (
         <p className="rounded-xl border border-sky-100 bg-sky-50 px-4 py-3 text-sm text-sky-800">
-          Можно отправить заявку без входа в аккаунт: подтвердите телефон кодом,
-          и клиника свяжется с вами.
+          {COPY.guestHint}
         </p>
       ) : null}
 
       <div>
-        <label className="mb-2 block text-sm font-medium text-gray-700">Клиника</label>
+        <label className="mb-2 block text-sm font-medium text-gray-700">{COPY.clinic}</label>
         <select
           value={clinicId}
           onChange={(event) => setClinicId(event.target.value)}
@@ -199,11 +260,11 @@ export const BookingForm: React.FC<BookingFormProps> = ({
       {!signedIn ? (
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-2 block text-sm font-medium text-gray-700">Как к вам обращаться</label>
-            <Input value={name} onChange={(event) => setName(event.target.value)} placeholder="Имя пациента" />
+            <label className="mb-2 block text-sm font-medium text-gray-700">{COPY.name}</label>
+            <Input value={name} onChange={(event) => setName(event.target.value)} placeholder={COPY.namePlaceholder} />
           </div>
           <div>
-            <label className="mb-2 block text-sm font-medium text-gray-700">Телефон</label>
+            <label className="mb-2 block text-sm font-medium text-gray-700">{COPY.phone}</label>
             <PhoneInput
               value={phone}
               onChange={(value) => {
@@ -219,17 +280,17 @@ export const BookingForm: React.FC<BookingFormProps> = ({
       {!signedIn && !phoneConfirmed ? (
         <div className="rounded-xl border border-slate-200 p-4">
           <p className="text-sm text-slate-600">
-            Телефон нужно подтвердить: мы отправим на него одноразовый код.
+            {COPY.confirmHint}
           </p>
           <div className="mt-3 flex flex-wrap items-end gap-3">
             <Button type="button" variant="outline" onClick={handleRequestCode} disabled={isSendingCode || !phone}>
-              {isSendingCode ? 'Отправка...' : codeSent ? 'Отправить код снова' : 'Получить код'}
+              {isSendingCode ? COPY.sending : codeSent ? COPY.resendCode : COPY.getCode}
             </Button>
 
             {codeSent ? (
               <>
                 <div>
-                  <label className="mb-2 block text-sm font-medium text-gray-700">Код из сообщения</label>
+                  <label className="mb-2 block text-sm font-medium text-gray-700">{COPY.code}</label>
                   <Input
                     value={code}
                     onChange={(event) => setCode(event.target.value)}
@@ -239,7 +300,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
                   />
                 </div>
                 <Button type="button" onClick={handleConfirmCode} disabled={isConfirmingCode || code.length < 6}>
-                  {isConfirmingCode ? 'Проверка...' : 'Подтвердить'}
+                  {isConfirmingCode ? COPY.checking : COPY.confirm}
                 </Button>
               </>
             ) : null}
@@ -249,7 +310,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
 
       {hasSchedule ? (
         <div>
-          <label className="mb-2 block text-sm font-medium text-gray-700">Когда</label>
+          <label className="mb-2 block text-sm font-medium text-gray-700">{COPY.when}</label>
 
           <div className="flex flex-wrap gap-2">
             {days.map((day) => (
@@ -287,7 +348,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
         </div>
       ) : (
         <div>
-          <label className="mb-2 block text-sm font-medium text-gray-700">Желаемое время</label>
+          <label className="mb-2 block text-sm font-medium text-gray-700">{COPY.desiredTime}</label>
           <input
             type="datetime-local"
             value={requestedAt}
@@ -296,15 +357,15 @@ export const BookingForm: React.FC<BookingFormProps> = ({
           />
           <p className="mt-2 text-sm text-slate-500">
             {isLoadingSlots
-              ? 'Проверяем свободное время...'
-              : 'Клиника не публикует расписание, поэтому укажите удобное время — она подтвердит или предложит другое.'}
+              ? COPY.loadingSlots
+              : COPY.noSchedule}
           </p>
         </div>
       )}
 
       <div>
-        <label className="mb-2 block text-sm font-medium text-gray-700">Комментарий</label>
-        <Input value={comment} onChange={(event) => setComment(event.target.value)} placeholder="Что беспокоит" />
+        <label className="mb-2 block text-sm font-medium text-gray-700">{COPY.comment}</label>
+        <Input value={comment} onChange={(event) => setComment(event.target.value)} placeholder={COPY.commentPlaceholder} />
       </div>
 
       {error ? (
@@ -318,7 +379,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
       ) : null}
 
       <Button type="submit" disabled={isSubmitting || !clinicId || !requestedAt || !phoneConfirmed}>
-        {isSubmitting ? 'Отправка...' : 'Отправить заявку'}
+        {isSubmitting ? COPY.sending : COPY.submit}
       </Button>
     </form>
   )

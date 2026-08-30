@@ -1,12 +1,12 @@
 <%= json_ld clinic_structured_data(@clinic, reviews: @reviews) %>
-<%= json_ld breadcrumbs_structured_data([['Клиники', clinics_url], [@clinic.city, city_clinics_url(city_slug: @clinic.city_slug)], [@clinic.name, clinic_url(@clinic)]]) %>
+<%= json_ld breadcrumbs_structured_data([[t('breadcrumbs.home'), root_url], [t('clinics.index.crumb', city: @clinic.city), city_clinics_url(city_slug: @clinic.city_slug)], [@clinic.name, clinic_url(id: @clinic)]]) %>
 
 <main class="max-w-5xl mx-auto px-4 py-12">
   <div class="flex items-start justify-between gap-6 flex-wrap mb-8">
     <div>
-      <p class="text-sm uppercase tracking-[0.2em] text-blue-600 font-semibold">Клиника</p>
-      <h1 class="mt-2 text-4xl font-bold text-gray-900"><%= @clinic.name %></h1>
-      <p class="mt-3 text-lg text-gray-600"><%= [@clinic.city, @clinic.district, @clinic.address].compact_blank.join(', ') %></p>
+      <p class="text-sm uppercase tracking-[0.2em] text-pine font-semibold"><%= t('clinics.show.eyebrow') %></p>
+      <h1 class="mt-2 text-4xl font-bold text-ink"><%= @clinic.name %></h1>
+      <p class="mt-3 text-lg text-ink-soft"><%= [@clinic.city, @clinic.district, @clinic.address].compact_blank.join(', ') %></p>
       <p class="mt-3 flex flex-wrap items-center gap-3">
         <%= render 'shared/rating', rating: @clinic.rating_average, count: @clinic.reviews_count %>
         <%= render 'shared/opening_status', clinic: @clinic %>
@@ -18,107 +18,107 @@
         <div data-island="clinic-join" data-props="<%= { clinicId: @clinic.id }.to_json %>"></div>
       <% end %>
       <a href="<%= city_clinics_path(city_slug: @clinic.city_slug) %>"
-         class="rounded-md border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
-        Клиники <%= @clinic.city %>
+         class="rounded-md border border-line px-4 py-2 text-sm font-medium text-ink-soft hover:bg-sand">
+        <%= t('clinics.show.all_in_city', city: @clinic.city) %>
       </a>
     </div>
   </div>
 
-  <section class="bg-white rounded-xl shadow-md p-8">
+  <section class="bg-surface rounded-xl shadow-md p-8">
     <div class="grid gap-8 lg:grid-cols-[1.2fr_1fr]">
       <div>
-        <h2 class="text-xl font-semibold text-gray-900 mb-3">О клинике</h2>
-        <p class="text-gray-600 leading-7"><%= @clinic.description.presence || 'Описание клиники пока не добавлено.' %></p>
+        <h2 class="text-xl font-semibold text-ink mb-3"><%= t('clinics.show.about') %></h2>
+        <p class="text-ink-soft leading-7"><%= @clinic.description.presence || t('clinics.show.no_description') %></p>
 
         <div class="mt-8">
-          <h2 class="text-xl font-semibold text-gray-900 mb-3">Контакты</h2>
-          <div class="space-y-2 text-gray-600">
-            <p>Телефон: <a href="tel:<%= @clinic.phone %>" class="text-sky-700 hover:underline"><%= @clinic.phone %></a></p>
-            <p>Email: <a href="mailto:<%= @clinic.email %>" class="text-sky-700 hover:underline"><%= @clinic.email %></a></p>
+          <h2 class="text-xl font-semibold text-ink mb-3"><%= t('clinics.show.contacts') %></h2>
+          <div class="space-y-2 text-ink-soft">
+            <p><%= t('clinics.show.phone') %>: <a href="tel:<%= @clinic.phone %>" class="text-pine hover:underline"><%= @clinic.phone %></a></p>
+            <p>Email: <a href="mailto:<%= @clinic.email %>" class="text-pine hover:underline"><%= @clinic.email %></a></p>
           </div>
         </div>
 
         <div class="mt-8">
-          <h2 class="text-xl font-semibold text-gray-900 mb-3">Часы работы</h2>
+          <h2 class="text-xl font-semibold text-ink mb-3"><%= t('clinics.show.hours') %></h2>
           <% hours = @clinic.hours_by_weekday %>
           <% if hours.any? %>
-            <dl class="space-y-1 text-gray-600">
+            <dl class="space-y-1 text-ink-soft">
               <% (1..7).map { |day| day % 7 }.each do |weekday| %>
                 <% rows = hours[weekday] %>
                 <div class="flex gap-3">
-                  <dt class="w-10 font-medium text-slate-700"><%= WorkSchedule::WEEKDAY_NAMES[weekday] %></dt>
-                  <dd><%= rows ? rows.map(&:to_range_s).join(', ') : 'закрыто' %></dd>
+                  <dt class="w-10 font-medium text-ink-soft"><%= WorkSchedule::WEEKDAY_NAMES[weekday] %></dt>
+                  <dd><%= rows ? rows.map(&:to_range_s).join(', ') : t('opening.closed_short') %></dd>
                 </div>
               <% end %>
             </dl>
           <% else %>
-            <p class="text-gray-500">Клиника не указала часы работы.</p>
+            <p class="text-ink-faint"><%= t('clinics.show.no_hours') %></p>
           <% end %>
         </div>
 
         <div class="mt-8">
-          <h2 class="text-xl font-semibold text-gray-900 mb-3">Филиалы</h2>
+          <h2 class="text-xl font-semibold text-ink mb-3"><%= t('clinics.show.branches') %></h2>
           <% if @clinic.clinic_branches.any? %>
             <div class="flex flex-wrap gap-2">
               <% @clinic.clinic_branches.order(:created_at).each do |branch| %>
-                <span class="inline-flex rounded-full bg-slate-100 px-3 py-1 text-sm text-slate-700"><%= branch.name %></span>
+                <span class="inline-flex rounded-full bg-sand px-3 py-1 text-sm text-ink-soft"><%= branch.name %></span>
               <% end %>
             </div>
           <% else %>
-            <p class="text-gray-500">Филиалы пока не указаны.</p>
+            <p class="text-ink-faint"><%= t('clinics.show.no_branches') %></p>
           <% end %>
         </div>
 
         <div class="mt-8">
-          <h2 class="text-xl font-semibold text-gray-900 mb-3">Услуги и цены</h2>
+          <h2 class="text-xl font-semibold text-ink mb-3"><%= t('clinics.show.services') %></h2>
           <% if @clinic.clinic_services.any? %>
             <div class="space-y-3">
               <% @clinic.clinic_services.each do |clinic_service| %>
-                <div class="rounded-lg bg-slate-50 p-4">
-                  <p class="font-medium text-gray-900">
+                <div class="rounded-lg bg-sand p-4">
+                  <p class="font-medium text-ink">
                     <a href="<%= city_service_procedures_path(city_slug: @clinic.city_slug, service_slug: clinic_service.service.slug) %>"
-                       class="hover:text-sky-700">
+                       class="hover:text-pine">
                       <%= clinic_service.service.name %>
                     </a><%= " · #{clinic_service.service_variant.name}" if clinic_service.service_variant %>
                   </p>
-                  <p class="mt-1 text-sm text-gray-500"><%= clinic_service.service.category %></p>
+                  <p class="mt-1 text-sm text-ink-faint"><%= clinic_service.service.category %></p>
                   <% if clinic_service.price_from || clinic_service.price_to %>
-                    <p class="mt-2 text-sm text-blue-700">
-                      Цена: <%= price_range(from: clinic_service.price_from, to: clinic_service.price_to) %>
+                    <p class="mt-2 text-sm text-pine-strong">
+                      <%= price_range(from: clinic_service.price_from, to: clinic_service.price_to) %>
                     </p>
                   <% end %>
                   <% if clinic_service.try(:notes).present? %>
-                    <p class="mt-2 text-sm text-gray-600"><%= clinic_service.notes %></p>
+                    <p class="mt-2 text-sm text-ink-soft"><%= clinic_service.notes %></p>
                   <% end %>
                 </div>
               <% end %>
             </div>
           <% else %>
-            <p class="text-gray-500">Услуги пока не добавлены.</p>
+            <p class="text-ink-faint"><%= t('clinics.show.no_services') %></p>
           <% end %>
         </div>
       </div>
 
-      <aside class="bg-gray-50 rounded-xl p-6">
-        <h2 class="text-xl font-semibold text-gray-900 mb-3">Врачи клиники</h2>
+      <aside class="bg-sand rounded-xl p-6">
+        <h2 class="text-xl font-semibold text-ink mb-3"><%= t('clinics.show.dentists') %></h2>
         <% if @dentists.any? %>
           <div class="space-y-4">
             <% @dentists.each do |dentist| %>
-              <article class="rounded-lg bg-white p-4 shadow-xs">
-                <h3 class="font-semibold text-gray-900">
-                  <a href="<%= dentist_path(dentist) %>" class="hover:text-sky-700"><%= dentist.user.full_name %></a>
+              <article class="rounded-lg bg-surface p-4 ">
+                <h3 class="font-semibold text-ink">
+                  <a href="<%= dentist_path(id: dentist) %>" class="hover:text-pine"><%= dentist.user.full_name %></a>
                 </h3>
                 <% if dentist.years_of_experience %>
-                  <p class="mt-1 text-sm text-gray-500">Опыт: <%= dentist.years_of_experience %> лет</p>
+                  <p class="mt-1 text-sm text-ink-faint"><%= t('dentists.card.experience', count: dentist.years_of_experience) %></p>
                 <% end %>
                 <% if dentist.specializations.any? %>
-                  <p class="mt-2 text-sm text-blue-700"><%= dentist.specializations.map(&:name).join(', ') %></p>
+                  <p class="mt-2 text-sm text-pine-strong"><%= dentist.specializations.map(&:name).join(', ') %></p>
                 <% end %>
               </article>
             <% end %>
           </div>
         <% else %>
-          <p class="text-gray-500">Врачи пока не добавлены.</p>
+          <p class="text-ink-faint"><%= t('clinics.show.no_dentists') %></p>
         <% end %>
       </aside>
     </div>

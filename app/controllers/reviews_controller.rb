@@ -57,8 +57,8 @@ class ReviewsController < ApplicationController
 
   def review_redirect_target
     case @review.reviewable
-    when Clinic then clinic_path(@review.reviewable)
-    else dentist_path(@review.reviewable)
+    when Clinic then clinic_path(id: @review.reviewable)
+    else dentist_path(id: @review.reviewable)
     end
   end
 end

@@ -27,7 +27,7 @@ RSpec.describe 'SEO surface', type: :request do
     get '/dentists/almaty'
 
     expect(response).to have_http_status(:ok)
-    expect(title).to include('Стоматологи в городе Алматы')
+    expect(title).to include('Стоматологи в Алматы')
   end
 
   it 'names both the specialization and the city on a specialization landing page' do

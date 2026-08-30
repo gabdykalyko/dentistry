@@ -1,8 +1,11 @@
 # frozen_string_literal: true
 
 class User < ApplicationRecord
+  # No :recoverable — the password reset runs on a one-time code to the phone
+  # (Auth::GQL::Users::ResetPasswordMutation), because email is optional in
+  # this product and nothing delivers mail.
   devise :database_authenticatable, :registerable,
-         :recoverable, :rememberable, :validatable,
+         :rememberable, :validatable,
          :jwt_authenticatable, jwt_revocation_strategy: JwtDenylist
 
   has_one_attached :avatar
@@ -19,7 +22,9 @@ class User < ApplicationRecord
 
   validates :phone, presence: true, uniqueness: true,
                     format: { with: /\A\+7\d{10}\z/, message: :invalid_phone_format }
-  validates :email, presence: true, uniqueness: true
+  # Optional: a patient created from a booking has proved a phone number and
+  # nothing else. Still unique when it is there.
+  validates :email, uniqueness: true, allow_blank: true
   validates :first_name, presence: true
 
   def email_required?
@@ -28,6 +33,25 @@ class User < ApplicationRecord
 
   def email_changed?
     false
+  end
+
+  # The account a patient gets by booking. No password they will ever type — the
+  # way back in is another one-time code to the same phone — and no email, which
+  # is the whole reason that column became optional.
+  #
+  # Called only after the phone has been verified; nothing here proves identity
+  # on its own.
+  def self.find_or_create_patient_by_phone!(phone:, name:)
+    normalized = normalize_phone_number(phone)
+    existing = find_by(phone: normalized)
+    return existing if existing
+
+    create!(
+      phone: normalized,
+      first_name: name,
+      phone_verified: true,
+      password: Devise.friendly_token(32)
+    )
   end
 
   def self.find_for_database_authentication(warden_conditions)

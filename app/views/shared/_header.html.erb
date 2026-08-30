@@ -1,34 +1,33 @@
-<%# Server-rendered so the navigation exists in the HTML and the greeting needs
-    no JavaScript. Only the sign-in/register dialogs are a React island. %>
-<header class="bg-white shadow-xs">
-  <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center gap-6">
-    <div class="flex items-center gap-8">
-      <a href="<%= root_path %>" class="text-2xl font-bold text-blue-600">Dentistry</a>
-
-      <nav class="hidden items-center gap-2 md:flex">
-        <a href="<%= dentists_path %>" class="rounded-md px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Врачи</a>
-        <a href="<%= clinics_path %>" class="rounded-md px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Клиники</a>
-        <a href="<%= procedures_path %>" class="rounded-md px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Процедуры</a>
-      </nav>
+<%# The header a patient meets: where they are, what language, and a way in.
+    Nothing else. The catalogue links that used to sit here are in the footer —
+    a crawler still follows them, and a person looking for a dentist is not
+    helped by being asked to choose between three catalogues first. %>
+<header class="border-b border-line bg-canvas">
+  <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 lg:px-6">
+    <div class="flex items-center gap-5">
+      <a href="<%= root_path %>" class="text-lg font-semibold tracking-tight text-ink">
+        <%= t('app.name') %>
+      </a>
+      <%= render 'shared/city_picker' %>
     </div>
 
-    <% if current_user %>
-      <div class="flex items-center gap-4">
-        <span class="text-gray-700">Привет, <strong><%= current_user.first_name %></strong></span>
-        <a href="<%= account_path %>" class="rounded-md px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Кабинет</a>
-        <% if current_user.moderator? || current_user.admin? %>
-          <a href="/admin" class="rounded-md px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Админка</a>
-        <% end %>
-        <%= button_to 'Выйти', destroy_user_session_path, method: :delete,
-                      class: 'rounded-md px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100' %>
-      </div>
-    <% else %>
-      <div class="flex items-center gap-2">
-        <a href="<%= visits_path %>" class="rounded-md px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">
-          Мои записи
+    <div class="flex items-center gap-3">
+      <%= render 'shared/locale_switch' %>
+
+      <% if current_user %>
+        <a href="<%= account_path %>" class="text-sm font-medium text-ink-soft transition hover:text-ink">
+          <%= t('header.account') %>
         </a>
+        <% if current_user.moderator? || current_user.admin? %>
+          <a href="/admin" class="hidden text-sm font-medium text-ink-soft transition hover:text-ink sm:block">
+            <%= t('header.admin') %>
+          </a>
+        <% end %>
+        <%= button_to t('header.sign_out'), destroy_user_session_path, method: :delete,
+                      class: 'text-sm font-medium text-ink-soft transition hover:text-ink' %>
+      <% else %>
         <div data-island="auth-menu"></div>
-      </div>
-    <% end %>
+      <% end %>
+    </div>
   </div>
 </header>

@@ -37,5 +37,16 @@ module Dentistry
     # :time in this list Rails converted it and a 00:00–23:30 day came out of
     # the database as 19:00–18:30, failing its own check constraint.
     config.active_record.time_zone_aware_types = [:datetime]
+
+    # Russian is what the country reads and what these pages are written in;
+    # Kazakh is the second state language and lives behind a /kk prefix, so
+    # every Russian URL already linked to and indexed stays exactly as it is.
+    # Anything Kazakh has not got yet falls back to Russian — a patient sees a
+    # Russian sentence, never a translation key.
+    # :en is here for the Avo staff panel, which ships its own English strings.
+    # The public site offers only the two in ApplicationController::PUBLIC_LOCALES.
+    config.i18n.available_locales = %i[ru kk en]
+    config.i18n.default_locale = :ru
+    config.i18n.fallbacks = [:ru]
   end
 end

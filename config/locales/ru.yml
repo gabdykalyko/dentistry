@@ -1,0 +1,257 @@
+ru:
+  app:
+    name: Dentistry
+
+  date:
+    formats:
+      default: "%d.%m.%Y"
+      day_month: "%a, %-d %b"
+  time:
+    formats:
+      long: "%-d %B %Y, %H:%M"
+      hour: "%H:%M"
+
+  dates:
+    today: сегодня
+    tomorrow: завтра
+
+  breadcrumbs:
+    label: Хлебные крошки
+    home: Главная
+
+  locale:
+    label: Язык страницы
+    short:
+      ru: RU
+      kk: ҚАЗ
+
+  city:
+    default_name: Алматы
+    choose: Выберите город
+
+  header:
+    account: Кабинет
+    admin: Админка
+    sign_out: Выйти
+
+  search:
+    placeholder: Врач, клиника или процедура
+    submit: Найти
+
+  prices:
+    up_to: "до %{price}"
+    on_request: Цена по запросу
+
+  pagination:
+    label: Страницы
+    previous: Назад
+    next: Вперёд
+    position: "Страница %{page} из %{total}"
+
+  opening:
+    round_the_clock: Круглосуточно
+    open_until: "Открыто до %{time}"
+    opens_at: "Закрыто · откроется %{day} в %{time}"
+    closed: Закрыто
+    closed_short: закрыто
+
+  home:
+    heading: Найти стоматолога
+    heading_city: "в %{city}"
+    subheading: Выберите врача, посмотрите свободное время и запишитесь на приём — без звонков и регистрации.
+    often_looked_for: Чаще всего ищут
+    procedures_heading: Процедуры
+    procedures_subheading: Если вы думаете о проблеме, а не о названии специальности.
+    all_procedures:
+      one: Все %{count} процедура
+      few: Все %{count} процедуры
+      many: Все %{count} процедур
+      other: Все %{count} процедуры
+    meta:
+      country: Казахстан
+      heading: "Стоматологи %{city}: запись онлайн"
+      description: Найдите стоматолога, посмотрите свободное время и запишитесь на приём онлайн.
+
+  slots:
+    none: Свободного времени пока нет
+    no_clinic: Клиника не указана
+    open_profile: Открыть профиль
+    more: Другое время
+
+  filters:
+    title: Фильтры
+    sort: Сортировка
+    sort_default: По умолчанию
+    sort_rating: По рейтингу
+    sort_price: По цене
+    sort_experience: По стажу
+    date: Дата приёма
+    district: Район
+    district_any: Все районы
+    clinic: Клиника
+    clinic_any: Все клиники
+    today: Сегодня
+    tomorrow: Завтра
+    reset: Сбросить
+    reset_all: Сбросить фильтры
+    apply:
+      one: Показать %{count} врача
+      few: Показать %{count} врачей
+      many: Показать %{count} врачей
+      other: Показать %{count} врачей
+
+  dentists:
+    card:
+      experience:
+        one: "стаж %{count} год"
+        few: "стаж %{count} года"
+        many: "стаж %{count} лет"
+        other: "стаж %{count} лет"
+      no_specialization: Специализация не указана
+      price_from: "от %{price}"
+      price_unknown: Цена по запросу
+    index:
+      title: Стоматологи
+      crumb: "Стоматологи, %{city}"
+      count:
+        one: "· %{count} врач"
+        few: "· %{count} врача"
+        many: "· %{count} врачей"
+        other: "· %{count} врача"
+      heading: "Стоматологи в %{city}"
+      heading_specialization: "%{specialization} в %{city}"
+      meta: "Стоматологи в %{city}: свободное время, цены и запись на приём онлайн."
+      meta_specialization: "%{specialization} в %{city}: свободное время, цены и запись на приём онлайн."
+      empty_title: Ничего не нашлось
+      empty_body: Попробуйте изменить запрос или снять часть фильтров.
+    show:
+      eyebrow: Профиль врача
+      experience_years:
+        one: "Стаж %{count} год"
+        few: "Стаж %{count} года"
+        many: "Стаж %{count} лет"
+        other: "Стаж %{count} лет"
+      meta: "%{summary}. Запись на приём онлайн."
+      back_to_list: К списку врачей
+      about: О враче
+      no_bio: Описание пока не добавлено.
+      specializations: Специализации
+      none_yet: Пока не указаны.
+      request: Записаться на приём
+      needs_javascript: Для записи нужен включённый JavaScript. Телефоны клиник указаны справа.
+      where: Где принимает
+      visit_price: "Приём: %{price}"
+      no_clinic: Врач пока не привязан к клинике.
+      portfolio: Работы
+      completed_on: "Завершено %{date}"
+
+  clinics:
+    index:
+      crumb: "Клиники, %{city}"
+      heading: "Стоматологические клиники в %{city}"
+      count:
+        one: "· %{count} клиника"
+        few: "· %{count} клиники"
+        many: "· %{count} клиник"
+        other: "· %{count} клиники"
+      search_placeholder: Название, адрес или описание
+      open_now: Открыто сейчас
+      dentists_of_clinic: Врачи клиники
+      empty_title: Ничего не нашлось
+      empty_body: Попробуйте другой запрос или снимите фильтры.
+      meta_heading: "Стоматологические клиники в %{city}"
+      meta: "Стоматологические клиники в %{city}: адреса, услуги, цены и врачи."
+    show:
+      eyebrow: Клиника
+      all_in_city: "Клиники %{city}"
+      about: О клинике
+      no_description: Описание клиники пока не добавлено.
+      contacts: Контакты
+      phone: Телефон
+      hours: Часы работы
+      no_hours: Клиника не указала часы работы.
+      branches: Филиалы
+      no_branches: Филиалы пока не указаны.
+      services: Услуги и цены
+      no_services: Услуги пока не добавлены.
+      dentists: Врачи клиники
+      no_dentists: Врачи пока не добавлены.
+      meta_heading: "%{clinic} — стоматология в %{city}"
+      meta: "%{summary}. Запись на приём онлайн."
+      meta_services: "услуги: %{services}"
+      meta_dentists:
+        one: "врачей: %{count}"
+        other: "врачей: %{count}"
+
+  procedures:
+    index:
+      crumb: Процедуры
+      heading: "Стоматологические процедуры в %{city}"
+      lead: Выберите процедуру и посмотрите врачей и цены на неё.
+      go_to_dentists: Врачи и цены на эту процедуру.
+      meta_heading: "Стоматологические процедуры в %{city} — цены"
+      meta: "Стоматологические процедуры в %{city}: категории, клиники и цены."
+    show:
+      heading: "%{service} в %{city}"
+      dentists: Врачи
+      clinics: Клиники и цены
+      no_dentists: "Эту процедуру в %{city} пока никто не добавил."
+      no_prices: Клиники пока не указали цены на эту процедуру.
+      meta_heading: "%{service} в %{city} — цены и врачи"
+      meta: "Где сделать %{service} в %{city}: клиники, цены и врачи. Запись онлайн."
+
+  reviews:
+    heading: Отзывы
+    after_visit: После приёма
+    empty: Отзывов пока нет. Их могут оставить только пациенты после состоявшегося приёма.
+    none_yet: Пока без отзывов
+    count:
+      one: "%{count} отзыв"
+      few: "%{count} отзыва"
+      many: "%{count} отзывов"
+      other: "%{count} отзыва"
+    new:
+      heading: Оставить отзыв
+      visit_at: "Приём %{at}"
+      about: О ком отзыв
+      target_clinic: "Клиника: %{name}"
+      target_dentist: "Врач: %{name}"
+      rating: Оценка
+      body: Что понравилось или нет
+      body_placeholder: Необязательно, но так отзыв полезнее
+      publish: Опубликовать
+      cancel: Отмена
+
+  visits:
+    heading: Мои записи
+    lead: Если вы записывались без аккаунта, введите тот же номер телефона — пришлём код, и вы увидите свои записи.
+    phone: Телефон
+    get_code: Получить код
+    code: Код из сообщения
+    show_visits: Показать записи
+    confirmed: "Номер %{phone} подтверждён."
+    status_pending: Ожидает подтверждения клиники
+    status_confirmed: Клиника подтвердила
+    cancel: Отменить
+    empty: Предстоящих записей нет. Прошедшие и отменённые здесь не показываются.
+
+  notifications:
+    clinic:
+      new_request: "Новая заявка: %{patient}, %{phone}. Врач: %{dentist}, %{at}. Ответьте в кабинете Dentistry."
+    patient:
+      confirmed: "Приём подтверждён: %{dentist}, %{clinic}, %{at}."
+      rejected: "Клиника %{clinic} не смогла принять заявку на %{at}. Выберите другое время на Dentistry."
+      cancelled: "Запись отменена: %{dentist}, %{clinic}, %{at}."
+
+  footer:
+    tagline: Помогаем найти стоматолога и записаться на приём.
+    catalogue: Каталог
+    dentists: Стоматологи
+    clinics: Клиники
+    procedures: Процедуры
+    patients: Пациентам
+    my_visits: Мои записи
+    professionals: Врачам и клиникам
+    for_dentists: Профиль врача
+    for_clinics: Зарегистрировать клинику
+    copyright: "© %{year} Dentistry"

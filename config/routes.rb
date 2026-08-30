@@ -4,6 +4,7 @@ Rails.application.routes.draw do
   # Local, not a constant: routes.rb is re-evaluated on reload.
   slug = /[a-z0-9]+(?:-[a-z0-9]+)*/
 
+  # Machines, not people: no locale, no city, nothing to translate.
   mount GraphiQL::Rails::Engine, at: '/graphiql', graphql_path: '/graphql' if Rails.env.development?
   post '/graphql', to: 'graphql#execute'
   devise_for :users
@@ -13,46 +14,54 @@ Rails.application.routes.draw do
   get 'robots.txt' => 'sitemaps#robots', as: :robots, defaults: { format: 'text' }
   get 'sitemap.xml' => 'sitemaps#show', as: :sitemap, defaults: { format: 'xml' }
 
-  # Public pages. Anything a stranger can land on gets a real address: these are
-  # what search engines index and what people paste into chats. Listings are
-  # plural and take slugs, a single profile is singular and takes an id, so the
-  # two can never be confused for each other.
-  get 'dentists' => 'dentists#index', as: :dentists
-  get 'dentists/:city_slug' => 'dentists#index', as: :city_dentists,
-      constraints: { city_slug: slug }
-  get 'dentists/:city_slug/:specialization_slug' => 'dentists#index', as: :city_specialization_dentists,
-      constraints: { city_slug: slug, specialization_slug: slug }
+  # Everything a person reads. Russian has no prefix, so every address that was
+  # already published and indexed is untouched; Kazakh is the same page under
+  # /kk. The constraint is what keeps `/dentists` from being read as a locale.
+  scope '(:locale)', locale: /kk/ do
+    # Public pages. Anything a stranger can land on gets a real address: these
+    # are what search engines index and what people paste into chats. Listings
+    # are plural and take slugs, a single profile is singular and takes an id,
+    # so the two can never be confused for each other.
+    get 'dentists' => 'dentists#index', as: :dentists
+    get 'dentists/:city_slug' => 'dentists#index', as: :city_dentists,
+        constraints: { city_slug: slug }
+    get 'dentists/:city_slug/:specialization_slug' => 'dentists#index', as: :city_specialization_dentists,
+        constraints: { city_slug: slug, specialization_slug: slug }
 
-  get 'clinics' => 'clinics#index', as: :clinics
-  get 'clinics/:city_slug' => 'clinics#index', as: :city_clinics,
-      constraints: { city_slug: slug }
+    get 'clinics' => 'clinics#index', as: :clinics
+    get 'clinics/:city_slug' => 'clinics#index', as: :city_clinics,
+        constraints: { city_slug: slug }
 
-  get 'procedures' => 'procedures#index', as: :procedures
-  get 'procedures/:city_slug' => 'procedures#index', as: :city_procedures,
-      constraints: { city_slug: slug }
-  get 'procedures/:city_slug/:service_slug' => 'procedures#show', as: :city_service_procedures,
-      constraints: { city_slug: slug, service_slug: slug }
+    get 'procedures' => 'procedures#index', as: :procedures
+    get 'procedures/:city_slug' => 'procedures#index', as: :city_procedures,
+        constraints: { city_slug: slug }
+    get 'procedures/:city_slug/:service_slug' => 'procedures#show', as: :city_service_procedures,
+        constraints: { city_slug: slug, service_slug: slug }
 
-  get 'dentist/:id' => 'dentists#show', as: :dentist
-  get 'clinic/:id' => 'clinics#show', as: :clinic
+    get 'dentist/:id' => 'dentists#show', as: :dentist
+    get 'clinic/:id' => 'clinics#show', as: :clinic
 
-  # Private surfaces: no search engine has any business here.
-  get 'account' => 'account#show', as: :account
+    # The city is picked once and remembered, not filtered on every page.
+    post 'city' => 'cities#update', as: :city
 
-  # A guest's own visits, opened by proving the phone with a one-time code.
-  get 'visits' => 'visits#show', as: :visits
-  post 'visits/code' => 'visits#create_code', as: :visits_code
-  post 'visits' => 'visits#create'
-  delete 'visits/:id' => 'visits#destroy', as: :visit
+    # Private surfaces: no search engine has any business here.
+    get 'account' => 'account#show', as: :account
 
-  # Leaving a review: entitled by a completed appointment, so the appointment is
-  # the route's subject.
-  get 'appointments/:appointment_id/review/new' => 'reviews#new', as: :new_appointment_review
-  post 'appointments/:appointment_id/review' => 'reviews#create', as: :appointment_review
+    # A patient's own visits, opened by proving the phone with a one-time code.
+    get 'visits' => 'visits#show', as: :visits
+    post 'visits/code' => 'visits#create_code', as: :visits_code
+    post 'visits' => 'visits#create'
+    delete 'visits/:id' => 'visits#destroy', as: :visit
+
+    # Leaving a review: entitled by a completed appointment, so the appointment
+    # is the route's subject.
+    get 'appointments/:appointment_id/review/new' => 'reviews#new', as: :new_appointment_review
+    post 'appointments/:appointment_id/review' => 'reviews#create', as: :appointment_review
+
+    root 'home#show'
+  end
 
   # Staff panel (Avo) at /admin. Moderation lives here rather than in the SPA:
   # it has no design or SEO requirements, only a need to exist.
   mount_avo
-
-  root 'home#show'
 end

@@ -61,6 +61,13 @@ Rails.application.configure do
   # Highlight code that enqueued background job in logs.
   config.active_job.verbose_enqueue_logs = true
 
+  # Inline rather than Solid Queue: a third process to run alongside the server
+  # and vite is friction, and without it the phone code would sit in a queue
+  # nobody drains, which quietly breaks the local booking flow. Inline still
+  # serialises and deserialises the job, so a job that cannot round-trip its
+  # arguments fails here rather than in production.
+  config.active_job.queue_adapter = :inline
+
   # Raises error for missing translations.
   # config.i18n.raise_on_missing_translations = true
 

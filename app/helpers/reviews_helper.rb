@@ -1,17 +1,11 @@
 # frozen_string_literal: true
 
 module ReviewsHelper
-  def pluralize_reviews(count)
-    form =
-      if count % 10 == 1 && count % 100 != 11
-        'отзыв'
-      elsif [2, 3, 4].include?(count % 10) && [12, 13, 14].exclude?(count % 100)
-        'отзыва'
-      else
-        'отзывов'
-      end
-
-    "#{count} #{form}"
+  # Russian plural forms used to be hand-rolled here. rails-i18n knows the rule
+  # for both languages the site speaks, so the count is now a translation like
+  # everything else.
+  def review_count(count)
+    t('reviews.count', count: count)
   end
 
   def review_stars(rating)

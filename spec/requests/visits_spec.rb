@@ -62,7 +62,7 @@ RSpec.describe 'Guest visits', type: :request do
     get '/visits'
 
     expect(response.body).to include('Врач', 'Smile City', 'Отменить')
-    expect(response.body).to include(visit.requested_at.strftime('%d.%m.%Y'))
+    expect(response.body).to include(I18n.l(visit.requested_at.in_time_zone, format: :long))
   end
 
   it 'refuses a wrong code' do

@@ -44,6 +44,12 @@ export const api = generatedApi.enhanceEndpoints({
     LoginUser: {
       invalidatesTags: ['CurrentUser', 'ClinicMembership'],
     },
+    ResetPassword: {
+      invalidatesTags: ['CurrentUser', 'ClinicMembership'],
+    },
+    LoginWithPhoneCode: {
+      invalidatesTags: ['CurrentUser', 'ClinicMembership'],
+    },
     LogoutUser: {
       invalidatesTags: ['CurrentUser', 'ClinicMembership'],
     },
@@ -103,6 +109,8 @@ export const api = generatedApi.enhanceEndpoints({
 export const {
   useRegisterUserMutation,
   useLoginUserMutation,
+  useResetPasswordMutation,
+  useLoginWithPhoneCodeMutation,
   useLogoutUserMutation,
   useUpsertDentistProfileMutation,
   useCreateClinicMutation,

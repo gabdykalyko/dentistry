@@ -59,7 +59,7 @@ RSpec.describe 'Sorting and prices', type: :request do
     create_dentist(name: 'Ценный', phone: '+77040000003', experience: 5, price: 12_500)
     create_dentist(name: 'Безценный', phone: '+77040000004', experience: 5)
 
-    get '/dentists'
+    get '/dentists/almaty'
 
     expect(response.body).to include('от 12 500 ₸')
     expect(response.body).to include('Цена по запросу')
@@ -70,7 +70,7 @@ RSpec.describe 'Sorting and prices', type: :request do
     create_dentist(name: 'Средний', phone: '+77040000006', experience: 1, price: 10_000)
     create_dentist(name: 'Безцены', phone: '+77040000007', experience: 1)
 
-    get '/dentists', params: { sort: 'price' }
+    get '/dentists/almaty', params: { sort: 'price' }
 
     expect(names_in_order).to eq(%w[Средний Дорогой Безцены])
   end
@@ -79,7 +79,7 @@ RSpec.describe 'Sorting and prices', type: :request do
     create_dentist(name: 'Молодой', phone: '+77040000008', experience: 2)
     create_dentist(name: 'Опытный', phone: '+77040000009', experience: 20)
 
-    get '/dentists', params: { sort: 'experience' }
+    get '/dentists/almaty', params: { sort: 'experience' }
 
     expect(names_in_order).to eq(%w[Опытный Молодой])
   end
@@ -89,7 +89,7 @@ RSpec.describe 'Sorting and prices', type: :request do
     create_dentist(name: 'Средненький', phone: '+77040000011', experience: 1, rating: 3)
     create_dentist(name: 'Неоценённый', phone: '+77040000012', experience: 1)
 
-    get '/dentists', params: { sort: 'rating' }
+    get '/dentists/almaty', params: { sort: 'rating' }
 
     expect(names_in_order).to eq(%w[Хороший Средненький Неоценённый])
   end
@@ -97,7 +97,7 @@ RSpec.describe 'Sorting and prices', type: :request do
   it 'ignores a sort key it does not know instead of failing' do
     create_dentist(name: 'Любой', phone: '+77040000013', experience: 1)
 
-    get '/dentists', params: { sort: 'rating; DROP TABLE users' }
+    get '/dentists/almaty', params: { sort: 'rating; DROP TABLE users' }
 
     expect(response).to have_http_status(:ok)
     expect(response.body).to include('Любой Тестовый')

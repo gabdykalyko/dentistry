@@ -1,6 +1,42 @@
 @import 'tailwindcss';
 
+/*
+  Warm minimalism. The reference this product started from is a blue portal with
+  a coloured bar across the top, tinted cards and a saturated accent; everything
+  below is deliberately the opposite of that. An off-white paper ground, warm
+  greys rather than blue-greys, one restrained pine accent, borders instead of
+  shadows, and type doing the work that colour usually does.
+
+  Two layers on purpose: named colours the server-rendered pages use directly
+  (bg-canvas, text-ink, border-line), and the shadcn HSL variables the React
+  components already speak, retuned to the same palette so an island cannot
+  drift away from the page it sits on.
+*/
 @theme {
+  /* Surfaces */
+  --color-canvas: #fffdfb;
+  --color-surface: #ffffff;
+  --color-sand: #f6f1ea;
+  --color-line: #e7e1d8;
+  --color-line-strong: #d6cec1;
+
+  /* Type */
+  --color-ink: #1c1b19;
+  --color-ink-soft: #5a554d;
+  --color-ink-faint: #8a8378;
+
+  /* The single accent */
+  --color-pine: #1f6f5c;
+  --color-pine-strong: #17594a;
+  --color-pine-tint: #e9f2ef;
+
+  /* States */
+  --color-warn: #8a5a12;
+  --color-warn-tint: #fdf4e5;
+  --color-danger: #b3261e;
+  --color-danger-tint: #fdeceb;
+
+  /* shadcn tokens, same palette */
   --color-border: hsl(var(--border));
   --color-input: hsl(var(--input));
   --color-ring: hsl(var(--ring));
@@ -34,12 +70,9 @@
 }
 
 /*
-  The default border color has changed to `currentcolor` in Tailwind CSS v4,
-  so we've added these compatibility styles to make sure everything still
-  looks the same as it did with Tailwind CSS v3.
-
-  If we ever want to remove these styles, we need to add an explicit border
-  color utility to any element that depends on these defaults.
+  The default border color has changed to `currentcolor` in Tailwind CSS v4, so
+  this pins it to the warm line colour instead of the blue-grey gray-200 the
+  compatibility snippet used to use.
 */
 @layer base {
   *,
@@ -47,31 +80,31 @@
   ::before,
   ::backdrop,
   ::file-selector-button {
-    border-color: var(--color-gray-200, currentcolor);
+    border-color: var(--color-line, currentcolor);
   }
 }
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --background: 30 100% 99%;
+    --foreground: 40 6% 10%;
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 40 6% 10%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 221.2 83.2% 53.3%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 221.2 83.2% 53.3%;
+    --popover-foreground: 40 6% 10%;
+    --primary: 166 56% 28%;
+    --primary-foreground: 30 100% 99%;
+    --secondary: 35 40% 94%;
+    --secondary-foreground: 40 6% 10%;
+    --muted: 35 40% 94%;
+    --muted-foreground: 37 8% 33%;
+    --accent: 35 40% 94%;
+    --accent-foreground: 40 6% 10%;
+    --destructive: 3 71% 41%;
+    --destructive-foreground: 30 100% 99%;
+    --border: 36 24% 88%;
+    --input: 36 24% 88%;
+    --ring: 166 56% 28%;
     --radius: 0.5rem;
   }
 }
@@ -80,7 +113,19 @@
   * {
     @apply border-border;
   }
+
   body {
-    @apply bg-background text-foreground;
+    @apply bg-canvas text-ink;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /*
+    Headings carry the design here, so they are set tighter than Tailwind's
+    defaults: at 40px and up the default tracking reads loose and webby.
+  */
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.02em;
   }
 }

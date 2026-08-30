@@ -46,6 +46,10 @@ Rails.application.configure do
   # ActionMailer::Base.deliveries array.
   config.action_mailer.delivery_method = :test
 
+  # Jobs are enqueued, not run, so a spec can assert what was enqueued and run
+  # it deliberately with `perform_enqueued_jobs`.
+  config.active_job.queue_adapter = :test
+
   # Print deprecation notices to the stderr.
   config.active_support.deprecation = :stderr
 

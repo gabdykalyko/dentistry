@@ -7,7 +7,7 @@ require 'rails_helper'
 # gap shows the whole page unstyled on every load.
 RSpec.describe 'Stylesheet delivery', type: :request do
   it 'links the stylesheet on a public page' do
-    get '/dentists'
+    get '/dentists/almaty'
 
     expect(response.body).to match(/<link rel="stylesheet"[^>]*application[-.\w]*\.css/)
   end

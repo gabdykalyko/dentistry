@@ -1,0 +1,105 @@
+<%# Filters behind one button, the way a patient meets them: the page shows
+    dentists, not a control panel. The city is gone from here entirely — it is
+    chosen once in the header and is not a filter any more.
+
+    The panel is a <details> disclosure holding a plain GET form, so all of this
+    works with JavaScript switched off. It is anchored under its button rather
+    than thrown over the page as a modal: a modal needs script to close, and a
+    filter nobody can close is worse than a filter that never looked modal. %>
+<div class="flex flex-wrap items-center gap-2">
+  <details class="relative" name="dentist-filters">
+    <summary class="<%= filter_chip_classes(active: @applied_filters.any?) %> cursor-pointer list-none">
+      <span aria-hidden="true">⚙</span>
+      <%= t('filters.title') %>
+      <% if @applied_filters.any? %>
+        <span class="ml-0.5 rounded-full bg-pine px-1.5 text-xs font-medium text-white"><%= @applied_filters.size %></span>
+      <% end %>
+    </summary>
+
+    <div class="absolute left-0 z-30 mt-2 w-[calc(100vw-2rem)] max-w-sm rounded-xl border border-line bg-surface p-5 shadow-xl shadow-black/5">
+      <%= form_with url: dentists_filter_path, method: :get, data: { turbo: false } do %>
+        <input type="hidden" name="query" value="<%= @query %>">
+
+        <fieldset>
+          <legend class="text-xs font-medium uppercase tracking-wider text-ink-faint"><%= t('filters.sort') %></legend>
+          <div class="mt-3 space-y-2">
+            <% [['', t('filters.sort_default')], ['rating', t('filters.sort_rating')],
+                ['price', t('filters.sort_price')], ['experience', t('filters.sort_experience')]].each do |value, label| %>
+              <label class="flex items-center gap-2.5 text-sm text-ink">
+                <input type="radio" name="sort" value="<%= value %>" <%= 'checked' if value == @sort.to_s %>
+                       class="h-4 w-4 accent-pine">
+                <%= label %>
+              </label>
+            <% end %>
+          </div>
+        </fieldset>
+
+        <div class="mt-5 border-t border-line pt-5">
+          <label class="block text-xs font-medium uppercase tracking-wider text-ink-faint" for="filter-date">
+            <%= t('filters.date') %>
+          </label>
+          <input type="date" name="date" id="filter-date" value="<%= @date&.to_fs(:iso8601) %>"
+                 min="<%= Date.current.to_fs(:iso8601) %>"
+                 max="<%= (Date.current + DentistsController::DATE_FILTER_HORIZON).to_fs(:iso8601) %>"
+                 class="mt-2 h-11 w-full rounded-lg border border-line bg-surface px-3 text-sm text-ink outline-hidden focus:border-pine focus:ring-4 focus:ring-pine-tint">
+        </div>
+
+        <% if @districts.any? %>
+          <div class="mt-5 border-t border-line pt-5">
+            <label class="block text-xs font-medium uppercase tracking-wider text-ink-faint" for="filter-district">
+              <%= t('filters.district') %>
+            </label>
+            <select name="district" id="filter-district"
+                    class="mt-2 h-11 w-full rounded-lg border border-line bg-surface px-3 text-sm text-ink outline-hidden focus:border-pine focus:ring-4 focus:ring-pine-tint">
+              <option value=""><%= t('filters.district_any') %></option>
+              <% @districts.each do |slug, name| %>
+                <option value="<%= slug %>" <%= 'selected' if slug == @district %>><%= name %></option>
+              <% end %>
+            </select>
+          </div>
+        <% end %>
+
+        <div class="mt-5 border-t border-line pt-5">
+          <label class="block text-xs font-medium uppercase tracking-wider text-ink-faint" for="filter-clinic">
+            <%= t('filters.clinic') %>
+          </label>
+          <select name="clinic_id" id="filter-clinic"
+                  class="mt-2 h-11 w-full rounded-lg border border-line bg-surface px-3 text-sm text-ink outline-hidden focus:border-pine focus:ring-4 focus:ring-pine-tint">
+            <option value=""><%= t('filters.clinic_any') %></option>
+            <% @clinics.each do |clinic| %>
+              <option value="<%= clinic.id %>" <%= 'selected' if clinic.id == @clinic_id %>><%= clinic.name %></option>
+            <% end %>
+          </select>
+        </div>
+
+        <div class="mt-6 flex items-center gap-3">
+          <button type="submit" class="h-11 flex-1 rounded-lg bg-pine px-5 text-sm font-medium text-white transition hover:bg-pine-strong">
+            <%= t('filters.apply', count: @total_count) %>
+          </button>
+          <% if @applied_filters.any? %>
+            <a href="<%= dentists_filter_path(sort: nil, district: nil, clinic_id: nil, date: nil) %>"
+               class="text-sm text-ink-faint transition hover:text-ink">
+              <%= t('filters.reset') %>
+            </a>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  </details>
+
+  <%# The two that get used often enough to deserve a click of their own. %>
+  <a href="<%= dentists_filter_path(date: @date == Date.current ? nil : Date.current.to_fs(:iso8601)) %>"
+     class="<%= filter_chip_classes(active: @date == Date.current) %>">
+    <%= t('filters.today') %>
+  </a>
+  <a href="<%= dentists_filter_path(date: @date == Date.current + 1 ? nil : (Date.current + 1).to_fs(:iso8601)) %>"
+     class="<%= filter_chip_classes(active: @date == Date.current + 1) %>">
+    <%= t('filters.tomorrow') %>
+  </a>
+
+  <% if @sort.present? %>
+    <span class="<%= filter_chip_classes(active: true) %>">
+      <%= t("filters.sort_#{@sort}") %>
+    </span>
+  <% end %>
+</div>

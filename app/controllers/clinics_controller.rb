@@ -7,19 +7,16 @@ class ClinicsController < ApplicationController
   include Paginated
 
   def index
-    @city = resolve_city
     @query = params[:query].presence
-    @districts = @city ? Clinic.districts_by_slug(params[:city_slug]) : {}
+    @districts = Clinic.districts_by_slug(current_city_slug)
     @district = params[:district].presence if @districts.key?(params[:district])
     @open_now = params[:open_now].present?
 
     @clinics = paginate(filtered_clinics)
-    @total_clinics = filtered_clinics.count(:all)
-    @cities = Clinic.cities_by_slug.sort_by(&:last)
 
     @page = PageMetadata.build(
-      heading: @city ? "Стоматологические клиники в городе #{@city}" : 'Стоматологические клиники',
-      description: index_description,
+      heading: t('clinics.index.meta_heading', city: current_city_name),
+      description: t('clinics.index.meta', city: current_city_name),
       canonical: canonical_url
     )
   end
@@ -34,7 +31,7 @@ class ClinicsController < ApplicationController
     @reviews = @clinic.reviews.visible.includes(:author).recent_first.limit(20)
 
     @page = PageMetadata.build(
-      heading: "#{@clinic.name} — стоматология в городе #{@clinic.city}",
+      heading: t('clinics.show.meta_heading', clinic: @clinic.name, city: @clinic.city),
       description: show_description,
       canonical: canonical_url
     )
@@ -43,8 +40,8 @@ class ClinicsController < ApplicationController
   private
 
   def filtered_clinics
-    scope = Clinic.approved.includes(:clinic_branches, :opening_hours).order(:city, :name)
-    scope = scope.in_city_slug(params[:city_slug]) if @city
+    scope = Clinic.approved.in_city_slug(current_city_slug)
+                  .includes(:clinic_branches, :opening_hours).order(:name)
     scope = scope.in_district_slug(@district) if @district
     scope = scope.open_at(Time.current) if @open_now
     return scope if @query.blank?
@@ -53,26 +50,12 @@ class ClinicsController < ApplicationController
     scope.where('clinics.name ILIKE :q OR clinics.description ILIKE :q OR clinics.address ILIKE :q', q: pattern)
   end
 
-  def resolve_city
-    return nil if params[:city_slug].blank?
-
-    Clinic.cities_by_slug.fetch(params[:city_slug]) { raise ActiveRecord::RecordNotFound }
-  end
-
-  def index_description
-    if @city
-      "Стоматологические клиники в городе #{@city}: адреса, услуги, цены и врачи."
-    else
-      'Каталог стоматологических клиник: города, адреса, услуги и цены.'
-    end
-  end
-
   def show_description
     services = @clinic.clinic_services.map { |clinic_service| clinic_service.service.name }.uniq.first(5)
     parts = ["#{@clinic.name}, #{@clinic.city}, #{@clinic.address}"]
-    parts << "услуги: #{services.join(', ')}" if services.any?
-    parts << "врачей: #{@dentists.size}" if @dentists.any?
+    parts << t('clinics.show.meta_services', services: services.join(', ')) if services.any?
+    parts << t('clinics.show.meta_dentists', count: @dentists.size) if @dentists.any?
 
-    "#{parts.join('. ')}. Запись на приём онлайн."
+    t('clinics.show.meta', summary: parts.join('. '))
   end
 end
