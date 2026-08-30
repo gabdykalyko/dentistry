@@ -1,0 +1,28 @@
+# frozen_string_literal: true
+
+# Carries a new request to the clinic, and the clinic's answer back to the
+# patient. Off the request, because neither side should be able to slow down a
+# booking by having a bad afternoon.
+#
+# It takes an id rather than the record: by the time this runs the appointment
+# may have moved on, and the message should describe the row as it is now.
+class AppointmentNotificationJob < ApplicationJob
+  queue_as :default
+
+  # More attempts than a one-time code gets: this message has no expiry, and a
+  # clinic that never hears about a patient is the failure the whole product is
+  # built to avoid.
+  retry_on StandardError, wait: :polynomially_longer, attempts: 5
+
+  def perform(appointment_id:, audience:)
+    appointment = Appointment.find_by(id: appointment_id)
+    return if appointment.nil?
+
+    notifier = Appointments::Services::Notifier.new(appointment)
+
+    case audience.to_sym
+    when :clinic then notifier.notify_clinic
+    when :patient then notifier.notify_patient
+    end
+  end
+end

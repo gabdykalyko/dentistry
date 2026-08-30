@@ -37,13 +37,14 @@ The V1 marketplace loop described in `docs/product_plan.md` is built.
 Implemented:
 - registration, login, logout — cookie session for the web client, Bearer
   token (JWT) for API clients
-- home page search on query + city
-- dentist search by query, city, specialization and clinic, where the query
-  also matches procedure names
+- home page search: one field, in the city already chosen
+- dentist search by query, specialization, clinic, district and date, where the
+  query also matches procedure names
 - clinics list, procedures directory, dentist and clinic profile pages
 - dentist and clinic ownership, dentist-clinic invitation/request/confirmation
 - moderation and an admin panel for every model, in Avo at /admin
-- appointment requests, including guest requests behind phone verification
+- appointment requests, including requests from people with no account, behind
+  phone verification
 - appointment inbox for dentists and clinic admins, with status transitions;
   patients can cancel their own visit
 - booking a specific free half hour from the dentist's published hours at that
@@ -51,25 +52,47 @@ Implemented:
 - reviews and ratings, earned by a completed visit
 - price of a visit per dentist per clinic; sorting by price, rating, experience
 - district filter, clinic opening hours, and an "open now" filter
-- one-time phone codes, rate limited per phone and per IP
+- one-time phone codes, rate limited per phone and per IP, delivered from a
+  background job so a slow provider cannot slow down a booking
+- booking straight from the listing: free half hours on the card, a dialog for
+  the name and the phone, and a patient account created from that phone — no
+  registration step anywhere in the path
+- signing in with an SMS code (patients) or a password (dentists and clinics);
+  registration proves the phone with a code too, so no account exists on a
+  number nobody answered
+- the clinic is told about a new request, and the patient about the answer,
+  by SMS from a background job
+- one live appointment per dentist, clinic and half hour, guaranteed by a
+  partial unique index rather than by a check that can race
+- password reset by SMS code
+- one city, chosen once in the header and remembered, rather than a filter
+  repeated on every page; filters behind a single control
+- the whole interface in Russian and Kazakh, Kazakh under /kk, with hreflang
+- portfolio cases on dentist profiles, moderated
 - every public page rendered by Rails as HTML, with real addresses,
   server-computed metadata, a sitemap and pagination; React is left with the
-  account area and four islands
+  account area and five islands, and the API client is loaded only when someone
+  opens something that talks to it
+- error tracking wired behind `SENTRY_DSN`, silent without one
 
 Planned next:
 - deploy: nothing runs anywhere yet, which is what the rendering work is
   waiting on. See `docs/deployment.md`
-- an SMS provider behind `Auth::Services::SmsDeliverer`; it raises in
-  production on purpose, so guest booking needs it before launch
-- password reset by SMS code — Devise's email flow is enabled but has no
-  delivery and email is optional in this product
-- portfolio/cases on dentist profiles (text now, photos once there is a bucket)
+- an SMS provider inside `Auth::Services::SmsDeliverer`; it raises in
+  production on purpose, so guest booking needs one before launch. The job, the
+  retries and the failure path around it are already in place.
+- photos: dentist portraits, clinic pictures and portfolio before/afters. The
+  catalogue is text on every card today, which is a hard way to sell a dentist.
+  Needs the bucket, so it rides with the deploy.
+- an interactive map, and "near me" — the reference has both and this does not
 - a mobile client (Expo); the token auth it needs is in place
 
 ## Planning Docs
 
 - Product direction: `docs/product_plan.md`
 - Implementation roadmap: `docs/implementation_plan.md`
+- Product, UX, security and launch-readiness audit: `docs/audit-2026-08-30.md`
+  (taken at `ffeb7c0`; its own status block says what has been closed since)
 - Project working rules: `CLAUDE.md`
 
 ## Prerequisites
@@ -115,6 +138,10 @@ bin/rails server
 
 Then open `http://localhost:3000`.
 
+Background jobs run inline in development, so there is no worker to start. In
+production they run on Solid Queue and need a third process, `bin/jobs` — see
+`docs/deployment.md`.
+
 ### Hot Module Replacement (HMR)
 
 Vite provides instant hot reload for React components. Changes appear in milliseconds without losing component state.
@@ -129,7 +156,8 @@ bundle exec rubocop
 ```
 
 Phone verification writes the code to the log instead of sending an SMS in
-development, so the guest booking flow is usable locally end to end.
+development, so the guest booking and password reset flows are usable locally
+end to end.
 
 ### Validation
 

@@ -18,6 +18,9 @@ Planning docs:
 - `docs/product_plan.md`
 - `docs/implementation_plan.md`
 - `docs/learning_notes.md`
+- `docs/audit-2026-08-30.md` — an outside audit of product, UX, security and
+  launch readiness. Read its status block first: it was taken before the
+  patient-first pass and several of its findings are closed.
 
 ## Current Stage
 
@@ -33,22 +36,58 @@ as HTML by the server; a page behind a login is rendered by the client. React is
 down to the account area and four islands.
 
 Since then: reviews with ratings, the price of a visit with sorting, a time
-picked from the dentist's published hours, a district filter and clinic opening
-hours.
+picked from the dentist's published hours, a district filter, clinic opening
+hours, and a dentist portfolio.
+
+Then the work that needed no host: background jobs on Solid Queue with the SMS
+send moved off the request, password reset by SMS code (Devise's `:recoverable`
+is gone), error tracking behind `SENTRY_DSN`, query cost limits on the public
+GraphQL endpoint, and the API client off the critical path of every public page.
+
+Then the patient-first pass: the site was following its reference too closely,
+so the visual language was rebuilt around it (see Design below), the city became
+a decision made once in the header rather than a filter on every page, free
+times moved onto the listing card with a booking dialog behind them, the filters
+went behind one control, the interface became bilingual, and booking without an
+account now creates a patient from the phone number instead of a guest row.
 
 See `README.md` for the current implemented/planned split, and
 `docs/implementation_plan.md` for what is left.
 
 Current priority:
+0. photos — the catalogue is text on every card, and a dental marketplace is
+   judged on faces and before/afters. Needs the bucket, so it rides with deploy.
 1. deploy — nothing runs anywhere, so the rendering and URL work earns nothing
-   yet, and the operational debt (secrets, backups, error tracking) keeps
-   accumulating unseen. See `docs/deployment.md`.
-2. an SMS provider behind `Auth::Services::SmsDeliverer`, moved into a
-   background job
-3. password reset by SMS code; the Devise email flow is enabled but broken
-4. where dentists and clinics actually come from — no planning doc covers the
+   yet, and what is left of the operational debt (secrets, backups, uptime)
+   keeps accumulating unseen. See `docs/deployment.md`.
+2. an SMS provider inside `Auth::Services::SmsDeliverer`. The job, the retries
+   and the failure path are in place; the provider is the only thing missing,
+   and guest booking cannot go live without it.
+3. where dentists and clinics actually come from — no planning doc covers the
    supply side
-5. portfolio/cases on dentist profiles (photos need a bucket first)
+4. photos on portfolio cases and certificates (they need a bucket first; the
+   text side has shipped)
+
+## Design
+
+The reference (`doq.kz`) is a blue portal: a coloured bar across the top with
+the search in it, tinted panels, saturated accents. Copying its interaction
+patterns is fine and expected — slots on a card, filters behind one button, a
+booking dialog are what this kind of product is. Copying its *look* is not.
+
+The direction is warm minimalism, and it is deliberately the opposite of the
+reference on every axis:
+
+- an off-white paper ground (`bg-canvas`), never a coloured header bar
+- warm greys, not blue-greys; one restrained pine accent and nothing else
+- borders instead of shadows, small radii, no gradients
+- type carries the page: large tight headings, generous space
+
+Colours live as named tokens in `app/javascript/app/index.css` — `canvas`,
+`surface`, `sand`, `line`, `ink`, `ink-soft`, `ink-faint`, `pine`. Use those,
+not Tailwind's palette: a `text-slate-500` anywhere is the old design leaking
+back. The shadcn HSL variables are tuned to the same palette so an island
+cannot drift away from the page it sits in.
 
 ## Product Rules
 
@@ -64,7 +103,21 @@ The MVP value is:
 
 ### One Account System
 
-Use one `User` for authentication and identity.
+Use one `User` for authentication and identity — including patients who never
+registered. Booking with a proved phone number and a name creates the account:
+that is what later lets someone sign in, see their visits and review the
+appointment, none of which a nameless guest row could ever do. Email is optional
+(the column is nullable) and a patient account has a password nobody has seen.
+
+Every account starts with a phone somebody answered: registration asks for a
+one-time code, booking creates its patients from one, and signing in with a code
+is itself a proof. That is what lets booking trust a signed-in patient without
+asking again — do not weaken it without changing that check too.
+
+Two ways in:
+- **phone code** — the default in the dialog, and the only way for a patient
+  the site created from a booking
+- **password** — kept for dentists and clinic staff, who sign in often
 
 Attach capabilities/entities to that user:
 - `DentistProfile`
@@ -78,21 +131,61 @@ Do not introduce separate login systems for patients, dentists, and clinics.
 Do not build full scheduling first. Requests, not calendars.
 
 How it works now:
-- patient or guest chooses dentist/clinic/time and submits a request
-- a guest must confirm their phone with a one-time code first; the
-  confirmation is good for 30 minutes and is consumed by the request
+- the patient picks a dentist, a clinic and a time and submits a request
+- someone without an account confirms the phone with a one-time code first; the
+  confirmation is good for 30 minutes and is consumed by the request, which
+  also creates their patient account
 - the dentist and the clinic admins see it in their inbox and move it through
   `pending -> confirmed/rejected/cancelled -> completed`
 - transitions are whitelisted in `UpdateStatusMutation`, not free-form updates,
   and permissions are computed per actor: a manager gets the full table, the
   patient gets `cancelled` and nothing else
-- when the dentist publishes hours for that clinic, the patient picks a free
-  half hour from `Appointments::Services::SlotFinder`; a membership with no
-  schedule falls back to a free-form time, so a clinic we have not onboarded
-  properly never becomes unbookable
+- free half hours are on the listing card itself, not behind a click into the
+  profile: found the dentist, picked the time, filled in a name and a phone,
+  done. `Appointments::Services::SlotFinder` answers for one dentist;
+  `SlotBoard` answers for a whole page in a fixed two queries, and a listing
+  must use the second — the first asks the database once per dentist per day
+- a slot is a plain link to the profile with the time in the address, which the
+  booking island intercepts. Without JavaScript the link still works
+- a membership with no schedule falls back to a free-form time, so a clinic we
+  have not onboarded properly never becomes unbookable
 - the model validates the time too, not just the form: it can arrive from a
   stale page or straight from the API
-- requests are capped per phone and per patient (see `Appointment`)
+- and the database guarantees it: a partial unique index allows one live
+  appointment per dentist, clinic and half hour. The availability check is for a
+  friendly error; the index is what makes double booking impossible, because a
+  check followed by an insert is a race
+- both sides are told. A new request texts the clinic, an answer texts the
+  patient, through `AppointmentNotificationJob` — a request that reaches the
+  database and nobody's phone has connected nobody
+- requests are capped by how the person is authenticated, not by whether a row
+  exists: signed in, the patient cap; otherwise the phone cap, which counts
+  across `patient_id` and `guest_phone` so creating an account from a booking
+  cannot be used to buy a bigger allowance (see `Appointment`)
+
+### The City
+
+One decision, made once, in the header — not a filter repeated on every listing.
+It is remembered in a cookie, and every listing lives at a city address
+(`/dentists/almaty`). A listing asked for without a city redirects to the city
+being browsed; a city nobody practises in is a 404, never a fallback to another
+city under a canonical URL that names the wrong one.
+
+The product launches in Almaty. Nothing is hard-coded to one city — the picker
+simply has one entry until there are more.
+
+### Two Languages
+
+Russian at the bare path, Kazakh under `/kk`, so every URL already published and
+indexed is untouched. `hreflang` in the layout links the pair.
+
+- no string in a view: everything goes through `t()`, and `spec/i18n_spec.rb`
+  fails the build when a key is missing from either language
+- `I18n.available_locales` also carries `:en` for the Avo staff panel;
+  `ApplicationController::PUBLIC_LOCALES` is the pair the site actually offers
+- **path helpers must be called with named arguments** — `dentist_path(id: x)`,
+  never `dentist_path(x)`. `(:locale)` is the first dynamic segment of every
+  public route, so a positional argument lands in it and the helper raises
 
 ### Search
 
@@ -163,6 +256,27 @@ Good candidates for service objects later:
 - appointment request creation
 - profile moderation/approval
 
+### Background Jobs
+
+Solid Queue, on the application's own database rather than a second one — a
+managed Postgres to hold a job table that sees a few rows an hour is not worth
+paying for at this size. The tables come from an ordinary migration, so they are
+in `db/schema.rb` with everything else.
+
+- production runs the queue and needs the worker process (`bin/jobs`) alongside
+  the web one
+- development runs `:inline`. A third process next to the server and vite is
+  friction, and a phone code sitting in a queue nobody drains would silently
+  break the local booking flow. Inline still serialises the job, so arguments
+  that cannot round-trip fail here rather than in production.
+- test runs `:test`: assert what was enqueued, run it with `perform_enqueued_jobs`
+
+Finished jobs are deleted rather than kept (`preserve_finished_jobs = false`),
+because the one job there is carries a one-time code in its arguments.
+
+Put work in a job when a request should not wait for it or when it talks to
+somebody else's server. Do not add a job to look asynchronous.
+
 ### Time
 
 The app runs in `Asia/Almaty` and stores timestamps as UTC.
@@ -200,6 +314,11 @@ the price columns are decimals, so a raw `number_with_delimiter` renders
 Use one schema for now.
 
 Do not create separate public/private schemas unless the app truly outgrows one schema.
+
+`/graphql` is public, so the cost of a query is bounded before it runs:
+`max_depth`, `max_complexity` and `max_query_string_tokens` are set on
+`DentistrySchema`. The limits sit well above what the app's own documents need —
+if a legitimate new query trips one, raise the limit deliberately and say why.
 
 Instead:
 - keep public queries explicit

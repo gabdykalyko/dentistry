@@ -10,6 +10,21 @@ build stage only, because `assets:precompile` invokes `vite:build` through
 vite_rails; `node_modules` is removed after the bundle is built. The entrypoint
 runs `db:prepare` before booting the server, so migrations apply on deploy.
 
+## The two processes
+
+The same image runs both, with different commands:
+
+| Process | Command | Notes |
+| --- | --- | --- |
+| web | `./bin/rails server` (the default) | Runs `db:prepare` first, so this is what migrates. |
+| worker | `./bin/jobs` | Solid Queue. Deliberately does not migrate, so the two cannot race on a deploy. |
+
+The worker is not optional: one-time codes go out through `SmsDeliveryJob`, so
+without it nobody can book or reset a password. Solid Queue runs on the
+application's own database, so there is no second database to provision. Started
+before the web process has migrated, the worker will crash-loop until the tables
+exist and then settle — harmless, but do not read it as a broken deploy.
+
 ## Environment variables
 
 Required:
@@ -18,8 +33,15 @@ Required:
 | --- | --- |
 | `SECRET_KEY_BASE` | `config/master.key` is not in the repository, so credentials cannot be decrypted. Rails reads this instead. |
 | `DATABASE_URL` | Managed Postgres. |
-| `APP_HOST` | The domain. Sets `config.hosts` and the host used in mail links. Without it the app serves any Host header and mail links are broken. |
+| `APP_HOST` | The domain. Sets `config.hosts`, so without it the app answers to any Host header. |
 | `DEVISE_JWT_SECRET_KEY` | Signs API tokens. Falls back to `secret_key_base`, but a separate key means rotating one does not invalidate the other. |
+
+Optional:
+
+| Variable | Why |
+| --- | --- |
+| `SENTRY_DSN` | Turns error tracking on. Without it the Sentry initializer returns immediately and the app makes no network calls, so this can be filled in after the first deploy. |
+| `JOB_CONCURRENCY` | Worker processes per container, default 1. One is plenty for the traffic this will see. |
 
 Once an S3-compatible bucket exists (uploads are lost on redeploy without it):
 
@@ -32,18 +54,15 @@ Once an S3-compatible bucket exists (uploads are lost on redeploy without it):
 ## Still missing before a launch
 
 - **SMS provider.** `Auth::Services::SmsDeliverer` raises in production on
-  purpose, so guest booking cannot work until a provider is wired in. It should
-  also move into a background job at that point: right now the send happens
-  inside the mutation, so a slow provider slows down every booking. There are
-  no jobs in the app yet.
-- **Password reset.** Devise's `:recoverable` is enabled but no delivery method
-  is configured, so "forgot password" fails. Email is optional in this product —
-  people sign in with a phone — so the honest fix is a reset by SMS code rather
-  than an email provider. Decide before launch; today the flow is broken either
-  way.
-- **Error tracking and uptime monitoring.** Neither exists.
+  purpose, so guest booking and password reset cannot work until a provider is
+  wired in. Everything around it is done: the send runs in `SmsDeliveryJob` off
+  the request, retries three times and then fails loudly. Implementing
+  `deliver` is the whole job.
+- **Uptime monitoring.** Does not exist. `/up` is there to point a checker at.
 - **Backups.** Whatever the host offers, restore one once. A backup that has
   never been restored is not a backup.
+- **A Sentry account**, if error tracking is wanted from day one — the code is
+  wired, only `SENTRY_DSN` is missing.
 
 ## First admin
 

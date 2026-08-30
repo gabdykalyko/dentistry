@@ -24,7 +24,7 @@ module Appointments
         argument :patient_phone, String, required: false
 
         def resolve(dentist_profile_id:, clinic_id:, requested_at:, comment: nil, patient_name: nil, patient_phone: nil)
-          patient = current_user
+          signed_in = current_user
           dentist_profile = find_dentist_profile(dentist_profile_id)
           return error_response(DENTIST_NOT_FOUND_ERROR, field: 'dentistProfileId') unless dentist_profile
 
@@ -32,34 +32,41 @@ module Appointments
           return error_response(CLINIC_NOT_FOUND_ERROR, field: 'clinicId') unless clinic
           return invalid_clinic_response unless active_membership?(dentist_profile, clinic)
 
-          unless phone_verified?(patient:, patient_phone:)
+          unless phone_verified?(patient: signed_in, patient_phone:)
             return error_response(PHONE_NOT_VERIFIED_ERROR, field: 'patientPhone')
           end
 
-          return error_response(TOO_MANY_REQUESTS_ERROR) if request_limit_reached?(patient:, patient_phone:)
+          return error_response(TOO_MANY_REQUESTS_ERROR) if request_limit_reached?(patient: signed_in, patient_phone:)
 
-          appointment = build_appointment(
-            patient:,
-            dentist_profile:,
-            clinic:,
-            requested_at:,
-            comment:,
-            patient_name:,
-            patient_phone:
+          create_appointment(
+            signed_in:, dentist_profile:, clinic:, requested_at:, comment:, patient_name:, patient_phone:
           )
-
-          save_appointment(appointment, guest: patient.blank?, patient_phone:)
         end
 
         private
+
+        def create_appointment(**attributes)
+          result = ::Appointments::Services::RequestCreator.new(**attributes).call
+          return error_response(SLOT_TAKEN_ERROR, field: 'requestedAt') if result.conflict?
+
+          appointment = result.appointment
+          return { appointment: nil, errors: guest_field_errors(appointment.errors) } unless appointment.persisted?
+
+          # Spend the verification only once the request actually exists, so a
+          # failed save does not force the guest to request a new code.
+          phone_verifier.consume_verified(phone: attributes[:patient_phone]) if attributes[:signed_in].blank?
+
+          { appointment:, errors: [] }
+        end
 
         def phone_verifier
           @phone_verifier ||= ::Auth::Services::PhoneVerifier.new
         end
 
-        # Signed-in patients are already reachable through their account. Guests
-        # have to prove the phone they typed is theirs, or the inbox becomes a
-        # spam target.
+        # Signed-in patients have already proved their number: registration asks
+        # for a code, booking creates its patients from one, and signing in with
+        # a code is itself a proof. Everyone else proves the phone they typed, or
+        # the inbox becomes a spam target.
         def phone_verified?(patient:, patient_phone:)
           return true if patient.present? || patient_phone.blank?
 
@@ -69,19 +76,7 @@ module Appointments
         def request_limit_reached?(patient:, patient_phone:)
           return Appointment.patient_limit_reached?(patient) if patient.present?
 
-          Appointment.guest_limit_reached?(patient_phone)
-        end
-
-        def save_appointment(appointment, guest:, patient_phone:)
-          unless appointment.save
-            return { appointment: nil, errors: guest_field_errors(appointment.errors) }
-          end
-
-          # Spend the verification only once the request actually exists, so a
-          # failed save does not force the guest to request a new code.
-          phone_verifier.consume_verified(phone: patient_phone) if guest
-
-          { appointment:, errors: [] }
+          Appointment.phone_limit_reached?(patient_phone)
         end
 
         def guest_field_errors(errors)
@@ -101,19 +96,6 @@ module Appointments
           Clinic.approved.find_by(id:)
         end
 
-        def build_appointment(patient:, dentist_profile:, clinic:, requested_at:, comment:, patient_name:, patient_phone:)
-          Appointment.new(
-            patient:,
-            dentist_profile:,
-            clinic:,
-            requested_at:,
-            comment: comment.presence,
-            guest_name: patient.present? ? nil : patient_name&.strip,
-            guest_phone: patient.present? ? nil : patient_phone,
-            status: :pending
-          )
-        end
-
         def active_membership?(dentist_profile, clinic)
           dentist_profile.clinic_memberships.active.exists?(clinic:)
         end
@@ -129,7 +111,8 @@ module Appointments
         def guest_field_name(field)
           {
             'guest_name' => 'guestName',
-            'guest_phone' => 'guestPhone'
+            'guest_phone' => 'guestPhone',
+            'requested_at' => 'requestedAt'
           }.fetch(field, field)
         end
       end

@@ -8,7 +8,9 @@ module Auth
 
         field :id, ID, null: false
         field :phone, String, null: false
-        field :email, String, null: false
+        # Optional since booking started creating patients from a phone number
+        # and nothing else.
+        field :email, String, null: true
         field :first_name, String, null: false
         field :last_name, String
         field :role, String, null: false

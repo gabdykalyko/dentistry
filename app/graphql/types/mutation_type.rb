@@ -8,6 +8,8 @@ module Types
     field :logout_user, mutation: Auth::GQL::Users::LogoutMutation
     field :request_phone_verification, mutation: Auth::GQL::PhoneVerifications::RequestMutation
     field :confirm_phone_verification, mutation: Auth::GQL::PhoneVerifications::ConfirmMutation
+    field :reset_password, mutation: Auth::GQL::Users::ResetPasswordMutation
+    field :login_with_phone_code, mutation: Auth::GQL::Users::PhoneCodeLoginMutation
 
     # Ownership
     field :upsert_dentist_profile, mutation: Dentists::GQL::DentistProfiles::UpsertMutation

@@ -1,6 +1,6 @@
 # Dentistry Implementation Plan
 
-Status as of 2026-08-26. The previous version planned the V1 marketplace build;
+Status as of 2026-08-30 (second pass). The previous version planned the V1 marketplace build;
 that work is done, so this one plans what is left. Old versions are in git
 history if the reasoning behind a shipped decision is needed.
 
@@ -26,7 +26,14 @@ The V1 loop from `docs/product_plan.md` works end to end:
 - price of a visit per dentist per clinic, and sorting by price, rating or
   experience
 - district filter, and clinic opening hours with an "open now" filter
-- auth for both a browser (cookie session) and an API client (Bearer token)
+- free half hours on the listing card, and a booking dialog behind them: found
+  the dentist, picked the time, typed a name and a phone, done
+- one city, chosen once in the header; filters behind a single control
+- the interface in Russian and Kazakh
+- auth for both a browser (cookie session) and an API client (Bearer token),
+  and a password reset that runs on an SMS code rather than a mailbox
+- one-time codes sent from a background job, so the provider's bad day is not
+  the patient's
 
 Every public page is server-rendered HTML with real addresses and pagination.
 So the product is no longer short of features, and no longer invisible to a
@@ -63,17 +70,19 @@ the domain, an S3-compatible bucket, and an SMS provider.
 
 ### 2. Delivery of one-time codes
 
-`Auth::Services::SmsDeliverer` raises in production on purpose, so guest
-booking cannot work until a provider is wired in. It should move into a
-background job at the same time: the send currently happens inside the
-mutation, so a slow provider slows every booking. There are no jobs in the app
-yet.
+`Auth::Services::SmsDeliverer` raises in production on purpose, so guest booking
+and password reset cannot work until a provider is wired in. That method is now
+all that is missing: the send runs in `SmsDeliveryJob` on Solid Queue, retries
+three times — inside the code's ten-minute life, so it never delivers a code
+that has already expired — and then fails where Sentry can see it.
 
-### 3. Password reset
+### 3. Photos
 
-Devise's `:recoverable` is on but nothing delivers mail, so "forgot password"
-fails. Email is optional in this product — people sign in with a phone — so
-the honest fix is a reset by SMS code rather than an email provider.
+Every card is text. A dental marketplace is judged on faces and on before/after
+pictures, and this one has neither: `has_many_attached` is wired for
+certificates and portfolio cases, and there is nowhere to put a file. Waits on
+the bucket, so it rides with the deploy — but it is the first thing to do once
+that exists, ahead of any new feature.
 
 ### 4. Supply
 
@@ -82,21 +91,13 @@ an empty catalogue is indexable nothing, and no amount of engineering fixes
 that. Needs an owner, a target number of clinics in the first city, and an
 onboarding path that does not assume the clinic understands the product.
 
-### 5. Portfolio
+### 5. A map, and "near me"
 
-Reviews shipped. What is left of the trust layer is the portfolio: `dentist_cases`
-and the attached certificates exist in the database and are exposed nowhere.
-Cases with text can ship immediately; anything with a photo waits for a bucket,
-because uploads to a container disk vanish on the next deploy.
+The reference has both. This has a district filter and an address, which is
+enough to compare clinics and not enough to answer "which of these is on my way
+home". Needs geocoded clinics before it needs a map.
 
-### 6. Weight of the public pages
-
-The islands entrypoint is small but shares a 480 kB chunk with the account
-app, because the auth dialogs go through RTK Query. Loading them on first
-click instead would make public pages nearly JavaScript-free. The HTML is
-already complete, so this is about weight, not function.
-
-### 7. Mobile client
+### 6. Mobile client
 
 The blocker is gone: token auth, phone identity and rate limits are in place.
 Expo, mirroring the layout of the `duel` project, professional side first — a
@@ -106,6 +107,56 @@ clinic of a new request over WhatsApp or Telegram.
 
 ### Done since this file was last written
 
+Answering the outside audit (`docs/audit-2026-08-30.md`):
+
+- the clinic is told about a new request and the patient about the answer, over
+  SMS from a job — the loop the audit called "records an intention but delivers
+  it to nobody"
+- registration proves the phone with a one-time code, so an account cannot exist
+  on a number nobody answered, and booking can go on trusting a signed-in patient
+- a partial unique index makes two live appointments on one half hour impossible;
+  the conflict comes back as an ordinary `SLOT_UNAVAILABLE`
+- `msgpack` and `bcrypt` updated past their advisories; `bundler-audit` is clean
+- email is optional everywhere it is optional in the database, and the
+  registration form no longer promises a recovery route that does not exist
+- every dialog label points at its input, and the close button speaks the page's
+  language
+- the islands are bilingual too — the header, both booking surfaces and every
+  auth dialog. The account area is still Russian only: it is behind a login and
+  professional.
+
+- the visual language rebuilt away from the reference: warm minimalism, named
+  colour tokens, borders instead of shadows, no coloured header bar
+- the header stripped to city, language and a way in; the catalogue links and
+  everything addressed to clinics moved to the footer
+- the city turned from a filter into a decision made once and remembered, with
+  a 404 for a city nobody practises in instead of a quiet fallback
+- free half hours on the listing card, `SlotBoard` computing a whole page in two
+  queries where the per-dentist finder would have taken hundreds
+- a booking dialog opened by a slot, with the slot links still working as plain
+  links when JavaScript has not arrived
+- filters behind one control, plus "today" and "tomorrow" chips
+- Russian and Kazakh across every public page, Kazakh under /kk, `hreflang` in
+  the layout, and a spec that fails when a key is missing from either
+- booking creates a patient from the phone instead of a guest row, and that
+  patient signs in with an SMS code
+
+- background jobs: Solid Queue on the application's own database, with the SMS
+  send moved off the request
+- password reset by a one-time code to the phone; Devise's `:recoverable` and
+  its two dead columns are gone
+- error tracking wired behind `SENTRY_DSN`, silent without one, and scrubbing
+  job arguments so a one-time code never reaches a third party
+- `max_depth` and `max_complexity` on the public GraphQL endpoint, and the dead
+  Relay `node`/`nodes` scaffolding — which answered every call with a 500 —
+  removed
+- the API client off the critical path of public pages: the auth dialogs and the
+  three data islands are loaded on demand, which took the JavaScript a public
+  page downloads from about 150 kB gzipped to about 73 kB
+- one duplicate `COUNT` per list page removed; `paginate` publishes the count it
+  already had instead of every controller running the filter a second time
+- `factory_bot_rails` and `dotenv-rails` moved out of the default Gemfile group,
+  where they were being installed into production
 - URL structure with landing pages, slugs, server-rendered metadata, sitemap
 - react-router, then Rails rendering for every public page
 - CI on GitHub Actions for this project and for `duel`

@@ -3,6 +3,7 @@ import { IMaskInput } from 'react-imask'
 import { cn } from '@shared/lib/utils'
 
 export interface PhoneInputProps {
+  id?: string
   value: string
   onChange: (value: string) => void
   disabled?: boolean
