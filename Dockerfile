@@ -1,6 +1,11 @@
 # syntax=docker/dockerfile:1
 # Build with: docker build -t dentistry .
 # Run with:   docker run --rm -p 3000:3000 -e SECRET_KEY_BASE=... -e DATABASE_URL=... dentistry
+#
+# The Solid Queue worker is this same image with a different command:
+#   docker run --rm -e SECRET_KEY_BASE=... -e DATABASE_URL=... dentistry ./bin/jobs
+# It deliberately does not run db:prepare — see bin/docker-entrypoint. Only the
+# web process migrates, so two processes starting at once cannot race.
 
 ARG RUBY_VERSION=3.3.11
 FROM registry.docker.com/library/ruby:$RUBY_VERSION-slim AS base

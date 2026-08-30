@@ -3,6 +3,7 @@ import React from 'react'
 export enum ModalType {
   Login = 'login',
   Register = 'register',
+  PasswordReset = 'password-reset',
 }
 
 interface ModalContextType {

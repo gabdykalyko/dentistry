@@ -7,32 +7,17 @@ class DentistrySchema < GraphQL::Schema
   # For batch-loading (see https://graphql-ruby.org/dataloader/overview.html)
   use GraphQL::Dataloader
 
-  # GraphQL-Ruby calls this when something goes wrong while running a query:
-
-  # Union and Interface Resolution
-  def self.resolve_type(_abstract_type, _obj, _ctx)
-    # TODO: Implement this method
-    # to return the correct GraphQL object type for `obj`
-    raise(GraphQL::RequiredImplementationMissingError)
-  end
+  # /graphql is a public endpoint: anyone can post any document to it, so the
+  # cost of a query has to be bounded before it runs, not after. The numbers are
+  # well above what this app's own documents need (across all 27 of them the
+  # deepest is 5 and the most complex is 38) and well below what it takes to
+  # hurt the database.
+  max_depth(12)
+  max_complexity(200)
 
   # Limit the size of incoming queries:
   max_query_string_tokens(5000)
 
   # Stop validating when it encounters this many errors:
   validate_max_errors(100)
-
-  # Relay-style Object Identification:
-
-  # Return a string UUID for `object`
-  def self.id_from_object(object, _type_definition, _query_ctx)
-    # For example, use Rails' GlobalID library (https://github.com/rails/globalid):
-    object.to_gid_param
-  end
-
-  # Given a string UUID, find the object
-  def self.object_from_id(global_id, _query_ctx)
-    # For example, use Rails' GlobalID library (https://github.com/rails/globalid):
-    GlobalID.find(global_id)
-  end
 end

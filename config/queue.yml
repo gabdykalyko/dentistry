@@ -1,0 +1,21 @@
+# One worker on every queue: this app has one kind of job (sending a text) and
+# no reason yet to separate fast work from slow. Split the queues when there is
+# something slow enough to hold a text message up.
+default: &default
+  dispatchers:
+    - polling_interval: 1
+      batch_size: 500
+  workers:
+    - queues: "*"
+      threads: 3
+      processes: <%= ENV.fetch("JOB_CONCURRENCY", 1) %>
+      polling_interval: 1
+
+development:
+  <<: *default
+
+test:
+  <<: *default
+
+production:
+  <<: *default

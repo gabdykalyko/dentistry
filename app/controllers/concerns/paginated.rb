@@ -11,15 +11,18 @@ module Paginated
 
   private
 
-  # Returns the page slice and sets @page_number/@total_pages for the view.
+  # Returns the page slice and sets @total_count/@page_number/@total_pages for
+  # the view. The count is published rather than kept private because every
+  # caller wants it: counting again in the controller means running the whole
+  # filter — joins, ILIKE and all — a second time to learn what we just learnt.
   # A page beyond the end 404s rather than rendering empty: an infinite supply
   # of empty pages is crawl space we do not want to hand a search engine.
   def paginate(scope, per_page: DEFAULT_PER_PAGE)
-    total = scope.count(:all)
-    @total_pages = [(total.to_f / per_page).ceil, 1].max
+    @total_count = scope.count(:all)
+    @total_pages = [(@total_count.to_f / per_page).ceil, 1].max
     @page_number = requested_page
 
-    raise ActiveRecord::RecordNotFound if @page_number > @total_pages && total.positive?
+    raise ActiveRecord::RecordNotFound if @page_number > @total_pages && @total_count.positive?
 
     scope.limit(per_page).offset((@page_number - 1) * per_page)
   end

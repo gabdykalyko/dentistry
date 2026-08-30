@@ -218,17 +218,11 @@ Devise.setup do |config|
 
   # ==> Configuration for :recoverable
   #
-  # Defines which key will be used when recovering the password for an account
-  # config.reset_password_keys = [:email]
-
-  # Time interval you can reset your password with a reset password key.
-  # Don't put a too small interval or your users won't have the time to
-  # change their passwords.
-  config.reset_password_within = 6.hours
-
-  # When set to false, does not sign a user in automatically after their password is
-  # reset. Defaults to true, so a user is signed in automatically after a reset.
-  # config.sign_in_after_reset_password = true
+  # Not enabled. Devise recovers a password by emailing a token, and this app
+  # has no mail delivery and treats email as optional — people sign in with a
+  # phone. The reset lives in Auth::GQL::Users::ResetPasswordMutation and runs
+  # on the same one-time code as guest booking; how long that code lasts is
+  # PhoneVerification::CODE_TTL, not config.reset_password_within.
 
   # ==> Configuration for :encryptable
   # Allow you to use another hashing or encryption algorithm besides bcrypt (default).

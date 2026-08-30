@@ -8,6 +8,10 @@ module Auth
     # goes to the log so the whole flow is usable end to end; in production this
     # raises on purpose, so the app cannot be deployed while quietly failing to
     # deliver codes. Plug a provider (Mobizon, SMSC, Twilio) in here.
+    #
+    # This is called from SmsDeliveryJob, never from a request, so a provider
+    # that blocks for ten seconds costs a background thread rather than a
+    # patient's booking. Anything raised here is retried by the job.
     module SmsDeliverer
       class NoProviderConfigured < StandardError; end
 

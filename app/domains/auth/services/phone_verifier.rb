@@ -33,7 +33,7 @@ module Auth
           expires_at: PhoneVerification::CODE_TTL.from_now,
           request_ip: request_ip
         )
-        SmsDeliverer.deliver(phone: normalized_phone, text: "Код подтверждения: #{code}")
+        SmsDeliveryJob.perform_later(phone: normalized_phone, text: "Код подтверждения: #{code}")
 
         Result.new(verification: verification)
       end

@@ -135,6 +135,26 @@ RSpec.describe 'GraphQL phone verifications', type: :request do
     expect(result.dig('data', 'requestPhoneVerification', 'errors')).to eq([])
   end
 
+  it 'hands the message to a job rather than sending it inside the request' do
+    allow(PhoneVerification).to receive(:generate_code).and_return('123456')
+    allow(Auth::Services::SmsDeliverer).to receive(:deliver)
+
+    request_code('+7 (701) 555-00-11')
+
+    expect(Auth::Services::SmsDeliverer).not_to have_received(:deliver)
+    expect(SmsDeliveryJob).to have_been_enqueued.with(phone: '+77015550011', text: 'Код подтверждения: 123456')
+  end
+
+  it 'still issues the code when the provider is down: delivery is not the request\'s problem' do
+    allow(PhoneVerification).to receive(:generate_code).and_return('123456')
+    allow(Auth::Services::SmsDeliverer).to receive(:deliver).and_raise(StandardError, 'provider is on fire')
+
+    result = request_code('+77015550011')
+
+    expect(result.dig('data', 'requestPhoneVerification', 'success')).to be(true)
+    expect(PhoneVerification.last.code_matches?('123456')).to be(true)
+  end
+
   it 'does not send anything in production without a provider' do
     allow(Rails.env).to receive(:production?).and_return(true)
 
