@@ -1,0 +1,50 @@
+# Dentistry — mobile
+
+The Expo app (SDK 57, expo-router). For now it is the professional side:
+sign in as a dentist or clinic admin, see incoming requests, confirm, reject or
+mark a visit done. Push notifications and the patient side come next; see
+`docs/implementation_plan.md`, section 6.
+
+## Run it on your phone
+
+You need **Expo Go** from the App Store or Google Play. It must support SDK 57,
+which the current store version does.
+
+1. Start the Rails API so the phone can reach it:
+
+   ```bash
+   bin/rails server -b 0.0.0.0 -p 3001
+   ```
+
+2. Start the app:
+
+   ```bash
+   cd mobile
+   npm install
+   npx expo start
+   ```
+
+   Scan the QR code with the camera (iOS) or with Expo Go (Android). By
+   default the app calls the API on the same machine Metro runs on, port 3001.
+
+3. **On WSL2, or when the phone is on another network**, the phone cannot see
+   your machine directly. Tunnel both:
+
+   ```bash
+   cloudflared tunnel --url http://localhost:3001     # prints https://<name>.trycloudflare.com
+   EXPO_PUBLIC_API_URL=https://<name>.trycloudflare.com npx expo start --tunnel
+   ```
+
+   Development Rails already lets `*.trycloudflare.com` in.
+
+4. Sign in with a dentist from the seeds: `+77001234567` / `password123`.
+
+## Checks
+
+```bash
+npx tsc --noEmit
+npm run codegen      # after `npm run codegen` at the root, when the schema changed
+npx expo-doctor
+```
+
+CI runs all three. Agent rules for this folder are in `AGENTS.md`.

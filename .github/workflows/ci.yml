@@ -52,6 +52,36 @@ jobs:
       # runs on a laptop. Add a check there, not here.
       - run: bin/ci
 
+  # The Expo app: its own package, its own checks. Native builds happen on EAS.
+  mobile:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - run: npm ci
+
+      - name: TypeScript
+        run: npx tsc --noEmit
+
+      # Generated from the committed schema dump, so a stale file means the
+      # app's documents and the API have drifted apart.
+      - name: GraphQL types are up to date
+        run: |
+          npm run codegen
+          git diff --exit-code -- src/api/generated/types.ts
+
+      - name: Expo doctor
+        run: npx --yes expo-doctor
+
   # Separate job: it needs the whole history, and no database or Ruby.
   secrets:
     runs-on: ubuntu-latest

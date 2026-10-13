@@ -59,7 +59,8 @@ libvips must be installed for case photos (see README).
 | Clinical cases (dentist side) | `Account::CasesController`, `/account/cases`, rules at `/cases/rules` |
 | Case photo cleaning | `Dentists::Services::CasePhoto` (libvips) |
 | Admin and moderation | Avo at `/admin`, `app/avo/resources` |
-| CI checks | `config/ci.rb` |
+| CI checks | `config/ci.rb` (Rails), `.github/workflows/ci.yml` job `mobile` |
+| Expo app | `mobile/` — its own `AGENTS.md` and `README.md` |
 
 ## Invariants
 

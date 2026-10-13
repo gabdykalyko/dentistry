@@ -86,8 +86,8 @@ Planned next:
   catalogue is text on every card today, which is a hard way to sell a dentist.
   Needs the bucket, so it rides with the deploy.
 - an interactive map, and "near me" — the reference has both and this does not
-- a mobile client (Expo), one app for patients, dentists and clinics; the
-  token auth it needs is in place
+- the mobile app (Expo, `mobile/`): the professional inbox is in; push
+  notifications and the patient side are next. See `mobile/README.md`
 
 ## Planning Docs
 

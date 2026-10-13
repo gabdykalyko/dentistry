@@ -1,0 +1,20 @@
+# Types for the app's own GraphQL documents, from the same schema the web
+# client uses (dumped by `npm run codegen` at the repository root). Run that
+# first after a schema change, then this.
+overwrite: true
+schema: ../app/graphql/schema.graphql
+documents: 'src/api/documents.ts'
+generates:
+  src/api/generated/types.ts:
+    plugins:
+      - typescript-operations
+    config:
+      scalars:
+        ISO8601Date: string
+        ISO8601DateTime: string
+        JSON: unknown
+      skipTypename: true
+      preResolveTypes: true
+      namingConvention:
+        typeNames: change-case-all#pascalCase
+        enumValues: change-case-all#upperCase

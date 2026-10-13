@@ -1,0 +1,83 @@
+import { Link, Redirect, Stack } from 'expo-router'
+import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native'
+
+import { StatusBadge } from '@/components/StatusBadge'
+import { formatWhen } from '@/lib/format'
+import { useIncomingRequests } from '@/lib/requests'
+import { useSession } from '@/lib/session'
+import { colors, radius, space } from '@/lib/theme'
+
+export default function Inbox() {
+  const { token, copy, locale, signOut } = useSession()
+  const { requests, loading, error, reload } = useIncomingRequests()
+
+  if (!token) return <Redirect href="/login" />
+
+  return (
+    <>
+      <Stack.Screen
+        options={{
+          title: copy.inbox,
+          headerRight: () => (
+            <Pressable onPress={signOut} accessibilityRole="button" hitSlop={12}>
+              <Text style={styles.headerAction}>{copy.signOut}</Text>
+            </Pressable>
+          ),
+        }}
+      />
+      <FlatList
+        data={requests}
+        keyExtractor={(request) => request.id}
+        contentContainerStyle={styles.list}
+        refreshControl={<RefreshControl refreshing={loading} onRefresh={reload} tintColor={colors.pine} />}
+        ListEmptyComponent={
+          loading ? null : (
+            <View style={styles.empty}>
+              <Text style={styles.emptyText}>{error ?? copy.empty}</Text>
+              {error ? (
+                <Pressable onPress={reload} accessibilityRole="button">
+                  <Text style={styles.retry}>{copy.retry}</Text>
+                </Pressable>
+              ) : null}
+            </View>
+          )
+        }
+        renderItem={({ item }) => (
+          <Link href={{ pathname: '/request/[id]', params: { id: item.id } }} asChild>
+            <Pressable style={({ pressed }) => [styles.card, pressed && styles.cardPressed]} accessibilityRole="button">
+              <View style={styles.cardTop}>
+                <Text style={styles.when}>{formatWhen(item.requestedAt, locale)}</Text>
+                <StatusBadge status={item.status} />
+              </View>
+              <Text style={styles.patient}>{item.patientName ?? '—'}</Text>
+              <Text style={styles.meta}>
+                {item.dentistProfile.fullName} · {item.clinic.name}
+              </Text>
+            </Pressable>
+          </Link>
+        )}
+      />
+    </>
+  )
+}
+
+const styles = StyleSheet.create({
+  list: { padding: space(4), gap: space(3) },
+  headerAction: { color: colors.pine, fontSize: 16 },
+  card: {
+    padding: space(4),
+    borderWidth: 1,
+    borderColor: colors.line,
+    borderRadius: radius.lg,
+    backgroundColor: colors.surface,
+    gap: space(1.5),
+  },
+  cardPressed: { borderColor: colors.lineStrong, backgroundColor: colors.sand },
+  cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: space(2) },
+  when: { flexShrink: 1, fontSize: 15, fontWeight: '600', color: colors.ink },
+  patient: { fontSize: 17, color: colors.ink },
+  meta: { fontSize: 14, color: colors.inkFaint },
+  empty: { alignItems: 'center', paddingTop: space(16), gap: space(3) },
+  emptyText: { textAlign: 'center', color: colors.inkSoft, fontSize: 15, lineHeight: 22 },
+  retry: { color: colors.pine, fontSize: 16, fontWeight: '500' },
+})

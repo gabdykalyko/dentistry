@@ -79,4 +79,8 @@ Rails.application.configure do
 
   # Raise error when a before_action's only/except options reference missing actions
   config.action_controller.raise_on_missing_callback_actions = true
+
+  # A phone testing the Expo app reaches this server through a Cloudflare quick
+  # tunnel (see mobile/README.md); its random hostname has to be let in.
+  config.hosts << '.trycloudflare.com'
 end

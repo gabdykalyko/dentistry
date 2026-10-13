@@ -222,6 +222,16 @@ Needs, on top of the screens:
   format rules. Screens are not shared.
 - Hotwire Native and a single react-native-web codebase were turned down.
 
+**Step 1 done 2026-10-13**: `mobile/` on Expo SDK 57 with expo-router. A
+dentist or clinic admin signs in with a password (Bearer token in
+expo-secure-store) and sees incoming requests, pending first. They open one,
+call the patient, and confirm, reject, cancel or mark it done; the server's
+transition table decides what is allowed. Typed against the same schema, in
+Russian and Kazakh by device language, in the site's colours. CI runs tsc,
+codegen drift and expo-doctor, and bundles build for iOS and Android. Not yet
+run on a device. Next: push notifications for a new request, then sign-in by
+code, then the patient side.
+
 Release checklist to build in from the first commit:
 - EAS profiles for development, preview and production; `appVersionSource:
   remote` with auto-incremented build numbers.

@@ -20,6 +20,18 @@ updates:
       npm:
         update-types: [minor, patch]
 
+  # The Expo app. SDK packages move together through `npx expo install
+  # --fix`, so a lone bump of an expo-* package is usually closed in favour of
+  # an SDK upgrade.
+  - package-ecosystem: npm
+    directory: /mobile
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      mobile:
+        update-types: [minor, patch]
+
   - package-ecosystem: github-actions
     directory: /
     schedule:

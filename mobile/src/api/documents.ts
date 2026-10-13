@@ -1,0 +1,43 @@
+// The app's GraphQL documents. Plain strings tagged for graphql-codegen, which
+// reads them from here and writes their types to ./generated/types.ts.
+
+// Professionals sign in with a password; patients will sign in with a code.
+export const LOGIN_USER = /* GraphQL */ `
+  mutation LoginUser($input: LoginUserInput!) {
+    loginUser(input: $input) {
+      token
+      user { id firstName lastName role }
+      errors { code field }
+    }
+  }
+`
+
+export const CURRENT_USER = /* GraphQL */ `
+  query CurrentUser {
+    currentUser { id firstName lastName role managedClinics { id name } dentistProfile { id } }
+  }
+`
+
+export const INCOMING_REQUESTS = /* GraphQL */ `
+  query IncomingRequests {
+    incomingAppointmentRequests {
+      id
+      status
+      requestedAt
+      comment
+      patientName
+      patientPhone
+      clinic { id name }
+      dentistProfile { id fullName }
+    }
+  }
+`
+
+export const UPDATE_REQUEST_STATUS = /* GraphQL */ `
+  mutation UpdateRequestStatus($input: UpdateAppointmentStatusInput!) {
+    updateAppointmentStatus(input: $input) {
+      appointment { id status }
+      errors { code field message }
+    }
+  }
+`

@@ -1,0 +1,105 @@
+import { Stack, useLocalSearchParams } from 'expo-router'
+import { useState } from 'react'
+import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+
+import { StatusBadge } from '@/components/StatusBadge'
+import { NEXT_STATUSES } from '@/lib/copy'
+import { formatWhen } from '@/lib/format'
+import { updateStatus, useIncomingRequests } from '@/lib/requests'
+import { useSession } from '@/lib/session'
+import { colors, radius, space } from '@/lib/theme'
+
+export default function RequestScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>()
+  const { token, copy, locale } = useSession()
+  const { requests, reload } = useIncomingRequests()
+  const [busy, setBusy] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const request = requests.find((candidate) => candidate.id === id)
+
+  if (!request) return <Stack.Screen options={{ title: '' }} />
+
+  const change = async (status: string) => {
+    setBusy(status)
+    setError(await updateStatus(token, request.id, status, copy.updateFailed))
+    await reload()
+    setBusy(null)
+  }
+
+  return (
+    <ScrollView contentContainerStyle={styles.screen}>
+      <Stack.Screen options={{ title: request.patientName ?? copy.patient }} />
+      <StatusBadge status={request.status} />
+
+      <Row label={copy.when} value={formatWhen(request.requestedAt, locale)} />
+      <Row label={copy.dentist} value={request.dentistProfile.fullName} />
+      <Row label={copy.clinic} value={request.clinic.name} />
+      {request.comment ? <Row label={copy.comment} value={request.comment} /> : null}
+
+      {request.patientPhone ? (
+        <Pressable
+          style={styles.secondary}
+          onPress={() => Linking.openURL(`tel:${request.patientPhone}`)}
+          accessibilityRole="button"
+        >
+          <Text style={styles.secondaryText}>
+            {copy.call} {request.patientPhone}
+          </Text>
+        </Pressable>
+      ) : null}
+
+      {error ? (
+        <Text style={styles.error} accessibilityRole="alert">
+          {error}
+        </Text>
+      ) : null}
+
+      <View style={styles.actions}>
+        {(NEXT_STATUSES[request.status] ?? []).map((status, index) => (
+          <Pressable
+            key={status}
+            style={({ pressed }) => [index === 0 ? styles.primary : styles.secondary, pressed && styles.pressed]}
+            onPress={() => change(status)}
+            disabled={busy !== null}
+            accessibilityRole="button"
+          >
+            <Text style={index === 0 ? styles.primaryText : styles.secondaryText}>
+              {busy === status ? '…' : copy.actions[status]}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
+    </ScrollView>
+  )
+}
+
+function Row({ label, value }: { label: string; value: string }) {
+  return (
+    <View style={styles.row}>
+      <Text style={styles.label}>{label}</Text>
+      <Text style={styles.value}>{value}</Text>
+    </View>
+  )
+}
+
+const styles = StyleSheet.create({
+  screen: { padding: space(5), gap: space(4) },
+  row: { gap: space(1) },
+  label: { fontSize: 13, color: colors.inkFaint },
+  value: { fontSize: 17, color: colors.ink },
+  actions: { marginTop: space(4), gap: space(3) },
+  primary: { height: 50, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.pine },
+  primaryText: { color: '#fff', fontSize: 17, fontWeight: '600' },
+  secondary: {
+    height: 50,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.lineStrong,
+    backgroundColor: colors.surface,
+  },
+  secondaryText: { color: colors.ink, fontSize: 17 },
+  pressed: { opacity: 0.85 },
+  error: { color: colors.danger, fontSize: 14 },
+})

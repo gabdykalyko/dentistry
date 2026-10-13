@@ -1,0 +1,5 @@
+---
+# The Expo app is TypeScript; the Ruby in its node_modules (podspecs, build
+# scripts) is not ours and never runs on the server.
+:skip_files:
+- mobile/
