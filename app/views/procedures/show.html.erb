@@ -43,12 +43,12 @@
       <% end %>
     </div>
 
-    <% if @dentists.any? %>
+    <% if @cards.any? %>
       <div class="mt-6 space-y-4">
-        <% @dentists.each do |dentist| %>
-          <% offer = @offers[dentist.id] %>
-          <%= render 'dentists/card', dentist:, membership: offer&.dig(:membership), board: @board,
-                                      procedure: @service, offer:, case_count: @case_counts[dentist.id] %>
+        <% @cards.each do |card| %>
+          <%= render 'dentists/card', dentist: card.dentist, membership: card.membership, board: @board,
+                                      procedure: @service, offer: { from: card.price_from, to: card.price_to },
+                                      case_count: card.case_count %>
         <% end %>
       </div>
       <%= render 'shared/pagination' %>

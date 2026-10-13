@@ -4,7 +4,6 @@
 # marketplace has to be found by.
 class DentistsController < ApplicationController
   include CanonicalCityPath
-  include Paginated
 
   # How far ahead the "coming in on" chips reach. Past that a patient is
   # planning, not booking, and the calendar on the profile serves them better.
@@ -22,11 +21,9 @@ class DentistsController < ApplicationController
     # survived validation, so an unknown district never inflates it.
     @applied_filters = [@sort, @district, @clinic_id, @date].compact_blank
 
-    @dentists = paginate(listed_dentists)
+    load_listing
     @clinics = Clinic.approved.in_city_slug(current_city_slug).order(:name)
     @specializations = Specialization.order(:name)
-
-    load_slot_board
 
     @page = PageMetadata.build(heading: index_heading, description: index_description, canonical: canonical_url)
   end
@@ -54,16 +51,20 @@ class DentistsController < ApplicationController
 
   private
 
-  # One membership per dentist — the clinic the card names — and one board for
-  # the whole page, so twenty cards cost two queries rather than a hundred.
-  def load_slot_board
-    @primary_memberships = @dentists.filter_map do |dentist|
-      membership = dentist.clinic_memberships.select(&:active?).min_by(&:created_at)
-      [dentist.id, membership] if membership
-    end.to_h
-
-    @board = Appointments::Services::SlotBoard.new(@primary_memberships.values)
-    @case_counts = DentistCase.published_counts(@dentists)
+  # The cards come from the same Listing the app's search uses: who is listed,
+  # at what price, at which clinic and when they are free cannot drift apart.
+  # A page past the end 404s, as elsewhere.
+  def load_listing
+    @listing = Dentists::Services::Listing.new(
+      city_slug: current_city_slug, query: @query, specialization_slug: @specialization&.slug, sort: @sort,
+      district_slug: @district, clinic_id: @clinic_id, date: @date, page: params[:page]
+    )
+    @cards = @listing.cards
+    @board = @listing.board
+    @total_count = @listing.total_count
+    @total_pages = @listing.total_pages
+    @page_number = @listing.page
+    raise ActiveRecord::RecordNotFound if @page_number > @total_pages && @total_count.positive?
   end
 
   # Approved only: a case is moderated content. The procedure chips filter by
@@ -97,34 +98,6 @@ class DentistsController < ApplicationController
     Service.where(slug: slugs).to_h do |service|
       [service.slug, city_service_procedures_path(city_slug:, service_slug: service.slug)]
     end
-  end
-
-  def listed_dentists
-    scope = filtered_dentists
-    scope = scope.where(id: dentist_ids_free_on(@date)) if @date
-
-    scope.includes(:user, :specializations, clinic_memberships: %i[clinic work_schedules])
-  end
-
-  def filtered_dentists
-    scope = DentistProfile.approved.in_city_slug(current_city_slug)
-    scope = scope.in_district_slug(@district) if @district
-    scope = scope.with_specialization_slug(params[:specialization_slug]) if @specialization
-    scope = scope.joins(:clinic_memberships).where(clinic_memberships: { clinic_id: @clinic_id }).distinct if @clinic_id
-    scope = scope.search(@query) if @query
-    scope.sorted_by(@sort)
-  end
-
-  # Exact, not "works on that weekday": a day whose every half hour is already
-  # taken must not be offered. It costs two queries over the dentists that pass
-  # the other filters, which is cheap at this catalogue's size and the first
-  # thing to revisit when it is not.
-  def dentist_ids_free_on(date)
-    memberships = ClinicMembership.active
-                                  .where(dentist_profile_id: filtered_dentists.reorder(nil).distinct.pluck(:id))
-                                  .includes(:work_schedules)
-
-    Appointments::Services::SlotBoard.new(memberships, dates: [date]).dentist_profile_ids_with_slots
   end
 
   def resolve_date

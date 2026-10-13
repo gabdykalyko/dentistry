@@ -10,8 +10,8 @@ module Dentists
     # - free times come from SlotBoard, so a page costs a fixed number of
     #   queries however many cards it has.
     #
-    # The web controllers still carry their own copy of this logic; moving them
-    # onto this class is the next step for it, so the two cannot drift.
+    # The site's dentist and procedure lists use it too, so the app and the web
+    # cannot drift apart on who is listed, at what price, or when they are free.
     class Listing
       PER_PAGE = 20
       SLOT_DAYS = 3
@@ -21,13 +21,19 @@ module Dentists
 
       attr_reader :page
 
-      def initialize(city_slug:, query: nil, specialization_slug: nil, service_slug: nil, sort: nil, page: 1)
+      # `date`: only dentists with a free time that day. `district_slug` and
+      # `clinic_id` narrow by where they work.
+      def initialize(city_slug:, query: nil, specialization_slug: nil, service_slug: nil, sort: nil, page: 1,
+        district_slug: nil, clinic_id: nil, date: nil)
         @city_slug = city_slug.to_s.downcase
         @query = query.presence
         @specialization_slug = specialization_slug.presence
         @service = Service.by_slug(service_slug).first if service_slug.present?
         @sort = DentistProfile::SORTS.key?(sort) ? sort : nil
         @page = [page.to_i, 1].max
+        @district_slug = district_slug.presence
+        @clinic_id = clinic_id.presence
+        @date = date
       end
 
       def total_count
@@ -42,32 +48,55 @@ module Dentists
         @cards ||= build_cards
       end
 
+      # The board the cards' free times came from, for the site's slot strip.
+      def board
+        cards
+        @board
+      end
+
       private
 
-      attr_reader :city_slug, :query, :specialization_slug, :service, :sort
+      attr_reader :city_slug, :query, :specialization_slug, :service, :sort, :district_slug, :clinic_id, :date
 
       def scope
+        @scope ||= begin
+          scope = DentistProfile.where(id: filtered_ids)
+          date ? scope.where(id: free_on(date, scope)) : scope
+        end
+      end
+
+      def filtered_ids
         ids = DentistProfile.approved.in_city_slug(city_slug)
+        ids = ids.in_district_slug(district_slug) if district_slug
+        ids = ids.joins(:clinic_memberships).where(clinic_memberships: { clinic_id: }) if clinic_id
         ids = ids.with_specialization_slug(specialization_slug) if specialization_slug
         ids = ids.offering_service_slug(service.slug) if service
         ids = ids.search(query) if query
-        DentistProfile.where(id: ids.select(:id))
+        ids.select(:id)
+      end
+
+      # Exact, not "works on that weekday": a day whose every half hour is taken
+      # must not be offered. Two queries over the dentists the other filters let
+      # through.
+      def free_on(day, scope)
+        memberships = ClinicMembership.active.where(dentist_profile_id: scope.select(:id)).includes(:work_schedules)
+        Appointments::Services::SlotBoard.new(memberships, dates: [day]).dentist_profile_ids_with_slots
       end
 
       def ordered
-        return scope.order(Arel::Nodes::Grouping.new(procedure_price.arel).asc.nulls_last, updated_at: :desc) if sort == 'price' && service
+        return scope.order(procedure_offers.price_order, updated_at: :desc) if sort == 'price' && service
 
         scope.sorted_by(sort)
       end
 
       def build_cards
         dentists = page_of_dentists
-        offers = service ? procedure_offers(dentists) : {}
+        offers = service ? procedure_offers.for(dentists) : {}
         memberships = dentists.to_h { |dentist| [dentist.id, offers.dig(dentist.id, :membership) || home_membership(dentist)] }
-        board = Appointments::Services::SlotBoard.new(memberships.values.compact)
+        @board = Appointments::Services::SlotBoard.new(memberships.values.compact)
         counts = DentistCase.published_counts(dentists)
 
-        dentists.map { |dentist| card_for(dentist, memberships[dentist.id], offers[dentist.id], board, counts) }
+        dentists.map { |dentist| card_for(dentist, memberships[dentist.id], offers[dentist.id], @board, counts) }
       end
 
       def page_of_dentists
@@ -82,6 +111,10 @@ module Dentists
                  slots: membership ? slots(board, membership) : [])
       end
 
+      def procedure_offers
+        @procedure_offers ||= ProcedureOffers.new(service:, city_slug:)
+      end
+
       def home_membership(dentist)
         dentist.clinic_memberships.select { |membership| membership.active? && membership.clinic.city_slug == city_slug }
                .min_by(&:created_at)
@@ -89,38 +122,6 @@ module Dentists
 
       def slots(board, membership)
         board.slots_for(membership).first(SLOT_DAYS).map { |date, times| [date, times.first(SLOTS_PER_DAY)] }
-      end
-
-      def offered_here
-        ClinicService.where(service:).joins(:clinic).merge(Clinic.approved.in_city_slug(city_slug))
-      end
-
-      def procedure_price
-        offered_here.joins(clinic: :clinic_memberships)
-                    .where(clinic_memberships: { status: :active })
-                    .where(ClinicMembership.arel_table[:dentist_profile_id].eq(DentistProfile.arel_table[:id]))
-                    .select(ClinicService.arel_table[:price_from].minimum)
-      end
-
-      # The cheapest clinic per dentist for the procedure, with its price.
-      def procedure_offers(dentists)
-        memberships = dentists.flat_map { |dentist| dentist.clinic_memberships.select(&:active?) }
-        prices = clinic_prices(memberships.map(&:clinic_id))
-
-        memberships.select { |membership| prices.key?(membership.clinic_id) }
-                   .group_by(&:dentist_profile_id)
-                   .transform_values { |offered| cheapest(offered, prices) }
-      end
-
-      def clinic_prices(clinic_ids)
-        offered_here.where(clinic_id: clinic_ids).group(:clinic_id)
-                    .pluck(:clinic_id, Arel.sql('MIN(clinic_services.price_from)'), Arel.sql('MAX(clinic_services.price_to)'))
-                    .to_h { |clinic_id, from, to| [clinic_id, { from:, to: }] }
-      end
-
-      def cheapest(memberships, prices)
-        membership = memberships.min_by { |candidate| prices.dig(candidate.clinic_id, :from) || BigDecimal::INFINITY }
-        { membership:, **prices.fetch(membership.clinic_id) }
       end
     end
   end

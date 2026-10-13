@@ -39,11 +39,11 @@
 
   <div class="mt-6"><%= render 'dentists/filters' %></div>
 
-  <% if @dentists.any? %>
+  <% if @cards.any? %>
     <div class="mt-6 space-y-4">
-      <% @dentists.each do |dentist| %>
-        <%= render 'dentists/card', dentist: dentist, membership: @primary_memberships[dentist.id], board: @board,
-                                    case_count: @case_counts[dentist.id] %>
+      <% @cards.each do |card| %>
+        <%= render 'dentists/card', dentist: card.dentist, membership: card.membership, board: @board,
+                                    case_count: card.case_count %>
       <% end %>
     </div>
 
