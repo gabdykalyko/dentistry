@@ -55,7 +55,7 @@ libvips must be installed for case photos (see README).
 | Slots for one dentist / for a page | `Appointments::Services::SlotFinder` / `SlotBoard` |
 | One-time codes | `Auth::Services::CodeDelivery`: Telegram Gateway when `TELEGRAM_GATEWAY_TOKEN` is set, else SMS |
 | SMS (provider still missing) | `Auth::Services::SmsDeliverer`, `SmsDeliveryJob` |
-| Appointment notifications | `AppointmentNotificationJob` |
+| Appointment notifications | `AppointmentNotificationJob` (SMS), `PushNotificationJob` (push, via `Auth::Services::PushSender`) |
 | Clinical cases (dentist side) | `Account::CasesController`, `/account/cases`, rules at `/cases/rules` |
 | Case photo cleaning | `Dentists::Services::CasePhoto` (libvips) |
 | Admin and moderation | Avo at `/admin`, `app/avo/resources` |

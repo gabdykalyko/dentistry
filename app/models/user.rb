@@ -13,6 +13,7 @@ class User < ApplicationRecord
   has_one :dentist_profile, dependent: :destroy
   has_many :clinic_admins, dependent: :destroy
   has_many :managed_clinics, through: :clinic_admins, source: :clinic
+  has_many :push_devices, dependent: :destroy
   has_many :appointments, foreign_key: :patient_id, dependent: :destroy, inverse_of: :patient
   has_many :reviews, foreign_key: :author_id, dependent: :destroy, inverse_of: :author
 

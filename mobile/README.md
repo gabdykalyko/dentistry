@@ -21,10 +21,11 @@ which the current store version does.
    ```bash
    cd mobile
    npm install
-   npx expo start
+   npx expo start --go
    ```
 
-   Scan the QR code with the camera (iOS) or with Expo Go (Android). By
+   `--go` opens the project in Expo Go; without it Expo waits for a
+   development build (see Push notifications below). Scan the QR code with the camera (iOS) or with Expo Go (Android). By
    default the app calls the API on the same machine Metro runs on, port 3001.
 
 3. **On WSL2, or when the phone is on another network**, the phone cannot see
@@ -32,12 +33,31 @@ which the current store version does.
 
    ```bash
    cloudflared tunnel --url http://localhost:3001     # prints https://<name>.trycloudflare.com
-   EXPO_PUBLIC_API_URL=https://<name>.trycloudflare.com npx expo start --tunnel
+   EXPO_PUBLIC_API_URL=https://<name>.trycloudflare.com npx expo start --go --tunnel
    ```
 
    Development Rails already lets `*.trycloudflare.com` in.
 
 4. Sign in with a dentist from the seeds: `+77001234567` / `password123`.
+   Expo Go asks you to be signed in to the same Expo account as the computer
+   (`npx expo login` there, the profile tab in Expo Go).
+
+## Push notifications
+
+A new request is pushed to the dentist's and the clinic admins' phones. The
+server side is in place (`PushDevice`, `PushNotificationJob`,
+`Auth::Services::PushSender` via Expo's Push Service). Seeing one on a phone
+needs more than Expo Go:
+
+- **Android**: Expo Go dropped push in SDK 53. Make a development build,
+  `npx eas-cli@latest build --profile development --platform android`, and
+  give EAS the FCM v1 credentials of a Firebase project, which is free. Install
+  the build, then `npx expo start --tunnel` (without `--go`).
+- **iOS**: APNs keys need a paid Apple Developer account ($99 a year), and the
+  device registered with `eas device:create` before the development build.
+
+The app asks for permission after sign-in, registers the token, and drops it
+on sign-out. Where push is unavailable it carries on without it.
 
 ## Checks
 

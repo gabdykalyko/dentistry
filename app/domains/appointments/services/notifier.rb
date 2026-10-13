@@ -22,8 +22,11 @@ module Appointments
       end
 
       # A new request: the clinic has to hear about this without being asked.
+      # By SMS to the clinic's phone, and by push to the dentist's and the
+      # clinic admins' phones where the app is signed in.
       def notify_clinic
         deliver(to: appointment.clinic.phone, text: clinic_text)
+        PushNotificationJob.perform_later(appointment_id: appointment.id)
       end
 
       # The answer, or a cancellation, back to whoever is coming.

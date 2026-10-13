@@ -280,6 +280,10 @@ ru:
       other: Не удалось подтвердить номер.
 
   notifications:
+    push:
+      new_request:
+        title: Новая заявка
+        body: "%{at}, %{clinic}. Откройте, чтобы ответить."
     clinic:
       new_request: "Новая заявка: %{patient}, %{phone}. Врач: %{dentist}, %{at}. Ответьте в кабинете Dentistry."
     patient:

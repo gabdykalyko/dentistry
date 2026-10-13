@@ -232,6 +232,23 @@ codegen drift and expo-doctor, and bundles build for iOS and Android. Not yet
 run on a device. Next: push notifications for a new request, then sign-in by
 code, then the patient side.
 
+**Step 2 done 2026-10-14: push for a new request.**
+- A new request is pushed to the dentist's and the clinic admins' phones via
+  Expo's Push Service, next to the SMS but in its own job. The message carries
+  the time and the clinic, never the patient; a tap opens the request, even
+  from a cold start.
+- Phones register their token after sign-in, in their language, and drop it on
+  sign-out. Tokens Expo calls DeviceNotRegistered are deleted.
+- The EAS project is `@gabdykalyk/dentistry`; `eas.json` has the development,
+  preview and production profiles, with remote, auto-incremented build numbers.
+- Seeing a push on a phone needs a development build: Android has had no push
+  in Expo Go since SDK 53 and needs FCM credentials; iOS needs a paid Apple
+  Developer account. Not yet seen on a device.
+
+The first run on a real phone, the same day, found that no API client could
+ever sign in: CSRF was skipped only for Bearer requests, and signing in is how
+you get the bearer. Fixed with an `X-Dentistry-Client` header.
+
 Release checklist to build in from the first commit:
 - EAS profiles for development, preview and production; `appVersionSource:
   remote` with auto-incremented build numbers.

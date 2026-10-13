@@ -41,3 +41,15 @@ export const UPDATE_REQUEST_STATUS = /* GraphQL */ `
     }
   }
 `
+
+export const REGISTER_PUSH_DEVICE = /* GraphQL */ `
+  mutation RegisterPushDevice($input: RegisterPushDeviceInput!) {
+    registerPushDevice(input: $input) { success }
+  }
+`
+
+export const UNREGISTER_PUSH_DEVICE = /* GraphQL */ `
+  mutation UnregisterPushDevice($input: UnregisterPushDeviceInput!) {
+    unregisterPushDevice(input: $input) { success }
+  }
+`

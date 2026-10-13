@@ -266,6 +266,10 @@ kk:
       other: Нөмірді растау мүмкін болмады.
 
   notifications:
+    push:
+      new_request:
+        title: Жаңа өтінім
+        body: "%{at}, %{clinic}. Жауап беру үшін ашыңыз."
     clinic:
       new_request: "Жаңа өтінім: %{patient}, %{phone}. Дәрігер: %{dentist}, %{at}. Dentistry кабинетінде жауап беріңіз."
     patient:

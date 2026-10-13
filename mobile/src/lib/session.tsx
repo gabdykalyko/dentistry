@@ -5,10 +5,13 @@ import { graphql, NetworkError } from '@/api/client'
 import { LOGIN_USER } from '@/api/documents'
 import type { LoginUserMutation, LoginUserMutationVariables } from '@/api/generated/types'
 import { copyFor, deviceLocale, type Copy, type Locale } from '@/lib/copy'
+import { obtainPushToken, registerPushDevice, unregisterPushDevice } from '@/lib/push'
 
 // The token lives in the keychain / keystore, never in AsyncStorage: it is a
 // credential, and an app backup should not carry it.
 const TOKEN_KEY = 'dentistry.token'
+// The push token this phone registered, kept so sign-out can take it back.
+const PUSH_TOKEN_KEY = 'dentistry.pushToken'
 
 type Session = {
   ready: boolean
@@ -33,6 +36,23 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       .finally(() => setReady(true))
   }, [])
 
+  // Whenever someone is signed in, make sure this phone is registered for push.
+  // Repeated on every launch: it refreshes the token's owner and last-seen
+  // time, and picks up a permission granted later in the system settings.
+  useEffect(() => {
+    if (!token) return
+
+    obtainPushToken(copy.inbox).then(async (pushToken) => {
+      if (!pushToken) return
+      try {
+        await registerPushDevice(token, pushToken, locale)
+        await SecureStore.setItemAsync(PUSH_TOKEN_KEY, pushToken)
+      } catch {
+        // Push is a convenience; the inbox works without it.
+      }
+    })
+  }, [token, locale, copy])
+
   // Returns an error message to show, or null when signed in.
   const signIn = useCallback(
     async (phone: string, password: string) => {
@@ -54,10 +74,15 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     [copy],
   )
 
+  // The phone stops receiving this account's requests before the token goes.
   const signOut = useCallback(async () => {
+    const pushToken = await SecureStore.getItemAsync(PUSH_TOKEN_KEY)
+    if (token && pushToken) await unregisterPushDevice(token, pushToken).catch(() => undefined)
+
+    await SecureStore.deleteItemAsync(PUSH_TOKEN_KEY)
     await SecureStore.deleteItemAsync(TOKEN_KEY)
     setToken(null)
-  }, [])
+  }, [token])
 
   const value = useMemo(
     () => ({ ready, token, locale, copy, signIn, signOut }),

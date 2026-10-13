@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_13_210000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_14_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -260,6 +260,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_13_210000) do
     t.index ["phone", "created_at"], name: "index_phone_verifications_on_phone_and_created_at"
     t.index ["phone", "verified_at", "consumed_at"], name: "idx_on_phone_verified_at_consumed_at_2ed9e1f37e"
     t.index ["request_ip", "created_at"], name: "index_phone_verifications_on_request_ip_and_created_at"
+  end
+
+  create_table "push_devices", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.string "token", null: false
+    t.string "platform", null: false
+    t.string "locale", default: "ru", null: false
+    t.datetime "last_seen_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["token"], name: "index_push_devices_on_token", unique: true
+    t.index ["user_id"], name: "index_push_devices_on_user_id"
   end
 
   create_table "reviews", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -527,6 +539,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_13_210000) do
   add_foreign_key "dentist_specializations", "dentist_profiles"
   add_foreign_key "dentist_specializations", "specializations"
   add_foreign_key "opening_hours", "clinics"
+  add_foreign_key "push_devices", "users"
   add_foreign_key "reviews", "appointments"
   add_foreign_key "reviews", "users", column: "author_id"
   add_foreign_key "reviews", "users", column: "reviewed_by_id"
