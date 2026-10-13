@@ -411,8 +411,8 @@ GEM
       bigdecimal
       concurrent-ruby (~> 1.0, >= 1.0.2)
       logger
-    shoulda-matchers (6.5.0)
-      activesupport (>= 5.2.0)
+    shoulda-matchers (8.0.1)
+      activesupport (>= 7.2)
     solid_queue (1.7.0)
       activejob (>= 7.1)
       activerecord (>= 7.1)
@@ -504,7 +504,7 @@ DEPENDENCIES
   rubocop-rails (~> 2.34)
   rubocop-rspec (~> 3.7)
   sentry-rails (~> 6.7)
-  shoulda-matchers (~> 6.5)
+  shoulda-matchers (~> 8.0)
   solid_queue (~> 1.7)
   vite_rails (~> 3.11)
   web-console
