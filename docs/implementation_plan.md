@@ -245,6 +245,15 @@ code, then the patient side.
   in Expo Go since SDK 53 and needs FCM credentials; iOS needs a paid Apple
   Developer account. Not yet seen on a device.
 
+**Step 7 done 2026-10-14: "Профиль" — how patients see the dentist.** Rating,
+reviews count, "Пациенты отмечают", recent reviews, the documents badge, and
+the dentist's own cases with their moderation status, from a private
+`myDentistOverview` query (pending and rejected cases are nobody else's
+business). Sign-out moved here from the inbox header.
+
+With this the professional side covers a dentist's day: answer requests, mark
+days off, publish cases, see how patients see them. Next is the patient side.
+
 **Step 6 done 2026-10-14: a clinic admin filters the inbox by dentist.** The
 server already gave admins every request at their clinics; the app adds
 dentist chips once more than one dentist appears.

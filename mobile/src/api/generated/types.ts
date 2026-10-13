@@ -161,3 +161,8 @@ export type RemoveDayOffMutationVariables = Exact<{
 
 
 export type RemoveDayOffMutation = { removeDayOff: { success: boolean } | null };
+
+export type MyDentistOverviewQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type MyDentistOverviewQuery = { myDentistOverview: { fullName: string, ratingAverage: number | null, reviewsCount: number, documentsVerified: boolean, tagCounts: Array<{ tag: string, count: number }>, recentReviews: Array<{ id: string, rating: number, body: string | null, tags: Array<string>, authorName: string, createdAt: string }>, cases: Array<{ id: string, title: string, status: string, procedureName: string | null, photosCount: number, createdAt: string }> } | null };

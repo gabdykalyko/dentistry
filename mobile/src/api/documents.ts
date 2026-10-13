@@ -109,3 +109,17 @@ export const REMOVE_DAY_OFF = /* GraphQL */ `
     removeDayOff(input: $input) { success }
   }
 `
+
+export const MY_DENTIST_OVERVIEW = /* GraphQL */ `
+  query MyDentistOverview {
+    myDentistOverview {
+      fullName
+      ratingAverage
+      reviewsCount
+      documentsVerified
+      tagCounts { tag count }
+      recentReviews { id rating body tags authorName createdAt }
+      cases { id title status procedureName photosCount createdAt }
+    }
+  }
+`

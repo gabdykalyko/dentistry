@@ -9,7 +9,7 @@ import { useSession } from '@/lib/session'
 import { colors, radius, space } from '@/lib/theme'
 
 export default function Inbox() {
-  const { token, copy, locale, signOut } = useSession()
+  const { token, copy, locale } = useSession()
   const { requests, loading, error, reload } = useIncomingRequests()
   const [dentistId, setDentistId] = useState<string | null>(null)
 
@@ -37,14 +37,16 @@ export default function Inbox() {
           ),
           headerRight: () => (
             <View style={styles.headerActions}>
+              <Link href="/profile" asChild>
+                <Pressable accessibilityRole="button" hitSlop={12}>
+                  <Text style={styles.headerAction}>{copy.profile.title}</Text>
+                </Pressable>
+              </Link>
               <Link href="/cases/new" asChild>
                 <Pressable accessibilityRole="button" hitSlop={12}>
                   <Text style={styles.headerAction}>+ {copy.cases.add}</Text>
                 </Pressable>
               </Link>
-              <Pressable onPress={signOut} accessibilityRole="button" hitSlop={12}>
-                <Text style={styles.headerAction}>{copy.signOut}</Text>
-              </Pressable>
             </View>
           ),
         }}

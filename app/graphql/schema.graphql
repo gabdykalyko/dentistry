@@ -490,9 +490,28 @@ type MutationError {
   meta: JSON
 }
 
+type MyDentistOverview {
+  cases: [OwnCase!]!
+  documentsVerified: Boolean!
+  fullName: String!
+  ratingAverage: Float
+  recentReviews: [ReceivedReview!]!
+  reviewsCount: Int!
+  tagCounts: [ReviewTagCount!]!
+}
+
 type MySchedule {
   clinics: [ClinicHours!]!
   daysOff: [DayOff!]!
+}
+
+type OwnCase {
+  createdAt: ISO8601DateTime!
+  id: ID!
+  photosCount: Int!
+  procedureName: String
+  status: String!
+  title: String!
 }
 
 type Query {
@@ -541,9 +560,19 @@ type Query {
   incomingAppointmentRequests: [Appointment!]!
   myAppointmentRequests: [Appointment!]!
   myClinicMemberships: [ClinicMembership!]!
+  myDentistOverview: MyDentistOverview
   mySchedule: MySchedule
   services: [Service!]!
   specializations: [Specialization!]!
+}
+
+type ReceivedReview {
+  authorName: String!
+  body: String
+  createdAt: ISO8601DateTime!
+  id: ID!
+  rating: Int!
+  tags: [String!]!
 }
 
 """
@@ -776,6 +805,15 @@ type RespondClinicMembershipPayload {
   clientMutationId: String
   clinicMembership: ClinicMembership
   errors: [MutationError!]!
+}
+
+type ReviewTagCount {
+  count: Int!
+
+  """
+  One of Review::TAGS; the client translates it.
+  """
+  tag: String!
 }
 
 type Service {

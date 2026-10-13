@@ -9,6 +9,7 @@ module Types
     field :my_appointment_requests, resolver: Appointments::GQL::Appointments::MyResolver
     field :my_clinic_memberships, resolver: Clinics::GQL::ClinicMemberships::MyResolver
     field :my_schedule, resolver: Dentists::GQL::Schedules::MyResolver
+    field :my_dentist_overview, resolver: Dentists::GQL::Overviews::MyResolver
 
     # Moderation
     field :approved_clinics, resolver: Clinics::GQL::Clinics::ApprovedResolver
