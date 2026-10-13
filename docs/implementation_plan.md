@@ -425,7 +425,16 @@ reason to join. Decided 2026-10-13, built after the Expo foundation:
   - "Предложить врача или клинику" (`/suggest`, no account, rate-limited),
     queued for staff in Avo.
 
-  Still to do: the first drafts.
+  Part 3 done the same day, the first drafts in `db/seeds/journal.rb`:
+  - three articles (caries, pulpitis, bleeding gums), each linked to its
+    speciality and procedure;
+  - five facts;
+  - a hello note.
+  
+  They are written plainly, with no treatment schemes or doses. Development
+  publishes them under a seeded dentist; in production a real dentist reads
+  each one and is named as reviewer before it goes live. Kazakh versions are
+  still to write.
 - **How to build it.**
   - One `Post` model with a kind (article, news, fact), a draft/published
     status, and the reviewing dentist.

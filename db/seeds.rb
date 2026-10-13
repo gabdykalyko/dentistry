@@ -385,6 +385,9 @@ users = create_users_and_dentists(specializations)
 clinics = create_clinics(users, services)
 create_memberships(users, clinics)
 
+require_relative 'seeds/journal'
+JournalSeeds.call
+
 puts 'Seeds completed!'
 puts 'Demo password for all seeded users: password123'
 puts 'Seeded dentist profiles:'
