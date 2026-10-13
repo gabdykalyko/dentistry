@@ -49,6 +49,18 @@ RSpec.describe 'Reviews', type: :request do
          params: { review: { rating:, body:, target: target.to_gid.to_s, tags: }.compact }
   end
 
+  describe 'why they can be trusted' do
+    it 'says how reviews are earned, and when the last one came' do
+      sign_in_as(patient)
+      post_review(create_appointment(status: :completed), target: dentist)
+
+      get "/dentist/#{dentist.id}"
+
+      expect(response.body).to include(I18n.t('reviews.trust.heading'), I18n.t('reviews.trust.points').first)
+      expect(response.body).to include(I18n.t('reviews.trust.latest', date: Time.current.strftime('%d.%m.%Y')))
+    end
+  end
+
   describe 'tags' do
     it 'keeps the tags a patient ticked and counts them on the profile' do
       first = create_appointment(status: :completed)
