@@ -201,6 +201,13 @@ deleting it.
   The type is read from the bytes.
 - The rules for dentists are a public page (`/cases/rules`), and the short
   version is in the upload form, from the same translation keys.
+- **Reports.** Anyone can report a case, with or without an account, because
+  the person who needs it most is a patient who never registered.
+  - "The patient can be recognised" and "this is me and I did not consent" take
+    the case off the site at once, until a moderator looks.
+  - Other reasons wait with the case still up.
+  - A rate limit (5 an hour per address) keeps a competitor from taking cases
+    down in bulk, and the moderator puts a case back with one action.
 
 ### Active Storage keyed by UUID
 - Every model has a UUID key, but Active Storage's tables had integer

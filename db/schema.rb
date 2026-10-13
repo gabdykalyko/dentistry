@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_13_180000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_13_190000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -74,6 +74,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_13_180000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["dentist_case_id"], name: "index_case_photos_on_dentist_case_id"
+  end
+
+  create_table "case_reports", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "dentist_case_id", null: false
+    t.uuid "reporter_id"
+    t.string "reason", null: false
+    t.text "comment"
+    t.string "status", default: "open", null: false
+    t.datetime "resolved_at"
+    t.uuid "resolved_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["dentist_case_id"], name: "index_case_reports_on_dentist_case_id"
+    t.index ["reporter_id"], name: "index_case_reports_on_reporter_id"
+    t.index ["resolved_by_id"], name: "index_case_reports_on_resolved_by_id"
+    t.index ["status"], name: "index_case_reports_on_status"
   end
 
   create_table "clinic_admins", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -484,6 +500,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_13_180000) do
   add_foreign_key "appointments", "dentist_profiles"
   add_foreign_key "appointments", "users", column: "patient_id"
   add_foreign_key "case_photos", "dentist_cases"
+  add_foreign_key "case_reports", "dentist_cases"
+  add_foreign_key "case_reports", "users", column: "reporter_id"
+  add_foreign_key "case_reports", "users", column: "resolved_by_id"
   add_foreign_key "clinic_admins", "clinics"
   add_foreign_key "clinic_admins", "users"
   add_foreign_key "clinic_admins", "users", column: "invited_by_id"

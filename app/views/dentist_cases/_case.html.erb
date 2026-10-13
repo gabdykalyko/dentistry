@@ -69,4 +69,9 @@
   <% if facts.any? %>
     <p class="mt-3 text-sm text-ink-faint"><%= facts.join(' · ') %></p>
   <% end %>
+
+  <a href="<%= new_case_report_path(case_id: dentist_case.id) %>" rel="nofollow"
+     class="mt-4 inline-block text-xs text-ink-faint transition hover:text-danger">
+    <%= t('case_reports.link') %>
+  </a>
 </article>

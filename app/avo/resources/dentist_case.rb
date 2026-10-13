@@ -28,6 +28,7 @@ class Avo::Resources::DentistCase < Avo::BaseResource
     field :views_count, as: :number
     field :completed_at, as: :date_time
     field :photos, as: :has_many
+    field :reports, as: :has_many
     field :dentist_profile, as: :belongs_to
     field :reviewed_by, as: :belongs_to
   end

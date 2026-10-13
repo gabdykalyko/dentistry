@@ -84,7 +84,9 @@ for or hosted. The two priorities, with what to take from other platforms in
    same view before and after side by side, with stages as a strip and
    procedure chips that work without JavaScript; every card carries the count,
    linking there. A "Работы врачей" block on the procedure page was tried and
-   removed: a case belongs to its dentist, and lists stay lists. Next: a "report" button
+   removed: a case belongs to its dentist, and lists stay lists. Step 3 done:
+   "Сообщить о нарушении" under every case, no account needed, rate-limited;
+   privacy reasons hide the case at once, reports queue in Avo. Next: a "report" button
    under each case. The original notes:
    - a before/after pair is the unit, tagged with a procedure, the number of
      visits and a price band;

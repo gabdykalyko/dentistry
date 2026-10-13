@@ -1,0 +1,10 @@
+<main class="mx-auto max-w-2xl px-4 py-16">
+  <h1 class="text-3xl font-semibold text-ink"><%= t('case_reports.thanks.heading') %></h1>
+  <p class="mt-4 leading-7 text-ink-soft">
+    <%= @report.privacy? ? t('case_reports.thanks.hidden') : t('case_reports.thanks.queued') %>
+  </p>
+  <a href="<%= dentist_path(id: @dentist_case.dentist_profile_id) %>"
+     class="mt-8 inline-block rounded-lg border border-line px-5 py-2.5 font-medium text-ink transition hover:border-line-strong">
+    <%= t('case_reports.thanks.back') %>
+  </a>
+</main>

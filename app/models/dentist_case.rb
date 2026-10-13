@@ -17,6 +17,7 @@ class DentistCase < ApplicationRecord
   belongs_to :service, optional: true
   belongs_to :reviewed_by, class_name: 'User', optional: true
   has_many :photos, -> { in_display_order }, class_name: 'CasePhoto', inverse_of: :dentist_case, dependent: :destroy
+  has_many :reports, class_name: 'CaseReport', dependent: :destroy
 
   enum :status, { pending: 'pending', approved: 'approved', rejected: 'rejected' }
 

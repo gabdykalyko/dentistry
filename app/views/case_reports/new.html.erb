@@ -1,0 +1,43 @@
+<main class="mx-auto max-w-2xl px-4 py-12">
+  <a href="<%= dentist_path(id: @dentist_case.dentist_profile_id) %>#cases" class="text-sm text-ink-faint transition hover:text-ink">
+    ← <%= @dentist_case.dentist_profile.user.full_name %>
+  </a>
+  <h1 class="mt-3 text-3xl font-semibold text-ink"><%= t('case_reports.new.heading') %></h1>
+  <p class="mt-2 text-ink-soft"><%= t('case_reports.new.about', title: @dentist_case.title) %></p>
+
+  <% if @report.errors.any? %>
+    <div class="mt-6 rounded-xl border border-danger/30 bg-danger-tint px-4 py-3 text-sm text-danger" role="alert">
+      <%= @report.errors.full_messages.to_sentence %>
+    </div>
+  <% end %>
+
+  <%= form_with model: @report, scope: :case_report, url: case_report_path(case_id: @dentist_case.id), method: :post,
+                data: { turbo: false }, class: 'mt-8 space-y-6' do |form| %>
+    <fieldset>
+      <legend class="text-sm font-medium text-ink-soft"><%= t('case_reports.new.reason') %></legend>
+      <div class="mt-3 space-y-2">
+        <% CaseReport.reasons.each_key do |reason| %>
+          <label class="flex cursor-pointer gap-3 rounded-xl border border-line bg-surface p-4 transition hover:border-line-strong">
+            <%= form.radio_button :reason, reason, required: true, class: 'mt-1 accent-pine' %>
+            <span>
+              <span class="block font-medium text-ink"><%= t("case_reports.reasons.#{reason}.title") %></span>
+              <span class="mt-0.5 block text-sm text-ink-faint"><%= t("case_reports.reasons.#{reason}.hint") %></span>
+            </span>
+          </label>
+        <% end %>
+      </div>
+    </fieldset>
+
+    <div>
+      <%= form.label :comment, t('case_reports.new.comment'), class: 'mb-2 block text-sm font-medium text-ink-soft' %>
+      <%= form.text_area :comment, rows: 4, maxlength: 2000, placeholder: t('case_reports.new.comment_placeholder'),
+                                   class: 'w-full rounded-md border border-line-strong bg-surface px-3 py-2' %>
+    </div>
+
+    <p class="text-sm text-ink-faint"><%= t('case_reports.new.privacy_note') %></p>
+
+    <button type="submit" class="rounded-lg bg-pine px-6 py-2.5 font-medium text-white transition hover:bg-pine-strong">
+      <%= t('case_reports.new.submit') %>
+    </button>
+  <% end %>
+</main>
