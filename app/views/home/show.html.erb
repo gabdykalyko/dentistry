@@ -29,6 +29,22 @@
       </div>
     <% end %>
 
+    <% if @problems.any? %>
+      <nav aria-labelledby="home-problems" class="mt-10 max-w-3xl">
+        <h2 id="home-problems" class="text-sm font-medium text-ink-soft"><%= t('home.problems.heading') %></h2>
+        <ul class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <% @problems.each do |key, path| %>
+            <li>
+              <a href="<%= path %>"
+                 class="flex h-full items-center rounded-lg border border-line bg-surface px-4 py-3 text-sm font-medium text-ink transition hover:border-pine hover:text-pine">
+                <%= t("home.problems.#{key}") %>
+              </a>
+            </li>
+          <% end %>
+        </ul>
+      </nav>
+    <% end %>
+
     <% if @specializations.any? %>
       <div class="mt-8 flex flex-wrap items-center gap-2">
         <span class="mr-1 text-sm text-ink-faint"><%= t('home.often_looked_for') %></span>

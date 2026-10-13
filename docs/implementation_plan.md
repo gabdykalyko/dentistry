@@ -71,8 +71,12 @@ for or hosted. The two priorities, with what to take from other platforms in
    *that* procedure instead of the visit price, sortable by price, rating and
    experience. The separate clinics-and-prices column goes: the clinic stays
    inside the card as "where", the way doq.kz does it.
-2. **Problem-first entry points** on the home page: "Болит зуб", "Удалить зуб",
-   "Чистка", "Имплант", "Исправить прикус", mapped to procedures.
+2. **Done 2026-10-13. Problem-first entry points** on the home page, "Что
+   беспокоит?": eight problems (`HomeController::PROBLEMS`). Each goes to a
+   procedure page when the catalogue has the procedure, otherwise to the
+   speciality that treats it, and is hidden when neither exists. Adding
+   "Профессиональная чистка" to the catalogue is enough to move "Почистить
+   зубы" from periodontists to that procedure page.
 3. **Clinical cases with before/after photos**:
    - a before/after pair is the unit, tagged with a procedure, the number of
      visits and a price band;

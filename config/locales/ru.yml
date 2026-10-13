@@ -59,6 +59,16 @@ ru:
     heading: Найти стоматолога
     heading_city: "в %{city}"
     subheading: Выберите врача, посмотрите свободное время и запишитесь на приём — без звонков и регистрации.
+    problems:
+      heading: Что беспокоит?
+      toothache: Болит зуб
+      extraction: Удалить зуб
+      implant: Поставить имплант
+      bite: Исправить прикус
+      gums: Кровоточат дёсны
+      cleaning: Почистить зубы
+      child: Лечить зубы ребёнку
+      crown: Коронка или протез
     often_looked_for: Чаще всего ищут
     procedures_heading: Процедуры
     procedures_subheading: Если вы думаете о проблеме, а не о названии специальности.

@@ -5,7 +5,23 @@
 class HomeController < ApplicationController
   POPULAR_LIMIT = 8
 
+  # Patients think in problems, not in specialities: nobody searches for an
+  # endodontist. Each problem leads to a procedure page when the catalogue has
+  # that procedure, otherwise to the dentists of the speciality that treats it.
+  # One whose target does not exist is left out rather than linked to nothing.
+  PROBLEMS = [
+    { key: 'toothache', specialization: 'terapevt' },
+    { key: 'extraction', specialization: 'hirurg' },
+    { key: 'implant', service: 'ustanovka-implanta', specialization: 'implantolog' },
+    { key: 'bite', specialization: 'ortodont' },
+    { key: 'gums', specialization: 'parodontolog' },
+    { key: 'cleaning', service: 'professionalnaya-chistka-zubov', specialization: 'parodontolog' },
+    { key: 'child', specialization: 'detskiy-stomatolog' },
+    { key: 'crown', specialization: 'ortoped' }
+  ].freeze
+
   def show
+    @problems = problem_links
     @specializations = Specialization.order(:name).limit(POPULAR_LIMIT)
     @services = Service.order(:name).limit(POPULAR_LIMIT).select(&:slug)
     @services_count = Service.count
@@ -15,5 +31,23 @@ class HomeController < ApplicationController
       description: t('home.meta.description'),
       canonical: canonical_url
     )
+  end
+
+  private
+
+  def problem_links
+    services = Service.where(slug: PROBLEMS.filter_map { |problem| problem[:service] }).pluck(:slug).to_set
+    specializations = Specialization.where(slug: PROBLEMS.filter_map { |problem| problem[:specialization] })
+                                    .pluck(:slug).to_set
+    city_slug = current_city_slug
+
+    PROBLEMS.filter_map do |problem|
+      path = if services.include?(problem[:service])
+               city_service_procedures_path(city_slug:, service_slug: problem[:service])
+             elsif specializations.include?(problem[:specialization])
+               city_specialization_dentists_path(city_slug:, specialization_slug: problem[:specialization])
+             end
+      [problem[:key], path] if path
+    end
   end
 end

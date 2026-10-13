@@ -59,6 +59,16 @@ kk:
     heading: Стоматолог табу
     heading_city: "%{city} қаласында"
     subheading: Дәрігерді таңдаңыз, бос уақытты қараңыз және қабылдауға жазылыңыз — қоңырауcыз және тіркелусіз.
+    problems:
+      heading: Сізді не мазалайды?
+      toothache: Тіс ауырады
+      extraction: Тіс жұлдыру
+      implant: Имплант салдыру
+      bite: Тістемді түзету
+      gums: Қызыл иек қанайды
+      cleaning: Тіс тазалату
+      child: Балаға тіс емдеу
+      crown: Тәж немесе протез
     often_looked_for: Жиі іздейді
     procedures_heading: Процедуралар
     procedures_subheading: Мамандық атауын емес, мәселені ойлайтындар үшін.
