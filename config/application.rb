@@ -38,6 +38,12 @@ module Dentistry
     # the database as 19:00–18:30, failing its own check constraint.
     config.active_record.time_zone_aware_types = [:datetime]
 
+    # Every table keys by UUID. Without this, framework generators (Active
+    # Storage's, once) create integer foreign keys that silently truncate one.
+    config.generators do |generators|
+      generators.orm :active_record, primary_key_type: :uuid
+    end
+
     # Russian is what the country reads and what these pages are written in;
     # Kazakh is the second state language and lives behind a /kk prefix, so
     # every Russian URL already linked to and indexed stays exactly as it is.

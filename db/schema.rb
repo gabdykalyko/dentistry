@@ -10,9 +10,19 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_14_110000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_14_150100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "action_text_rich_texts", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "name", null: false
+    t.text "body"
+    t.string "record_type", null: false
+    t.uuid "record_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["record_type", "record_id", "name"], name: "index_action_text_rich_texts_uniqueness", unique: true
+  end
 
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
@@ -271,6 +281,26 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_14_110000) do
     t.index ["phone", "created_at"], name: "index_phone_verifications_on_phone_and_created_at"
     t.index ["phone", "verified_at", "consumed_at"], name: "idx_on_phone_verified_at_consumed_at_2ed9e1f37e"
     t.index ["request_ip", "created_at"], name: "index_phone_verifications_on_request_ip_and_created_at"
+  end
+
+  create_table "posts", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "kind", null: false
+    t.string "status", default: "draft", null: false
+    t.string "locale", default: "ru", null: false
+    t.string "title", null: false
+    t.string "slug", null: false
+    t.text "summary"
+    t.datetime "published_at"
+    t.uuid "reviewed_by_dentist_id"
+    t.uuid "specialization_id"
+    t.uuid "service_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["kind", "status", "published_at"], name: "index_posts_on_kind_and_status_and_published_at"
+    t.index ["reviewed_by_dentist_id"], name: "index_posts_on_reviewed_by_dentist_id"
+    t.index ["service_id"], name: "index_posts_on_service_id"
+    t.index ["slug"], name: "index_posts_on_slug", unique: true
+    t.index ["specialization_id"], name: "index_posts_on_specialization_id"
   end
 
   create_table "push_devices", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -551,6 +581,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_14_110000) do
   add_foreign_key "dentist_specializations", "dentist_profiles"
   add_foreign_key "dentist_specializations", "specializations"
   add_foreign_key "opening_hours", "clinics"
+  add_foreign_key "posts", "dentist_profiles", column: "reviewed_by_dentist_id"
+  add_foreign_key "posts", "services"
+  add_foreign_key "posts", "specializations"
   add_foreign_key "push_devices", "users"
   add_foreign_key "reviews", "appointments"
   add_foreign_key "reviews", "users", column: "author_id"

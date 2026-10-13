@@ -1,0 +1,42 @@
+<main class="mx-auto max-w-3xl px-4 py-12 lg:px-6">
+  <nav aria-label="<%= t('breadcrumbs.label') %>" class="text-sm text-ink-faint">
+    <a href="<%= journal_path %>" class="transition hover:text-ink"><%= t('journal.index.heading') %></a>
+  </nav>
+
+  <article class="mt-4">
+    <% if @post.news? %>
+      <p class="text-sm text-ink-faint"><%= date_local(@post.published_at) %></p>
+    <% end %>
+    <h1 class="mt-1 text-4xl font-semibold leading-tight text-ink"><%= @post.title %></h1>
+    <% if @post.summary.present? %>
+      <p class="mt-4 text-xl leading-8 text-ink-soft"><%= @post.summary %></p>
+    <% end %>
+    <%= render 'journal/byline', post: @post %>
+
+    <div class="journal-body mt-8"><%= @post.body %></div>
+
+    <% if @post.medical? %>
+      <p class="mt-10 rounded-xl border border-line bg-sand p-4 text-sm text-ink-soft"><%= t('journal.disclaimer') %></p>
+    <% end %>
+  </article>
+
+  <% if @related.present? %>
+    <section class="mt-14" aria-labelledby="related-dentists">
+      <h2 id="related-dentists" class="border-b border-line pb-3 text-2xl font-semibold text-ink">
+        <%= t('journal.related', city: current_city_name) %>
+      </h2>
+      <div class="mt-6 space-y-4">
+        <% @related.each do |card| %>
+          <%= render 'dentists/card', dentist: card.dentist, membership: card.membership, board: @board,
+                                      case_count: card.case_count %>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
+</main>
+
+<%# The related cards' times open the booking dialog, as on the lists. %>
+<div data-island="booking-dialog"
+     data-props="<%= { signedIn: current_user.present?,
+                       patientName: current_user&.full_name,
+                       patientPhone: current_user&.phone }.compact.to_json %>"></div>

@@ -1,0 +1,58 @@
+<main class="mx-auto max-w-4xl px-4 py-12 lg:px-6">
+  <h1 class="text-4xl font-semibold text-ink sm:text-5xl"><%= t('journal.index.heading') %></h1>
+  <p class="mt-4 max-w-2xl text-lg leading-8 text-ink-soft"><%= t('journal.index.lead') %></p>
+
+  <section class="mt-12" aria-labelledby="journal-articles">
+    <h2 id="journal-articles" class="border-b border-line pb-3 text-2xl font-semibold text-ink"><%= t('journal.index.articles') %></h2>
+    <% if @articles.any? %>
+      <ul class="mt-6 grid gap-4 sm:grid-cols-2">
+        <% @articles.each do |post| %>
+          <li class="rounded-xl border border-line bg-surface p-5">
+            <a href="<%= journal_post_path(slug: post.slug) %>" class="text-lg font-semibold text-ink transition hover:text-pine"><%= post.title %></a>
+            <% if post.summary.present? %>
+              <p class="mt-2 text-ink-soft"><%= post.summary %></p>
+            <% end %>
+            <%= render 'journal/byline', post: %>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="mt-6 text-ink-faint"><%= t('journal.index.no_articles') %></p>
+    <% end %>
+  </section>
+
+  <% if @facts.any? %>
+    <section class="mt-14" aria-labelledby="journal-facts">
+      <h2 id="journal-facts" class="border-b border-line pb-3 text-2xl font-semibold text-ink"><%= t('journal.facts.heading') %></h2>
+      <ul class="mt-6 grid gap-4 sm:grid-cols-2">
+        <% @facts.each do |fact| %>
+          <li class="rounded-xl border border-line bg-sand p-5">
+            <p class="font-medium text-ink"><%= fact.title %></p>
+            <% if fact.summary.present? %>
+              <p class="mt-2 text-ink-soft"><%= fact.summary %></p>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+
+  <section class="mt-14" aria-labelledby="journal-news">
+    <h2 id="journal-news" class="border-b border-line pb-3 text-2xl font-semibold text-ink"><%= t('journal.index.news') %></h2>
+    <% if @news.any? %>
+      <ol class="mt-6 space-y-6">
+        <% @news.each do |post| %>
+          <li>
+            <p class="text-sm text-ink-faint"><%= date_local(post.published_at) %></p>
+            <a href="<%= journal_post_path(slug: post.slug) %>" class="mt-1 block text-lg font-semibold text-ink transition hover:text-pine"><%= post.title %></a>
+            <% if post.summary.present? %>
+              <p class="mt-1 text-ink-soft"><%= post.summary %></p>
+            <% end %>
+          </li>
+        <% end %>
+      </ol>
+    <% else %>
+      <p class="mt-6 text-ink-faint"><%= t('journal.index.no_news') %></p>
+    <% end %>
+  </section>
+</main>

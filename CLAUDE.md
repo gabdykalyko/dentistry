@@ -59,6 +59,7 @@ libvips must be installed for case photos (see README).
 | Appointment notifications | `AppointmentNotificationJob` (SMS), `PushNotificationJob` (push, via `Auth::Services::PushSender`) |
 | Clinical cases (dentist side) | `Account::CasesController`, `/account/cases`, rules at `/cases/rules` |
 | Case photo cleaning | `Dentists::Services::CasePhoto` (libvips) |
+| Journal (articles, notes, facts) | `Post` (Action Text body), `JournalController`, `/journal` |
 | Admin and moderation | Avo at `/admin`, `app/avo/resources` |
 | CI checks | `config/ci.rb` (Rails), `.github/workflows/ci.yml` job `mobile` |
 | Expo app | `mobile/` — its own `AGENTS.md` and `README.md` |
@@ -95,6 +96,9 @@ Each is one line; the reasoning is in `docs/decisions.md`.
   across `patient_id` and `guest_phone`.
 - A new request texts the clinic, an answer texts the patient
   (`AppointmentNotificationJob`).
+- A journal article or fact is medical information: it cannot be published
+  without the dentist who checked it (`Post#reviewed_by_dentist`), and its page
+  carries the disclaimer.
 - Reviews only come from a completed appointment, one per visit. They publish
   immediately; moderation removes abuse.
 - A clinical case needs a before, an after and the dentist's confirmation of

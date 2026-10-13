@@ -412,6 +412,15 @@ reason to join. Decided 2026-10-13, built after the Expo foundation:
   configuration and hidden when unset.
 - **"Предложить врача или клинику"**: "know a good dentist who is not here?",
   saved for staff in Avo. It doubles as a supply channel.
+- **Part 1 done 2026-10-14**:
+  - `/journal`, with articles, "Знаете ли вы?" and "Что нового";
+  - an article page with the reviewing dentist, the disclaimer and "Кто это
+    лечит в Алматы" from `Listing`;
+  - Posts edited in Avo with Action Text;
+  - the sitemap with `lastmod`.
+  
+  Still to do: the home-page fact, the developer's link, the suggestion form,
+  and the first drafts.
 - **How to build it.**
   - One `Post` model with a kind (article, news, fact), a draft/published
     status, and the reviewing dentist.

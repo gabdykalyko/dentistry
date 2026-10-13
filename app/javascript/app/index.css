@@ -129,3 +129,43 @@
     letter-spacing: -0.02em;
   }
 }
+
+/*
+  A journal article's body, as Action Text renders it (headings, lists, quotes,
+  links). Plain elements styled once here, in the tokens, rather than a
+  typography plugin for one page type.
+*/
+@layer components {
+  .journal-body {
+    @apply text-lg leading-8 text-ink-soft;
+  }
+  .journal-body h1,
+  .journal-body h2 {
+    @apply mt-10 mb-3 text-2xl font-semibold text-ink;
+  }
+  .journal-body h3 {
+    @apply mt-8 mb-2 text-xl font-semibold text-ink;
+  }
+  .journal-body p,
+  .journal-body div {
+    @apply mb-4;
+  }
+  .journal-body ul {
+    @apply mb-4 list-disc pl-6;
+  }
+  .journal-body ol {
+    @apply mb-4 list-decimal pl-6;
+  }
+  .journal-body li {
+    @apply mb-1.5;
+  }
+  .journal-body blockquote {
+    @apply my-6 border-l-2 border-pine pl-4 text-ink;
+  }
+  .journal-body a {
+    @apply text-pine underline underline-offset-2 hover:text-pine-strong;
+  }
+  .journal-body strong {
+    @apply font-semibold text-ink;
+  }
+}

@@ -41,6 +41,10 @@ Rails.application.routes.draw do
     get 'procedures/:city_slug/:service_slug' => 'procedures#show', as: :city_service_procedures,
         constraints: { city_slug: slug, service_slug: slug }
 
+    # The journal: articles, notes and facts, found by searching for a symptom.
+    get 'journal' => 'journal#index', as: :journal
+    get 'journal/:slug' => 'journal#show', as: :journal_post, constraints: { slug: }
+
     get 'dentist/:id' => 'dentists#show', as: :dentist
     get 'clinic/:id' => 'clinics#show', as: :clinic
 

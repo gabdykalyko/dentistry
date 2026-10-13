@@ -1,0 +1,14 @@
+<%# Who checked a medical post, and in which language it is written when that
+    is not the page's. %>
+<% post = local_assigns.fetch(:post) %>
+<p class="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-sm text-ink-faint">
+  <% if post.medical? && post.reviewed_by_dentist %>
+    <span>
+      <%= t('journal.reviewed_by') %>
+      <a href="<%= dentist_path(id: post.reviewed_by_dentist) %>" class="text-pine transition hover:text-pine-strong"><%= post.reviewed_by_dentist.user.full_name %></a>
+    </span>
+  <% end %>
+  <% if post.locale != I18n.locale.to_s %>
+    <span><%= t('journal.in_russian') %></span>
+  <% end %>
+</p>

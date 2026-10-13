@@ -5,7 +5,7 @@
 # content, and asking a crawler to index it costs more than it returns.
 class SitemapsController < ApplicationController
   def show
-    @urls = static_urls + city_urls + specialization_urls + service_urls + profile_urls
+    @urls = static_urls + city_urls + specialization_urls + service_urls + profile_urls + journal_urls
 
     render formats: [:xml]
   end
@@ -31,6 +31,14 @@ class SitemapsController < ApplicationController
       { loc: clinics_url, priority: '0.8' },
       { loc: procedures_url, priority: '0.8' }
     ]
+  end
+
+  # Facts have no page of their own; articles and notes do.
+  def journal_urls
+    [{ loc: journal_url, priority: '0.6' }] +
+      Post.live.where.not(kind: :fact).pluck(:slug, :updated_at).map do |slug, updated_at|
+        { loc: journal_post_url(slug:), lastmod: updated_at.to_date.iso8601, priority: '0.6' }
+      end
   end
 
   def city_slugs
