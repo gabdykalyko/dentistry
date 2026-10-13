@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_13_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_13_210000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -274,6 +274,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_13_200000) do
     t.uuid "reviewed_by_id"
     t.string "status", default: "approved", null: false
     t.datetime "updated_at", null: false
+    t.string "tags", default: [], null: false, array: true
     t.index ["appointment_id"], name: "index_reviews_on_appointment_id", unique: true
     t.index ["author_id"], name: "index_reviews_on_author_id"
     t.index ["reviewable_type", "reviewable_id", "status"], name: "index_reviews_on_reviewable_type_and_reviewable_id_and_status"

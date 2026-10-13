@@ -223,8 +223,17 @@ ru:
       other: "%{count} отзыва"
     published: Спасибо, отзыв опубликован.
     already_left: Отзыв об этом приёме уже оставлен.
+    patients_note: "Пациенты отмечают:"
+    tags:
+      painless: Безболезненно
+      explained: Всё объяснил
+      attentive: Внимательный
+      on_time: Принял вовремя
+      price_as_quoted: Цена совпала
+      clean: Чисто и аккуратно
     new:
       heading: Оставить отзыв
+      tags: Что понравилось
       description: Отзыв о приёме.
       visit_at: "Приём %{at}"
       about: О ком отзыв

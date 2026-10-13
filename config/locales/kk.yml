@@ -209,8 +209,17 @@ kk:
       other: "%{count} пікір"
     published: Рақмет, пікір жарияланды.
     already_left: Бұл қабылдау туралы пікір қалдырылып қойған.
+    patients_note: "Пациенттер атап өтеді:"
+    tags:
+      painless: Ауыртпай
+      explained: Бәрін түсіндірді
+      attentive: Ықыласты
+      on_time: Уақытында қабылдады
+      price_as_quoted: Бағасы сәйкес келді
+      clean: Таза әрі ұқыпты
     new:
       heading: Пікір қалдыру
+      tags: Не ұнады
       description: Қабылдау туралы пікір.
       visit_at: "Қабылдау %{at}"
       about: Кім туралы пікір

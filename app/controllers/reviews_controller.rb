@@ -49,7 +49,7 @@ class ReviewsController < ApplicationController
   end
 
   def review_params
-    permitted = params.expect(review: %i[rating body target])
+    permitted = params.expect(review: [:rating, :body, :target, { tags: [] }])
     target = Review.targets_for(@appointment).find { |candidate| candidate.to_gid.to_s == permitted[:target] }
 
     permitted.except(:target).merge(reviewable: target)

@@ -36,6 +36,18 @@
       </div>
     </div>
 
+    <fieldset>
+      <legend class="mb-2 block text-sm font-medium text-ink-soft"><%= t('reviews.new.tags') %></legend>
+      <div class="flex flex-wrap gap-2">
+        <% Review::TAGS.each do |tag| %>
+          <label class="flex cursor-pointer items-center gap-2 rounded-full border border-line px-3 py-1.5 text-sm text-ink-soft transition hover:border-line-strong has-[:checked]:border-pine has-[:checked]:bg-pine-tint has-[:checked]:text-pine-strong">
+            <input type="checkbox" name="review[tags][]" value="<%= tag %>" class="accent-pine" <%= 'checked' if @review.tags.include?(tag) %>>
+            <%= t("reviews.tags.#{tag}") %>
+          </label>
+        <% end %>
+      </div>
+    </fieldset>
+
     <div>
       <label class="block text-sm font-medium text-ink-soft mb-2"><%= t('reviews.new.body') %></label>
       <textarea name="review[body]" rows="5"

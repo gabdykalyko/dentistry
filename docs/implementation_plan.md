@@ -102,7 +102,8 @@ for or hosted. The two priorities, with what to take from other platforms in
 4. Cheap trust signals:
    - "Документы проверены" (done 2026-10-13): an Avo action on the dentist
      profile, kept with who set it and when, shown on the card and the profile;
-   - tags in reviews;
+   - tags in reviews (done 2026-10-13): six fixed tags a reviewer can tick, the
+     profile summing them up as "Пациенты отмечают: …";
    - a "why these reviews can be trusted" box.
 
 ### 1. Deploy

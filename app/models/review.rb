@@ -6,6 +6,9 @@
 # without a moderation queue in front of every honest review.
 class Review < ApplicationRecord
   RATING_RANGE = 1..5
+  # What patients choose a dentist by, as things a reviewer can tick. Fixed, so
+  # they can be counted; new ones go at the end so old reviews keep their order.
+  TAGS = %w[painless explained attentive on_time price_as_quoted clean].freeze
 
   belongs_to :author, class_name: 'User'
   belongs_to :appointment
@@ -15,6 +18,7 @@ class Review < ApplicationRecord
   enum :status, { approved: 'approved', rejected: 'rejected' }
 
   validates :rating, presence: true, inclusion: { in: RATING_RANGE }
+  validate :tags_are_known
   validate :appointment_belongs_to_author
   validate :appointment_is_completed
   validate :reviewable_matches_appointment
@@ -30,6 +34,15 @@ class Review < ApplicationRecord
     [appointment.dentist_profile, appointment.clinic].compact
   end
 
+  # How often each tag was given, most frequent first.
+  def self.tag_counts
+    pluck(:tags).flatten.tally.sort_by { |tag, count| [-count, TAGS.index(tag)] }
+  end
+
+  def tags=(values)
+    super(Array(values).compact_blank.uniq)
+  end
+
   def self.pending_for(user)
     return Review.none if user.blank?
 
@@ -38,6 +51,10 @@ class Review < ApplicationRecord
   end
 
   private
+
+  def tags_are_known
+    errors.add(:tags, :inclusion) unless (tags - TAGS).empty?
+  end
 
   def appointment_belongs_to_author
     return if appointment.blank? || author.blank?

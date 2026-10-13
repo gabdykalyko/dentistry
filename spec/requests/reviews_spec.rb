@@ -32,10 +32,10 @@ RSpec.describe 'Reviews', type: :request do
     )
   end
 
-  def create_appointment(status:, patient_record: patient)
+  def create_appointment(status:, patient_record: patient, requested_at: 3.days.ago)
     Appointment.create!(
       patient: patient_record, dentist_profile: dentist, clinic:,
-      requested_at: 3.days.ago, status:
+      requested_at:, status:
     )
   end
 
@@ -44,9 +44,32 @@ RSpec.describe 'Reviews', type: :request do
                     variables: { input: { phone: user.phone, password: 'password123' } })
   end
 
-  def post_review(appointment, target:, rating: 5, body: 'Всё понравилось')
+  def post_review(appointment, target:, rating: 5, body: 'Всё понравилось', tags: nil)
     post "/appointments/#{appointment.id}/review",
-         params: { review: { rating:, body:, target: target.to_gid.to_s } }
+         params: { review: { rating:, body:, target: target.to_gid.to_s, tags: }.compact }
+  end
+
+  describe 'tags' do
+    it 'keeps the tags a patient ticked and counts them on the profile' do
+      first = create_appointment(status: :completed)
+      second = create_appointment(status: :completed, requested_at: first.requested_at + 1.hour)
+      sign_in_as(patient)
+
+      post_review(first, target: dentist, tags: %w[painless explained])
+      post_review(second, target: dentist, tags: %w[painless])
+
+      get "/dentist/#{dentist.id}"
+      summary = response.body[%r{#{Regexp.escape(I18n.t('reviews.patients_note'))}.*?</div>}m]
+      expect(summary).to match(/#{I18n.t('reviews.tags.painless')}\s*<span[^>]*>2</)
+      expect(summary.index(I18n.t('reviews.tags.painless'))).to be < summary.index(I18n.t('reviews.tags.explained'))
+    end
+
+    it 'refuses a tag that is not on the list' do
+      sign_in_as(patient)
+
+      expect { post_review(create_appointment(status: :completed), target: dentist, tags: %w[cheap]) }
+        .not_to change(Review, :count)
+    end
   end
 
   describe 'leaving one' do
