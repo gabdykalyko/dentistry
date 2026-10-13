@@ -1,6 +1,8 @@
 import { Link, useFocusEffect } from 'expo-router'
 import { useCallback, useState } from 'react'
-import { Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { Alert, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
+
+import { API_URL } from '@/api/client'
 
 import { graphql } from '@/api/client'
 import { MY_DENTIST_OVERVIEW } from '@/api/documents'
@@ -77,6 +79,7 @@ export default function ProfileScreen() {
         <Pressable onPress={confirmDeletion} style={styles.delete} accessibilityRole="button">
           <Text style={styles.deleteText}>{copy.deleteAccount.button}</Text>
         </Pressable>
+        <PrivacyLink />
       </View>
     )
   }
@@ -163,7 +166,18 @@ export default function ProfileScreen() {
       <Pressable onPress={confirmDeletion} style={styles.delete} accessibilityRole="button">
         <Text style={styles.deleteText}>{copy.deleteAccount.button}</Text>
       </Pressable>
+      <PrivacyLink />
     </ScrollView>
+  )
+}
+
+// The site's policy, in the app's language.
+export function PrivacyLink() {
+  const { copy, locale } = useSession()
+  return (
+    <Pressable onPress={() => Linking.openURL(`${API_URL}${locale === 'kk' ? '/kk' : ''}/privacy`)} style={styles.delete}>
+      <Text style={styles.deleteText}>{copy.privacy}</Text>
+    </Pressable>
   )
 }
 

@@ -1,0 +1,32 @@
+<main class="mx-auto max-w-3xl px-4 py-12">
+  <h1 class="text-3xl font-semibold text-ink sm:text-4xl"><%= t('privacy.heading') %></h1>
+  <p class="mt-4 text-lg leading-8 text-ink-soft">
+    <%= t('privacy.lead', operator: @operator || t('privacy.operator_fallback')) %>
+  </p>
+
+  <% %w[collect why who third_parties storage photos rights].each do |section| %>
+    <section class="mt-10">
+      <h2 class="text-xl font-semibold text-ink"><%= t("privacy.#{section}.heading") %></h2>
+      <ul class="mt-4 list-disc space-y-2 pl-5 leading-7 text-ink-soft">
+        <% t("privacy.#{section}.items").each do |item| %>
+          <li><%= item %></li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+
+  <section class="mt-10">
+    <h2 class="text-xl font-semibold text-ink"><%= t('privacy.contact.heading') %></h2>
+    <p class="mt-4 leading-7 text-ink-soft">
+      <%= t('privacy.contact.body') %>
+      <% if @contact %>
+        <a href="mailto:<%= @contact %>" class="text-pine hover:text-pine-strong"><%= @contact %></a>.
+      <% end %>
+      <% if developer_contact_url %>
+        <a href="<%= developer_contact_url %>" class="text-pine hover:text-pine-strong" target="_blank" rel="noopener"><%= t('journal.write_developer') %></a>.
+      <% end %>
+    </p>
+  </section>
+
+  <p class="mt-10 text-sm text-ink-faint"><%= t('privacy.updated', date: '14.10.2026') %></p>
+</main>

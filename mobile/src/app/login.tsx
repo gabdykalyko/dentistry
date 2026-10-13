@@ -1,6 +1,8 @@
 import { Stack, router } from 'expo-router'
 import { useEffect, useState } from 'react'
-import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
+import { KeyboardAvoidingView, Linking, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
+
+import { API_URL } from '@/api/client'
 
 import { useSession } from '@/lib/session'
 import { colors, radius, space } from '@/lib/theme'
@@ -10,7 +12,7 @@ type Mode = 'code' | 'password'
 // A code by default: it works for everyone, and nobody has to remember a
 // password. Dentists who sign in often can switch to theirs.
 export default function Login() {
-  const { token, copy, signIn, requestCode, signInWithCode } = useSession()
+  const { token, copy, locale, signIn, requestCode, signInWithCode } = useSession()
   const [mode, setMode] = useState<Mode>('code')
   const [phone, setPhone] = useState('+7')
   const [password, setPassword] = useState('')
@@ -149,6 +151,10 @@ export default function Login() {
           <Text style={styles.linkText}>{copy.changePhone}</Text>
         </Pressable>
       ) : null}
+
+      <Pressable onPress={() => Linking.openURL(`${API_URL}${locale === 'kk' ? '/kk' : ''}/privacy`)} style={styles.link}>
+        <Text style={styles.privacy}>{copy.privacy}</Text>
+      </Pressable>
     </KeyboardAvoidingView>
   )
 }
@@ -199,4 +205,5 @@ const styles = StyleSheet.create({
   buttonText: { color: '#fff', fontSize: 17, fontWeight: '600' },
   link: { marginTop: space(4), alignItems: 'center' },
   linkText: { color: colors.pine, fontSize: 15 },
+  privacy: { color: colors.inkFaint, fontSize: 13 },
 })

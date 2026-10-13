@@ -42,6 +42,7 @@
   <div class="border-t border-line">
     <p class="mx-auto max-w-6xl px-4 py-6 text-xs text-ink-faint lg:px-6">
       <%= t('footer.copyright', year: Date.current.year) %>
+      · <a href="<%= privacy_path %>" class="transition hover:text-ink"><%= t('privacy.heading') %></a>
     </p>
   </div>
 </footer>

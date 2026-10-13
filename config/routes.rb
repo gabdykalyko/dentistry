@@ -66,6 +66,7 @@ Rails.application.routes.draw do
     # What may and may not be published as a case. Public: dentists read it
     # before uploading, and it tells patients why the photos can be trusted.
     get 'cases/rules' => 'case_rules#show', as: :case_rules
+    get 'privacy' => 'privacy#show', as: :privacy
     get 'cases/:case_id/report/new' => 'case_reports#new', as: :new_case_report
     post 'cases/:case_id/report' => 'case_reports#create', as: :case_report
 

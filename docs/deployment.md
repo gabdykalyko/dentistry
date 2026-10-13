@@ -61,6 +61,8 @@ Optional:
 | `TELEGRAM_GATEWAY_TOKEN` | Sends one-time codes through Telegram's Gateway ($0.01 a code, no sender name to register). Without it codes go by SMS, which still has no provider. Numbers without Telegram get `CODE_DELIVERY_FAILED` until SMS exists. |
 | `EXPO_ACCESS_TOKEN` | Optional. Signs requests to Expo's Push Service; only needed if "enhanced push security" is switched on for the EAS project. |
 | `DEVELOPER_TELEGRAM_URL` | Optional. A `https://t.me/...` link for "Написать разработчику" in the footer and the journal; hidden when unset. |
+| `LEGAL_ENTITY_NAME` | The operator of personal data, named in the privacy policy (`/privacy`). Without it the page says "владелец сервиса Dentistry". |
+| `SUPPORT_EMAIL` | Where the privacy policy tells people to write about their data. |
 | `SENTRY_DSN` | Turns error tracking on. Without it the Sentry initializer returns immediately and the app makes no network calls, so this can be filled in after the first deploy. |
 | `JOB_CONCURRENCY` | Worker processes per container, default 1. One is plenty for the traffic this will see. |
 
@@ -73,6 +75,11 @@ Once an S3-compatible bucket exists (uploads are lost on redeploy without it):
 | `S3_BUCKET`, `S3_REGION`, `S3_ENDPOINT` | Bucket location. R2 and B2 need the endpoint; AWS does not. |
 
 ## Still missing before a launch
+
+- **A lawyer reads `/privacy`** (`config/locales/*.yml`, `privacy:`). It
+  describes what the code collects and where it goes, and it promises storage
+  in Kazakhstan, which holds only once the PS Cloud deploy is done. The
+  operator's legal name and a support address are environment variables.
 
 - **SMS provider.** `Auth::Services::SmsDeliverer` raises in production on
   purpose, so guest booking and password reset cannot work until a provider is

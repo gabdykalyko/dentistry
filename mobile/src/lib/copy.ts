@@ -156,6 +156,7 @@ const COPY = {
       ALREADY_REVIEWED: 'Отзыв об этом приёме уже оставлен.',
     } as Record<string, string>,
     signInPrompt: 'Войти',
+    privacy: 'Политика конфиденциальности',
     deleteAccount: {
       button: 'Удалить аккаунт',
       confirmTitle: 'Удалить аккаунт?',
@@ -359,6 +360,7 @@ const COPY = {
       ALREADY_REVIEWED: 'Бұл қабылдау туралы пікір қалдырылып қойған.',
     } as Record<string, string>,
     signInPrompt: 'Кіру',
+    privacy: 'Құпиялылық саясаты',
     deleteAccount: {
       button: 'Аккаунтты жою',
       confirmTitle: 'Аккаунтты жоясыз ба?',
