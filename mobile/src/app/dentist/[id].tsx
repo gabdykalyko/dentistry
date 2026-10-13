@@ -1,0 +1,208 @@
+import { Stack, useLocalSearchParams } from 'expo-router'
+import { useEffect, useState } from 'react'
+import { ActivityIndicator, Image, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+
+import { graphql } from '@/api/client'
+import { DENTIST_DETAIL } from '@/api/documents'
+import type { DentistDetailQuery, DentistDetailQueryVariables } from '@/api/generated/types'
+import { photoLayout } from '@/lib/photos'
+import { useSession } from '@/lib/session'
+import { colors, radius, space } from '@/lib/theme'
+
+type Detail = NonNullable<DentistDetailQuery['dentistDetail']>
+
+const money = (amount: number) => `${new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 }).format(amount)} ₸`
+
+// Everything a patient decides by, in the order they decide: who, where and
+// when, what their work looks like, what other patients say.
+export default function DentistScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>()
+  const { copy, locale } = useSession()
+  const [detail, setDetail] = useState<Detail | null>(null)
+  const text = copy.dentistPage
+  const intl = locale === 'kk' ? 'kk-KZ' : 'ru-RU'
+
+  useEffect(() => {
+    graphql<DentistDetailQuery, DentistDetailQueryVariables>(DENTIST_DETAIL, { id })
+      .then((data) => setDetail(data.dentistDetail))
+      .catch(() => undefined)
+  }, [id])
+
+  if (!detail) return <ActivityIndicator color={colors.pine} style={styles.spinner} />
+
+  const day = (iso: string) =>
+    new Intl.DateTimeFormat(intl, { weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(`${iso}T12:00:00`))
+  const time = (iso: string) =>
+    new Intl.DateTimeFormat('ru-RU', { timeZone: 'Asia/Almaty', hour: '2-digit', minute: '2-digit' }).format(new Date(iso))
+
+  const facts = [
+    detail.specializations.join(', '),
+    detail.yearsOfExperience ? copy.search.experience(detail.yearsOfExperience) : null,
+  ]
+    .filter(Boolean)
+    .join(' · ')
+
+  return (
+    <ScrollView contentContainerStyle={styles.screen}>
+      <Stack.Screen options={{ title: detail.fullName }} />
+
+      <Text style={styles.name}>{detail.fullName}</Text>
+      {facts ? <Text style={styles.soft}>{facts}</Text> : null}
+      <View style={styles.row}>
+        {detail.ratingAverage && detail.reviewsCount ? (
+          <Text style={styles.rating}>
+            ★ {detail.ratingAverage.toFixed(1)} <Text style={styles.faint}>· {copy.search.reviews(detail.reviewsCount)}</Text>
+          </Text>
+        ) : null}
+        {detail.cases.length ? <Text style={styles.link}>{copy.search.cases(detail.cases.length)}</Text> : null}
+      </View>
+      {detail.documentsVerified ? <Text style={styles.verified}>✓ {copy.search.verified}</Text> : null}
+
+      {detail.bio ? (
+        <>
+          <Text style={styles.heading}>{text.about}</Text>
+          <Text style={styles.body}>{detail.bio}</Text>
+        </>
+      ) : null}
+
+      <Text style={styles.heading}>{text.clinics}</Text>
+      {detail.clinics.map((clinic) => (
+        <View key={clinic.id} style={styles.card}>
+          <Text style={styles.cardTitle}>{clinic.name}</Text>
+          <Text style={styles.faint}>{[clinic.address, clinic.district].filter(Boolean).join(', ')}</Text>
+          {clinic.consultationPrice ? (
+            <Text style={styles.body}>
+              {text.visit}: {money(clinic.consultationPrice)}
+            </Text>
+          ) : null}
+          {clinic.hasSchedule ? (
+            clinic.slots.map((slotDay) => (
+              <View key={slotDay.date} style={styles.slotDay}>
+                <Text style={styles.slotDate}>{day(slotDay.date)}</Text>
+                <View style={styles.slots}>
+                  {slotDay.times.map((iso) => (
+                    <Text key={iso} style={styles.slot}>
+                      {time(iso)}
+                    </Text>
+                  ))}
+                </View>
+              </View>
+            ))
+          ) : (
+            <Text style={styles.faint}>{text.noSchedule}</Text>
+          )}
+        </View>
+      ))}
+
+      {detail.cases.length ? <Text style={styles.heading}>{text.cases}</Text> : null}
+      {detail.cases.map((item) => {
+        const layout = photoLayout(item.photos)
+        const facts = [
+          item.visitsCount ? text.visits(item.visitsCount) : null,
+          item.priceFrom ? `${copy.search.from} ${money(item.priceFrom)}` : null,
+        ]
+          .filter(Boolean)
+          .join(' · ')
+        return (
+          <View key={item.id} style={styles.card}>
+            <Text style={styles.cardTitle}>{item.title}</Text>
+            {item.procedureName ? <Text style={styles.link}>{item.procedureName}</Text> : null}
+            {layout.comparisons.map(({ view, before, after }) => (
+              <View key={view} style={styles.pairBlock}>
+                <View style={styles.pair}>
+                  {[before, after].map((photo) => (
+                    <Pressable key={photo.thumbUrl} style={styles.pairItem} onPress={() => Linking.openURL(photo.largeUrl)}>
+                      <Image source={{ uri: photo.thumbUrl }} style={styles.pairImage} accessibilityLabel={`${copy.stages[photo.stage]}, ${copy.views[view]}`} />
+                      <Text style={styles.pairLabel}>{copy.stages[photo.stage]}</Text>
+                    </Pressable>
+                  ))}
+                </View>
+                <Text style={styles.faint}>{copy.views[view]}</Text>
+              </View>
+            ))}
+            {[
+              [layout.during, text.during],
+              [layout.rest, text.more],
+            ].map(([photos, heading]) =>
+              (photos as typeof item.photos).length ? (
+                <View key={heading as string} style={styles.stripBlock}>
+                  <Text style={styles.faint}>{heading as string}</Text>
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.strip}>
+                    {(photos as typeof item.photos).map((photo) => (
+                      <Pressable key={photo.thumbUrl} onPress={() => Linking.openURL(photo.largeUrl)}>
+                        <Image source={{ uri: photo.thumbUrl }} style={styles.stripImage} accessibilityLabel={`${copy.stages[photo.stage]}, ${copy.views[photo.view]}`} />
+                      </Pressable>
+                    ))}
+                  </ScrollView>
+                </View>
+              ) : null,
+            )}
+            {item.description ? <Text style={styles.body}>{item.description}</Text> : null}
+            {facts ? <Text style={styles.faint}>{facts}</Text> : null}
+          </View>
+        )
+      })}
+
+      <Text style={styles.heading}>{text.reviews}</Text>
+      <Text style={styles.faint}>{text.trust}</Text>
+      {detail.tagCounts.length ? (
+        <View style={styles.tags}>
+          {detail.tagCounts.map(({ tag, count }) => (
+            <Text key={tag} style={styles.tag}>
+              {copy.profile.tags[tag] ?? tag} <Text style={styles.faint}>{count}</Text>
+            </Text>
+          ))}
+        </View>
+      ) : null}
+      {detail.reviews.length ? (
+        detail.reviews.map((review) => (
+          <View key={review.id} style={styles.card}>
+            <Text style={styles.rating}>
+              {'★'.repeat(review.rating)}
+              <Text style={styles.faint}>
+                {'  '}
+                {review.authorName}
+              </Text>
+            </Text>
+            {review.tags.length ? (
+              <Text style={styles.faint}>{review.tags.map((tag) => copy.profile.tags[tag] ?? tag).join(' · ')}</Text>
+            ) : null}
+            {review.body ? <Text style={styles.body}>{review.body}</Text> : null}
+          </View>
+        ))
+      ) : (
+        <Text style={styles.soft}>{text.noReviews}</Text>
+      )}
+    </ScrollView>
+  )
+}
+
+const styles = StyleSheet.create({
+  spinner: { marginTop: space(16) },
+  screen: { padding: space(5), gap: space(2.5), paddingBottom: space(12) },
+  name: { fontSize: 26, fontWeight: '600', color: colors.ink },
+  soft: { fontSize: 15, color: colors.inkSoft },
+  faint: { fontSize: 13, color: colors.inkFaint },
+  row: { flexDirection: 'row', gap: space(4), alignItems: 'center' },
+  rating: { fontSize: 15, color: colors.warn, fontWeight: '600' },
+  link: { fontSize: 14, color: colors.pine },
+  verified: { fontSize: 14, color: colors.pineStrong },
+  heading: { marginTop: space(5), fontSize: 20, fontWeight: '600', color: colors.ink },
+  body: { fontSize: 15, color: colors.ink, lineHeight: 22 },
+  card: { padding: space(4), gap: space(2), borderWidth: 1, borderColor: colors.line, borderRadius: radius.lg, backgroundColor: colors.surface },
+  cardTitle: { fontSize: 16, fontWeight: '600', color: colors.ink },
+  slotDay: { gap: space(1) },
+  slotDate: { fontSize: 12, color: colors.inkFaint, textTransform: 'capitalize' },
+  slots: { flexDirection: 'row', flexWrap: 'wrap', gap: space(1.5) },
+  slot: { overflow: 'hidden', paddingHorizontal: space(2.5), paddingVertical: space(1), borderWidth: 1, borderColor: colors.pine, borderRadius: radius.sm, fontSize: 14, color: colors.pineStrong },
+  pairBlock: { gap: space(1) },
+  pair: { flexDirection: 'row', gap: space(2) },
+  pairItem: { flex: 1 },
+  pairImage: { width: '100%', aspectRatio: 4 / 3, borderRadius: radius.md, backgroundColor: colors.sand },
+  pairLabel: { position: 'absolute', top: space(2), left: space(2), overflow: 'hidden', paddingHorizontal: space(2), paddingVertical: space(0.5), borderRadius: radius.lg, backgroundColor: colors.surface, fontSize: 12, color: colors.ink },
+  stripBlock: { gap: space(1) },
+  strip: { gap: space(2) },
+  stripImage: { width: 120, height: 90, borderRadius: radius.md, backgroundColor: colors.sand },
+  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: space(2) },
+  tag: { paddingHorizontal: space(3), paddingVertical: space(1.5), borderWidth: 1, borderColor: colors.line, borderRadius: radius.lg, fontSize: 14, color: colors.ink },
+})

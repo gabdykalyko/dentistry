@@ -189,3 +189,25 @@ export const MY_REQUESTS = /* GraphQL */ `
     }
   }
 `
+
+export const DENTIST_DETAIL = /* GraphQL */ `
+  query DentistDetail($id: ID!) {
+    dentistDetail(id: $id) {
+      id
+      fullName
+      bio
+      specializations
+      yearsOfExperience
+      ratingAverage
+      reviewsCount
+      documentsVerified
+      clinics { id name address district consultationPrice hasSchedule slots { date times } }
+      cases {
+        id title description procedureName visitsCount priceFrom priceTo
+        photos { stage view thumbUrl largeUrl }
+      }
+      tagCounts { tag count }
+      reviews { id rating body tags authorName createdAt }
+    }
+  }
+`

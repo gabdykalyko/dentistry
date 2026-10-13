@@ -13,18 +13,8 @@ class GraphqlController < ApplicationController
   skip_forgery_protection if: :api_request?
 
   def execute
-    variables = prepare_variables(params[:variables])
-    query = params[:query]
-    operation_name = params[:operationName]
-    context = {
-      current_user: current_user,
-      access_token: bearer_token,
-      request_ip: request.remote_ip,
-      # API clients get a token, never a cookie session: one way in per client.
-      sign_in: (->(user) { sign_in(user) } unless api_request?),
-      sign_out: -> { sign_out(current_user) }
-    }
-    result = DentistrySchema.execute(query, variables: variables, context: context, operation_name: operation_name)
+    result = DentistrySchema.execute(params[:query], variables: prepare_variables(params[:variables]),
+                                                     context: schema_context, operation_name: params[:operationName])
     render json: result
   rescue StandardError => e
     raise e unless Rails.env.development?
@@ -33,6 +23,19 @@ class GraphqlController < ApplicationController
   end
 
   private
+
+  def schema_context
+    {
+      current_user: current_user,
+      access_token: bearer_token,
+      request_ip: request.remote_ip,
+      # For absolute photo URLs: the app has no page to resolve a relative one against.
+      base_url: request.base_url,
+      # API clients get a token, never a cookie session: one way in per client.
+      sign_in: (->(user) { sign_in(user) } unless api_request?),
+      sign_out: -> { sign_out(current_user) }
+    }
+  end
 
   def bearer_token
     Auth::Services::AccessTokens.from_authorization_header(request.headers['Authorization'])

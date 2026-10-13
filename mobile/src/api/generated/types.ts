@@ -193,3 +193,10 @@ export type MyRequestsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
 export type MyRequestsQuery = { myAppointmentRequests: Array<{ id: string, status: string, requestedAt: string, cancellable: boolean, clinic: { id: string, name: string }, dentistProfile: { id: string, fullName: string } }> };
+
+export type DentistDetailQueryVariables = Exact<{
+  id: string | number;
+}>;
+
+
+export type DentistDetailQuery = { dentistDetail: { id: string, fullName: string, bio: string | null, specializations: Array<string>, yearsOfExperience: number | null, ratingAverage: number | null, reviewsCount: number, documentsVerified: boolean, clinics: Array<{ id: string, name: string, address: string, district: string | null, consultationPrice: number | null, hasSchedule: boolean, slots: Array<{ date: string, times: Array<string> }> }>, cases: Array<{ id: string, title: string, description: string | null, procedureName: string | null, visitsCount: number | null, priceFrom: number | null, priceTo: number | null, photos: Array<{ stage: string, view: string, thumbUrl: string, largeUrl: string }> }>, tagCounts: Array<{ tag: string, count: number }>, reviews: Array<{ id: string, rating: number, body: string | null, tags: Array<string>, authorName: string, createdAt: string }> } | null };

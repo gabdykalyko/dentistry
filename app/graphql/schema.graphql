@@ -81,6 +81,13 @@ type CardClinic {
   name: String!
 }
 
+type CasePhotoImage {
+  largeUrl: String!
+  stage: String!
+  thumbUrl: String!
+  view: String!
+}
+
 type City {
   name: String!
   slug: String!
@@ -221,6 +228,16 @@ type DayOff {
   startsOn: ISO8601Date!
 }
 
+type DentistAtClinic {
+  address: String!
+  consultationPrice: Int
+  district: String
+  hasSchedule: Boolean!
+  id: ID!
+  name: String!
+  slots: [SlotDay!]!
+}
+
 type DentistCard {
   casesCount: Int!
   clinic: CardClinic
@@ -245,6 +262,21 @@ type DentistCardPage {
   page: Int!
   totalCount: Int!
   totalPages: Int!
+}
+
+type DentistDetail {
+  bio: String
+  cases: [PublishedCase!]!
+  clinics: [DentistAtClinic!]!
+  documentsVerified: Boolean!
+  fullName: String!
+  id: ID!
+  ratingAverage: Float
+  reviews: [ReceivedReview!]!
+  reviewsCount: Int!
+  specializations: [String!]!
+  tagCounts: [ReviewTagCount!]!
+  yearsOfExperience: Int
 }
 
 type DentistProfile {
@@ -552,6 +584,18 @@ type OwnCase {
   title: String!
 }
 
+type PublishedCase {
+  completedAt: ISO8601DateTime
+  description: String
+  id: ID!
+  photos: [CasePhotoImage!]!
+  priceFrom: Float
+  priceTo: Float
+  procedureName: String
+  title: String!
+  visitsCount: Int
+}
+
 type Query {
   approvedClinics: [Clinic!]!
   approvedDentistProfiles: [DentistProfile!]!
@@ -591,6 +635,7 @@ type Query {
     sort: String
     specializationSlug: String
   ): DentistCardPage!
+  dentistDetail(id: ID!): DentistDetail
   dentists(
     city: String
 

@@ -22,6 +22,7 @@ module Types
     field :dentist, resolver: Dentists::GQL::DentistProfiles::ShowResolver
     field :dentists, resolver: Dentists::GQL::DentistProfiles::ListResolver
     field :dentist_cards, resolver: Dentists::GQL::Cards::SearchResolver
+    field :dentist_detail, resolver: Dentists::GQL::Details::ShowResolver
     field :services, resolver: Clinics::GQL::Services::ListResolver
     field :specializations, resolver: Dentists::GQL::Specializations::ListResolver
 

@@ -1,4 +1,4 @@
-import { Tabs } from 'expo-router'
+import { Link, Tabs } from 'expo-router'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ActivityIndicator, FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 
@@ -146,7 +146,13 @@ export default function SearchScreen() {
         keyExtractor={(card) => card.id}
         contentContainerStyle={styles.list}
         ListHeaderComponent={header}
-        renderItem={({ item }) => <DentistCard card={item} procedure={filter?.serviceSlug ? filter.label : undefined} />}
+        renderItem={({ item }) => (
+          <Link href={{ pathname: '/dentist/[id]', params: { id: item.id } }} asChild>
+            <Pressable accessibilityRole="button">
+              <DentistCard card={item} procedure={filter?.serviceSlug ? filter.label : undefined} />
+            </Pressable>
+          </Link>
+        )}
         onEndReached={() => !loading && page < pages && load(page + 1)}
         onEndReachedThreshold={0.5}
         ListEmptyComponent={loading ? null : <Text style={styles.empty}>{text.empty}</Text>}

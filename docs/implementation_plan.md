@@ -245,6 +245,16 @@ code, then the patient side.
   in Expo Go since SDK 53 and needs FCM credentials; iOS needs a paid Apple
   Developer account. Not yet seen on a device.
 
+**Patient side, step 2 done 2026-10-14: the dentist's profile in the app.**
+- A card opens the profile: specialities and experience, rating, the
+  documents badge and the bio.
+- Each clinic shows the visit price and the week's free times.
+- Published cases compare the same view before and after side by side, with
+  the stages as a strip; a tap opens the large photo.
+- Reviews come with "Пациенты отмечают" and the line on how they are earned.
+- It comes from a public `dentistDetail` query. Photo URLs are absolute,
+  because the app has no page to resolve a relative one against.
+
 **Patient side, step 1 done 2026-10-14: tabs and search.**
 - The app opens on "Поиск" with no account: the same "Что беспокоит?"
   problems as the site, text search, and sorting.
