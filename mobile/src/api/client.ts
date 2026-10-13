@@ -33,6 +33,9 @@ export async function graphql<TData, TVariables = Record<string, never>>(
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        // Marks the app as an API client, so signing in (before there is a
+        // token) is not refused for want of a CSRF token. See GraphqlController.
+        'X-Dentistry-Client': 'mobile',
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       body: JSON.stringify({ query: document, variables: variables ?? {} }),

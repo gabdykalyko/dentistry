@@ -75,6 +75,29 @@ RSpec.describe 'GraphQL API tokens', type: :request do
     end
   end
 
+  describe 'signing in from an API client' do
+    def login_from_app(headers)
+      with_forgery_protection do
+        post '/graphql', params: { query: login_mutation, variables: { input: { phone: user.phone, password: 'password123' } } }.to_json,
+                         headers: { 'Content-Type' => 'application/json' }.merge(headers)
+      end
+    end
+
+    it 'works without a CSRF token when the client says it is one, and hands out a token, not a session' do
+      login_from_app('X-Dentistry-Client' => 'mobile')
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body.dig('data', 'loginUser', 'token')).to be_present
+      expect(response.headers['Set-Cookie'].to_s).not_to include('_dentistry_session')
+    end
+
+    it 'is still refused for a request that is neither a page nor an API client' do
+      login_from_app({})
+
+      expect(response).to have_http_status(:unprocessable_content)
+    end
+  end
+
   it 'rejects a session-less request with no token' do
     result = graphql_request(query: current_user_query)
 

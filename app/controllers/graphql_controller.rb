@@ -1,10 +1,16 @@
 # frozen_string_literal: true
 
 class GraphqlController < ApplicationController
+  # Sent by the Expo app (and any other API client) on every request.
+  API_CLIENT_HEADER = 'X-Dentistry-Client'
+
   # Browser clients post from a page that carries the CSRF meta tag. API
-  # clients authenticate with a Bearer token and have no cookie session to
-  # protect, so there is nothing for CSRF to defend there.
-  skip_forgery_protection if: :bearer_request?
+  # clients have no cookie session to protect, so there is nothing for CSRF to
+  # defend. An API client is one with a Bearer token, or, before it has one
+  # (signing in), one that sends API_CLIENT_HEADER. Another site cannot add that
+  # header to a request from a visitor's browser: a custom header needs a CORS
+  # preflight, and this app grants none.
+  skip_forgery_protection if: :api_request?
 
   def execute
     variables = prepare_variables(params[:variables])
@@ -14,7 +20,8 @@ class GraphqlController < ApplicationController
       current_user: current_user,
       access_token: bearer_token,
       request_ip: request.remote_ip,
-      sign_in: ->(user) { sign_in(user) },
+      # API clients get a token, never a cookie session: one way in per client.
+      sign_in: (->(user) { sign_in(user) } unless api_request?),
       sign_out: -> { sign_out(current_user) }
     }
     result = DentistrySchema.execute(query, variables: variables, context: context, operation_name: operation_name)
@@ -33,6 +40,10 @@ class GraphqlController < ApplicationController
 
   def bearer_request?
     bearer_token.present?
+  end
+
+  def api_request?
+    bearer_request? || request.headers[API_CLIENT_HEADER].present?
   end
 
   # Handle variables in form data, JSON body, or a blank value
