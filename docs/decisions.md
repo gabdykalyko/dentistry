@@ -1,0 +1,199 @@
+# Decisions
+
+Why the project is the way it is. Each entry is the choice, what was turned
+down, and the reason, so that a reason is not lost when it stops being obvious.
+`CLAUDE.md` keeps the one-line rule and links here.
+
+Add an entry when a choice is expensive to reverse or keeps being questioned.
+When one is overturned, say so in the entry and point to the new one rather than
+deleting it.
+
+## Product
+
+### Requests, not calendars
+- **Picked**: an appointment is a request — patient, dentist, clinic, time —
+  that the clinic moves through `pending → confirmed / rejected / cancelled →
+  completed`. Times are offered from the dentist's published hours.
+- **Rejected**: a full scheduling engine. Clinics already run a calendar
+  somewhere. Competing with it before the marketplace has supply is building
+  the back office before the shop.
+
+### One account system, and a patient is created from the booking
+- **Picked**: one `User` for everyone. Dentist, clinic admin and membership are
+  capabilities attached to it. Booking with a proved phone and a name creates
+  the patient's account, whose password nobody has seen; email is optional.
+- **Rejected**: separate logins per role, and a nameless guest row per booking.
+  A guest row could never sign in, see its visits or review the appointment.
+- **The trust chain**: every account starts with a phone somebody answered.
+  Registration asks for a one-time code, booking creates patients from one, and
+  signing in with a code is itself a proof. That is why booking can trust a
+  signed-in patient without asking again. Weakening any link means changing
+  that check too.
+
+### The city is a decision made once, in the header
+- **Picked**: the city is chosen in the header, remembered in a cookie, and
+  every listing lives at a city address (`/dentists/almaty`). A listing without
+  a city redirects to the city being browsed. A city nobody practises in is a
+  404.
+- **Rejected**: a city filter on every page (the reference does that), and
+  falling back to another city under a canonical URL that names the wrong one.
+- Nothing is hard-coded to Almaty. The picker has one entry until there are
+  more.
+
+### Russian at the bare path, Kazakh under /kk
+- **Picked**: so every URL already published and indexed stays the same.
+  `hreflang` links the pair.
+- `:locale` is the first dynamic segment of every public route. That is why
+  path helpers must take named arguments: a positional one lands in `locale`.
+- `I18n.available_locales` also has `:en`, for the Avo staff panel only.
+
+### Reviews are earned by a completed appointment
+- **Picked**: the appointment is both the entitlement and the proof. Reviews
+  publish immediately; moderation exists to take abuse down, not to let honest
+  reviews through. One review per visit, for the dentist or the clinic.
+- **Rejected**: open reviews. Most local platforms take them, and that is why
+  nobody trusts the ratings (see `docs/market_research.md`).
+
+### Search is ILIKE
+- **Picked**: `DentistProfile.search` matches name, specialisation, clinic and
+  procedure with ILIKE.
+- **Rejected for now**: a search engine and geospatial infrastructure. Revisit
+  when ILIKE measurably stops being enough, not before.
+
+### Design: the reference's patterns, not its look
+- **Picked**: warm minimalism — off-white paper ground, warm greys, one pine
+  accent, borders instead of shadows, small radii, type carrying the page.
+- **Why**: doq.kz is a blue portal. Copying its interaction patterns (slots on
+  the card, filters behind one button, a booking dialog) is what this kind of
+  product is. Copying its look made the site read as a clone.
+- Colours are named tokens in `app/javascript/app/index.css`. The shadcn HSL
+  variables are tuned to the same palette so an island cannot drift from its
+  page. `bin/check-design-tokens` enforces it.
+
+## Architecture
+
+### Server-rendered discovery, client-rendered account
+- **Picked** (settled): a page a stranger has to find through search is HTML
+  from Rails; a page behind a login is rendered by the client. React is left
+  with the account area and four islands.
+- **Rejected**: Next.js. Its one extra benefit — a data layer shared with a
+  future Expo app — is available without it, because the Radix and Tailwind UI
+  cannot be shared with React Native anyway.
+- Measured after the move: text visible without JavaScript went from zero to
+  935 characters on the home page and 1824 on the dentist list.
+
+### Web and mobile: the Rails site plus a separate Expo app on one API
+- **Decided 2026-10-13.**
+- **Picked**: keep the Rails site, and add one Expo (expo-router) app in this
+  repo as `mobile/`, for patients, dentists and clinic admins. It shares:
+  - the GraphQL schema and generated types;
+  - the ru/kk strings and the colour tokens;
+  - the phone, code and price formats.
+  
+  Screens are not shared.
+- **Rejected**:
+  - **Hotwire Native.** Its strength is reusing server-rendered views, but the
+    app's first screens (inbox, push, before/after camera upload) are native
+    jobs. A Rails site in native chrome also risks App Store guideline 4.2
+    rejections.
+  - **One Expo codebase for web too** (react-native-web, the Bluesky way). It
+    would mean rewriting the site, and Expo's web rendering is still weak for
+    search, which is where patients come from.
+- **Risk**: booking, codes and reviews exist in two interfaces and can drift.
+  The answer is that every rule lives on the server — model validations, the
+  partial unique index, typed GraphQL errors — and the app only displays them.
+- `duel` is already built this way, and stays so. What the two projects share
+  is the playbook (EAS, Sentry, push, release checklist), not code.
+
+### Models are flat in app/models
+- **Picked**: domain folders (`app/domains/*`) hold GraphQL types, resolvers,
+  mutations and services; models stay flat.
+- **Rejected**: models in `app/domains/*/models` with a Zeitwerk `collapse`
+  initializer. It cost about 30 lines of autoload plumbing and gave nothing back.
+  The newest model (`Appointment`) had already drifted into `app/models`.
+  Domain folders solve coordination between many engineers, which this project
+  does not have.
+
+### One GraphQL schema, bounded
+- **Picked**: one schema with explicit public, session-aware and private
+  sections. `max_depth`, `max_complexity` and `max_query_string_tokens` sit well
+  above what the app's own documents need, because `/graphql` is public.
+- **Rejected**: separate public and private schemas, until one schema actually
+  hurts.
+- If a legitimate query trips a limit, raise it on purpose and say why.
+
+### Two ways in: cookie session and Bearer token
+- **Picked**: the web client rides a Devise cookie session; API clients (the
+  coming app) send `Authorization: Bearer <jwt>`. `Auth::Services::AccessTokens`
+  issues and revokes tokens.
+- **Rejected**: devise-jwt's path-based dispatch. It is meaningless when
+  everything is one `POST /graphql`. `GraphqlController` skips CSRF only for
+  Bearer requests.
+
+### Password reset by SMS code
+- **Picked**: a one-time code to the phone. Devise's `:recoverable` and its two
+  columns are gone.
+- **Why**: email is optional, so a mailbox cannot be the recovery route.
+
+### Background jobs on Solid Queue, on the application's database
+- **Picked**: Solid Queue on the main Postgres, with its tables from an ordinary
+  migration in `db/schema.rb`. Production runs the worker (`bin/jobs`) next to
+  the web process.
+- **Rejected**: a second database for a table that sees a few rows an hour.
+- **Development runs `:inline`.** A third process is friction, and a phone code
+  sitting in a queue nobody drains would silently break local booking. Inline
+  still serialises arguments, so ones that cannot round-trip fail here first.
+- **Finished jobs are deleted** (`preserve_finished_jobs = false`), because the
+  one-time code travels in a job's arguments.
+- Put work in a job when a request should not wait for it or when it talks to
+  somebody else's server — not to look asynchronous.
+
+### Wall-clock time columns
+- **Picked**: the app runs in `Asia/Almaty` and stores timestamps as UTC, but
+  `:time` is **out** of `time_zone_aware_types`.
+- **Why**: schedule and opening-hour columns mean "nine in the morning where the
+  clinic stands", not an instant. Letting Rails convert them turned a
+  00:00–23:30 day into 19:00–18:30. Do not put it back.
+
+### Double booking is impossible in the database
+- **Picked**: a partial unique index allows one live appointment per dentist,
+  clinic and half hour. The availability check is only there for a friendly
+  error (`SLOT_UNAVAILABLE`).
+- **Why**: a check followed by an insert is a race. The model validates the time
+  too, because it can arrive from a stale page or straight from the API.
+
+### Request caps follow authentication, not row existence
+- **Picked**: signed in, the patient cap; otherwise the phone cap. The phone cap
+  counts across `patient_id` and `guest_phone`.
+- **Why**: so creating an account from a booking cannot be used to buy a bigger
+  allowance.
+
+### Cached figures with update_column
+- **Picked**: `rating_average`, `reviews_count` and `consultation_price_from`
+  live on the record, so a list can show and sort by them without an aggregate
+  join per row. The writing model's callback recomputes them with
+  `update_column`.
+- **Why `update_column`**: validations there would recurse.
+
+### Full i18n keys, not lazy ones
+- **Picked**: `t('procedures.show.heading')`, with `Rails/I18nLazyLookup`
+  disabled.
+- **Why**: a lazy key in a controller depends on the action that calls it, and a
+  full key can be grepped and is what `spec/i18n_spec.rb` checks.
+
+## Operations
+
+### Hosting in Kazakhstan, shared with duel
+- **Decided 2026-10-13**: PS Cloud with Coolify, backups at Hoster.kz,
+  `dentistry.kz`.
+- The reasoning and the hosts turned down are in `docs/implementation_plan.md`
+  under "1. Deploy". The layout is in `docs/deployment.md`.
+- Deploy waits until the product is ready to show.
+
+### One bin/ci, ratchets instead of exclusions
+- **Picked**: `config/ci.rb` holds every check; GitHub Actions runs `bin/ci`.
+- Old offenses are frozen rather than hidden. RuboCop has `.rubocop_todo.yml`,
+  the design tokens have `config/design_token_baseline.yml`. Either may only go
+  down.
+- **Rejected**: excluding whole directories from RuboCop. That hid 28
+  offenses, five of them Russian strings shown to Kazakh users.

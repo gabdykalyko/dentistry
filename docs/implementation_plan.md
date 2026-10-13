@@ -1,6 +1,7 @@
 # Dentistry Implementation Plan
 
-Status as of 2026-10-13: hosting and the mobile client decided (see 1 and 6).
+Status as of 2026-10-13: hosting and the mobile client decided (see 1 and 6),
+product work comes before deploy (see 0), engineering practices planned (see 7).
 The rest is as of 2026-08-30 (second pass). The previous version planned the V1 marketplace build;
 that work is done, so this one plans what is left. Old versions are in git
 history if the reasoning behind a shipped decision is needed.
@@ -58,6 +59,34 @@ characters on the home page, 1824 on the dentist list, 791 on a specialisation
 landing. All were zero before.
 
 ## Remaining Work, In Order
+
+### 0. Now: finding a dentist, and clinical cases
+
+Decided 2026-10-13: the product gets finished locally before anything is paid
+for or hosted. The two priorities, with what to take from other platforms in
+`docs/market_research.md`:
+
+1. **The procedure page becomes one list of dentists.** Each card is the full
+   listing card (rating, clinic and address, free times) showing the price of
+   *that* procedure instead of the visit price, sortable by price, rating and
+   experience. The separate clinics-and-prices column goes: the clinic stays
+   inside the card as "where", the way doq.kz does it.
+2. **Problem-first entry points** on the home page: "Болит зуб", "Удалить зуб",
+   "Чистка", "Имплант", "Исправить прикус", mapped to procedures.
+3. **Clinical cases with before/after photos**:
+   - a before/after pair is the unit, tagged with a procedure, the number of
+     visits and a price band;
+   - a case shows on the profile, on its procedure page, and on the card as a
+     count;
+   - a dentist adds cases from the account area, not only through Avo;
+   - patient consent is recorded per case, and withdrawing it hides the case;
+   - EXIF/GPS is stripped on upload;
+   - photos sit on local disk in development; the bucket only matters at
+     deploy;
+   - before launch, check the Kazakh advertising law on showing treatment
+     results.
+4. Cheap trust signals: "documents checked" (a moderator in Avo), tags in
+   reviews, and a "why these reviews can be trusted" box.
 
 ### 1. Deploy
 
@@ -159,6 +188,74 @@ Needs, on top of the screens:
   sits behind a login, which does not hold for an app in the stores
 - one Apple developer account ($99 a year) and one Google Play account ($25
   once), shared with `duel`
+
+**Architecture, decided 2026-10-13** (reasons in `docs/decisions.md`):
+- The Rails site stays as it is.
+- An Expo app lives in this repo as `mobile/` and talks to the same GraphQL
+  API with a Bearer token.
+- Shared: the generated types, the ru/kk strings, the colour tokens and the
+  format rules. Screens are not shared.
+- Hotwire Native and a single react-native-web codebase were turned down.
+
+Release checklist to build in from the first commit:
+- EAS profiles for development, preview and production; `appVersionSource:
+  remote` with auto-incremented build numbers.
+- EAS Update with fingerprint runtime versions; a preview channel first, staged
+  rollouts after.
+- A minimum-supported-version gate served by the API: a soft prompt by default,
+  a hard block only for breaking changes, and the app keeps working if the
+  check itself fails.
+- Sentry for React Native, with source maps.
+- Universal links and app links served from Rails, so a slot link on the web
+  opens the app.
+- A `push_devices` table: unique token, deleted on logout, dead tokens pruned.
+  Pushes carry no patient or medical detail — "new request", and the app
+  fetches the rest.
+- The JWT in `expo-secure-store`.
+- Maestro flows for sign-in, the inbox and photo upload.
+- Photos resized on the device and uploaded straight to the bucket (Active
+  Storage direct upload).
+
+### 7. Engineering practices
+
+Distilled from the developer's other projects and from large public ones
+(Basecamp's Fizzy, Discourse, Mastodon, PostHog, Expo, Doctolib). The rule for
+taking anything: it has to pay for itself for one developer.
+
+- **Stage 1, done 2026-10-13: automatic checks.**
+  - One `bin/ci` (`config/ci.rb`) that GitHub Actions also runs.
+  - bundler-audit, npm audit on production dependencies, Brakeman.
+  - gitleaks over the whole history.
+  - Weekly grouped Dependabot.
+  - RuboCop back on the controllers, GraphQL types and initializers, with
+    `.rubocop_todo.yml` instead of exclusions.
+  - `bin/check-design-tokens` as a ratchet on the old palette.
+  - A Claude Code hook that autocorrects edited Ruby.
+- **Stage 2, done 2026-10-13: agent docs.**
+  - `CLAUDE.md` from 476 lines to under 200: invariants, boundaries,
+    verification, where things live.
+  - The reasons moved to `docs/decisions.md`.
+  - Path-scoped rules in `.claude/rules/`.
+- **Stage 3: tests.**
+  - A query-count spec for the dentist list and `SlotBoard` (the "two
+    queries" promise).
+  - Request specs that post the same `.graphql` documents the frontend ships.
+  - About five system tests (search, booking, inbox) with an axe
+    accessibility check.
+  - Decide whether `factory_bot_rails`, unused today, stays.
+- **Stage 4, before deploy.**
+  - `strong_migrations`.
+  - Runbooks: restore a backup, roll back a deploy, the SMS provider is down.
+  - An external uptime check on `/up` and a heartbeat from the jobs worker.
+  - Sentry release markers.
+- **Stage 5: the Expo app foundation**, per the checklist in section 6.
+- **Analytics**: one fixed vocabulary of event names along the funnel (search
+  → slot tapped → code sent → request created → confirmed), behind one wrapper,
+  before any events are sent.
+
+The old palette is still in the account area and in the booking form
+(`config/design_token_baseline.yml`). The booking form is public, so it is
+the one to clean first.
 
 ### Done since this file was last written
 

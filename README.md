@@ -96,7 +96,8 @@ Planned next:
 - Market research, what to take from other platforms: `docs/market_research.md`
 - Product, UX, security and launch-readiness audit: [`docs/audit-2026-08-30.md`](docs/audit-2026-08-30.md)
   (taken at `ffeb7c0`; its own status block says what has been closed since)
-- Project working rules: `CLAUDE.md`
+- Why things are the way they are: `docs/decisions.md`
+- Project working rules: `CLAUDE.md` (path-specific ones in `.claude/rules/`)
 
 ## Prerequisites
 
@@ -151,12 +152,15 @@ Vite provides instant hot reload for React components. Changes appear in millise
 
 ### Testing
 
-Automated checks currently used:
+Every check CI runs, in one command (`config/ci.rb` lists them):
 
 ```bash
-bundle exec rspec
-bundle exec rubocop
+bin/ci
 ```
+
+It covers RuboCop, the design-token ratchet, Zeitwerk, gem and npm audits,
+Brakeman, RSpec, TypeScript, GraphQL codegen drift and a production asset
+build. One spec: `bundle exec rspec spec/path_spec.rb`.
 
 Phone verification writes the code to the log instead of sending an SMS in
 development, so the guest booking and password reset flows are usable locally
@@ -164,9 +168,4 @@ end to end.
 
 ### Validation
 
-```bash
-bundle exec rubocop
-npx tsc --noEmit
-bundle exec rails zeitwerk:check
-npm run codegen
-```
+`bin/ci`, as above. After a schema or `.graphql` change, `npm run codegen` first.

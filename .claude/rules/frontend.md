@@ -1,0 +1,43 @@
+---
+paths:
+  - "app/javascript/**"
+  - "app/views/**"
+  - "app/helpers/**"
+---
+
+# Views, islands and the design
+
+## Where a page renders
+- Public discovery pages are ERB from Rails. React is left with the account
+  area (`pages/AccountPage`) and the islands: booking form and dialog, auth
+  dialogs, invite a dentist, ask to join a clinic. Do not move a public page
+  into React.
+- Islands load the API client on demand. Keep it off the critical path of a
+  public page.
+- A slot is a plain link to the profile with the time in the address; the
+  booking island intercepts it. It must keep working without JavaScript.
+
+## Design tokens
+- Colours come only from the tokens in `app/javascript/app/index.css`: `canvas`,
+  `surface`, `sand`, `line`, `ink`, `ink-soft`, `ink-faint`, `pine`
+  (`pine-strong`). A Tailwind palette class (`text-slate-500`, `bg-sky-50`) is
+  the old design leaking back. `bin/check-design-tokens` fails on any new one.
+- After cleaning old classes out of a file, run `bin/check-design-tokens
+  --update` to lower the baseline.
+- Borders instead of shadows, small radii, no gradients. Type carries the page:
+  large tight headings, generous space. No coloured header bar.
+
+## Text and numbers
+- No string in a view or component: everything goes through `t()` (ERB) or the
+  i18n helpers in `shared/lib/i18n` (islands). Both `ru` and `kk` need the key.
+- Prices go through the `money` helper, never `number_with_delimiter`.
+- Path helpers take named arguments: `dentist_path(id: x)`, never
+  `dentist_path(x)`.
+
+## Structure
+- FSD layers in use: `app`, `pages`, `widgets`, `shared`. Add `features` or
+  `entities` only when there is enough code to need them.
+- GraphQL documents live in `shared/api/*.graphql`; types are generated into
+  `shared/api/generated/types.ts`.
+- Do not polish the account area before the public pages. Public discovery is
+  the product.
