@@ -35,7 +35,6 @@ group :development, :test do
   gem 'brakeman', require: false
   gem 'bundler-audit', require: false
   gem 'dotenv-rails'
-  gem 'factory_bot_rails', '~> 6.2'
   gem 'pry-byebug', '~> 3.12'
   gem 'pry-rails', '~> 0.3.9'
   gem 'rspec-rails', '~> 8.0'

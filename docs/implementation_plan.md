@@ -366,13 +366,20 @@ taking anything: it has to pay for itself for one developer.
     verification, where things live.
   - The reasons moved to `docs/decisions.md`.
   - Path-scoped rules in `.claude/rules/`.
-- **Stage 3: tests.**
-  - A query-count spec for the dentist list and `SlotBoard` (the "two
-    queries" promise).
-  - Request specs that post the same `.graphql` documents the frontend ships.
-  - About five system tests (search, booking, inbox) with an axe
-    accessibility check.
-  - Decide whether `factory_bot_rails`, unused today, stays.
+- **Stage 3: tests, mostly done 2026-10-14.**
+  - Done: a query-count spec for the dentist list on the site and in the
+    app's `dentistCards` (`spec/requests/listing_queries_spec.rb`), next to
+    the existing ones for `SlotBoard` and the procedure page.
+  - Done: every operation the web islands and the app ship is validated
+    against the schema and its depth and complexity limits
+    (`spec/requests/graphql/client_documents_spec.rb`).
+  - Done: `factory_bot_rails` removed — nothing used it; specs build records
+    with plain `create!`.
+  - Done: Maestro flows for the app in `mobile/.maestro/` (need a development
+    build to run).
+  - Left: about five system tests (search, booking, inbox) with an axe
+    accessibility check. Needs capybara, a headless browser driver and
+    axe-core-rspec — new gems, so it waits for a yes.
 - **Stage 4, before deploy.**
   - `strong_migrations`.
   - Runbooks: restore a backup, roll back a deploy, the SMS provider is down.
