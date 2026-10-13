@@ -63,7 +63,7 @@ class DentistsController < ApplicationController
     end.to_h
 
     @board = Appointments::Services::SlotBoard.new(@primary_memberships.values)
-    @case_counts = DentistCase.approved.where(dentist_profile_id: @dentists.map(&:id)).group(:dentist_profile_id).count
+    @case_counts = DentistCase.published_counts(@dentists)
   end
 
   # Approved only: a case is moderated content. The procedure chips filter by

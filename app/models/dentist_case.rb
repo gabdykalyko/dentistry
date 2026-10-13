@@ -42,6 +42,11 @@ class DentistCase < ApplicationRecord
     trusted ? :approved : :pending
   end
 
+  # Published cases per dentist, for a page of cards in one query.
+  def self.published_counts(dentists)
+    approved.where(dentist_profile_id: dentists.map(&:id)).group(:dentist_profile_id).count
+  end
+
   def procedure_name
     service&.name || procedure_type
   end

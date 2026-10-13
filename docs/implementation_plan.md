@@ -82,8 +82,9 @@ for or hosted. The two priorities, with what to take from other platforms in
    moderation until trusted, metadata stripped, and rules at `/cases/rules`
    (see `docs/decisions.md`). Step 2 done the same day: the profile compares the
    same view before and after side by side, with stages as a strip and
-   procedure chips that work without JavaScript; the procedure page shows
-   "Работы врачей"; every card carries the count. Next: a "report" button
+   procedure chips that work without JavaScript; every card carries the count,
+   linking there. A "Работы врачей" block on the procedure page was tried and
+   removed: a case belongs to its dentist, and lists stay lists. Next: a "report" button
    under each case. The original notes:
    - a before/after pair is the unit, tagged with a procedure, the number of
      visits and a price band;

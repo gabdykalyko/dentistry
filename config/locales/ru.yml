@@ -205,7 +205,6 @@ ru:
       heading: "%{service} в %{city}"
       dentists: Врачи
       no_dentists: "Эту процедуру в %{city} пока никто не добавил."
-      cases: "Работы врачей: %{service}"
       meta_heading: "%{service} в %{city} — цены и врачи"
       meta: "Где сделать %{service} в %{city}: клиники, цены и врачи. Запись онлайн."
 

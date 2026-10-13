@@ -2,9 +2,9 @@
 
 require 'rails_helper'
 
-# Published cases are shown where a patient decides: on the profile, with the
-# same view before and after side by side; on the procedure's page; and as a
-# count on the card in every list.
+# A case belongs to its dentist: it is shown on the profile, with the same view
+# before and after side by side, and lists only carry the count, which leads
+# there.
 RSpec.describe 'Clinical cases on the site', type: :request do
   let!(:clinic) do
     Clinic.create!(name: 'Smile City', description: 'x', city: 'Алматы', address: 'ул. Абая 10',
@@ -62,14 +62,6 @@ RSpec.describe 'Clinical cases on the site', type: :request do
 
       expect(response.body).not_to include('На проверке', 'id="cases"')
     end
-  end
-
-  it 'shows the procedure\'s cases on its page, with who did them' do
-    publish('Имплант слева', service: implant)
-
-    get '/procedures/almaty/ustanovka-implanta'
-
-    expect(response.body).to include('Работы врачей: Установка импланта', 'Имплант слева', 'Динара Омар')
   end
 
   it 'counts published cases on the card' do
