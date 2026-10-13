@@ -8,7 +8,10 @@
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "kz.dentistry.app"
+      "bundleIdentifier": "kz.dentistry.app",
+      "associatedDomains": [
+        "applinks:dentistry.kz"
+      ]
     },
     "android": {
       "adaptiveIcon": {
@@ -18,7 +21,29 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "kz.dentistry.app"
+      "package": "kz.dentistry.app",
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "dentistry.kz",
+              "pathPrefix": "/dentist/"
+            },
+            {
+              "scheme": "https",
+              "host": "dentistry.kz",
+              "pathPrefix": "/kk/dentist/"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
+        }
+      ]
     },
     "plugins": [
       "expo-router",

@@ -14,6 +14,10 @@ Rails.application.routes.draw do
   # The app's file uploads. Everything else it does goes through /graphql.
   post 'api/cases' => 'api/cases#create', as: :api_cases
 
+  # Links to dentistry.kz that open the app (AppLinksController).
+  get '.well-known/apple-app-site-association' => 'app_links#apple', format: false
+  get '.well-known/assetlinks.json' => 'app_links#android', format: false
+
   get 'robots.txt' => 'sitemaps#robots', as: :robots, defaults: { format: 'text' }
   get 'sitemap.xml' => 'sitemaps#show', as: :sitemap, defaults: { format: 'xml' }
 
