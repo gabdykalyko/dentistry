@@ -1,6 +1,7 @@
 # Dentistry Implementation Plan
 
-Status as of 2026-08-30 (second pass). The previous version planned the V1 marketplace build;
+Status as of 2026-10-13: hosting and the mobile client decided (see 1 and 6).
+The rest is as of 2026-08-30 (second pass). The previous version planned the V1 marketplace build;
 that work is done, so this one plans what is left. Old versions are in git
 history if the reasoning behind a shipped decision is needed.
 
@@ -65,8 +66,42 @@ nothing — a crawler cannot reach localhost — and the operational debt keeps
 accumulating out of sight. See `docs/deployment.md` for the image, the
 environment variables and what is still missing.
 
-Needs decisions that are not mine: the host (Render is the recommendation),
-the domain, an S3-compatible bucket, and an SMS provider.
+Decided 2026-10-13, for this project and `duel` together:
+
+- **Host: PS Cloud** (ps.kz), one server in Kazakhstan running both projects,
+  deployed with **Coolify** on top of it — push to deploy, SSL, logs and
+  database backups behind a dashboard, which is what made Render attractive.
+- **Domain: `dentistry.kz`**, bought at Hoster.kz. DNS stays there and points
+  straight at the server.
+- **Backups go to a second provider** — Hoster.kz, where the account already
+  exists. A backup on the same provider as the database dies in the same
+  outage.
+- **Photos go to PS Cloud's S3-compatible storage**, through the existing
+  `S3_ENDPOINT` variable.
+
+Why not Render, which was the recommendation here before:
+
+- Kazakhstan's personal-data law requires the database holding citizens'
+  personal data to be in the country, and an appointment with a dentist is
+  close to medical data. The exact current wording of article 12 has not been
+  checked and needs a lawyer, but no reading of it makes Frankfurt safe.
+- A `.kz` domain is understood to require hosting in Kazakhstan as well. Ask
+  Hoster.kz to confirm. If it holds, it also rules out putting Cloudflare's
+  proxy in front.
+- App abroad with the database in Kazakhstan is not a way round it: every query
+  would cross Frankfurt–Almaty, and a list page makes about ten.
+- Render's free plan sleeps, deletes its database after 30 days and has no
+  worker. A paid demo nobody uses was not worth setting up twice.
+
+Why not the other local options: Yandex Cloud's Kazakhstan region and the
+Russian-owned VPS hosts with Almaty data centres (Timeweb, RuVDS) depend on
+infrastructure in Russia. That dependency was showing as outages at the time of
+the decision.
+
+Still to ask PS Cloud: whether managed PostgreSQL exists and what it costs. If
+it does not, Postgres runs in Coolify on the same server. The backups to
+Hoster.kz are then the only copy that is not on that one machine. Sizing for
+both projects: about 4 vCPU and 8 GB.
 
 ### 2. Delivery of one-time codes
 
@@ -100,10 +135,30 @@ home". Needs geocoded clinics before it needs a map.
 ### 6. Mobile client
 
 The blocker is gone: token auth, phone identity and rate limits are in place.
-Expo, mirroring the layout of the `duel` project, professional side first — a
-patient needs a dentist once a year and will not keep an app for that, while a
-clinic that answers slowly breaks the loop. Cheaper first step: notify the
-clinic of a new request over WhatsApp or Telegram.
+Expo, mirroring the layout of the `duel` project.
+
+Decided 2026-10-13: **one app for every role.** Patients, dentists and clinic
+admins all sign in with a phone code and see the parts their account carries.
+This is the one-account rule from `CLAUDE.md`, applied to the phone.
+
+The earlier plan wanted a professional-only app, because a patient needs a
+dentist once a year. Its cheaper first step was Telegram notifications, which
+were dropped: not everyone uses Telegram, and the clinic and the patient
+already get an SMS from `AppointmentNotificationJob`. What the app adds is free
+push alongside that SMS, and an inbox the clinic carries in its pocket.
+
+Order inside the app: the professional side first, because a clinic that
+answers slowly breaks the loop and patients arrive through search on the web
+anyway. The patient side follows in the same app.
+
+Needs, on top of the screens:
+
+- device push tokens on the server, and Expo push sent from the same job that
+  sends the SMS now, with SMS kept as the fallback for people without the app
+- the account area in Kazakh — on the web it was left Russian-only because it
+  sits behind a login, which does not hold for an app in the stores
+- one Apple developer account ($99 a year) and one Google Play account ($25
+  once), shared with `duel`
 
 ### Done since this file was last written
 

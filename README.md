@@ -77,7 +77,8 @@ Implemented:
 
 Planned next:
 - deploy: nothing runs anywhere yet, which is what the rendering work is
-  waiting on. See `docs/deployment.md`
+  waiting on. Decided: PS Cloud in Kazakhstan with Coolify, shared with `duel`,
+  on `dentistry.kz`. See `docs/deployment.md`
 - an SMS provider inside `Auth::Services::SmsDeliverer`; it raises in
   production on purpose, so guest booking needs one before launch. The job, the
   retries and the failure path around it are already in place.
@@ -85,7 +86,8 @@ Planned next:
   catalogue is text on every card today, which is a hard way to sell a dentist.
   Needs the bucket, so it rides with the deploy.
 - an interactive map, and "near me" — the reference has both and this does not
-- a mobile client (Expo); the token auth it needs is in place
+- a mobile client (Expo), one app for patients, dentists and clinics; the
+  token auth it needs is in place
 
 ## Planning Docs
 

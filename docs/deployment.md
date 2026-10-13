@@ -3,6 +3,24 @@
 Nothing is deployed yet. This file records what the app needs to run somewhere
 real, and what is still missing.
 
+## Where it will run
+
+Decided 2026-10-13. The reasons, and the hosts that were turned down, are in
+`docs/implementation_plan.md` under "1. Deploy".
+
+| Piece | Where |
+| --- | --- |
+| web and worker | one PS Cloud server in Kazakhstan, deployed with Coolify, shared with `duel` |
+| Postgres | PS Cloud's managed PostgreSQL if it exists, otherwise in Coolify on the same server |
+| files | PS Cloud object storage (`ACTIVE_STORAGE_SERVICE=s3` plus `S3_ENDPOINT`) |
+| backups | Hoster.kz, a second provider, so one outage cannot take both |
+| domain | `dentistry.kz`, registered at Hoster.kz; DNS stays there, pointing straight at the server |
+
+Personal data has to stay in Kazakhstan, so nothing that holds it goes abroad:
+not the database, not the backups, not patients' before/after photos. Sentry
+is abroad, and it already scrubs one-time codes. Phone numbers in error
+reports still need checking before launch.
+
 ## The image
 
 `docker build -t dentistry .` builds a production image. Node lives in the
