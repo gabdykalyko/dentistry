@@ -282,6 +282,38 @@ The old palette is still in the account area and in the booking form
 (`config/design_token_baseline.yml`). The booking form is public, so it is
 the one to clean first.
 
+### 8. The informal side: "Журнал" (secondary, after the app)
+
+Every local platform is a dry catalogue. The user wants a human voice, and it
+pays for itself twice: patients search for symptoms far more than for
+"стоматолог Алматы", and articles signed by the platform's dentists give them a
+reason to join. Decided 2026-10-13, built after the Expo foundation:
+
+- **`/journal`**, server-rendered for search, in both languages (Kazakh pages
+  fall back to Russian posts, marked as such).
+- **Articles on conditions and treatment.**
+  - Claude drafts them in plain language; a dentist checks each one and is
+    named on it ("Проверено врачом").
+  - Every article carries "не заменяет консультацию врача", because medical
+    information is regulated.
+  - Each ends with "Кто это лечит в Алматы": cards of dentists of the matching
+    speciality, linked through a specialization or procedure.
+  - The platform's dentists can later publish their own, through moderation.
+- **"Что нового"**: informal notes on what changed, in the developer's voice.
+- **"Знаете ли вы?"**: short facts, also shown on the home page. Like the
+  articles, they are checked by a dentist.
+- **"Написать разработчику"**: a link to the developer's Telegram, taken from
+  configuration and hidden when unset.
+- **"Предложить врача или клинику"**: "know a good dentist who is not here?",
+  saved for staff in Avo. It doubles as a supply channel.
+- **How to build it.**
+  - One `Post` model with a kind (article, news, fact), a draft/published
+    status, and the reviewing dentist.
+  - Bodies in Action Text: built into Rails, edited in Avo, no new gem. Its
+    tables must use UUID `record_id`, like Active Storage.
+  - Published posts go into the sitemap, with Article / MedicalWebPage
+    structured data and `reviewedBy`.
+
 ### Done since this file was last written
 
 Answering the outside audit (`docs/audit-2026-08-30.md`):
