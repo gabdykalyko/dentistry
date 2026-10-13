@@ -130,6 +130,25 @@ deleting it.
   everything is one `POST /graphql`. `GraphqlController` skips CSRF only for
   Bearer requests.
 
+### One-time codes over Telegram first, SMS later
+- **Decided 2026-10-13.**
+- **Picked**: Telegram's Gateway API for codes, ported from duel. It costs
+  $0.01 a code and needs no contract and no sender name registered with the
+  operators, so booking can work before an SMS provider exists.
+- **Sent inside the request, not from a job.** Only the gateway's answer says
+  whether the number has Telegram. A patient whose code is not coming hears
+  `CODE_DELIVERY_FAILED` at once, and the code is taken back so it does not use
+  up their allowance.
+- **Limits**:
+  - It reaches only numbers with Telegram, and the user has said not everyone
+    has it.
+  - It sends codes only, so appointment notifications still need SMS.
+  
+  An SMS provider remains on the plan as the fallback for codes and the channel
+  for notifications.
+- The interface names the channel from a `code-channel` meta tag, so "Код из
+  Telegram" becomes "Код из SMS" by configuration alone.
+
 ### Password reset by SMS code
 - **Picked**: a one-time code to the phone. Devise's `:recoverable` and its two
   columns are gone.

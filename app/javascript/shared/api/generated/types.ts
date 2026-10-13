@@ -5,6 +5,7 @@ export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' |
 import { DocumentTypeDecoration } from '@graphql-typed-document-node/core';
 import { api } from '@shared/api/baseApi';
 export type AuthErrorCode =
+  | 'CODE_DELIVERY_FAILED'
   | 'EMAIL_TAKEN'
   | 'FIRST_NAME_BLANK'
   | 'INVALID_CODE'

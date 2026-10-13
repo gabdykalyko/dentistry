@@ -19,6 +19,7 @@ module Auth
 
         # Phone verification
         value 'TOO_MANY_CODE_REQUESTS'
+        value 'CODE_DELIVERY_FAILED'
         value 'VERIFICATION_NOT_FOUND'
         value 'INVALID_CODE'
         value 'TOO_MANY_ATTEMPTS'

@@ -11,7 +11,7 @@ import {
 } from '@shared/ui/Dialog'
 import { useRegisterUserMutation, useRequestPhoneVerificationMutation } from '@shared/api/hooks'
 import { getAuthErrorMessages, getAuthErrorMessage, getMutationErrorMessages } from '@shared/lib/i18n/errors'
-import { pickCopy } from '@shared/lib/i18n/copy'
+import { pickCopy, channelName } from '@shared/lib/i18n/copy'
 
 interface RegisterDialogProps {
   open: boolean
@@ -37,7 +37,7 @@ const COPY = pickCopy({
     submit: 'Зарегистрироваться',
     submitting: 'Регистрация…',
     failed: 'Произошла ошибка при регистрации',
-    code: 'Код из SMS *',
+    code: `Код из ${channelName()} *`,
     getCode: 'Получить код',
     resendCode: 'Отправить снова',
     sending: 'Отправка…',
@@ -62,7 +62,7 @@ const COPY = pickCopy({
     submit: 'Тіркелу',
     submitting: 'Тіркелуде…',
     failed: 'Тіркелу кезінде қате шықты',
-    code: 'SMS коды *',
+    code: `${channelName()} коды *`,
     getCode: 'Кодты алу',
     resendCode: 'Қайта жіберу',
     sending: 'Жіберілуде…',

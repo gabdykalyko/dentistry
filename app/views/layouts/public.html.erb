@@ -21,6 +21,8 @@
     <meta property="og:description" content="<%= @page&.description %>">
     <meta property="og:type" content="website">
     <%= csrf_meta_tags %>
+    <%# Where one-time codes arrive, so the islands promise the right channel. %>
+    <meta name="code-channel" content="<%= Auth::Services::CodeDelivery.channel %>">
     <%= csp_meta_tag %>
 
     <%= vite_stylesheet_tag 'application' %>

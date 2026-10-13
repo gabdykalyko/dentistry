@@ -53,6 +53,7 @@ libvips must be installed for case photos (see README).
 | Design tokens | `app/javascript/app/index.css` |
 | Translations | `config/locales/{ru,kk}.yml`, islands: `app/javascript/shared/lib/i18n` |
 | Slots for one dentist / for a page | `Appointments::Services::SlotFinder` / `SlotBoard` |
+| One-time codes | `Auth::Services::CodeDelivery`: Telegram Gateway when `TELEGRAM_GATEWAY_TOKEN` is set, else SMS |
 | SMS (provider still missing) | `Auth::Services::SmsDeliverer`, `SmsDeliveryJob` |
 | Appointment notifications | `AppointmentNotificationJob` |
 | Clinical cases (dentist side) | `Account::CasesController`, `/account/cases`, rules at `/cases/rules` |

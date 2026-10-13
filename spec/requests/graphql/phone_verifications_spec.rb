@@ -142,7 +142,7 @@ RSpec.describe 'GraphQL phone verifications', type: :request do
     request_code('+7 (701) 555-00-11')
 
     expect(Auth::Services::SmsDeliverer).not_to have_received(:deliver)
-    expect(SmsDeliveryJob).to have_been_enqueued.with(phone: '+77015550011', text: 'Код подтверждения: 123456')
+    expect(SmsDeliveryJob).to have_been_enqueued.with(phone: '+77015550011', text: 'Код подтверждения Dentistry: 123456')
   end
 
   it 'still issues the code when the provider is down: delivery is not the request\'s problem' do

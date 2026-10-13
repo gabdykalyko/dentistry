@@ -14,7 +14,7 @@ import {
   useResetPasswordMutation,
 } from '@shared/api/hooks'
 import { getAuthErrorMessages, getMutationErrorMessages } from '@shared/lib/i18n/errors'
-import { pickCopy } from '@shared/lib/i18n/copy'
+import { pickCopy, channelName } from '@shared/lib/i18n/copy'
 
 interface PasswordResetDialogProps {
   open: boolean
@@ -25,9 +25,9 @@ const COPY = pickCopy({
   ru: {
     title: 'Восстановление пароля',
     stepPhone: 'Мы отправим код подтверждения на ваш номер',
-    stepCode: 'Введите код из SMS и новый пароль',
+    stepCode: `Введите код из ${channelName()} и новый пароль`,
     phone: 'Телефон',
-    code: 'Код из SMS',
+    code: `Код из ${channelName()}`,
     password: 'Новый пароль',
     passwordPlaceholder: 'Минимум 6 символов',
     confirmation: 'Повторите пароль',
@@ -43,9 +43,9 @@ const COPY = pickCopy({
   kk: {
     title: 'Құпия сөзді қалпына келтіру',
     stepPhone: 'Нөміріңізге растау кодын жібереміз',
-    stepCode: 'SMS кодын және жаңа құпия сөзді енгізіңіз',
+    stepCode: `${channelName()} кодын және жаңа құпия сөзді енгізіңіз`,
     phone: 'Телефон',
-    code: 'SMS коды',
+    code: `${channelName()} коды`,
     password: 'Жаңа құпия сөз',
     passwordPlaceholder: 'Кемінде 6 таңба',
     confirmation: 'Құпия сөзді қайталаңыз',

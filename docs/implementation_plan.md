@@ -153,6 +153,12 @@ both projects: about 4 vCPU and 8 GB.
 
 ### 2. Delivery of one-time codes
 
+Update 2026-10-13: codes can go through Telegram's Gateway now
+(`TELEGRAM_GATEWAY_TOKEN`), see `docs/decisions.md`. What follows is still
+true for SMS, which is needed as the fallback for numbers without Telegram and
+for appointment notifications. Start the provider's sender-name registration
+early: the operators take time.
+
 `Auth::Services::SmsDeliverer` raises in production on purpose, so guest booking
 and password reset cannot work until a provider is wired in. That method is now
 all that is missing: the send runs in `SmsDeliveryJob` on Solid Queue, retries

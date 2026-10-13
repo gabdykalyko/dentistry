@@ -28,6 +28,7 @@ type AuthError {
 }
 
 enum AuthErrorCode {
+  CODE_DELIVERY_FAILED
   EMAIL_TAKEN
   FIRST_NAME_BLANK
   INVALID_CODE

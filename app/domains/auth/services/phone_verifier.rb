@@ -33,9 +33,7 @@ module Auth
           expires_at: PhoneVerification::CODE_TTL.from_now,
           request_ip: request_ip
         )
-        SmsDeliveryJob.perform_later(phone: normalized_phone, text: "Код подтверждения: #{code}")
-
-        Result.new(verification: verification)
+        deliver(verification, code) || Result.new(verification: verification)
       end
 
       def verify(phone:, code:)
@@ -66,6 +64,18 @@ module Auth
       end
 
       private
+
+      # A code that did not go out is taken back: the per-phone limit exists to
+      # stop somebody spending our money, not to lock out a person whose code
+      # never arrived. Returns a failure, or nil when the code is on its way.
+      def deliver(verification, code)
+        CodeDelivery.deliver(phone: verification.phone, code:)
+        nil
+      rescue CodeDelivery::Failed => e
+        Rails.logger.warn("[code] delivery to #{verification.phone.last(4).rjust(12, '*')} failed: #{e.message}")
+        verification.destroy!
+        failure('CODE_DELIVERY_FAILED')
+      end
 
       def phone_limit_reached?(phone)
         PhoneVerification.for_phone(phone).issued_since(PER_PHONE_WINDOW.ago).count >= MAX_PER_PHONE

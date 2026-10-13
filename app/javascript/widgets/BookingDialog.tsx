@@ -15,7 +15,7 @@ import {
   useRequestPhoneVerificationMutation,
 } from '@shared/api/hooks'
 import { getMutationErrorMessages } from '@shared/lib/i18n/errors'
-import { pickCopy, intlLocale } from '@shared/lib/i18n/copy'
+import { pickCopy, intlLocale, channelName, channelVia } from '@shared/lib/i18n/copy'
 
 // A slot the patient clicked, read off the link the server rendered.
 interface Slot {
@@ -42,8 +42,8 @@ const COPY = {
     name: 'Ваше имя',
     namePlaceholder: 'Как к вам обращаться',
     phone: 'Телефон',
-    phoneHint: 'На этот номер придёт SMS с кодом подтверждения',
-    code: 'Код из SMS',
+    phoneHint: `Код подтверждения придёт ${channelVia('ru')}`,
+    code: `Код из ${channelName()}`,
     getCode: 'Получить код',
     sending: 'Отправляем…',
     confirm: 'Записаться',
@@ -64,8 +64,8 @@ const COPY = {
     name: 'Атыңыз',
     namePlaceholder: 'Сізге қалай жүгінейік',
     phone: 'Телефон',
-    phoneHint: 'Осы нөмірге растау коды бар SMS келеді',
-    code: 'SMS коды',
+    phoneHint: `Растау коды осы нөмірге ${channelVia('kk')} келеді`,
+    code: `${channelName()} коды`,
     getCode: 'Кодты алу',
     sending: 'Жіберілуде…',
     confirm: 'Жазылу',

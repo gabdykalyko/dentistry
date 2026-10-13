@@ -15,7 +15,7 @@ import {
   useRequestPhoneVerificationMutation,
 } from '@shared/api/hooks'
 import { getAuthErrorMessages, getMutationErrorMessages } from '@shared/lib/i18n/errors'
-import { pickCopy } from '@shared/lib/i18n/copy'
+import { pickCopy, channelName } from '@shared/lib/i18n/copy'
 import { useModal, ModalType } from '@app/providers/ModalProvider'
 
 interface LoginDialogProps {
@@ -26,10 +26,10 @@ interface LoginDialogProps {
 const COPY = pickCopy({
   ru: {
     title: 'Вход',
-    byCode: 'Войдём по коду из SMS — пароль не нужен',
+    byCode: `Войдём по коду из ${channelName()} — пароль не нужен`,
     byPassword: 'Введите телефон и пароль',
     phone: 'Телефон',
-    code: 'Код из SMS',
+    code: `Код из ${channelName()}`,
     password: 'Пароль',
     passwordPlaceholder: 'Введите пароль',
     getCode: 'Получить код',
@@ -38,17 +38,17 @@ const COPY = pickCopy({
     signingIn: 'Входим…',
     changePhone: 'Изменить номер',
     usePassword: 'Войти по паролю',
-    useCode: 'Войти по коду из SMS',
+    useCode: `Войти по коду из ${channelName()}`,
     forgot: 'Забыли пароль?',
     failedCode: 'Не удалось отправить код',
     failedLogin: 'Произошла ошибка при входе',
   },
   kk: {
     title: 'Кіру',
-    byCode: 'SMS кодымен кіреміз — құпия сөз қажет емес',
+    byCode: `${channelName()} кодымен кіреміз — құпия сөз қажет емес`,
     byPassword: 'Телефон мен құпия сөзді енгізіңіз',
     phone: 'Телефон',
-    code: 'SMS коды',
+    code: `${channelName()} коды`,
     password: 'Құпия сөз',
     passwordPlaceholder: 'Құпия сөзді енгізіңіз',
     getCode: 'Кодты алу',
@@ -57,7 +57,7 @@ const COPY = pickCopy({
     signingIn: 'Кіруде…',
     changePhone: 'Нөмірді өзгерту',
     usePassword: 'Құпия сөзбен кіру',
-    useCode: 'SMS кодымен кіру',
+    useCode: `${channelName()} кодымен кіру`,
     forgot: 'Құпия сөзді ұмыттыңыз ба?',
     failedCode: 'Кодты жіберу мүмкін болмады',
     failedLogin: 'Кіру кезінде қате шықты',
