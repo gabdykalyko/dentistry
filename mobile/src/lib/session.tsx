@@ -2,10 +2,18 @@ import * as SecureStore from 'expo-secure-store'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 
 import { graphql, GraphQLError, NetworkError } from '@/api/client'
-import { CODE_CHANNEL, CURRENT_USER, LOGIN_USER, LOGIN_WITH_PHONE_CODE, REQUEST_PHONE_CODE } from '@/api/documents'
+import {
+  CODE_CHANNEL,
+  CURRENT_USER,
+  DELETE_ACCOUNT,
+  LOGIN_USER,
+  LOGIN_WITH_PHONE_CODE,
+  REQUEST_PHONE_CODE,
+} from '@/api/documents'
 import type {
   CodeChannelQuery,
   CurrentUserQuery,
+  DeleteAccountMutation,
   LoginUserMutation,
   LoginUserMutationVariables,
   LoginWithPhoneCodeMutation,
@@ -40,6 +48,9 @@ type Session = {
   // the patient's account).
   adopt: (token: string) => Promise<void>
   signOut: () => Promise<void>
+  // Deletes a patient's account (and forgets it here), or files a
+  // professional's request. Answers "deleted", "requested" or null on failure.
+  deleteAccount: () => Promise<string | null>
 }
 
 const SessionContext = createContext<Session | null>(null)
@@ -167,6 +178,18 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setToken(null)
   }, [token])
 
+  const deleteAccount = useCallback(async () => {
+    if (!token) return null
+    const data = await graphql<DeleteAccountMutation>(DELETE_ACCOUNT, undefined, token).catch(() => null)
+    const outcome = data?.deleteAccount?.outcome ?? null
+    if (outcome === 'deleted') {
+      await SecureStore.deleteItemAsync(PUSH_TOKEN_KEY)
+      await SecureStore.deleteItemAsync(TOKEN_KEY)
+      setToken(null)
+    }
+    return outcome
+  }, [token])
+
   const value = useMemo(
     () => ({
       ready,
@@ -180,8 +203,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       signInWithCode,
       adopt: keep,
       signOut,
+      deleteAccount,
     }),
-    [ready, token, user, locale, copy, signIn, requestCode, signInWithCode, keep, signOut],
+    [ready, token, user, locale, copy, signIn, requestCode, signInWithCode, keep, signOut, deleteAccount],
   )
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>

@@ -6,6 +6,7 @@ module Types
     field :register_user, mutation: Auth::GQL::Users::RegisterMutation
     field :login_user, mutation: Auth::GQL::Users::LoginMutation
     field :logout_user, mutation: Auth::GQL::Users::LogoutMutation
+    field :delete_account, mutation: Auth::GQL::Users::DeleteAccountMutation
     field :request_phone_verification, mutation: Auth::GQL::PhoneVerifications::RequestMutation
     field :confirm_phone_verification, mutation: Auth::GQL::PhoneVerifications::ConfirmMutation
     field :reset_password, mutation: Auth::GQL::Users::ResetPasswordMutation

@@ -241,3 +241,9 @@ export const CREATE_REVIEW = /* GraphQL */ `
     }
   }
 `
+
+export const DELETE_ACCOUNT = /* GraphQL */ `
+  mutation DeleteAccount {
+    deleteAccount(input: {}) { outcome }
+  }
+`

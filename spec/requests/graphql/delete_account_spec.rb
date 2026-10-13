@@ -1,0 +1,61 @@
+# frozen_string_literal: true
+
+require 'rails_helper'
+
+# "Удалить аккаунт", as the stores require. A patient goes at once, leaving the
+# clinic its records without the person; a professional's request goes to staff.
+RSpec.describe 'deleteAccount', type: :request do
+  let!(:clinic) do
+    Clinic.create!(name: 'Smile City', description: 'x', city: 'Алматы', address: 'ул. Абая 10',
+                   phone: '+77030001401', email: 'delete@example.com', status: :approved)
+  end
+  let!(:dentist) do
+    user = User.create!(phone: '+77030001402', first_name: 'Врач', password: 'password123', password_confirmation: 'password123')
+    DentistProfile.create!(user:, status: :approved).tap do |profile|
+      ClinicMembership.create!(clinic:, dentist_profile: profile, status: :active,
+                               confirmed_by_clinic_at: Time.current, confirmed_by_dentist_at: Time.current)
+    end
+  end
+  let!(:patient) do
+    User.create!(phone: '+77030001403', first_name: 'Алия', password: 'password123', password_confirmation: 'password123')
+  end
+
+  def visit(status:, at:)
+    Appointment.new(patient:, dentist_profile: dentist, clinic:, requested_at: at, status:)
+               .tap { |record| record.save!(validate: false) }
+  end
+
+  def delete_account(user)
+    token = login_as(user).dig('data', 'loginUser', 'token').tap { reset! }
+    result = graphql_request(query: 'mutation { deleteAccount(input: {}) { outcome } }', token:)
+    [result.dig('data', 'deleteAccount', 'outcome'), token]
+  end
+
+  it 'deletes a patient, cancelling what is ahead and keeping the clinic\'s past records without them' do
+    upcoming = visit(status: :confirmed, at: 2.days.from_now)
+    past = visit(status: :completed, at: 3.days.ago)
+
+    outcome, = delete_account(patient)
+
+    expect(outcome).to eq('deleted')
+    expect(User.exists?(patient.id)).to be(false)
+    expect(upcoming.reload).to have_attributes(status: 'cancelled', patient_id: nil, guest_phone: nil)
+    expect(past.reload.guest_name).to eq(Auth::Services::AccountDeletion::ANONYMOUS)
+  end
+
+  it 'takes the patient\'s reviews with them, and their token stops working' do
+    Review.create!(appointment: visit(status: :completed, at: 3.days.ago), author: patient, reviewable: dentist, rating: 1)
+
+    _, token = delete_account(patient)
+
+    expect(dentist.reload.reviews_count).to eq(0)
+    expect(graphql_request(query: '{ currentUser { id } }', token:).dig('data', 'currentUser')).to be_nil
+  end
+
+  it 'records a professional\'s request for staff instead of deleting' do
+    outcome, = delete_account(dentist.user)
+
+    expect(outcome).to eq('requested')
+    expect(dentist.user.reload.deletion_requested_at).to be_present
+  end
+end

@@ -1,6 +1,6 @@
 import { Link, useFocusEffect } from 'expo-router'
 import { useCallback, useState } from 'react'
-import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
 
 import { graphql } from '@/api/client'
 import { MY_DENTIST_OVERVIEW } from '@/api/documents'
@@ -12,7 +12,27 @@ type Overview = NonNullable<MyDentistOverviewQuery['myDentistOverview']>
 
 // How patients see this dentist, and where their cases stand in moderation.
 export default function ProfileScreen() {
-  const { token, copy, locale, signOut, user, isProfessional } = useSession()
+  const { token, copy, locale, signOut, user, isProfessional, deleteAccount } = useSession()
+
+  // Both stores require deletion to start in the app. A patient's account
+  // goes at once; a professional's becomes a request for staff.
+  const confirmDeletion = () =>
+    Alert.alert(
+      copy.deleteAccount.confirmTitle,
+      isProfessional ? copy.deleteAccount.confirmProfessional : copy.deleteAccount.confirmPatient,
+      [
+        { text: copy.deleteAccount.keep, style: 'cancel' },
+        {
+          text: copy.deleteAccount.confirm,
+          style: 'destructive',
+          onPress: async () => {
+            const outcome = await deleteAccount()
+            if (outcome === 'requested') Alert.alert(copy.deleteAccount.requested)
+            else if (outcome !== 'deleted') Alert.alert(copy.deleteAccount.failed)
+          },
+        },
+      ],
+    )
   const [overview, setOverview] = useState<Overview | null>(null)
   const [loading, setLoading] = useState(true)
   const text = copy.profile
@@ -53,6 +73,9 @@ export default function ProfileScreen() {
         <Text style={styles.muted}>{copy.patientHint}</Text>
         <Pressable onPress={signOut} style={styles.signOut} accessibilityRole="button">
           <Text style={styles.signOutText}>{copy.signOut}</Text>
+        </Pressable>
+        <Pressable onPress={confirmDeletion} style={styles.delete} accessibilityRole="button">
+          <Text style={styles.deleteText}>{copy.deleteAccount.button}</Text>
         </Pressable>
       </View>
     )
@@ -137,6 +160,9 @@ export default function ProfileScreen() {
       <Pressable onPress={signOut} style={styles.signOut} accessibilityRole="button">
         <Text style={styles.signOutText}>{copy.signOut}</Text>
       </Pressable>
+      <Pressable onPress={confirmDeletion} style={styles.delete} accessibilityRole="button">
+        <Text style={styles.deleteText}>{copy.deleteAccount.button}</Text>
+      </Pressable>
     </ScrollView>
   )
 }
@@ -176,5 +202,7 @@ const styles = StyleSheet.create({
   primaryText: { color: '#fff', fontSize: 16, fontWeight: '600' },
   signOut: { marginTop: space(8), height: 48, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.lineStrong, borderRadius: radius.md },
   signOutText: { fontSize: 16, color: colors.danger },
+  delete: { marginTop: space(3), alignItems: 'center', paddingVertical: space(3) },
+  deleteText: { fontSize: 14, color: colors.inkFaint, textDecorationLine: 'underline' },
   status: { overflow: 'hidden', paddingHorizontal: space(2.5), paddingVertical: space(1), borderRadius: radius.lg, fontSize: 12 },
 })

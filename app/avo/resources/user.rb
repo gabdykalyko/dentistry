@@ -19,6 +19,7 @@ class Avo::Resources::User < Avo::BaseResource
     field :email_verified, as: :boolean
     field :first_name, as: :text
     field :last_name, as: :text
+    field :deletion_requested_at, as: :date_time, help: "Врач или админ клиники попросил удалить аккаунт. Удалите вручную, разобравшись с заявками и клиникой."
     field :role, as: :select, enum: ::User.roles
     field :avatar, as: :file
     field :dentist_profile, as: :has_one

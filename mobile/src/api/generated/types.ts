@@ -253,3 +253,8 @@ export type CreateReviewMutationVariables = Exact<{
 
 
 export type CreateReviewMutation = { createReview: { success: boolean, errors: Array<{ code: string }> } | null };
+
+export type DeleteAccountMutationVariables = Exact<{ [key: string]: never; }>;
+
+
+export type DeleteAccountMutation = { deleteAccount: { outcome: string } | null };
