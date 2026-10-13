@@ -166,3 +166,30 @@ export type MyDentistOverviewQueryVariables = Exact<{ [key: string]: never; }>;
 
 
 export type MyDentistOverviewQuery = { myDentistOverview: { fullName: string, ratingAverage: number | null, reviewsCount: number, documentsVerified: boolean, tagCounts: Array<{ tag: string, count: number }>, recentReviews: Array<{ id: string, rating: number, body: string | null, tags: Array<string>, authorName: string, createdAt: string }>, cases: Array<{ id: string, title: string, status: string, procedureName: string | null, photosCount: number, createdAt: string }> } | null };
+
+export type CitiesQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type CitiesQuery = { cities: Array<{ slug: string, name: string }> };
+
+export type CatalogueQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type CatalogueQuery = { specializations: Array<{ slug: string }>, services: Array<{ slug: string }> };
+
+export type DentistCardsQueryVariables = Exact<{
+  citySlug: string;
+  query?: string | null | undefined;
+  specializationSlug?: string | null | undefined;
+  serviceSlug?: string | null | undefined;
+  sort?: string | null | undefined;
+  page?: number | null | undefined;
+}>;
+
+
+export type DentistCardsQuery = { dentistCards: { totalCount: number, page: number, totalPages: number, cards: Array<{ id: string, fullName: string, specializations: Array<string>, yearsOfExperience: number | null, ratingAverage: number | null, reviewsCount: number, documentsVerified: boolean, casesCount: number, priceFrom: number | null, priceTo: number | null, clinic: { id: string, name: string, address: string, district: string | null } | null, slots: Array<{ date: string, times: Array<string> }> }> } };
+
+export type MyRequestsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type MyRequestsQuery = { myAppointmentRequests: Array<{ id: string, status: string, requestedAt: string, cancellable: boolean, clinic: { id: string, name: string }, dentistProfile: { id: string, fullName: string } }> };

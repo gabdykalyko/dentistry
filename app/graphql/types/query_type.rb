@@ -16,10 +16,12 @@ module Types
     field :approved_dentist_profiles, resolver: Dentists::GQL::DentistProfiles::ApprovedResolver
 
     # Public catalog fields
+    field :cities, resolver: Clinics::GQL::Cities::ListResolver
     field :clinic, resolver: Clinics::GQL::Clinics::ShowResolver
     field :clinics, resolver: Clinics::GQL::Clinics::ListResolver
     field :dentist, resolver: Dentists::GQL::DentistProfiles::ShowResolver
     field :dentists, resolver: Dentists::GQL::DentistProfiles::ListResolver
+    field :dentist_cards, resolver: Dentists::GQL::Cards::SearchResolver
     field :services, resolver: Clinics::GQL::Services::ListResolver
     field :specializations, resolver: Dentists::GQL::Specializations::ListResolver
 

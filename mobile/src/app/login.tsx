@@ -1,5 +1,5 @@
-import { Redirect, Stack } from 'expo-router'
-import { useState } from 'react'
+import { Stack, router } from 'expo-router'
+import { useEffect, useState } from 'react'
 import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
 
 import { useSession } from '@/lib/session'
@@ -19,7 +19,12 @@ export default function Login() {
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
-  if (token) return <Redirect href="/inbox" />
+  // Signed in: back to wherever sign-in was asked for, or to the start.
+  useEffect(() => {
+    if (!token) return
+    if (router.canGoBack()) router.back()
+    else router.replace('/')
+  }, [token])
 
   const run = async (action: () => Promise<void>) => {
     setBusy(true)

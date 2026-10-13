@@ -245,6 +245,19 @@ code, then the patient side.
   in Expo Go since SDK 53 and needs FCM credentials; iOS needs a paid Apple
   Developer account. Not yet seen on a device.
 
+**Patient side, step 1 done 2026-10-14: tabs and search.**
+- The app opens on "Поиск" with no account: the same "Что беспокоит?"
+  problems as the site, text search, and sorting.
+- Cards show rating, reviews, documents, cases, the price of the visit or of
+  the procedure, the clinic and the next free times.
+- They come from a public `dentistCards` query backed by
+  `Dentists::Services::Listing`: the site's rules, in a fixed number of queries
+  per page. The web controllers should move onto it next, so the two cannot
+  drift.
+- Tabs: Поиск, Мои записи, Заявки (dentists and clinic admins only), Профиль.
+  Sign-in became a modal, asked for when needed.
+- Next: the dentist's profile in the app, then booking from a slot.
+
 **Step 7 done 2026-10-14: "Профиль" — how patients see the dentist.** Rating,
 reviews count, "Пациенты отмечают", recent reviews, the documents badge, and
 the dentist's own cases with their moderation status, from a private

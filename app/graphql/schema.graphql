@@ -74,6 +74,18 @@ type AvailableDay {
   times: [ISO8601DateTime!]!
 }
 
+type CardClinic {
+  address: String!
+  district: String
+  id: ID!
+  name: String!
+}
+
+type City {
+  name: String!
+  slug: String!
+}
+
 type Clinic {
   address: String!
   branchNames: [String!]!
@@ -207,6 +219,32 @@ type DayOff {
   endsOn: ISO8601Date!
   id: ID!
   startsOn: ISO8601Date!
+}
+
+type DentistCard {
+  casesCount: Int!
+  clinic: CardClinic
+  documentsVerified: Boolean!
+  fullName: String!
+  id: ID!
+
+  """
+  The visit, or the procedure searched for.
+  """
+  priceFrom: Float
+  priceTo: Float
+  ratingAverage: Float
+  reviewsCount: Int!
+  slots: [SlotDay!]!
+  specializations: [String!]!
+  yearsOfExperience: Int
+}
+
+type DentistCardPage {
+  cards: [DentistCard!]!
+  page: Int!
+  totalCount: Int!
+  totalPages: Int!
 }
 
 type DentistProfile {
@@ -526,6 +564,7 @@ type Query {
     days: Int
     dentistProfileId: ID!
   ): [AvailableDay!]!
+  cities: [City!]!
   clinic(id: ID!): Clinic
   clinics(
     """
@@ -540,6 +579,18 @@ type Query {
   codeChannel: String!
   currentUser: User
   dentist(id: ID!): DentistProfile
+  dentistCards(
+    citySlug: String!
+    page: Int
+    query: String
+    serviceSlug: String
+
+    """
+    rating, price or experience
+    """
+    sort: String
+    specializationSlug: String
+  ): DentistCardPage!
   dentists(
     city: String
 
@@ -830,6 +881,11 @@ type ServiceVariant {
   id: ID!
   name: String!
   position: Int!
+}
+
+type SlotDay {
+  date: ISO8601Date!
+  times: [ISO8601DateTime!]!
 }
 
 type Specialization {

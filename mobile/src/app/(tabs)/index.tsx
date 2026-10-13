@@ -1,0 +1,188 @@
+import { Tabs } from 'expo-router'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { ActivityIndicator, FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+
+import { graphql } from '@/api/client'
+import { CATALOGUE, CITIES, DENTIST_CARDS } from '@/api/documents'
+import type { CatalogueQuery, CitiesQuery, DentistCardsQuery, DentistCardsQueryVariables } from '@/api/generated/types'
+import { type Card, DentistCard } from '@/components/DentistCard'
+import { problemFilters, type SearchFilter } from '@/lib/problems'
+import { useSession } from '@/lib/session'
+import { colors, radius, space } from '@/lib/theme'
+
+const SORTS = ['default', 'price', 'rating', 'experience'] as const
+
+// Patients start here, signed in or not: a problem, a name or a procedure,
+// then cards with the free times on them.
+export default function SearchScreen() {
+  const { copy } = useSession()
+  const text = copy.search
+  const [citySlug, setCitySlug] = useState('almaty')
+  const [filters, setFilters] = useState<SearchFilter[]>([])
+  const [input, setInput] = useState('')
+  const [query, setQuery] = useState('')
+  const [filter, setFilter] = useState<SearchFilter | null>(null)
+  const [sort, setSort] = useState<(typeof SORTS)[number]>('default')
+  const [cards, setCards] = useState<Card[]>([])
+  const [total, setTotal] = useState(0)
+  const [page, setPage] = useState(1)
+  const [pages, setPages] = useState(1)
+  const [loading, setLoading] = useState(false)
+
+  useEffect(() => {
+    graphql<CitiesQuery>(CITIES)
+      .then(({ cities }) => setCitySlug(cities.find((city) => city.slug === 'almaty')?.slug ?? cities[0]?.slug ?? 'almaty'))
+      .catch(() => undefined)
+    graphql<CatalogueQuery>(CATALOGUE)
+      .then((data) =>
+        setFilters(
+          problemFilters(
+            text.problems,
+            new Set(data.specializations.map((item) => item.slug)),
+            new Set(data.services.map((item) => item.slug)),
+          ),
+        ),
+      )
+      .catch(() => undefined)
+  }, [text.problems])
+
+  const variables = useMemo<DentistCardsQueryVariables>(
+    () => ({
+      citySlug,
+      query: query || undefined,
+      specializationSlug: filter?.specializationSlug,
+      serviceSlug: filter?.serviceSlug,
+      sort: sort === 'default' ? undefined : sort,
+    }),
+    [citySlug, query, filter, sort],
+  )
+
+  const load = useCallback(
+    async (nextPage: number) => {
+      setLoading(true)
+      const data = await graphql<DentistCardsQuery, DentistCardsQueryVariables>(DENTIST_CARDS, {
+        ...variables,
+        page: nextPage,
+      }).catch(() => null)
+      if (data) {
+        setCards((current) => (nextPage === 1 ? data.dentistCards.cards : [...current, ...data.dentistCards.cards]))
+        setTotal(data.dentistCards.totalCount)
+        setPage(data.dentistCards.page)
+        setPages(data.dentistCards.totalPages)
+      }
+      setLoading(false)
+    },
+    [variables],
+  )
+
+  useEffect(() => {
+    load(1)
+  }, [load])
+
+  const pick = (next: SearchFilter | null) => {
+    setFilter(next)
+    setQuery('')
+    setInput('')
+  }
+
+  const header = (
+    <View style={styles.header}>
+      <TextInput
+        style={styles.input}
+        value={input}
+        onChangeText={setInput}
+        onSubmitEditing={() => {
+          setFilter(null)
+          setQuery(input.trim())
+        }}
+        placeholder={text.placeholder}
+        placeholderTextColor={colors.inkFaint}
+        returnKeyType="search"
+        accessibilityLabel={text.placeholder}
+      />
+
+      {filter || query ? (
+        <View style={styles.active}>
+          <Text style={styles.activeText}>{filter?.label ?? query}</Text>
+          <Pressable onPress={() => pick(null)} accessibilityRole="button" hitSlop={8}>
+            <Text style={styles.clear}>{text.clear}</Text>
+          </Pressable>
+        </View>
+      ) : (
+        <>
+          <Text style={styles.label}>{text.problemsHeading}</Text>
+          <View style={styles.problems}>
+            {filters.map((item) => (
+              <Pressable key={item.label} style={styles.problem} onPress={() => pick(item)} accessibilityRole="button">
+                <Text style={styles.problemText}>{item.label}</Text>
+              </Pressable>
+            ))}
+          </View>
+        </>
+      )}
+
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.sorts}>
+        {SORTS.map((value) => (
+          <Pressable
+            key={value}
+            onPress={() => setSort(value)}
+            style={[styles.sort, sort === value && styles.sortActive]}
+            accessibilityRole="button"
+            accessibilityState={{ selected: sort === value }}
+          >
+            <Text style={[styles.sortText, sort === value && styles.sortTextActive]}>{text.sorts[value]}</Text>
+          </Pressable>
+        ))}
+      </ScrollView>
+      <Text style={styles.faint}>{text.found(total)}</Text>
+    </View>
+  )
+
+  return (
+    <>
+      <Tabs.Screen options={{ headerTitle: text.title }} />
+      <FlatList
+        data={cards}
+        keyExtractor={(card) => card.id}
+        contentContainerStyle={styles.list}
+        ListHeaderComponent={header}
+        renderItem={({ item }) => <DentistCard card={item} procedure={filter?.serviceSlug ? filter.label : undefined} />}
+        onEndReached={() => !loading && page < pages && load(page + 1)}
+        onEndReachedThreshold={0.5}
+        ListEmptyComponent={loading ? null : <Text style={styles.empty}>{text.empty}</Text>}
+        ListFooterComponent={loading ? <ActivityIndicator color={colors.pine} style={styles.spinner} /> : null}
+        keyboardShouldPersistTaps="handled"
+      />
+    </>
+  )
+}
+
+const styles = StyleSheet.create({
+  list: { padding: space(4), gap: space(3), paddingBottom: space(10) },
+  header: { gap: space(3), marginBottom: space(1) },
+  input: {
+    height: 48,
+    paddingHorizontal: space(4),
+    borderWidth: 1,
+    borderColor: colors.lineStrong,
+    borderRadius: radius.md,
+    backgroundColor: colors.surface,
+    fontSize: 16,
+    color: colors.ink,
+  },
+  label: { fontSize: 14, color: colors.inkSoft },
+  problems: { flexDirection: 'row', flexWrap: 'wrap', gap: space(2) },
+  problem: { paddingHorizontal: space(3.5), paddingVertical: space(2.5), borderWidth: 1, borderColor: colors.line, borderRadius: radius.md, backgroundColor: colors.surface },
+  problemText: { fontSize: 14, fontWeight: '500', color: colors.ink },
+  active: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: space(3), borderRadius: radius.md, backgroundColor: colors.pineTint },
+  activeText: { fontSize: 15, fontWeight: '600', color: colors.pineStrong },
+  clear: { fontSize: 14, color: colors.pine },
+  sorts: { gap: space(2) },
+  sort: { paddingHorizontal: space(3), paddingVertical: space(1.5), borderWidth: 1, borderColor: colors.line, borderRadius: radius.lg },
+  sortActive: { borderColor: colors.pine, backgroundColor: colors.pineTint },
+  sortText: { fontSize: 13, color: colors.inkSoft },
+  sortTextActive: { color: colors.pineStrong, fontWeight: '600' },
+  faint: { fontSize: 13, color: colors.inkFaint },
+  empty: { textAlign: 'center', marginTop: space(10), color: colors.inkSoft },
+  spinner: { marginVertical: space(4) },
+})

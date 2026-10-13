@@ -1,4 +1,4 @@
-import { Stack, useFocusEffect } from 'expo-router'
+import { Link, useFocusEffect } from 'expo-router'
 import { useCallback, useState } from 'react'
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
 
@@ -12,17 +12,18 @@ type Overview = NonNullable<MyDentistOverviewQuery['myDentistOverview']>
 
 // How patients see this dentist, and where their cases stand in moderation.
 export default function ProfileScreen() {
-  const { token, copy, locale, signOut } = useSession()
+  const { token, copy, locale, signOut, user, isProfessional } = useSession()
   const [overview, setOverview] = useState<Overview | null>(null)
   const [loading, setLoading] = useState(true)
   const text = copy.profile
 
   const load = useCallback(async () => {
+    if (!token || !isProfessional) return
     setLoading(true)
     const data = await graphql<MyDentistOverviewQuery>(MY_DENTIST_OVERVIEW, undefined, token).catch(() => null)
     setOverview(data?.myDentistOverview ?? null)
     setLoading(false)
-  }, [token])
+  }, [token, isProfessional])
 
   // Again on every visit: a case may have been approved since.
   useFocusEffect(
@@ -30,6 +31,32 @@ export default function ProfileScreen() {
       load()
     }, [load]),
   )
+
+  if (!token) {
+    return (
+      <View style={styles.center}>
+        <Text style={styles.centerText}>{copy.patientHint}</Text>
+        <Link href="/login" asChild>
+          <Pressable style={styles.primary} accessibilityRole="button">
+            <Text style={styles.primaryText}>{copy.signInPrompt}</Text>
+          </Pressable>
+        </Link>
+      </View>
+    )
+  }
+
+  // A patient: who they are, and the way out. Their visits are on their tab.
+  if (!isProfessional) {
+    return (
+      <View style={styles.screen}>
+        <Text style={styles.name}>{[user?.firstName, user?.lastName].filter(Boolean).join(' ')}</Text>
+        <Text style={styles.muted}>{copy.patientHint}</Text>
+        <Pressable onPress={signOut} style={styles.signOut} accessibilityRole="button">
+          <Text style={styles.signOutText}>{copy.signOut}</Text>
+        </Pressable>
+      </View>
+    )
+  }
 
   const date = (iso: string) =>
     new Intl.DateTimeFormat(locale === 'kk' ? 'kk-KZ' : 'ru-RU', { day: 'numeric', month: 'short' }).format(new Date(iso))
@@ -39,7 +66,6 @@ export default function ProfileScreen() {
       contentContainerStyle={styles.screen}
       refreshControl={<RefreshControl refreshing={loading} onRefresh={load} tintColor={colors.pine} />}
     >
-      <Stack.Screen options={{ title: text.title }} />
       {overview ? (
         <>
           <Text style={styles.name}>{overview.fullName}</Text>
@@ -144,6 +170,10 @@ const styles = StyleSheet.create({
   muted: { fontSize: 13, color: colors.inkFaint },
   caseRow: { flexDirection: 'row', alignItems: 'center', gap: space(3), paddingVertical: space(3), borderBottomWidth: 1, borderBottomColor: colors.line },
   caseText: { flex: 1, gap: space(1) },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: space(8), gap: space(4) },
+  centerText: { fontSize: 15, color: colors.inkSoft, textAlign: 'center' },
+  primary: { height: 48, paddingHorizontal: space(8), alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.pine },
+  primaryText: { color: '#fff', fontSize: 16, fontWeight: '600' },
   signOut: { marginTop: space(8), height: 48, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.lineStrong, borderRadius: radius.md },
   signOutText: { fontSize: 16, color: colors.danger },
   status: { overflow: 'hidden', paddingHorizontal: space(2.5), paddingVertical: space(1), borderRadius: radius.lg, fontSize: 12 },

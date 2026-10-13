@@ -1,10 +1,11 @@
 import * as SecureStore from 'expo-secure-store'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 
-import { graphql, NetworkError } from '@/api/client'
-import { CODE_CHANNEL, LOGIN_USER, LOGIN_WITH_PHONE_CODE, REQUEST_PHONE_CODE } from '@/api/documents'
+import { graphql, GraphQLError, NetworkError } from '@/api/client'
+import { CODE_CHANNEL, CURRENT_USER, LOGIN_USER, LOGIN_WITH_PHONE_CODE, REQUEST_PHONE_CODE } from '@/api/documents'
 import type {
   CodeChannelQuery,
+  CurrentUserQuery,
   LoginUserMutation,
   LoginUserMutationVariables,
   LoginWithPhoneCodeMutation,
@@ -21,9 +22,14 @@ const TOKEN_KEY = 'dentistry.token'
 // The push token this phone registered, kept so sign-out can take it back.
 const PUSH_TOKEN_KEY = 'dentistry.pushToken'
 
+export type CurrentUser = NonNullable<CurrentUserQuery['currentUser']>
+
 type Session = {
   ready: boolean
   token: string | null
+  user: CurrentUser | null
+  // A dentist or a clinic admin: sees the inbox, the schedule and the cases.
+  isProfessional: boolean
   locale: Locale
   copy: Copy
   signIn: (phone: string, password: string) => Promise<string | null>
@@ -38,6 +44,7 @@ const SessionContext = createContext<Session | null>(null)
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false)
   const [token, setToken] = useState<string | null>(null)
+  const [user, setUser] = useState<CurrentUser | null>(null)
   const locale = deviceLocale()
   const copy = copyFor(locale)
 
@@ -46,6 +53,23 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       .then(setToken)
       .finally(() => setReady(true))
   }, [])
+
+  // Who is signed in decides which tabs exist. A token the server no longer
+  // accepts is dropped here, once, rather than on every screen.
+  useEffect(() => {
+    if (!token) {
+      setUser(null)
+      return
+    }
+    graphql<CurrentUserQuery>(CURRENT_USER, undefined, token)
+      .then((data) => setUser(data.currentUser))
+      .catch(async (failure) => {
+        if (failure instanceof GraphQLError && failure.code === 'UNAUTHENTICATED') {
+          await SecureStore.deleteItemAsync(TOKEN_KEY)
+          setToken(null)
+        }
+      })
+  }, [token])
 
   // Whenever someone is signed in, make sure this phone is registered for push.
   // Repeated on every launch: it refreshes the token's owner and last-seen
@@ -141,8 +165,19 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, [token])
 
   const value = useMemo(
-    () => ({ ready, token, locale, copy, signIn, requestCode, signInWithCode, signOut }),
-    [ready, token, locale, copy, signIn, requestCode, signInWithCode, signOut],
+    () => ({
+      ready,
+      token,
+      user,
+      isProfessional: Boolean(user?.dentistProfile || user?.managedClinics.length),
+      locale,
+      copy,
+      signIn,
+      requestCode,
+      signInWithCode,
+      signOut,
+    }),
+    [ready, token, user, locale, copy, signIn, requestCode, signInWithCode, signOut],
   )
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>

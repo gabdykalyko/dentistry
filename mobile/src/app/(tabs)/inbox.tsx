@@ -1,4 +1,4 @@
-import { Link, Redirect, Stack } from 'expo-router'
+import { Link, Redirect, Tabs } from 'expo-router'
 import { useMemo, useState } from 'react'
 import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
 
@@ -9,7 +9,7 @@ import { useSession } from '@/lib/session'
 import { colors, radius, space } from '@/lib/theme'
 
 export default function Inbox() {
-  const { token, copy, locale } = useSession()
+  const { token, copy, locale, isProfessional } = useSession()
   const { requests, loading, error, reload } = useIncomingRequests()
   const [dentistId, setDentistId] = useState<string | null>(null)
 
@@ -22,12 +22,15 @@ export default function Inbox() {
   const shown = dentistId ? requests.filter((request) => request.dentistProfile.id === dentistId) : requests
 
   if (!token) return <Redirect href="/login" />
+  if (!isProfessional) return <Redirect href="/" />
 
   return (
     <>
-      <Stack.Screen
+      <Tabs.Screen
         options={{
           title: copy.inbox,
+          headerLeftContainerStyle: { paddingLeft: space(4) },
+          headerRightContainerStyle: { paddingRight: space(4) },
           headerLeft: () => (
             <Link href="/schedule" asChild>
               <Pressable accessibilityRole="button" hitSlop={12}>
@@ -37,11 +40,6 @@ export default function Inbox() {
           ),
           headerRight: () => (
             <View style={styles.headerActions}>
-              <Link href="/profile" asChild>
-                <Pressable accessibilityRole="button" hitSlop={12}>
-                  <Text style={styles.headerAction}>{copy.profile.title}</Text>
-                </Pressable>
-              </Link>
               <Link href="/cases/new" asChild>
                 <Pressable accessibilityRole="button" hitSlop={12}>
                   <Text style={styles.headerAction}>+ {copy.cases.add}</Text>

@@ -34,7 +34,10 @@ export default function RootLayout() {
           headerShadowVisible: false,
           contentStyle: { backgroundColor: colors.canvas },
         }}
-      />
+      >
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="login" options={{ presentation: 'modal', headerShown: false }} />
+      </Stack>
     </SessionProvider>
   )
 }

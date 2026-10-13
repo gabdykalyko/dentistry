@@ -123,3 +123,69 @@ export const MY_DENTIST_OVERVIEW = /* GraphQL */ `
     }
   }
 `
+
+// What the patient side reads: cities, the catalogue for the problem chips, a
+// page of cards, and the patient's own requests.
+export const CITIES = /* GraphQL */ `
+  query Cities {
+    cities { slug name }
+  }
+`
+
+export const CATALOGUE = /* GraphQL */ `
+  query Catalogue {
+    specializations { slug }
+    services { slug }
+  }
+`
+
+export const DENTIST_CARDS = /* GraphQL */ `
+  query DentistCards(
+    $citySlug: String!
+    $query: String
+    $specializationSlug: String
+    $serviceSlug: String
+    $sort: String
+    $page: Int
+  ) {
+    dentistCards(
+      citySlug: $citySlug
+      query: $query
+      specializationSlug: $specializationSlug
+      serviceSlug: $serviceSlug
+      sort: $sort
+      page: $page
+    ) {
+      totalCount
+      page
+      totalPages
+      cards {
+        id
+        fullName
+        specializations
+        yearsOfExperience
+        ratingAverage
+        reviewsCount
+        documentsVerified
+        casesCount
+        priceFrom
+        priceTo
+        clinic { id name address district }
+        slots { date times }
+      }
+    }
+  }
+`
+
+export const MY_REQUESTS = /* GraphQL */ `
+  query MyRequests {
+    myAppointmentRequests {
+      id
+      status
+      requestedAt
+      cancellable
+      clinic { id name }
+      dentistProfile { id fullName }
+    }
+  }
+`

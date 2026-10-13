@@ -4,6 +4,12 @@ import { getLocales } from 'expo-localization'
 // anything that is not Kazakh gets Russian.
 export type Locale = 'ru' | 'kk'
 
+// Russian counts in three forms (1 работа, 2 работы, 5 работ); Kazakh in one.
+export const plural = (locale: Locale, count: number, forms: [string, string, string]) => {
+  const rule = new Intl.PluralRules(locale === 'kk' ? 'kk' : 'ru').select(count)
+  return rule === 'one' ? forms[0] : rule === 'few' ? forms[1] : forms[2]
+}
+
 export const deviceLocale = (): Locale => (getLocales()[0]?.languageCode === 'kk' ? 'kk' : 'ru')
 
 const COPY = {
@@ -72,6 +78,36 @@ const COPY = {
       failed: 'Не удалось отправить работу',
       noCamera: 'Нет доступа к камере. Разрешите его в настройках телефона.',
     },
+    tabs: { search: 'Поиск', visits: 'Мои записи', inbox: 'Заявки', profile: 'Профиль' },
+    search: {
+      title: 'Найти стоматолога',
+      placeholder: 'Врач, клиника или процедура',
+      problemsHeading: 'Что беспокоит?',
+      problems: {
+        toothache: 'Болит зуб', extraction: 'Удалить зуб', implant: 'Поставить имплант', bite: 'Исправить прикус',
+        gums: 'Кровоточат дёсны', cleaning: 'Почистить зубы', child: 'Лечить зубы ребёнку', crown: 'Коронка или протез',
+      } as Record<string, string>,
+      sorts: { default: 'По умолчанию', price: 'По цене', rating: 'По рейтингу', experience: 'По стажу' } as Record<string, string>,
+      found: (count: number) => `Найдено: ${count}`,
+      empty: 'Никого не нашли. Попробуйте другой запрос.',
+      clear: 'Сбросить',
+      from: 'от',
+      visit: 'Приём',
+      noReviews: 'Без отзывов',
+      experience: (years: number) => `стаж ${years} ${plural('ru', years, ['год', 'года', 'лет'])}`,
+      reviews: (count: number) => `${count} ${plural('ru', count, ['отзыв', 'отзыва', 'отзывов'])}`,
+      cases: (count: number) => `${count} ${plural('ru', count, ['работа', 'работы', 'работ'])}`,
+      verified: 'Документы проверены',
+      noSlots: 'Свободного времени на неделе нет',
+      today: 'Сегодня',
+      tomorrow: 'Завтра',
+    },
+    visits: {
+      signIn: 'Войдите, чтобы увидеть свои записи.',
+      empty: 'Записей пока нет. Найдите врача на вкладке «Поиск».',
+    },
+    signInPrompt: 'Войти',
+    patientHint: 'Здесь будут ваши записи и отзывы.',
     profile: {
       title: 'Профиль',
       rating: 'Рейтинг',
@@ -186,6 +222,36 @@ const COPY = {
       failed: 'Жұмысты жіберу мүмкін болмады',
       noCamera: 'Камераға рұқсат жоқ. Оны телефон баптауларында рұқсат етіңіз.',
     },
+    tabs: { search: 'Іздеу', visits: 'Жазбаларым', inbox: 'Өтінімдер', profile: 'Профиль' },
+    search: {
+      title: 'Стоматолог табу',
+      placeholder: 'Дәрігер, клиника немесе процедура',
+      problemsHeading: 'Сізді не мазалайды?',
+      problems: {
+        toothache: 'Тіс ауырады', extraction: 'Тіс жұлдыру', implant: 'Имплант салдыру', bite: 'Тістемді түзету',
+        gums: 'Қызыл иек қанайды', cleaning: 'Тіс тазалату', child: 'Балаға тіс емдеу', crown: 'Тәж немесе протез',
+      } as Record<string, string>,
+      sorts: { default: 'Әдепкі', price: 'Бағасы бойынша', rating: 'Рейтинг бойынша', experience: 'Өтілі бойынша' } as Record<string, string>,
+      found: (count: number) => `Табылды: ${count}`,
+      empty: 'Ешкім табылмады. Басқа сұрау жазып көріңіз.',
+      clear: 'Тазарту',
+      from: 'бастап',
+      visit: 'Қабылдау',
+      noReviews: 'Пікірсіз',
+      experience: (years: number) => `өтілі ${years} жыл`,
+      reviews: (count: number) => `${count} пікір`,
+      cases: (count: number) => `${count} жұмыс`,
+      verified: 'Құжаттар тексерілді',
+      noSlots: 'Аптада бос уақыт жоқ',
+      today: 'Бүгін',
+      tomorrow: 'Ертең',
+    },
+    visits: {
+      signIn: 'Жазбаларыңызды көру үшін кіріңіз.',
+      empty: 'Әзірге жазба жоқ. Дәрігерді «Іздеу» бетінен табыңыз.',
+    },
+    signInPrompt: 'Кіру',
+    patientHint: 'Мұнда сіздің жазбаларыңыз бен пікірлеріңіз болады.',
     profile: {
       title: 'Профиль',
       rating: 'Рейтинг',
