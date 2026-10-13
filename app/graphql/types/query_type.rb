@@ -20,5 +20,13 @@ module Types
     field :dentists, resolver: Dentists::GQL::DentistProfiles::ListResolver
     field :services, resolver: Clinics::GQL::Services::ListResolver
     field :specializations, resolver: Dentists::GQL::Specializations::ListResolver
+
+    # Client configuration
+    field :code_channel, String, null: false,
+                                 description: 'Where one-time codes arrive: "telegram" or "sms". The app names it in its copy.'
+
+    def code_channel
+      Auth::Services::CodeDelivery.channel
+    end
   end
 end

@@ -2,8 +2,16 @@ import * as SecureStore from 'expo-secure-store'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 
 import { graphql, NetworkError } from '@/api/client'
-import { LOGIN_USER } from '@/api/documents'
-import type { LoginUserMutation, LoginUserMutationVariables } from '@/api/generated/types'
+import { CODE_CHANNEL, LOGIN_USER, LOGIN_WITH_PHONE_CODE, REQUEST_PHONE_CODE } from '@/api/documents'
+import type {
+  CodeChannelQuery,
+  LoginUserMutation,
+  LoginUserMutationVariables,
+  LoginWithPhoneCodeMutation,
+  LoginWithPhoneCodeMutationVariables,
+  RequestPhoneCodeMutation,
+  RequestPhoneCodeMutationVariables,
+} from '@/api/generated/types'
 import { copyFor, deviceLocale, type Copy, type Locale } from '@/lib/copy'
 import { obtainPushToken, registerPushDevice, unregisterPushDevice } from '@/lib/push'
 
@@ -19,6 +27,9 @@ type Session = {
   locale: Locale
   copy: Copy
   signIn: (phone: string, password: string) => Promise<string | null>
+  // Asks for a code; answers an error message, or where the code went.
+  requestCode: (phone: string) => Promise<{ error: string | null; channel: string }>
+  signInWithCode: (phone: string, code: string) => Promise<string | null>
   signOut: () => Promise<void>
 }
 
@@ -53,6 +64,52 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     })
   }, [token, locale, copy])
 
+  const describe = useCallback(
+    (failure: unknown) => (failure instanceof NetworkError ? copy.errors.network : copy.errors.generic),
+    [copy],
+  )
+
+  const keep = useCallback(async (newToken: string) => {
+    await SecureStore.setItemAsync(TOKEN_KEY, newToken)
+    setToken(newToken)
+  }, [])
+
+  const requestCode = useCallback(
+    async (phone: string) => {
+      try {
+        const [sent, where] = await Promise.all([
+          graphql<RequestPhoneCodeMutation, RequestPhoneCodeMutationVariables>(REQUEST_PHONE_CODE, { input: { phone } }),
+          graphql<CodeChannelQuery>(CODE_CHANNEL),
+        ])
+        const code = sent.requestPhoneVerification?.errors[0]?.code
+        return { error: code ? copy.errors[code] ?? copy.errors.generic : null, channel: where.codeChannel }
+      } catch (failure) {
+        return { error: describe(failure), channel: 'sms' }
+      }
+    },
+    [copy, describe],
+  )
+
+  const signInWithCode = useCallback(
+    async (phone: string, code: string) => {
+      try {
+        const data = await graphql<LoginWithPhoneCodeMutation, LoginWithPhoneCodeMutationVariables>(
+          LOGIN_WITH_PHONE_CODE,
+          { input: { phone, code } },
+        )
+        const result = data.loginWithPhoneCode
+        const failure = result?.errors[0]?.code
+        if (failure || !result?.token) return copy.errors[failure ?? 'generic'] ?? copy.errors.generic
+
+        await keep(result.token)
+        return null
+      } catch (failure) {
+        return describe(failure)
+      }
+    },
+    [copy, describe, keep],
+  )
+
   // Returns an error message to show, or null when signed in.
   const signIn = useCallback(
     async (phone: string, password: string) => {
@@ -64,14 +121,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         const code = result?.errors[0]?.code
         if (code || !result?.token) return copy.errors[code ?? 'generic'] ?? copy.errors.generic
 
-        await SecureStore.setItemAsync(TOKEN_KEY, result.token)
-        setToken(result.token)
+        await keep(result.token)
         return null
-      } catch (error) {
-        return error instanceof NetworkError ? copy.errors.network : copy.errors.generic
+      } catch (failure) {
+        return describe(failure)
       }
     },
-    [copy],
+    [copy, describe, keep],
   )
 
   // The phone stops receiving this account's requests before the token goes.
@@ -85,8 +141,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, [token])
 
   const value = useMemo(
-    () => ({ ready, token, locale, copy, signIn, signOut }),
-    [ready, token, locale, copy, signIn, signOut],
+    () => ({ ready, token, locale, copy, signIn, requestCode, signInWithCode, signOut }),
+    [ready, token, locale, copy, signIn, requestCode, signInWithCode, signOut],
   )
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>

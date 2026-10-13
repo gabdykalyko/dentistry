@@ -245,6 +245,10 @@ code, then the patient side.
   in Expo Go since SDK 53 and needs FCM credentials; iOS needs a paid Apple
   Developer account. Not yet seen on a device.
 
+**Step 3 done 2026-10-14: sign-in by code in the app**, the default, with the
+password a tab away. A public `codeChannel` query tells the app whether the
+code went to Telegram or by SMS.
+
 The first run on a real phone, the same day, found that no API client could
 ever sign in: CSRF was skipped only for Bearer requests, and signing in is how
 you get the bearer. Fixed with an `X-Dentistry-Client` header.

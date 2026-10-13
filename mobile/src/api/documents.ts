@@ -53,3 +53,28 @@ export const UNREGISTER_PUSH_DEVICE = /* GraphQL */ `
     unregisterPushDevice(input: $input) { success }
   }
 `
+
+// Signing in by a one-time code: ask for one, then trade it for a token.
+export const CODE_CHANNEL = /* GraphQL */ `
+  query CodeChannel {
+    codeChannel
+  }
+`
+
+export const REQUEST_PHONE_CODE = /* GraphQL */ `
+  mutation RequestPhoneCode($input: RequestPhoneVerificationInput!) {
+    requestPhoneVerification(input: $input) {
+      success
+      errors { code field }
+    }
+  }
+`
+
+export const LOGIN_WITH_PHONE_CODE = /* GraphQL */ `
+  mutation LoginWithPhoneCode($input: LoginWithPhoneCodeInput!) {
+    loginWithPhoneCode(input: $input) {
+      token
+      errors { code field }
+    }
+  }
+`

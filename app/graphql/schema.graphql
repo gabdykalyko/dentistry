@@ -461,6 +461,11 @@ type Query {
     """
     citySlug: String
   ): [Clinic!]!
+
+  """
+  Where one-time codes arrive: "telegram" or "sms". The app names it in its copy.
+  """
+  codeChannel: String!
   currentUser: User
   dentist(id: ID!): DentistProfile
   dentists(
