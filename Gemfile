@@ -28,6 +28,8 @@ gem 'solid_queue', '~> 1.7'
 gem 'vite_rails', '~> 3.11'
 
 group :development, :test do
+  gem 'brakeman', require: false
+  gem 'bundler-audit', require: false
   gem 'dotenv-rails'
   gem 'factory_bot_rails', '~> 6.2'
   gem 'pry-byebug', '~> 3.10'

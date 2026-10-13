@@ -18,7 +18,7 @@
     "tailwindcss": "^4.3.3",
     "typescript": "^7.0.2",
     "vite": "^7.3.6",
-    "vite-plugin-ruby": "^5.2.2"
+    "vite-plugin-ruby": "^5.2.5"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.23",
