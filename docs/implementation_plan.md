@@ -245,6 +245,13 @@ code, then the patient side.
   in Expo Go since SDK 53 and needs FCM credentials; iOS needs a paid Apple
   Developer account. Not yet seen on a device.
 
+**Step 4 done 2026-10-14: clinical cases from the phone's camera.**
+- From the inbox, "+ Работа": shoot or pick photos, set stage and view on each,
+  then procedure, title, visits and consent.
+- Photos are shrunk on the phone to 2400px before upload, then cleaned on the
+  server as from the web.
+- Sent to `POST /api/cases`; see `docs/decisions.md`.
+
 **Step 3 done 2026-10-14: sign-in by code in the app**, the default, with the
 password a tab away. A public `codeChannel` query tells the app whether the
 code went to Telegram or by SMS.

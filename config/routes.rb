@@ -11,6 +11,9 @@ Rails.application.routes.draw do
 
   get 'up' => 'rails/health#show', as: :rails_health_check
 
+  # The app's file uploads. Everything else it does goes through /graphql.
+  post 'api/cases' => 'api/cases#create', as: :api_cases
+
   get 'robots.txt' => 'sitemaps#robots', as: :robots, defaults: { format: 'text' }
   get 'sitemap.xml' => 'sitemaps#show', as: :sitemap, defaults: { format: 'xml' }
 

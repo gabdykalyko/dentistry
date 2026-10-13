@@ -29,12 +29,13 @@ module Account
     end
 
     def create
-      @case = @dentist.dentist_cases.build(case_params)
-      @case.status = DentistCase.initial_status_for(@dentist)
-      @case.consent_confirmed_at = Time.current if params.dig(:dentist_case, :consent) == '1'
-      attach_photos
+      submission = Dentists::Services::CaseSubmission.new(
+        dentist: @dentist, attributes: case_params, photos: photo_rows,
+        consent: params.dig(:dentist_case, :consent) == '1'
+      )
+      @case = submission.dentist_case
 
-      if @case.save(context: :submission)
+      if submission.save
         redirect_to account_cases_path, notice: t("account.cases.created.#{@case.status}")
       else
         load_form
@@ -67,20 +68,10 @@ module Account
       params.expect(dentist_case: %i[title description service_id visits_count price_from price_to completed_at])
     end
 
-    # Each row of the form is one photo with its stage and view. Photos are
-    # cleaned before Active Storage sees them: the original a phone produces
-    # carries GPS coordinates, and an original is what gets stored.
-    def attach_photos
+    # Each row of the form is one photo with its stage and view.
+    def photo_rows
       rows = params.dig(:dentist_case, :photos)
-      return unless rows.respond_to?(:each_pair)
-
-      rows.each_pair.with_index do |(_key, row), position|
-        upload = row[:image]
-        next unless upload.respond_to?(:tempfile)
-
-        photo = @case.photos.build(stage: row[:stage], view: row[:view], position:)
-        photo.image.attach(Dentists::Services::CasePhoto.prepare(upload))
-      end
+      rows.respond_to?(:each_pair) ? rows.each_pair.map { |_key, row| row } : []
     end
   end
 end

@@ -228,6 +228,20 @@ deleting it.
   - A rate limit (5 an hour per address) keeps a competitor from taking cases
     down in bulk, and the moderator puts a case back with one action.
 
+### The app uploads case photos as multipart, not through GraphQL
+- **Decided 2026-10-14.**
+- **Picked**: `POST /api/cases`, multipart, with the Bearer token, in an
+  `ActionController::API` (no session, no CSRF). Everything else the app does
+  stays on `/graphql`.
+- **Rejected**:
+  - GraphQL multipart uploads: a gem and a spec extension, for one form.
+  - Active Storage direct uploads from the phone: the client must compute an
+    MD5 of each file. The originals would also reach storage before the server
+    could strip their metadata.
+- **One rule set**: `Dentists::Services::CaseSubmission` serves both the web
+  form and the app, so cleaning, the before/after rule, consent and moderation
+  cannot drift apart.
+
 ### Active Storage keyed by UUID
 - Every model has a UUID key, but Active Storage's tables had integer
   `record_id` and variant ids, so a UUID was cast to its leading digits.

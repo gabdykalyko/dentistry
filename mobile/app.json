@@ -30,6 +30,14 @@
           "color": "#1f6f5c",
           "defaultChannel": "requests"
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Dentistry берёт из галереи фотографии работ, которые вы публикуете.",
+          "cameraPermission": "Dentistry снимает фотографии работ «до» и «после», которые вы публикуете.",
+          "microphonePermission": false
+        }
       ]
     ],
     "scheme": "dentistry",

@@ -78,3 +78,10 @@ export const LOGIN_WITH_PHONE_CODE = /* GraphQL */ `
     }
   }
 `
+
+// The catalogue, for tying a case to the procedure it shows.
+export const SERVICES = /* GraphQL */ `
+  query Services {
+    services { id name category }
+  }
+`

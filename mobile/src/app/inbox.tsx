@@ -19,9 +19,16 @@ export default function Inbox() {
         options={{
           title: copy.inbox,
           headerRight: () => (
-            <Pressable onPress={signOut} accessibilityRole="button" hitSlop={12}>
-              <Text style={styles.headerAction}>{copy.signOut}</Text>
-            </Pressable>
+            <View style={styles.headerActions}>
+              <Link href="/cases/new" asChild>
+                <Pressable accessibilityRole="button" hitSlop={12}>
+                  <Text style={styles.headerAction}>+ {copy.cases.add}</Text>
+                </Pressable>
+              </Link>
+              <Pressable onPress={signOut} accessibilityRole="button" hitSlop={12}>
+                <Text style={styles.headerAction}>{copy.signOut}</Text>
+              </Pressable>
+            </View>
           ),
         }}
       />
@@ -63,6 +70,7 @@ export default function Inbox() {
 
 const styles = StyleSheet.create({
   list: { padding: space(4), gap: space(3) },
+  headerActions: { flexDirection: 'row', gap: space(5) },
   headerAction: { color: colors.pine, fontSize: 16 },
   card: {
     padding: space(4),

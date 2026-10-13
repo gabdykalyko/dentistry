@@ -122,3 +122,8 @@ export type LoginWithPhoneCodeMutationVariables = Exact<{
 
 
 export type LoginWithPhoneCodeMutation = { loginWithPhoneCode: { token: string | null, errors: Array<{ code: AuthErrorCode, field: string | null }> } | null };
+
+export type ServicesQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type ServicesQuery = { services: Array<{ id: string, name: string, category: string }> };
