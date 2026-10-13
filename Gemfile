@@ -24,7 +24,7 @@ gem 'rails', '~> 8.1'
 # messages. Hand-rolling "1 врач / 2 врача / 5 врачей" is a known way to get
 # it wrong, and without this every model error renders in English.
 gem 'rails-i18n', '~> 8.0'
-gem 'sentry-rails', '~> 6.7' # No-op without SENTRY_DSN; see config/initializers/sentry.rb
+gem 'sentry-rails', '~> 7.1' # No-op without SENTRY_DSN; see config/initializers/sentry.rb
 gem 'solid_queue', '~> 1.7'
 gem 'vite_rails', '~> 3.11'
 

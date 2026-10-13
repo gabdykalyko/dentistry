@@ -347,7 +347,7 @@ GEM
       logger
       prism (>= 1.6.0)
       tsort
-    rdoc (8.0.0)
+    rdoc (8.1.0)
       erb
       prism (>= 1.6.0)
       rbs (>= 4.0.0)
@@ -404,10 +404,10 @@ GEM
       ffi (~> 1.12)
       logger
     securerandom (0.4.1)
-    sentry-rails (6.7.0)
+    sentry-rails (7.1.0)
       railties (>= 5.2.0)
-      sentry-ruby (~> 6.7.0)
-    sentry-ruby (6.7.0)
+      sentry-ruby (~> 7.1.0)
+    sentry-ruby (7.1.0)
       bigdecimal
       concurrent-ruby (~> 1.0, >= 1.0.2)
       logger
@@ -503,7 +503,7 @@ DEPENDENCIES
   rubocop (~> 1.80)
   rubocop-rails (~> 2.34)
   rubocop-rspec (~> 3.7)
-  sentry-rails (~> 6.7)
+  sentry-rails (~> 7.1)
   shoulda-matchers (~> 6.5)
   solid_queue (~> 1.7)
   vite_rails (~> 3.11)
