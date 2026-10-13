@@ -18,6 +18,8 @@ Planning docs:
 - `docs/product_plan.md`
 - `docs/implementation_plan.md`
 - `docs/learning_notes.md`
+- `docs/market_research.md` — doq.kz, iDoctor, 103.kz, 2GIS and Russian and
+  Western platforms, and what to take from them (in Russian)
 - `docs/audit-2026-08-30.md` — an outside audit of product, UX, security and
   launch readiness. Read its status block first: it was taken before the
   patient-first pass and several of its findings are closed.

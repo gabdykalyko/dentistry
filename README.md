@@ -93,6 +93,7 @@ Planned next:
 
 - Product direction: `docs/product_plan.md`
 - Implementation roadmap: `docs/implementation_plan.md`
+- Market research, what to take from other platforms: `docs/market_research.md`
 - Product, UX, security and launch-readiness audit: [`docs/audit-2026-08-30.md`](docs/audit-2026-08-30.md)
   (taken at `ffeb7c0`; its own status block says what has been closed since)
 - Project working rules: `CLAUDE.md`
