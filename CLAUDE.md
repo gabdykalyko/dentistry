@@ -37,6 +37,7 @@ bin/check-design-tokens         # also part of bin/ci
 ```
 
 Development Postgres is the system cluster on port 5433 (`PGPORT` in `.env`).
+libvips must be installed for case photos (see README).
 
 ## Where things live
 
@@ -54,6 +55,8 @@ Development Postgres is the system cluster on port 5433 (`PGPORT` in `.env`).
 | Slots for one dentist / for a page | `Appointments::Services::SlotFinder` / `SlotBoard` |
 | SMS (provider still missing) | `Auth::Services::SmsDeliverer`, `SmsDeliveryJob` |
 | Appointment notifications | `AppointmentNotificationJob` |
+| Clinical cases (dentist side) | `Account::CasesController`, `/account/cases`, rules at `/cases/rules` |
+| Case photo cleaning | `Dentists::Services::CasePhoto` (libvips) |
 | Admin and moderation | Avo at `/admin`, `app/avo/resources` |
 | CI checks | `config/ci.rb` |
 
@@ -89,6 +92,13 @@ Each is one line; the reasoning is in `docs/decisions.md`.
   (`AppointmentNotificationJob`).
 - Reviews only come from a completed appointment, one per visit. They publish
   immediately; moderation removes abuse.
+- A clinical case needs a before, an after and the dentist's confirmation of
+  the patient's consent. A dentist's first three cases are moderated
+  (`DentistCase.initial_status_for`). Every photo goes through
+  `Dentists::Services::CasePhoto` before it is stored — never attach a raw
+  upload. No full-face views.
+- Active Storage is keyed by UUID like everything else; never recreate its
+  tables with integer ids.
 
 **Pages and URLs**
 - A page a stranger finds through search is server-rendered HTML; a page behind

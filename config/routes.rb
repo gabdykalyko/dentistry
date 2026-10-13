@@ -47,6 +47,17 @@ Rails.application.routes.draw do
     # Private surfaces: no search engine has any business here.
     get 'account' => 'account#show', as: :account
 
+    # A dentist's own clinical cases. Server-rendered forms: a file upload that
+    # works without JavaScript, and nothing here needs the React account area.
+    get 'account/cases' => 'account/cases#index', as: :account_cases
+    get 'account/cases/new' => 'account/cases#new', as: :new_account_case
+    post 'account/cases' => 'account/cases#create'
+    delete 'account/cases/:id' => 'account/cases#destroy', as: :account_case
+
+    # What may and may not be published as a case. Public: dentists read it
+    # before uploading, and it tells patients why the photos can be trusted.
+    get 'cases/rules' => 'case_rules#show', as: :case_rules
+
     # A patient's own visits, opened by proving the phone with a one-time code.
     get 'visits' => 'visits#show', as: :visits
     post 'visits/code' => 'visits#create_code', as: :visits_code

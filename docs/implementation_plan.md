@@ -77,7 +77,11 @@ for or hosted. The two priorities, with what to take from other platforms in
    speciality that treats it, and is hidden when neither exists. Adding
    "Профессиональная чистка" to the catalogue is enough to move "Почистить
    зубы" from periodontists to that procedure page.
-3. **Clinical cases with before/after photos**:
+3. **Clinical cases with photos.** Step 1 done 2026-10-13: dentists upload
+   cases at `/account/cases`, with photos by stage and view, consent,
+   moderation until trusted, metadata stripped, and rules at `/cases/rules`
+   (see `docs/decisions.md`). Next: show them on the profile, the procedure
+   page and the card; then a "report" button. The original notes:
    - a before/after pair is the unit, tagged with a procedure, the number of
      visits and a price band;
    - a case shows on the profile, on its procedure page, and on the card as a

@@ -1,0 +1,54 @@
+<main class="mx-auto max-w-4xl px-4 py-12">
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <h1 class="text-3xl font-semibold text-ink"><%= t('account.cases.index.heading') %></h1>
+      <p class="mt-2 max-w-xl text-ink-soft">
+        <%= @trusted ? t('account.cases.index.trusted') : t('account.cases.index.moderated', count: DentistCase::TRUSTED_AFTER) %>
+      </p>
+    </div>
+    <a href="<%= new_account_case_path %>" class="rounded-lg bg-pine px-5 py-2.5 font-medium text-white transition hover:bg-pine-strong">
+      <%= t('account.cases.index.add') %>
+    </a>
+  </div>
+
+  <% if flash[:notice] %>
+    <p class="mt-6 rounded-xl border border-line bg-pine-tint px-4 py-3 text-sm text-pine-strong" role="status"><%= flash[:notice] %></p>
+  <% end %>
+
+  <% if @cases.any? %>
+    <ul class="mt-8 divide-y divide-line rounded-xl border border-line bg-surface">
+      <% @cases.each do |dentist_case| %>
+        <li class="flex flex-wrap items-center gap-4 p-4">
+          <div class="flex gap-1">
+            <% dentist_case.photos.first(4).each do |photo| %>
+              <%= image_tag case_photo_url(photo, :thumb), alt: '', loading: 'lazy',
+                            class: 'h-16 w-16 rounded-md border border-line object-cover' %>
+            <% end %>
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="font-medium text-ink"><%= dentist_case.title %></p>
+            <p class="text-sm text-ink-faint">
+              <%= [dentist_case.procedure_name, l(dentist_case.created_at.to_date)].compact_blank.join(' · ') %>
+            </p>
+          </div>
+          <span class="rounded-full px-3 py-1 text-xs font-medium <%= { 'approved' => 'bg-pine-tint text-pine-strong', 'pending' => 'bg-sand text-ink-soft', 'rejected' => 'bg-danger-tint text-danger' }.fetch(dentist_case.status) %>">
+            <%= t("account.cases.status.#{dentist_case.status}") %>
+          </span>
+          <%= button_to t('account.cases.index.delete'), account_case_path(id: dentist_case.id), method: :delete,
+                        form: { onsubmit: "return confirm(#{t('account.cases.index.delete_confirm').to_json})" },
+                        class: 'text-sm text-ink-faint transition hover:text-danger' %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <div class="mt-8 rounded-xl border border-line bg-surface p-10 text-center">
+      <p class="font-medium text-ink"><%= t('account.cases.index.empty_title') %></p>
+      <p class="mt-2 text-ink-soft"><%= t('account.cases.index.empty_body') %></p>
+    </div>
+  <% end %>
+
+  <p class="mt-6 text-sm text-ink-faint">
+    <%= t('account.cases.index.withdrawal') %>
+    <a href="<%= case_rules_path %>" class="text-pine hover:text-pine-strong"><%= t('account.cases.new.full_rules') %></a>
+  </p>
+</main>

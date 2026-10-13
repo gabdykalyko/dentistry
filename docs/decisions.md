@@ -175,6 +175,41 @@ deleting it.
   `update_column`.
 - **Why `update_column`**: validations there would recurse.
 
+### Clinical cases: photos by stage and view, consent, earned trust
+- **Decided 2026-10-13.**
+- **Photos.** A case is a set of photos, each with a stage (before, during,
+  after) and a view (front, right, left, upper, lower, smile, X-ray, other).
+  Rejected: one before/after pair. Real cases have stages and several views, and
+  the same view is what gets compared.
+- **No full-face photos for now.** They identify the patient. They can come
+  later, with a separate consent for the face.
+- **Consent.** The dentist confirms the patient's written consent with every
+  case; the time is stored. Withdrawn consent means the dentist deletes the
+  case.
+- **Moderation.** A dentist's first three cases are moderated. After that new
+  ones publish straight away, unless the dentist had a case rejected in the
+  last 90 days. Rejected: moderating everything (slow, and constant moderator
+  work) and publishing everything (an approved dentist can still upload a face
+  without meaning to). Approving the dentist checks who they are; it says
+  nothing about each photo.
+- **Cleaning.** Every upload is re-encoded with libvips before it is stored:
+  - rotated upright;
+  - all metadata (GPS, phone model, time) dropped;
+  - capped at 2400px;
+  - renamed, because a file name is often the patient's name.
+  
+  The type is read from the bytes.
+- The rules for dentists are a public page (`/cases/rules`), and the short
+  version is in the upload form, from the same translation keys.
+
+### Active Storage keyed by UUID
+- Every model has a UUID key, but Active Storage's tables had integer
+  `record_id` and variant ids, so a UUID was cast to its leading digits.
+  Attachments of different records collided. It went unnoticed because nothing
+  displayed photos until clinical cases.
+- Fixed in `20261013170000`. `spec/models/active_storage/attachment_spec.rb`
+  keeps it fixed.
+
 ### Full i18n keys, not lazy ones
 - **Picked**: `t('procedures.show.heading')`, with `Rails/I18nLazyLookup`
   disabled.

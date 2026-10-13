@@ -105,6 +105,8 @@ Planned next:
 - PostgreSQL 12+
 - Node.js 20.19+
 - npm (the lockfile is `package-lock.json`)
+- libvips, for case photos (`sudo apt install libvips42t64` on Ubuntu 24.04,
+  `brew install vips` on macOS); the production image already has it
 
 ## Setup
 

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_30_160000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_13_180000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -18,8 +18,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_30_160000) do
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
     t.string "name", null: false
-    t.bigint "record_id", null: false
     t.string "record_type", null: false
+    t.uuid "record_id", null: false
     t.index ["blob_id"], name: "index_active_storage_attachments_on_blob_id"
     t.index ["record_type", "record_id", "name", "blob_id"], name: "index_active_storage_attachments_uniqueness", unique: true
   end
@@ -36,7 +36,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_30_160000) do
     t.index ["key"], name: "index_active_storage_blobs_on_key", unique: true
   end
 
-  create_table "active_storage_variant_records", force: :cascade do |t|
+  create_table "active_storage_variant_records", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
@@ -64,6 +64,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_30_160000) do
     t.index ["patient_id"], name: "index_appointments_on_patient_id"
     t.index ["requested_at"], name: "index_appointments_on_requested_at"
     t.index ["status"], name: "index_appointments_on_status"
+  end
+
+  create_table "case_photos", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "dentist_case_id", null: false
+    t.string "stage", null: false
+    t.string "view", null: false
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["dentist_case_id"], name: "index_case_photos_on_dentist_case_id"
   end
 
   create_table "clinic_admins", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -158,8 +168,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_30_160000) do
     t.string "title", null: false
     t.datetime "updated_at", null: false
     t.integer "views_count", default: 0, null: false
+    t.uuid "service_id"
+    t.integer "visits_count"
+    t.decimal "price_from", precision: 10, scale: 2
+    t.decimal "price_to", precision: 10, scale: 2
+    t.datetime "consent_confirmed_at"
     t.index ["dentist_profile_id"], name: "index_dentist_cases_on_dentist_profile_id"
     t.index ["procedure_type"], name: "index_dentist_cases_on_procedure_type"
+    t.index ["service_id"], name: "index_dentist_cases_on_service_id"
     t.index ["status"], name: "index_dentist_cases_on_status"
   end
 
@@ -467,6 +483,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_30_160000) do
   add_foreign_key "appointments", "clinics"
   add_foreign_key "appointments", "dentist_profiles"
   add_foreign_key "appointments", "users", column: "patient_id"
+  add_foreign_key "case_photos", "dentist_cases"
   add_foreign_key "clinic_admins", "clinics"
   add_foreign_key "clinic_admins", "users"
   add_foreign_key "clinic_admins", "users", column: "invited_by_id"
@@ -479,6 +496,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_30_160000) do
   add_foreign_key "clinic_services", "services"
   add_foreign_key "clinics", "users", column: "reviewed_by_id"
   add_foreign_key "dentist_cases", "dentist_profiles"
+  add_foreign_key "dentist_cases", "services"
   add_foreign_key "dentist_cases", "users", column: "reviewed_by_id"
   add_foreign_key "dentist_profiles", "users"
   add_foreign_key "dentist_profiles", "users", column: "reviewed_by_id"

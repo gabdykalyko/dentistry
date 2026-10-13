@@ -1,0 +1,131 @@
+<main class="mx-auto max-w-3xl px-4 py-12">
+  <a href="<%= account_cases_path %>" class="text-sm text-ink-faint transition hover:text-ink">← <%= t('account.cases.index.heading') %></a>
+  <h1 class="mt-3 text-3xl font-semibold text-ink"><%= t('account.cases.new.heading') %></h1>
+  <p class="mt-2 text-ink-soft"><%= t('account.cases.new.lead') %></p>
+
+  <%# The short version of the rules sits where the decision is made; the full
+      one, with how to photograph, is one click away. %>
+  <section aria-labelledby="case-rules" class="mt-8 rounded-xl border border-line bg-surface p-5">
+    <h2 id="case-rules" class="font-semibold text-ink"><%= t('account.cases.new.rules_heading') %></h2>
+    <div class="mt-4 grid gap-6 sm:grid-cols-2">
+      <div>
+        <p class="text-sm font-medium text-pine-strong"><%= t('case_rules.allowed.heading') %></p>
+        <ul class="mt-2 space-y-1.5 text-sm text-ink-soft">
+          <% t('case_rules.allowed.short').each do |rule| %>
+            <li class="flex gap-2"><span aria-hidden="true" class="text-pine">✓</span><span><%= rule %></span></li>
+          <% end %>
+        </ul>
+      </div>
+      <div>
+        <p class="text-sm font-medium text-danger"><%= t('case_rules.forbidden.heading') %></p>
+        <ul class="mt-2 space-y-1.5 text-sm text-ink-soft">
+          <% t('case_rules.forbidden.short').each do |rule| %>
+            <li class="flex gap-2"><span aria-hidden="true" class="text-danger">✕</span><span><%= rule %></span></li>
+          <% end %>
+        </ul>
+      </div>
+    </div>
+    <a href="<%= case_rules_path %>" target="_blank" rel="noopener"
+       class="mt-4 inline-block text-sm font-medium text-pine transition hover:text-pine-strong">
+      <%= t('account.cases.new.full_rules') %> →
+    </a>
+  </section>
+
+  <% if @case.errors.any? %>
+    <div class="mt-6 rounded-xl border border-danger/30 bg-danger-tint px-4 py-3 text-sm text-danger" role="alert">
+      <ul class="space-y-1">
+        <% @case.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <%= form_with model: @case, scope: :dentist_case, url: account_cases_path, method: :post, multipart: true,
+                data: { turbo: false }, class: 'mt-8 space-y-6' do |form| %>
+    <fieldset>
+      <legend class="text-sm font-medium text-ink-soft"><%= t('account.cases.new.photos') %></legend>
+      <p class="mt-1 text-xs text-ink-faint"><%= t('account.cases.new.photos_hint', max: DentistCase::MAX_PHOTOS) %></p>
+
+      <div class="mt-3 divide-y divide-line rounded-xl border border-line bg-surface">
+        <% Account::CasesController::FORM_ROWS.each_with_index do |(stage, view), index| %>
+          <% prefix = "dentist_case[photos][#{index}]" %>
+          <div class="grid gap-2 p-3 sm:grid-cols-[9rem_11rem_1fr] sm:items-center">
+            <label class="sr-only" for="photo-<%= index %>-stage"><%= t('account.cases.new.stage') %></label>
+            <select name="<%= prefix %>[stage]" id="photo-<%= index %>-stage" class="rounded-md border border-line-strong bg-surface px-2 py-1.5 text-sm">
+              <% CasePhoto.stages.each_key do |value| %>
+                <option value="<%= value %>" <%= 'selected' if value == stage %>><%= t("case_photos.stage.#{value}") %></option>
+              <% end %>
+            </select>
+            <label class="sr-only" for="photo-<%= index %>-view"><%= t('account.cases.new.view') %></label>
+            <select name="<%= prefix %>[view]" id="photo-<%= index %>-view" class="rounded-md border border-line-strong bg-surface px-2 py-1.5 text-sm">
+              <% CasePhoto.views.each_key do |value| %>
+                <option value="<%= value %>" <%= 'selected' if value == view %>><%= t("case_photos.view.#{value}") %></option>
+              <% end %>
+            </select>
+            <label class="sr-only" for="photo-<%= index %>-image"><%= t('account.cases.new.file') %></label>
+            <input type="file" name="<%= prefix %>[image]" id="photo-<%= index %>-image" accept="<%= CasePhoto::CONTENT_TYPES.join(',') %>"
+                   class="block w-full text-sm text-ink-soft file:mr-3 file:rounded-md file:border-0 file:bg-sand file:px-3 file:py-1.5 file:text-ink">
+          </div>
+        <% end %>
+      </div>
+    </fieldset>
+
+    <div>
+      <%= form.label :service_id, t('account.cases.new.service'), class: 'mb-2 block text-sm font-medium text-ink-soft' %>
+      <%= form.grouped_collection_select :service_id, @services.group_by(&:category).map { |category, services| [category, services] },
+                                         :last, :first, :id, :name, { include_blank: t('account.cases.new.service_blank') },
+                                         class: 'w-full rounded-md border border-line-strong bg-surface px-3 py-2' %>
+      <p class="mt-1 text-xs text-ink-faint"><%= t('account.cases.new.service_hint') %></p>
+    </div>
+
+    <div>
+      <%= form.label :title, t('account.cases.new.title'), class: 'mb-2 block text-sm font-medium text-ink-soft' %>
+      <%= form.text_field :title, required: true, maxlength: 120, placeholder: t('account.cases.new.title_placeholder'),
+                                  class: 'w-full rounded-md border border-line-strong bg-surface px-3 py-2' %>
+    </div>
+
+    <div>
+      <%= form.label :description, t('account.cases.new.description'), class: 'mb-2 block text-sm font-medium text-ink-soft' %>
+      <%= form.text_area :description, rows: 4, placeholder: t('account.cases.new.description_placeholder'),
+                                       class: 'w-full rounded-md border border-line-strong bg-surface px-3 py-2' %>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-4">
+      <div>
+        <%= form.label :visits_count, t('account.cases.new.visits_count'), class: 'mb-2 block text-sm font-medium text-ink-soft' %>
+        <%= form.number_field :visits_count, min: 1, class: 'w-full rounded-md border border-line-strong bg-surface px-3 py-2' %>
+      </div>
+      <div>
+        <%= form.label :price_from, t('account.cases.new.price_from'), class: 'mb-2 block text-sm font-medium text-ink-soft' %>
+        <%= form.number_field :price_from, min: 0, step: 1000, class: 'w-full rounded-md border border-line-strong bg-surface px-3 py-2' %>
+      </div>
+      <div>
+        <%= form.label :price_to, t('account.cases.new.price_to'), class: 'mb-2 block text-sm font-medium text-ink-soft' %>
+        <%= form.number_field :price_to, min: 0, step: 1000, class: 'w-full rounded-md border border-line-strong bg-surface px-3 py-2' %>
+      </div>
+      <div>
+        <%= form.label :completed_at, t('account.cases.new.completed_at'), class: 'mb-2 block text-sm font-medium text-ink-soft' %>
+        <%= form.date_field :completed_at, max: Date.current, class: 'w-full rounded-md border border-line-strong bg-surface px-3 py-2' %>
+      </div>
+    </div>
+
+    <label class="flex gap-3 rounded-xl border border-line bg-surface p-4">
+      <input type="hidden" name="dentist_case[consent]" value="0">
+      <input type="checkbox" name="dentist_case[consent]" value="1" required class="mt-1 h-4 w-4 accent-pine">
+      <span class="text-sm text-ink">
+        <%= t('account.cases.new.consent') %>
+        <span class="mt-1 block text-ink-faint"><%= t('account.cases.new.consent_hint') %></span>
+      </span>
+    </label>
+
+    <div class="flex flex-wrap gap-3">
+      <button type="submit" class="rounded-lg bg-pine px-6 py-2.5 font-medium text-white transition hover:bg-pine-strong">
+        <%= t('account.cases.new.submit') %>
+      </button>
+      <a href="<%= account_cases_path %>" class="rounded-lg border border-line px-6 py-2.5 font-medium text-ink-soft transition hover:border-line-strong">
+        <%= t('account.cases.new.cancel') %>
+      </a>
+    </div>
+  <% end %>
+</main>

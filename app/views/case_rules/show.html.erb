@@ -1,0 +1,47 @@
+<main class="mx-auto max-w-3xl px-4 py-12">
+  <h1 class="text-3xl font-semibold text-ink sm:text-4xl"><%= t('case_rules.heading') %></h1>
+  <p class="mt-4 text-lg leading-8 text-ink-soft"><%= t('case_rules.lead') %></p>
+
+  <div class="mt-10 grid gap-6 sm:grid-cols-2">
+    <section aria-labelledby="rules-allowed" class="rounded-xl border border-line bg-surface p-5">
+      <h2 id="rules-allowed" class="font-semibold text-pine-strong"><%= t('case_rules.allowed.heading') %></h2>
+      <ul class="mt-3 space-y-3 text-sm leading-6 text-ink-soft">
+        <% t('case_rules.allowed.items').each do |rule| %>
+          <li class="flex gap-2"><span aria-hidden="true" class="text-pine">✓</span><span><%= rule %></span></li>
+        <% end %>
+      </ul>
+    </section>
+
+    <section aria-labelledby="rules-forbidden" class="rounded-xl border border-line bg-surface p-5">
+      <h2 id="rules-forbidden" class="font-semibold text-danger"><%= t('case_rules.forbidden.heading') %></h2>
+      <ul class="mt-3 space-y-3 text-sm leading-6 text-ink-soft">
+        <% t('case_rules.forbidden.items').each do |rule| %>
+          <li class="flex gap-2"><span aria-hidden="true" class="text-danger">✕</span><span><%= rule %></span></li>
+        <% end %>
+      </ul>
+    </section>
+  </div>
+
+  <% %w[photography after].each do |section| %>
+    <section class="mt-10">
+      <h2 class="text-xl font-semibold text-ink"><%= t("case_rules.#{section}.heading") %></h2>
+      <ul class="mt-4 list-disc space-y-2 pl-5 leading-7 text-ink-soft">
+        <% t("case_rules.#{section}.items").each do |item| %>
+          <li><%= item %></li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+
+  <section class="mt-10">
+    <h2 class="text-xl font-semibold text-ink"><%= t('case_rules.consent.heading') %></h2>
+    <% t('case_rules.consent.body').each do |paragraph| %>
+      <p class="mt-4 leading-7 text-ink-soft"><%= paragraph %></p>
+    <% end %>
+    <figure class="mt-6 rounded-xl border border-line bg-sand p-5">
+      <figcaption class="text-sm font-medium text-ink"><%= t('case_rules.consent.sample_heading') %></figcaption>
+      <blockquote class="mt-2 leading-7 text-ink-soft"><%= t('case_rules.consent.sample') %></blockquote>
+      <p class="mt-3 text-xs text-ink-faint"><%= t('case_rules.consent.sample_note') %></p>
+    </figure>
+  </section>
+</main>
