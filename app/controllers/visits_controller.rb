@@ -14,8 +14,8 @@ class VisitsController < ApplicationController
     @visits = @phone ? upcoming_visits(@phone) : Appointment.none
 
     @page = PageMetadata.build(
-      heading: 'Мои записи',
-      description: 'Записи на приём по номеру телефона.',
+      heading: t('visits.heading'),
+      description: t('visits.description'),
       canonical: canonical_url,
       noindex: true
     )
@@ -27,7 +27,7 @@ class VisitsController < ApplicationController
 
     if result.success?
       session[:visits_phone_candidate] = User.normalize_phone_number(params[:phone])
-      redirect_to visits_path, notice: 'Код отправлен. Введите его, чтобы увидеть свои записи.'
+      redirect_to visits_path, notice: t('visits.code_sent')
     else
       redirect_to visits_path, alert: verification_error_message(result.error_code)
     end
@@ -53,13 +53,13 @@ class VisitsController < ApplicationController
 
   def destroy
     phone = verified_phone
-    return redirect_to visits_path, alert: 'Подтвердите номер телефона.' if phone.blank?
+    return redirect_to visits_path, alert: t('visits.verify_phone_first') if phone.blank?
 
     visit = upcoming_visits(phone).find_by(id: params[:id])
-    return redirect_to visits_path, alert: 'Запись не найдена.' if visit.nil?
+    return redirect_to visits_path, alert: t('visits.not_found') if visit.nil?
 
     visit.update!(status: :cancelled, responded_at: Time.current)
-    redirect_to visits_path, notice: 'Запись отменена.'
+    redirect_to visits_path, notice: t('visits.cancelled')
   end
 
   private
@@ -98,12 +98,6 @@ class VisitsController < ApplicationController
   end
 
   def verification_error_message(code)
-    {
-      'INVALID_PHONE_FORMAT' => 'Неверный формат телефона.',
-      'TOO_MANY_CODE_REQUESTS' => 'Слишком много запросов кода, попробуйте позже.',
-      'VERIFICATION_NOT_FOUND' => 'Код не найден или истёк, запросите новый.',
-      'INVALID_CODE' => 'Неверный код.',
-      'TOO_MANY_ATTEMPTS' => 'Слишком много попыток, запросите новый код.'
-    }.fetch(code, 'Не удалось подтвердить номер.')
+    t("visits.errors.#{code}", default: t('visits.errors.other'))
   end
 end

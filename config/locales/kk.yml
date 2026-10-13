@@ -196,8 +196,11 @@ kk:
     count:
       one: "%{count} пікір"
       other: "%{count} пікір"
+    published: Рақмет, пікір жарияланды.
+    already_left: Бұл қабылдау туралы пікір қалдырылып қойған.
     new:
       heading: Пікір қалдыру
+      description: Қабылдау туралы пікір.
       visit_at: "Қабылдау %{at}"
       about: Кім туралы пікір
       target_clinic: "Клиника: %{name}"
@@ -220,6 +223,18 @@ kk:
     status_confirmed: Клиника растады
     cancel: Болдырмау
     empty: Алдағы жазбалар жоқ. Өткен және болдырмаған жазбалар мұнда көрсетілмейді.
+    description: Телефон нөмірі бойынша қабылдауға жазбалар.
+    code_sent: Код жіберілді. Жазбаларыңызды көру үшін оны енгізіңіз.
+    verify_phone_first: Телефон нөмірін растаңыз.
+    not_found: Жазба табылмады.
+    cancelled: Жазба болдырылмады.
+    errors:
+      INVALID_PHONE_FORMAT: Телефон форматы дұрыс емес.
+      TOO_MANY_CODE_REQUESTS: Код сұрауы тым көп, кейінірек қайталаңыз.
+      VERIFICATION_NOT_FOUND: Код табылмады немесе мерзімі өтті, жаңасын сұраңыз.
+      INVALID_CODE: Код дұрыс емес.
+      TOO_MANY_ATTEMPTS: Тым көп әрекет, жаңа код сұраңыз.
+      other: Нөмірді растау мүмкін болмады.
 
   notifications:
     clinic:

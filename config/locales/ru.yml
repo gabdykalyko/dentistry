@@ -210,8 +210,11 @@ ru:
       few: "%{count} отзыва"
       many: "%{count} отзывов"
       other: "%{count} отзыва"
+    published: Спасибо, отзыв опубликован.
+    already_left: Отзыв об этом приёме уже оставлен.
     new:
       heading: Оставить отзыв
+      description: Отзыв о приёме.
       visit_at: "Приём %{at}"
       about: О ком отзыв
       target_clinic: "Клиника: %{name}"
@@ -234,6 +237,18 @@ ru:
     status_confirmed: Клиника подтвердила
     cancel: Отменить
     empty: Предстоящих записей нет. Прошедшие и отменённые здесь не показываются.
+    description: Записи на приём по номеру телефона.
+    code_sent: Код отправлен. Введите его, чтобы увидеть свои записи.
+    verify_phone_first: Подтвердите номер телефона.
+    not_found: Запись не найдена.
+    cancelled: Запись отменена.
+    errors:
+      INVALID_PHONE_FORMAT: Неверный формат телефона.
+      TOO_MANY_CODE_REQUESTS: Слишком много запросов кода, попробуйте позже.
+      VERIFICATION_NOT_FOUND: Код не найден или истёк, запросите новый.
+      INVALID_CODE: Неверный код.
+      TOO_MANY_ATTEMPTS: Слишком много попыток, запросите новый код.
+      other: Не удалось подтвердить номер.
 
   notifications:
     clinic:

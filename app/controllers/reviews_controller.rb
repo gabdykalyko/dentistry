@@ -12,8 +12,8 @@ class ReviewsController < ApplicationController
     @targets = Review.targets_for(@appointment)
 
     @page = PageMetadata.build(
-      heading: 'Оставить отзыв',
-      description: 'Отзыв о приёме.',
+      heading: t('reviews.new.heading'),
+      description: t('reviews.new.description'),
       canonical: canonical_url,
       noindex: true
     )
@@ -23,10 +23,10 @@ class ReviewsController < ApplicationController
     @review = @appointment.build_review(review_params.merge(author: current_user))
 
     if @review.save
-      redirect_to review_redirect_target, notice: 'Спасибо, отзыв опубликован.'
+      redirect_to review_redirect_target, notice: t('reviews.published')
     else
       @targets = Review.targets_for(@appointment)
-      @page = PageMetadata.build(heading: 'Оставить отзыв', description: 'Отзыв о приёме.',
+      @page = PageMetadata.build(heading: t('reviews.new.heading'), description: t('reviews.new.description'),
                                  canonical: canonical_url, noindex: true)
       render :new, status: :unprocessable_content
     end
@@ -42,14 +42,14 @@ class ReviewsController < ApplicationController
   # unique index on appointment_id is the backstop, this is the friendly path.
   def load_appointment
     @appointment = Appointment.completed
-                             .includes(:clinic, dentist_profile: :user)
-                             .find_by!(id: params[:appointment_id], patient: current_user)
+                              .includes(:clinic, dentist_profile: :user)
+                              .find_by!(id: params.expect(:appointment_id), patient: current_user)
 
-    redirect_to root_path, alert: 'Отзыв об этом приёме уже оставлен.' if @appointment.review.present?
+    redirect_to root_path, alert: t('reviews.already_left') if @appointment.review.present?
   end
 
   def review_params
-    permitted = params.require(:review).permit(:rating, :body, :target)
+    permitted = params.expect(review: %i[rating body target])
     target = Review.targets_for(@appointment).find { |candidate| candidate.to_gid.to_s == permitted[:target] }
 
     permitted.except(:target).merge(reviewable: target)
