@@ -5,7 +5,7 @@ require 'rails_helper'
 # The initializer is loaded here on purpose rather than reimplemented: what is
 # worth testing is the configuration that will actually run in production, and
 # the one thing in it that fails silently if Sentry ever renames a key.
-# rubocop:disable RSpec/DescribeClass -- the subject is the initializer, not a class
+# rubocop:disable-next RSpec/DescribeClass -- the subject is the initializer, not a class
 RSpec.describe 'config/initializers/sentry.rb' do
   def load_initializer
     load Rails.root.join('config/initializers/sentry.rb')
@@ -61,4 +61,3 @@ RSpec.describe 'config/initializers/sentry.rb' do
     end
   end
 end
-# rubocop:enable RSpec/DescribeClass

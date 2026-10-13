@@ -16,18 +16,35 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    ignore:
+      # graphql-request and the RTK Query codegen accept graphql up to 16.
+      - dependency-name: 'graphql'
+        update-types: ['version-update:semver-major']
     groups:
       npm:
         update-types: [minor, patch]
 
-  # The Expo app. SDK packages move together through `npx expo install
-  # --fix`, so a lone bump of an expo-* package is usually closed in favour of
-  # an SDK upgrade.
+  # The Expo app. The SDK pins expo-*, React, React Native and the native
+  # libraries to versions built together, and they move as one through
+  # `npx expo install --fix` during an SDK upgrade. A lone bump of any of them
+  # breaks the build (or the app in Expo Go), so Dependabot leaves them alone.
   - package-ecosystem: npm
     directory: /mobile
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: 'expo'
+      - dependency-name: 'expo-*'
+      - dependency-name: '@expo/*'
+      - dependency-name: 'react'
+      - dependency-name: 'react-dom'
+      - dependency-name: '@types/react'
+      - dependency-name: 'react-native'
+      - dependency-name: 'react-native-*'
+      - dependency-name: '@react-native-community/*'
+      - dependency-name: '@sentry/react-native'
+      - dependency-name: 'typescript'
     groups:
       mobile:
         update-types: [minor, patch]
