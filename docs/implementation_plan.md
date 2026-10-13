@@ -66,7 +66,7 @@ Decided 2026-10-13: the product gets finished locally before anything is paid
 for or hosted. The two priorities, with what to take from other platforms in
 `docs/market_research.md`:
 
-1. **The procedure page becomes one list of dentists.** Each card is the full
+1. **Done 2026-10-13. The procedure page became one list of dentists.** Each card is the full
    listing card (rating, clinic and address, free times) showing the price of
    *that* procedure instead of the visit price, sortable by price, rating and
    experience. The separate clinics-and-prices column goes: the clinic stays

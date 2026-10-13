@@ -2,6 +2,9 @@
 <% membership = local_assigns[:membership] %>
 <% board = local_assigns[:board] %>
 <% clinic = membership&.clinic %>
+<%# On a procedure page the card prices that procedure, not the visit. %>
+<% procedure = local_assigns[:procedure] %>
+<% offer = local_assigns[:offer] %>
 
 <article data-dentist-card class="overflow-hidden rounded-xl border border-line bg-surface">
   <div class="grid lg:grid-cols-[1fr_20rem]">
@@ -28,9 +31,18 @@
       </div>
 
       <div class="mt-5 flex flex-wrap items-baseline gap-x-6 gap-y-2">
-        <p class="text-lg font-semibold text-ink">
-          <%= dentist.consultation_price_from ? t('dentists.card.price_from', price: money(dentist.consultation_price_from)) : t('dentists.card.price_unknown') %>
-        </p>
+        <% if procedure %>
+          <% if offer && (offer[:from] || offer[:to]) %>
+            <p class="text-lg font-semibold text-ink">
+              <span class="block text-sm font-normal text-ink-soft"><%= procedure.name %></span>
+              <%= offer[:from] ? t('dentists.card.price_from', price: money(offer[:from])) : t('prices.up_to', price: money(offer[:to])) %>
+            </p>
+          <% end %>
+        <% else %>
+          <p class="text-lg font-semibold text-ink">
+            <%= dentist.consultation_price_from ? t('dentists.card.price_from', price: money(dentist.consultation_price_from)) : t('dentists.card.price_unknown') %>
+          </p>
+        <% end %>
       </div>
 
       <% if clinic %>

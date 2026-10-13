@@ -194,9 +194,7 @@ ru:
     show:
       heading: "%{service} в %{city}"
       dentists: Врачи
-      clinics: Клиники и цены
       no_dentists: "Эту процедуру в %{city} пока никто не добавил."
-      no_prices: Клиники пока не указали цены на эту процедуру.
       meta_heading: "%{service} в %{city} — цены и врачи"
       meta: "Где сделать %{service} в %{city}: клиники, цены и врачи. Запись онлайн."
 

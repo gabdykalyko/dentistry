@@ -119,13 +119,17 @@ RSpec.describe 'Page rendering', type: :request do
       expect(response.body).not_to include('id="root"')
     end
 
-    it 'renders a procedure landing page with clinics and prices' do
+    it 'renders a procedure landing page with the dentists who do it and their prices' do
       ClinicService.create!(clinic:, service:, price_from: 150_000)
+      user = User.create!(phone: '+77030000017', email: 'loft-dentist@example.com', first_name: 'Dana', last_name: 'Bek',
+                          password: 'password123', password_confirmation: 'password123')
+      ClinicMembership.create!(clinic:, dentist_profile: DentistProfile.create!(user:, status: :approved), status: :active,
+                               confirmed_by_clinic_at: Time.current, confirmed_by_dentist_at: Time.current)
 
       get '/procedures/almaty/ustanovka-implanta'
 
       expect(response.body).to include('Установка импланта в Алматы')
-      expect(response.body).to include('Dental Loft', '150 000 ₸')
+      expect(response.body).to include('Dana Bek', 'Dental Loft', '150 000 ₸')
     end
 
     it '404s on a procedure nobody offers under a city that does not exist' do

@@ -22,66 +22,46 @@
     <% end %>
   </header>
 
-  <div class="mt-10 grid gap-10 lg:grid-cols-[1.2fr_1fr]">
-    <section>
-      <h2 class="border-b border-line pb-3 text-xl font-semibold text-ink">
+  <section class="mt-10" aria-labelledby="procedure-dentists">
+    <div class="flex flex-wrap items-baseline justify-between gap-4 border-b border-line pb-3">
+      <h2 id="procedure-dentists" class="text-xl font-semibold text-ink">
         <%= t('procedures.show.dentists') %>
         <span class="text-ink-faint"><%= t('dentists.index.count', count: @total_count) %></span>
       </h2>
 
-      <% if @dentists.any? %>
-        <div class="mt-4 space-y-3">
-          <% @dentists.each do |dentist| %>
-            <article class="rounded-xl border border-line bg-surface p-4">
-              <h3 class="font-medium text-ink">
-                <a href="<%= dentist_path(id: dentist) %>" class="transition hover:text-pine"><%= dentist.user.full_name %></a>
-              </h3>
-              <% if dentist.specializations.any? %>
-                <p class="mt-1 text-sm text-ink-soft"><%= dentist.specializations.map(&:name).join(', ') %></p>
-              <% end %>
-              <p class="mt-2 text-sm text-ink-faint">
-                <%= dentist.clinic_memberships.select(&:active?).map { |membership| membership.clinic.name }.join(', ') %>
-              </p>
-            </article>
+      <% if @total_count > 1 %>
+        <nav aria-label="<%= t('filters.sort') %>" class="flex flex-wrap gap-2 text-sm">
+          <% [[nil, 'sort_default'], ['price', 'sort_price'], ['rating', 'sort_rating'], ['experience', 'sort_experience']].each do |value, key| %>
+            <% current = value == @sort %>
+            <a href="<%= city_service_procedures_path(city_slug: current_city_slug, service_slug: params[:service_slug], sort: value) %>"
+               <%= tag.attributes(aria: { current: ('true' if current) }) %>
+               class="rounded-full border px-3 py-1.5 transition <%= current ? 'border-pine bg-pine-tint text-pine-strong' : 'border-line text-ink-soft hover:border-line-strong hover:text-ink' %>">
+              <%= t("filters.#{key}") %>
+            </a>
           <% end %>
-        </div>
-        <%= render 'shared/pagination' %>
-      <% else %>
-        <p class="mt-6 text-ink-faint">
-          <%= t('procedures.show.no_dentists', city: current_city_name) %>
-        </p>
+        </nav>
       <% end %>
-    </section>
+    </div>
 
-    <section>
-      <h2 class="border-b border-line pb-3 text-xl font-semibold text-ink"><%= t('procedures.show.clinics') %></h2>
-
-      <% if @clinic_services.any? %>
-        <div class="mt-4 divide-y divide-line rounded-xl border border-line bg-surface">
-          <% @clinic_services.each do |clinic_service| %>
-            <article class="p-4">
-              <h3 class="font-medium text-ink">
-                <a href="<%= clinic_path(id: clinic_service.clinic) %>" class="transition hover:text-pine">
-                  <%= clinic_service.clinic.name %>
-                </a>
-              </h3>
-              <p class="mt-1 text-sm text-ink-faint"><%= clinic_service.clinic.address %></p>
-              <% if clinic_service.service_variant %>
-                <p class="mt-1 text-sm text-ink-soft"><%= clinic_service.service_variant.name %></p>
-              <% end %>
-              <p class="mt-2 text-sm font-medium <%= clinic_service.price_from || clinic_service.price_to ? 'text-ink' : 'text-ink-faint' %>">
-                <%= if clinic_service.price_from || clinic_service.price_to
-                      price_range(from: clinic_service.price_from, to: clinic_service.price_to)
-                    else
-                      t('prices.on_request')
-                    end %>
-              </p>
-            </article>
-          <% end %>
-        </div>
-      <% else %>
-        <p class="mt-6 text-ink-faint"><%= t('procedures.show.no_prices') %></p>
-      <% end %>
-    </section>
-  </div>
+    <% if @dentists.any? %>
+      <div class="mt-6 space-y-4">
+        <% @dentists.each do |dentist| %>
+          <% offer = @offers[dentist.id] %>
+          <%= render 'dentists/card', dentist:, membership: offer&.dig(:membership), board: @board,
+                                      procedure: @service, offer: %>
+        <% end %>
+      </div>
+      <%= render 'shared/pagination' %>
+    <% else %>
+      <p class="mt-6 text-ink-faint">
+        <%= t('procedures.show.no_dentists', city: current_city_name) %>
+      </p>
+    <% end %>
+  </section>
 </main>
+
+<%# One dialog for the whole page: the slot links on the cards hand it a time. %>
+<div data-island="booking-dialog"
+     data-props="<%= { signedIn: current_user.present?,
+                       patientName: current_user&.full_name,
+                       patientPhone: current_user&.phone }.compact.to_json %>"></div>
