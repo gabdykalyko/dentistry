@@ -9,8 +9,6 @@ RSpec.describe PushNotificationJob do
     Clinic.create!(name: 'Smile City', description: 'x', city: 'Алматы', address: 'ул. Абая 10',
                    phone: '+77030000810', email: 'push@example.com', status: :approved)
   end
-  def person(phone, name) = User.create!(phone:, first_name: name, password: 'password123', password_confirmation: 'password123')
-
   let!(:dentist_user) { person('+77030000811', 'Врач') }
   let!(:admin_user) { person('+77030000812', 'Админ') }
   let!(:bystander) { person('+77030000813', 'Другой') }
@@ -21,6 +19,8 @@ RSpec.describe PushNotificationJob do
                     status: :pending, guest_name: 'Айгерим Секретова', guest_phone: '+77015550199',
                     comment: 'Болит зуб').tap { |record| record.save!(validate: false) }
   end
+
+  def person(phone, name) = User.create!(phone:, first_name: name, password: 'password123', password_confirmation: 'password123')
 
   before do
     [dentist_user, admin_user, bystander].each_with_index do |user, index|
