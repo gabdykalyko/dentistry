@@ -34,7 +34,7 @@ class DentistsController < ApplicationController
   def show
     @dentist = DentistProfile.approved
                              .includes(:user, :specializations, clinic_memberships: :clinic)
-                             .find(params[:id])
+                             .find(params.expect(:id))
     # Approved only: a case is moderated content, and the status column existed
     # while the page showed everything.
     @cases = @dentist.dentist_cases.approved.order(completed_at: :desc, created_at: :desc)

@@ -24,7 +24,7 @@ class ClinicsController < ApplicationController
   def show
     @clinic = Clinic.approved
                     .includes(:clinic_branches, :opening_hours, clinic_services: %i[service service_variant])
-                    .find(params[:id])
+                    .find(params.expect(:id))
     @dentists = @clinic.clinic_memberships.active.includes(dentist_profile: %i[user specializations])
                        .map(&:dentist_profile)
     @can_request_membership = current_user&.dentist_profile.present?

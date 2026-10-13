@@ -23,6 +23,5 @@ module Types
     field :invite_dentist_to_clinic, mutation: Clinics::GQL::ClinicMemberships::InviteMutation
     field :respond_clinic_membership, mutation: Clinics::GQL::ClinicMemberships::RespondMutation
     field :remove_clinic_membership, mutation: Clinics::GQL::ClinicMemberships::RemoveMutation
-
   end
 end
