@@ -27,11 +27,21 @@ module Types
     field :specializations, resolver: Dentists::GQL::Specializations::ListResolver
 
     # Client configuration
+    field :app_config, Types::AppConfigType, null: false, description: 'Version gate and store links for the app.'
     field :code_channel, String, null: false,
                                  description: 'Where one-time codes arrive: "telegram" or "sms". The app names it in its copy.'
 
     def code_channel
       Auth::Services::CodeDelivery.channel
+    end
+
+    def app_config
+      {
+        min_supported_version: ENV.fetch('MOBILE_MIN_VERSION', '1.0.0'),
+        latest_version: ENV.fetch('MOBILE_LATEST_VERSION', nil).presence,
+        ios_store_url: ENV.fetch('MOBILE_IOS_STORE_URL', nil).presence,
+        android_store_url: ENV.fetch('MOBILE_ANDROID_STORE_URL', nil).presence
+      }
     end
   end
 end

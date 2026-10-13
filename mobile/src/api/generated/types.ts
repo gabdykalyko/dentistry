@@ -258,3 +258,8 @@ export type DeleteAccountMutationVariables = Exact<{ [key: string]: never; }>;
 
 
 export type DeleteAccountMutation = { deleteAccount: { outcome: string } | null };
+
+export type AppConfigQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type AppConfigQuery = { appConfig: { minSupportedVersion: string, latestVersion: string | null, iosStoreUrl: string | null, androidStoreUrl: string | null } };

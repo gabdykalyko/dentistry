@@ -22,6 +22,21 @@ type AddDayOffPayload {
   errors: [MutationError!]!
 }
 
+type AppConfig {
+  androidStoreUrl: String
+  iosStoreUrl: String
+
+  """
+  Below this the app suggests updating, without blocking.
+  """
+  latestVersion: String
+
+  """
+  Below this the app blocks and asks to update. Raise it only for breaking API changes.
+  """
+  minSupportedVersion: String!
+}
+
 type Appointment {
   """
   The patient may still call this visit off.
@@ -672,6 +687,10 @@ type PublishedCase {
 }
 
 type Query {
+  """
+  Version gate and store links for the app.
+  """
+  appConfig: AppConfig!
   approvedClinics: [Clinic!]!
   approvedDentistProfiles: [DentistProfile!]!
   availableSlots(

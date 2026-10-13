@@ -157,6 +157,13 @@ const COPY = {
     } as Record<string, string>,
     signInPrompt: 'Войти',
     privacy: 'Политика конфиденциальности',
+    update: {
+      blockTitle: 'Обновите приложение',
+      blockBody: 'Эта версия больше не работает с сервером. Обновление займёт минуту.',
+      soft: 'Вышла новая версия приложения.',
+      button: 'Обновить',
+      later: 'Позже',
+    },
     deleteAccount: {
       button: 'Удалить аккаунт',
       confirmTitle: 'Удалить аккаунт?',
@@ -361,6 +368,13 @@ const COPY = {
     } as Record<string, string>,
     signInPrompt: 'Кіру',
     privacy: 'Құпиялылық саясаты',
+    update: {
+      blockTitle: 'Қосымшаны жаңартыңыз',
+      blockBody: 'Бұл нұсқа сервермен енді жұмыс істемейді. Жаңарту бір минут алады.',
+      soft: 'Қосымшаның жаңа нұсқасы шықты.',
+      button: 'Жаңарту',
+      later: 'Кейінірек',
+    },
     deleteAccount: {
       button: 'Аккаунтты жою',
       confirmTitle: 'Аккаунтты жоясыз ба?',

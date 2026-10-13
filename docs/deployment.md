@@ -63,6 +63,8 @@ Optional:
 | `DEVELOPER_TELEGRAM_URL` | Optional. A `https://t.me/...` link for "Написать разработчику" in the footer and the journal; hidden when unset. |
 | `LEGAL_ENTITY_NAME` | The operator of personal data, named in the privacy policy (`/privacy`). Without it the page says "владелец сервиса Dentistry". |
 | `SUPPORT_EMAIL` | Where the privacy policy tells people to write about their data. |
+| `MOBILE_MIN_VERSION` | The oldest app version the API still serves (default `1.0.0`). Raise it only with a breaking API change: older apps then block and send to the store. |
+| `MOBILE_LATEST_VERSION`, `MOBILE_IOS_STORE_URL`, `MOBILE_ANDROID_STORE_URL` | Optional. A newer version is suggested, not forced, and "Обновить" opens the store. |
 | `SENTRY_DSN` | Turns error tracking on. Without it the Sentry initializer returns immediately and the app makes no network calls, so this can be filled in after the first deploy. |
 | `JOB_CONCURRENCY` | Worker processes per container, default 1. One is plenty for the traffic this will see. |
 

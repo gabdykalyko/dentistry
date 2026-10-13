@@ -247,3 +247,9 @@ export const DELETE_ACCOUNT = /* GraphQL */ `
     deleteAccount(input: {}) { outcome }
   }
 `
+
+export const APP_CONFIG = /* GraphQL */ `
+  query AppConfig {
+    appConfig { minSupportedVersion latestVersion iosStoreUrl androidStoreUrl }
+  }
+`
