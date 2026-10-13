@@ -245,6 +245,15 @@ code, then the patient side.
   in Expo Go since SDK 53 and needs FCM credentials; iOS needs a paid Apple
   Developer account. Not yet seen on a device.
 
+**Step 5 done 2026-10-14: the dentist's schedule.**
+- The app shows the hours kept at each clinic and lets the dentist mark days
+  off (`DayOff`, across all clinics, at most 90 days at a time).
+- Days off drop out of the free times in both SlotFinder and SlotBoard
+  (still a fixed two queries per page), so the site stops offering them and
+  the appointment's own time check refuses them.
+- Requests already made for those days stay for the clinic to answer.
+- Editing the hours themselves stays with the clinic, for now.
+
 **Step 4 done 2026-10-14: clinical cases from the phone's camera.**
 - From the inbox, "+ Работа": shoot or pick photos, set stage and view on each,
   then procedure, title, visits and consent.

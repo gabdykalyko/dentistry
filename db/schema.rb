@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_14_090000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_14_110000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -170,6 +170,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_14_090000) do
     t.index ["name"], name: "index_clinics_on_name"
     t.index ["rating_average"], name: "index_clinics_on_rating_average"
     t.index ["status"], name: "index_clinics_on_status"
+  end
+
+  create_table "days_off", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "dentist_profile_id", null: false
+    t.date "starts_on", null: false
+    t.date "ends_on", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["dentist_profile_id", "ends_on"], name: "index_days_off_on_dentist_profile_id_and_ends_on"
+    t.index ["dentist_profile_id"], name: "index_days_off_on_dentist_profile_id"
+    t.check_constraint "ends_on >= starts_on", name: "days_off_ends_after_starts"
   end
 
   create_table "dentist_cases", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -530,6 +541,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_14_090000) do
   add_foreign_key "clinic_services", "service_variants"
   add_foreign_key "clinic_services", "services"
   add_foreign_key "clinics", "users", column: "reviewed_by_id"
+  add_foreign_key "days_off", "dentist_profiles"
   add_foreign_key "dentist_cases", "dentist_profiles"
   add_foreign_key "dentist_cases", "services"
   add_foreign_key "dentist_cases", "users", column: "reviewed_by_id"

@@ -85,3 +85,27 @@ export const SERVICES = /* GraphQL */ `
     services { id name category }
   }
 `
+
+export const MY_SCHEDULE = /* GraphQL */ `
+  query MySchedule {
+    mySchedule {
+      clinics { clinicId clinicName hours { weekday startsAt endsAt } }
+      daysOff { id startsOn endsOn }
+    }
+  }
+`
+
+export const ADD_DAY_OFF = /* GraphQL */ `
+  mutation AddDayOff($input: AddDayOffInput!) {
+    addDayOff(input: $input) {
+      dayOff { id }
+      errors { code }
+    }
+  }
+`
+
+export const REMOVE_DAY_OFF = /* GraphQL */ `
+  mutation RemoveDayOff($input: RemoveDayOffInput!) {
+    removeDayOff(input: $input) { success }
+  }
+`

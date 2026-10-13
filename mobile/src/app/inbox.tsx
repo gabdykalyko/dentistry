@@ -18,6 +18,13 @@ export default function Inbox() {
       <Stack.Screen
         options={{
           title: copy.inbox,
+          headerLeft: () => (
+            <Link href="/schedule" asChild>
+              <Pressable accessibilityRole="button" hitSlop={12}>
+                <Text style={styles.headerAction}>{copy.schedule.title}</Text>
+              </Pressable>
+            </Link>
+          ),
           headerRight: () => (
             <View style={styles.headerActions}>
               <Link href="/cases/new" asChild>

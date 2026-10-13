@@ -7,8 +7,9 @@ module Appointments
     # SlotFinder answers for one dentist and asks the database once per day it
     # looks at. That is fine on a profile page and ruinous on a listing: twenty
     # dentists across a week is a hundred and forty queries before anything is
-    # rendered. This asks once for every schedule and once for everything
-    # already booked, then does the arithmetic in Ruby.
+    # rendered. This asks once for everything already booked and once for the
+    # dentists' days off (the schedules come preloaded with the memberships),
+    # then does the arithmetic in Ruby.
     #
     # Slots belong to a dentist *at a clinic*, not to a dentist — the same
     # person can hold different hours in two places — so the unit here is a
@@ -65,7 +66,11 @@ module Appointments
 
         busy = taken[[membership.dentist_profile_id, membership.clinic_id]] || Set.new
 
+        off = days_off[membership.dentist_profile_id] || []
+
         dates.each_with_object({}) do |date, acc|
+          next if off.any? { |day_off| day_off.dates.cover?(date) }
+
           times = free_times_on(date, schedules, busy)
           acc[date] = times if times.any?
         end
@@ -79,6 +84,16 @@ module Appointments
                  .reject { |time| time <= now || busy.include?(time) }
                  .sort
                  .first(per_day)
+      end
+
+      # One query for the whole page, grouped by dentist.
+      def days_off
+        @days_off ||= if memberships.empty?
+                        {}
+                      else
+                        DayOff.where(dentist_profile_id: memberships.map(&:dentist_profile_id).uniq)
+                              .covering(dates).group_by(&:dentist_profile_id)
+                      end
       end
 
       # One query for the whole page. The dentist and clinic lists are matched

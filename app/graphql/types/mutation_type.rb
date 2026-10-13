@@ -15,6 +15,8 @@ module Types
 
     # Ownership
     field :upsert_dentist_profile, mutation: Dentists::GQL::DentistProfiles::UpsertMutation
+    field :add_day_off, mutation: Dentists::GQL::Schedules::AddDayOffMutation
+    field :remove_day_off, mutation: Dentists::GQL::Schedules::RemoveDayOffMutation
     field :create_clinic, mutation: Clinics::GQL::Clinics::CreateMutation
     field :update_clinic, mutation: Clinics::GQL::Clinics::UpdateMutation
     field :create_appointment_request, mutation: Appointments::GQL::Appointments::CreateMutation

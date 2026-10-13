@@ -88,6 +88,8 @@ Each is one line; the reasoning is in `docs/decisions.md`.
 - The model validates the time too: it can arrive from a stale page or the API.
 - A membership with no schedule falls back to a free-form time, so an
   un-onboarded clinic stays bookable.
+- A dentist's days off (`DayOff`) offer no times in SlotFinder or SlotBoard,
+  and so cannot be booked.
 - Request caps follow how the person is authenticated. The phone cap counts
   across `patient_id` and `guest_phone`.
 - A new request texts the clinic, an answer texts the patient

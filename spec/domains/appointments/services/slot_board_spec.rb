@@ -81,7 +81,8 @@ RSpec.describe Appointments::Services::SlotBoard do
   end
 
   # The whole reason this class exists: a listing page must not ask the database
-  # once per dentist per day. Two queries here, and the same two for a hundred.
+  # once per dentist per day. Booked times and days off: two queries here, and
+  # the same two for a hundred.
   it 'asks the database a fixed number of times however many dentists there are' do
     memberships = build_memberships(5)
 
@@ -90,7 +91,7 @@ RSpec.describe Appointments::Services::SlotBoard do
       memberships.each { |membership| board.slots_for(membership) }
     end
 
-    expect(queries).to eq(1)
+    expect(queries).to eq(2)
   end
 
   it 'names the dentists with something free, for the "coming in on" filter' do

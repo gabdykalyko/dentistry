@@ -3,7 +3,8 @@
 module Appointments
   module Services
     # Turns a dentist's schedule at a clinic into the times a patient can
-    # actually pick: inside working hours, not already taken, not in the past.
+    # actually pick: inside working hours, not already taken, not in the past,
+    # not on a day the dentist marked as off.
     #
     # A membership with no schedule returns no slots, and the booking form falls
     # back to asking for a free-form time. That keeps clinics we have not
@@ -39,7 +40,7 @@ module Appointments
 
       # Available times on one date, earliest first.
       def slots_on(date)
-        return [] if date.blank? || out_of_horizon?(date)
+        return [] if date.blank? || out_of_horizon?(date) || day_off?(date)
 
         taken = taken_at_times(date)
 
@@ -76,6 +77,11 @@ module Appointments
 
       def schedules
         @schedules ||= membership.work_schedules.in_order.to_a
+      end
+
+      def day_off?(date)
+        @days_off ||= DayOff.where(dentist_profile_id: membership.dentist_profile_id).upcoming.to_a
+        @days_off.any? { |day_off| day_off.dates.cover?(date) }
       end
 
       def out_of_horizon?(date)
