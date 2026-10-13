@@ -38,6 +38,19 @@ which the current store version does.
 
    Development Rails already lets `*.trycloudflare.com` in.
 
+   If Expo's own tunnel (ngrok) keeps failing with "failed to start tunnel",
+   which happens after many restarts in a row, tunnel Metro through Cloudflare
+   too and tell Expo the address:
+
+   ```bash
+   cloudflared tunnel --url http://localhost:8081    # https://<metro>.trycloudflare.com
+   EXPO_PUBLIC_API_URL=https://<api>.trycloudflare.com \
+   EXPO_PACKAGER_PROXY_URL=https://<metro>.trycloudflare.com npx expo start --go
+   ```
+
+   Then open `exps://<metro>.trycloudflare.com` in Expo Go (a QR code of that
+   address works). Note the `exps://`: https, not `exp://`.
+
 4. Sign in with a dentist from the seeds: `+77001234567` / `password123`.
    Expo Go asks you to be signed in to the same Expo account as the computer
    (`npx expo login` there, the profile tab in Expo Go).

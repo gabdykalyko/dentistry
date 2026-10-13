@@ -184,6 +184,7 @@ export const MY_REQUESTS = /* GraphQL */ `
       status
       requestedAt
       cancellable
+      reviewable
       clinic { id name }
       dentistProfile { id fullName }
     }
@@ -228,6 +229,15 @@ export const CREATE_REQUEST = /* GraphQL */ `
       appointment { id status }
       token
       errors { code field }
+    }
+  }
+`
+
+export const CREATE_REVIEW = /* GraphQL */ `
+  mutation CreateReview($input: CreateReviewInput!) {
+    createReview(input: $input) {
+      success
+      errors { code }
     }
   }
 `

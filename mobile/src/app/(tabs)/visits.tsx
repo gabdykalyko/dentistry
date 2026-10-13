@@ -1,10 +1,11 @@
-import { Link, useFocusEffect } from 'expo-router'
+import { Link, router, useFocusEffect } from 'expo-router'
 import { useCallback, useState } from 'react'
-import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native'
+import { Alert, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native'
 
 import { graphql } from '@/api/client'
 import { MY_REQUESTS } from '@/api/documents'
 import type { MyRequestsQuery } from '@/api/generated/types'
+import { updateStatus } from '@/lib/requests'
 import { StatusBadge } from '@/components/StatusBadge'
 import { formatWhen } from '@/lib/format'
 import { useSession } from '@/lib/session'
@@ -25,6 +26,21 @@ export default function VisitsScreen() {
     setVisits([...(data?.myAppointmentRequests ?? [])].sort((a, b) => b.requestedAt.localeCompare(a.requestedAt)))
     setLoading(false)
   }, [token])
+
+  // The patient may call off a visit and nothing else (UpdateStatusMutation).
+  const cancel = (visit: Visit) =>
+    Alert.alert(copy.visits.cancelConfirm, undefined, [
+      { text: copy.visits.keep, style: 'cancel' },
+      {
+        text: copy.visits.cancel,
+        style: 'destructive',
+        onPress: async () => {
+          const failed = await updateStatus(token, visit.id, 'cancelled', copy.updateFailed)
+          if (failed) Alert.alert(failed)
+          await load()
+        },
+      },
+    ])
 
   useFocusEffect(
     useCallback(() => {
@@ -60,6 +76,25 @@ export default function VisitsScreen() {
           </View>
           <Text style={styles.name}>{item.dentistProfile.fullName}</Text>
           <Text style={styles.faint}>{item.clinic.name}</Text>
+          {item.reviewable ? (
+            <Pressable
+              style={styles.action}
+              onPress={() =>
+                router.push({
+                  pathname: '/review',
+                  params: { appointmentId: item.id, dentistName: item.dentistProfile.fullName, clinicName: item.clinic.name },
+                })
+              }
+              accessibilityRole="button"
+            >
+              <Text style={styles.actionText}>{copy.visits.review}</Text>
+            </Pressable>
+          ) : null}
+          {item.cancellable ? (
+            <Pressable style={styles.action} onPress={() => cancel(item)} accessibilityRole="button">
+              <Text style={styles.cancelText}>{copy.visits.cancel}</Text>
+            </Pressable>
+          ) : null}
         </View>
       )}
     />
@@ -76,6 +111,9 @@ const styles = StyleSheet.create({
   soft: { fontSize: 15, color: colors.inkSoft, textAlign: 'center' },
   faint: { fontSize: 14, color: colors.inkFaint },
   empty: { marginTop: space(10) },
+  action: { marginTop: space(2), paddingVertical: space(2) },
+  actionText: { fontSize: 15, color: colors.pine, fontWeight: '500' },
+  cancelText: { fontSize: 15, color: colors.danger },
   primary: { height: 48, paddingHorizontal: space(8), alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.pine },
   primaryText: { color: '#fff', fontSize: 16, fontWeight: '600' },
 })

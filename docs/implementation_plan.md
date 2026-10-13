@@ -245,6 +245,18 @@ code, then the patient side.
   in Expo Go since SDK 53 and needs FCM credentials; iOS needs a paid Apple
   Developer account. Not yet seen on a device.
 
+**Patient side, step 4 done 2026-10-14: "Мои записи" — cancel, and review.**
+- A patient cancels an upcoming visit (the one move UpdateStatusMutation
+  allows them), after a confirmation.
+- After a completed visit, they leave a review of the dentist or the clinic:
+  stars, the site's six tags, and text.
+- Reviews go through a new `createReview` mutation with the site's rules: their
+  own completed visit, once, known tags only.
+
+With this the patient side covers the loop: find, book, cancel, review.
+What is left in the app is release work (section 6 checklist) and the polish
+a real device will show.
+
 **Patient side, step 3 done 2026-10-14: booking from a tapped time.**
 - A time on a card or on the profile opens the booking sheet.
 - A signed-in patient confirms. A guest gives a name, proves the phone with a

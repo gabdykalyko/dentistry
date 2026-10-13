@@ -21,6 +21,7 @@ module Types
     field :update_clinic, mutation: Clinics::GQL::Clinics::UpdateMutation
     field :create_appointment_request, mutation: Appointments::GQL::Appointments::CreateMutation
     field :update_appointment_status, mutation: Appointments::GQL::Appointments::UpdateStatusMutation
+    field :create_review, mutation: Appointments::GQL::Reviews::CreateMutation
     field :upsert_clinic_service, mutation: Clinics::GQL::ClinicServices::UpsertMutation
     field :remove_clinic_service, mutation: Clinics::GQL::ClinicServices::RemoveMutation
     field :request_clinic_membership, mutation: Clinics::GQL::ClinicMemberships::RequestMutation
