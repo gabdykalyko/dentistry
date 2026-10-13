@@ -19,6 +19,8 @@ class Avo::Resources::DentistProfile < Avo::BaseResource
     field :submitted_at, as: :date_time
     field :reviewed_at, as: :date_time
     field :certificates, as: :files
+    field :documents_verified_at, as: :date_time, readonly: true
+    field :documents_verified_by, as: :belongs_to, readonly: true
     field :user, as: :belongs_to
     field :reviewed_by, as: :belongs_to
     field :dentist_specializations, as: :has_many
@@ -31,5 +33,6 @@ class Avo::Resources::DentistProfile < Avo::BaseResource
 
   def actions
     action Avo::Actions::Review
+    action Avo::Actions::VerifyDocuments
   end
 end

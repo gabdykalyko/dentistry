@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_13_190000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_13_200000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -208,7 +208,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_13_190000) do
     t.datetime "updated_at", null: false
     t.uuid "user_id", null: false
     t.integer "years_of_experience"
+    t.datetime "documents_verified_at"
+    t.uuid "documents_verified_by_id"
     t.index ["consultation_price_from"], name: "index_dentist_profiles_on_consultation_price_from"
+    t.index ["documents_verified_by_id"], name: "index_dentist_profiles_on_documents_verified_by_id"
     t.index ["rating_average"], name: "index_dentist_profiles_on_rating_average"
     t.index ["status"], name: "index_dentist_profiles_on_status"
     t.index ["user_id"], name: "index_dentist_profiles_on_user_id", unique: true
@@ -518,6 +521,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_13_190000) do
   add_foreign_key "dentist_cases", "services"
   add_foreign_key "dentist_cases", "users", column: "reviewed_by_id"
   add_foreign_key "dentist_profiles", "users"
+  add_foreign_key "dentist_profiles", "users", column: "documents_verified_by_id"
   add_foreign_key "dentist_profiles", "users", column: "reviewed_by_id"
   add_foreign_key "dentist_specializations", "dentist_profiles"
   add_foreign_key "dentist_specializations", "specializations"

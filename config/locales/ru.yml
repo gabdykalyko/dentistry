@@ -111,6 +111,9 @@ ru:
       other: Показать %{count} врачей
 
   dentists:
+    documents:
+      verified: Документы проверены
+      explained: Модератор проверил диплом и сертификат специалиста.
     card:
       experience:
         one: "стаж %{count} год"

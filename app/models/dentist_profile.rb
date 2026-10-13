@@ -5,6 +5,7 @@ class DentistProfile < ApplicationRecord
 
   belongs_to :user
   belongs_to :reviewed_by, class_name: 'User', optional: true
+  belongs_to :documents_verified_by, class_name: 'User', optional: true
 
   has_many :dentist_specializations, dependent: :destroy
   has_many :specializations, through: :dentist_specializations
@@ -53,6 +54,10 @@ class DentistProfile < ApplicationRecord
   scope :sorted_by, lambda { |key|
     order(Arel.sql(SORTS.fetch(key.to_s, DEFAULT_SORT)))
   }
+
+  def documents_verified?
+    documents_verified_at.present?
+  end
 
   scope :search, lambda { |query|
     normalized_query = "%#{sanitize_sql_like(query.to_s.strip)}%"

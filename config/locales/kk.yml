@@ -107,6 +107,9 @@ kk:
       other: "%{count} дәрігерді көрсету"
 
   dentists:
+    documents:
+      verified: Құжаттар тексерілді
+      explained: Модератор дипломды және маман сертификатын тексерді.
     card:
       experience:
         one: "өтілі %{count} жыл"

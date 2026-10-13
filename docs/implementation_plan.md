@@ -99,8 +99,11 @@ for or hosted. The two priorities, with what to take from other platforms in
      deploy;
    - before launch, check the Kazakh advertising law on showing treatment
      results.
-4. Cheap trust signals: "documents checked" (a moderator in Avo), tags in
-   reviews, and a "why these reviews can be trusted" box.
+4. Cheap trust signals:
+   - "Документы проверены" (done 2026-10-13): an Avo action on the dentist
+     profile, kept with who set it and when, shown on the card and the profile;
+   - tags in reviews;
+   - a "why these reviews can be trusted" box.
 
 ### 1. Deploy
 

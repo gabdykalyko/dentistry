@@ -6,6 +6,12 @@
     <div>
       <p class="text-sm uppercase tracking-[0.2em] text-pine font-semibold"><%= t('dentists.show.eyebrow') %></p>
       <h1 class="mt-2 text-4xl font-bold text-ink"><%= @dentist.user.full_name %></h1>
+      <% if @dentist.documents_verified? %>
+        <p class="mt-3 flex flex-wrap items-center gap-2 text-sm text-ink-faint">
+          <%= render 'shared/documents_badge' %>
+          <span><%= t('dentists.documents.explained') %></span>
+        </p>
+      <% end %>
       <% if @dentist.years_of_experience %>
         <p class="mt-3 text-lg text-ink-soft"><%= t('dentists.show.experience_years', count: @dentist.years_of_experience) %></p>
       <% end %>
