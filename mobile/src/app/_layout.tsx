@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar'
 import { useEffect } from 'react'
 
 import { VersionGate } from '@/components/VersionGate'
+import { withSentry } from '@/lib/sentry'
 import { SessionProvider } from '@/lib/session'
 import { colors } from '@/lib/theme'
 
@@ -22,7 +23,7 @@ function useNotificationTaps() {
   }, [])
 }
 
-export default function RootLayout() {
+function RootLayout() {
   useNotificationTaps()
 
   return (
@@ -45,3 +46,5 @@ export default function RootLayout() {
     </SessionProvider>
   )
 }
+
+export default withSentry(RootLayout)

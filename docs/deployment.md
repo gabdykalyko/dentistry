@@ -92,7 +92,10 @@ Once an S3-compatible bucket exists (uploads are lost on redeploy without it):
 - **Backups.** Whatever the host offers, restore one once. A backup that has
   never been restored is not a backup.
 - **A Sentry account**, if error tracking is wanted from day one — the code is
-  wired, only `SENTRY_DSN` is missing.
+  wired, only `SENTRY_DSN` is missing. The app has its own project: its DSN goes
+  into the EAS build as `EXPO_PUBLIC_SENTRY_DSN`, and `SENTRY_ORG`,
+  `SENTRY_PROJECT` and `SENTRY_AUTH_TOKEN` as EAS secrets so release builds
+  upload source maps. Without them the app reports nothing and builds anyway.
 
 ## First admin
 
