@@ -211,3 +211,23 @@ export const DENTIST_DETAIL = /* GraphQL */ `
     }
   }
 `
+
+// Booking: a guest proves the phone first; a signed-in patient already has.
+export const CONFIRM_PHONE_CODE = /* GraphQL */ `
+  mutation ConfirmPhoneCode($input: ConfirmPhoneVerificationInput!) {
+    confirmPhoneVerification(input: $input) {
+      verified
+      errors { code }
+    }
+  }
+`
+
+export const CREATE_REQUEST = /* GraphQL */ `
+  mutation CreateRequest($input: CreateAppointmentRequestInput!) {
+    createAppointmentRequest(input: $input) {
+      appointment { id status }
+      token
+      errors { code field }
+    }
+  }
+`

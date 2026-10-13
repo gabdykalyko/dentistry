@@ -191,6 +191,12 @@ type CreateAppointmentRequestPayload {
   """
   clientMutationId: String
   errors: [MutationError!]!
+
+  """
+  For an API client booking without signing in: a token for the patient account
+  the booking created or found from the proved phone, as signing in by code would.
+  """
+  token: String
 }
 
 """

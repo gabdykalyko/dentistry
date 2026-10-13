@@ -14,6 +14,9 @@ module Appointments
         SLOT_TAKEN_ERROR = 'SLOT_UNAVAILABLE'
 
         field :appointment, Type, null: true
+        field :token, String, null: true,
+                              description: 'For an API client booking without signing in: a token for the patient account ' \
+                                           'the booking created or found from the proved phone, as signing in by code would.'
         field :errors, [::Shared::Errors::Type], null: false
 
         argument :dentist_profile_id, ID, required: true
@@ -56,11 +59,21 @@ module Appointments
           # failed save does not force the guest to request a new code.
           phone_verifier.consume_verified(phone: attributes[:patient_phone]) if attributes[:signed_in].blank?
 
-          { appointment:, errors: [] }
+          { appointment:, token: patient_token(appointment, signed_in: attributes[:signed_in]), errors: [] }
         end
 
         def phone_verifier
           @phone_verifier ||= ::Auth::Services::PhoneVerifier.new
+        end
+
+        # The app books before anyone has signed in, then needs the patient's
+        # account to show "Мои записи". The phone was just proved with a code
+        # this request consumed, which is exactly what signing in by code asks
+        # for. The site's own patients ride the session instead.
+        def patient_token(appointment, signed_in:)
+          return nil if signed_in.present? || !context[:api_client] || appointment.patient.nil?
+
+          ::Auth::Services::AccessTokens.issue(appointment.patient)
         end
 
         # Signed-in patients have already proved their number: registration asks

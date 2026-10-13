@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native'
+import { Pressable, StyleSheet, Text, View } from 'react-native'
 
 import type { DentistCardsQuery } from '@/api/generated/types'
 import { useSession } from '@/lib/session'
@@ -11,7 +11,16 @@ const money = (amount: number, locale: string) =>
 
 // The site's listing card, for a phone: who, how they are rated, the price,
 // where, and the next free times there.
-export function DentistCard({ card, procedure }: { card: Card; procedure?: string }) {
+export function DentistCard({
+  card,
+  procedure,
+  onSlot,
+}: {
+  card: Card
+  procedure?: string
+  // A tapped time, to book it straight from the list.
+  onSlot?: (at: string) => void
+}) {
   const { copy, locale } = useSession()
   const text = copy.search
 
@@ -70,9 +79,9 @@ export function DentistCard({ card, procedure }: { card: Card; procedure?: strin
               <Text style={styles.slotDate}>{dayLabel(day.date)}</Text>
               <View style={styles.slotTimes}>
                 {day.times.map((iso) => (
-                  <Text key={iso} style={styles.slot}>
-                    {time(iso)}
-                  </Text>
+                  <Pressable key={iso} onPress={() => onSlot?.(iso)} accessibilityRole="button" hitSlop={4}>
+                    <Text style={styles.slot}>{time(iso)}</Text>
+                  </Pressable>
                 ))}
               </View>
             </View>

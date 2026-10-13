@@ -245,6 +245,16 @@ code, then the patient side.
   in Expo Go since SDK 53 and needs FCM credentials; iOS needs a paid Apple
   Developer account. Not yet seen on a device.
 
+**Patient side, step 3 done 2026-10-14: booking from a tapped time.**
+- A time on a card or on the profile opens the booking sheet.
+- A signed-in patient confirms. A guest gives a name, proves the phone with a
+  code, and books.
+- For an API client that booked without signing in, `createAppointmentRequest`
+  now returns a token for the patient account the booking created or found.
+  The phone was just proved with the code the request consumed, the same proof
+  signing in by code asks for, so the app lands signed in on "Мои записи".
+- Checked end to end on the running server.
+
 **Patient side, step 2 done 2026-10-14: the dentist's profile in the app.**
 - A card opens the profile: specialities and experience, rating, the
   documents badge and the bio.

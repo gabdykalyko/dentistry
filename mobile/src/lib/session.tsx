@@ -36,6 +36,9 @@ type Session = {
   // Asks for a code; answers an error message, or where the code went.
   requestCode: (phone: string) => Promise<{ error: string | null; channel: string }>
   signInWithCode: (phone: string, code: string) => Promise<string | null>
+  // Takes a token the server handed over another way (a booking that created
+  // the patient's account).
+  adopt: (token: string) => Promise<void>
   signOut: () => Promise<void>
 }
 
@@ -175,9 +178,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       signIn,
       requestCode,
       signInWithCode,
+      adopt: keep,
       signOut,
     }),
-    [ready, token, user, locale, copy, signIn, requestCode, signInWithCode, signOut],
+    [ready, token, user, locale, copy, signIn, requestCode, signInWithCode, keep, signOut],
   )
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>

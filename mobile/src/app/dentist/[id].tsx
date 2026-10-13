@@ -1,4 +1,4 @@
-import { Stack, useLocalSearchParams } from 'expo-router'
+import { Stack, router, useLocalSearchParams } from 'expo-router'
 import { useEffect, useState } from 'react'
 import { ActivityIndicator, Image, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 
@@ -81,9 +81,19 @@ export default function DentistScreen() {
                 <Text style={styles.slotDate}>{day(slotDay.date)}</Text>
                 <View style={styles.slots}>
                   {slotDay.times.map((iso) => (
-                    <Text key={iso} style={styles.slot}>
-                      {time(iso)}
-                    </Text>
+                    <Pressable
+                      key={iso}
+                      onPress={() =>
+                        router.push({
+                          pathname: '/book',
+                          params: { dentistId: detail.id, clinicId: clinic.id, at: iso, dentistName: detail.fullName, clinicName: clinic.name },
+                        })
+                      }
+                      accessibilityRole="button"
+                      accessibilityLabel={`${text.book} ${day(slotDay.date)} ${time(iso)}`}
+                    >
+                      <Text style={styles.slot}>{time(iso)}</Text>
+                    </Pressable>
                   ))}
                 </View>
               </View>

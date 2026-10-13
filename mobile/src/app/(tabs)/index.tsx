@@ -1,4 +1,4 @@
-import { Link, Tabs } from 'expo-router'
+import { Link, Tabs, router } from 'expo-router'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ActivityIndicator, FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 
@@ -149,7 +149,17 @@ export default function SearchScreen() {
         renderItem={({ item }) => (
           <Link href={{ pathname: '/dentist/[id]', params: { id: item.id } }} asChild>
             <Pressable accessibilityRole="button">
-              <DentistCard card={item} procedure={filter?.serviceSlug ? filter.label : undefined} />
+              <DentistCard
+                card={item}
+                procedure={filter?.serviceSlug ? filter.label : undefined}
+                onSlot={(at) =>
+                  item.clinic &&
+                  router.push({
+                    pathname: '/book',
+                    params: { dentistId: item.id, clinicId: item.clinic.id, at, dentistName: item.fullName, clinicName: item.clinic.name },
+                  })
+                }
+              />
             </Pressable>
           </Link>
         )}
