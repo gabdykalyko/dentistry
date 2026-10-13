@@ -360,7 +360,7 @@ export const AccountPage: React.FC = () => {
   if (error) {
     return (
       <main className="max-w-6xl mx-auto px-4 py-12">
-        <div className="bg-red-50 border border-red-200 rounded-xl p-6 text-red-700">
+        <div className="bg-danger-tint border border-danger/30 rounded-xl p-6 text-danger">
           Не удалось загрузить данные аккаунта.
         </div>
       </main>
@@ -369,7 +369,7 @@ export const AccountPage: React.FC = () => {
 
   if (isLoading) {
     return (
-      <main className="max-w-6xl mx-auto px-4 py-12 text-gray-500">
+      <main className="max-w-6xl mx-auto px-4 py-12 text-ink-faint">
         Загрузка аккаунта...
       </main>
     )
@@ -378,9 +378,9 @@ export const AccountPage: React.FC = () => {
   if (!currentUser) {
     return (
       <main className="max-w-6xl mx-auto px-4 py-12">
-        <div className="bg-white rounded-xl shadow-md p-8 text-center">
-          <h2 className="text-2xl font-bold text-gray-900">Аккаунт недоступен</h2>
-          <p className="mt-3 text-gray-600">
+        <div className="rounded-xl border border-line bg-surface p-8 text-center">
+          <h2 className="text-2xl font-bold text-ink">Аккаунт недоступен</h2>
+          <p className="mt-3 text-ink-soft">
             Войдите в систему, чтобы управлять профилем врача и клиниками.
           </p>
           <Button className="mt-6" onClick={() => navigate('/')}>
@@ -431,11 +431,11 @@ export const AccountPage: React.FC = () => {
   ]
 
   const renderPatientSection = () => (
-    <section className="bg-white rounded-2xl shadow-md p-8">
+    <section className="rounded-xl border border-line bg-surface p-8">
       <div className="flex items-center justify-between gap-4">
         <div>
-          <h3 className="text-xl font-semibold text-gray-900">Заявки на прием</h3>
-          <p className="mt-2 text-gray-600">
+          <h3 className="text-xl font-semibold text-ink">Заявки на прием</h3>
+          <p className="mt-2 text-ink-soft">
             Здесь собраны ваши запросы на консультации и приемы у врачей.
           </p>
         </div>
@@ -444,11 +444,11 @@ export const AccountPage: React.FC = () => {
       {appointments.length ? (
         <div className="mt-6 space-y-4">
           {appointments.map((appointment) => (
-            <article key={appointment.id} className="rounded-xl bg-slate-50 p-4">
+            <article key={appointment.id} className="rounded-xl bg-sand p-4">
               <div className="flex items-start justify-between gap-4 flex-wrap">
                 <div>
-                  <h4 className="font-semibold text-gray-900">{appointment.dentistProfile.fullName}</h4>
-                  <p className="mt-1 text-sm text-gray-600">
+                  <h4 className="font-semibold text-ink">{appointment.dentistProfile.fullName}</h4>
+                  <p className="mt-1 text-sm text-ink-soft">
                     {appointment.clinic.name} · {appointment.clinic.city}
                   </p>
                 </div>
@@ -456,17 +456,17 @@ export const AccountPage: React.FC = () => {
                   {getAppointmentStatusLabel(appointment.status)}
                 </p>
               </div>
-              <p className="mt-3 text-sm text-gray-600">
+              <p className="mt-3 text-sm text-ink-soft">
                 Желаемое время: {new Date(appointment.requestedAt).toLocaleString('ru-RU')}
               </p>
               {appointment.comment ? (
-                <p className="mt-2 text-sm text-gray-500">{appointment.comment}</p>
+                <p className="mt-2 text-sm text-ink-faint">{appointment.comment}</p>
               ) : null}
               <div className="mt-3 flex flex-wrap gap-2">
                 {appointment.reviewable ? (
                   <a
                     href={`/appointments/${appointment.id}/review/new`}
-                    className="inline-flex rounded-md border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                    className="inline-flex rounded-md border border-line bg-surface px-3 py-2 text-sm font-medium text-ink-soft hover:bg-sand"
                   >
                     Оставить отзыв
                   </a>
@@ -485,18 +485,18 @@ export const AccountPage: React.FC = () => {
           ))}
         </div>
       ) : (
-        <p className="mt-6 text-gray-500">У вас пока нет заявок на прием.</p>
+        <p className="mt-6 text-ink-faint">У вас пока нет заявок на прием.</p>
       )}
     </section>
   )
 
   const renderDoctorSection = () => (
     <div className="space-y-8">
-      <section className="bg-white rounded-2xl shadow-md p-8">
+      <section className="rounded-xl border border-line bg-surface p-8">
         <div className="flex items-center justify-between gap-4">
           <div>
-            <h3 className="text-xl font-semibold text-gray-900">Профиль врача</h3>
-            <p className="mt-2 text-gray-600">
+            <h3 className="text-xl font-semibold text-ink">Профиль врача</h3>
+            <p className="mt-2 text-ink-soft">
               {currentUser.dentistProfile
                 ? 'Ваш профессиональный профиль уже создан. Обычные изменения сохраняются без повторной модерации.'
                 : 'Пока у вас нет профессионального профиля. Новый профиль отправляется на модерацию.'}
@@ -508,15 +508,15 @@ export const AccountPage: React.FC = () => {
         </div>
 
         {isEditingDentistProfile ? (
-          <div className="mt-6 space-y-4 rounded-xl border border-slate-200 p-4">
+          <div className="mt-6 space-y-4 rounded-xl border border-line p-4">
             {profileError ? (
-              <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+              <div className="rounded-lg bg-danger-tint px-4 py-3 text-sm text-danger">
                 {profileError}
               </div>
             ) : null}
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Опыт работы</label>
+              <label className="block text-sm font-medium text-ink-soft mb-2">Опыт работы</label>
               <Input
                 type="number"
                 min={0}
@@ -528,19 +528,19 @@ export const AccountPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Описание</label>
+              <label className="block text-sm font-medium text-ink-soft mb-2">Описание</label>
               <textarea
                 value={bio}
                 onChange={(event) => setBio(event.target.value)}
                 rows={5}
                 disabled={isSavingProfile}
-                className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-2xs outline-hidden focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
+                className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm outline-hidden focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
                 placeholder="Расскажите о своем опыте, подходе и специализации"
               />
             </div>
 
             <div>
-              <p className="block text-sm font-medium text-gray-700 mb-2">Специализации</p>
+              <p className="block text-sm font-medium text-ink-soft mb-2">Специализации</p>
               <div className="flex flex-wrap gap-2">
                 {specializationsData?.specializations.map((specialization) => {
                   const active = specializationIds.includes(specialization.id)
@@ -553,7 +553,7 @@ export const AccountPage: React.FC = () => {
                       onClick={() => handleSpecializationToggle(specialization.id)}
                       className={[
                         'rounded-full px-3 py-1 text-sm transition-colors',
-                        active ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700',
+                        active ? 'bg-pine text-white' : 'bg-sand text-ink-soft',
                       ].join(' ')}
                     >
                       {specialization.name}
@@ -575,18 +575,18 @@ export const AccountPage: React.FC = () => {
         ) : null}
 
         {currentUser.dentistProfile ? (
-          <div className="mt-6 rounded-xl bg-slate-50 p-4">
-            <p className="text-sm text-gray-500">Статус</p>
-            <p className="text-lg font-medium text-gray-900">{currentUser.dentistProfile.status}</p>
+          <div className="mt-6 rounded-xl bg-sand p-4">
+            <p className="text-sm text-ink-faint">Статус</p>
+            <p className="text-lg font-medium text-ink">{currentUser.dentistProfile.status}</p>
 
             {currentUser.dentistProfile.yearsOfExperience ? (
-              <p className="mt-3 text-gray-600">
+              <p className="mt-3 text-ink-soft">
                 Опыт: {currentUser.dentistProfile.yearsOfExperience} лет
               </p>
             ) : null}
 
             {currentUser.dentistProfile.specializations.length ? (
-              <p className="mt-3 text-sm text-blue-700">
+              <p className="mt-3 text-sm text-pine">
                 {currentUser.dentistProfile.specializations.map((specialization) => specialization.name).join(', ')}
               </p>
             ) : null}
@@ -594,18 +594,18 @@ export const AccountPage: React.FC = () => {
         ) : null}
       </section>
 
-      <section className="bg-white rounded-2xl shadow-md p-8">
+      <section className="rounded-xl border border-line bg-surface p-8">
         <div className="flex items-center justify-between gap-4">
           <div>
-            <h3 className="text-xl font-semibold text-gray-900">Связи врач-клиника</h3>
-            <p className="mt-2 text-gray-600">
+            <h3 className="text-xl font-semibold text-ink">Связи врач-клиника</h3>
+            <p className="mt-2 text-ink-soft">
               Здесь видны заявки на присоединение и приглашения между врачами и клиниками.
             </p>
           </div>
         </div>
 
         {membershipError ? (
-          <div className="mt-6 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div className="mt-6 rounded-lg bg-danger-tint px-4 py-3 text-sm text-danger">
             {membershipError}
           </div>
         ) : null}
@@ -617,12 +617,12 @@ export const AccountPage: React.FC = () => {
               const actionLabel = dentistCanRespond ? 'Приглашение от клиники' : 'Запрос врача в клинику'
 
               return (
-                <article key={membership.id} className="rounded-xl bg-slate-50 p-4">
-                  <p className="text-sm text-gray-500">{actionLabel}</p>
-                  <h4 className="mt-1 font-semibold text-gray-900">
+                <article key={membership.id} className="rounded-xl bg-sand p-4">
+                  <p className="text-sm text-ink-faint">{actionLabel}</p>
+                  <h4 className="mt-1 font-semibold text-ink">
                     {membership.dentistProfile.fullName} ↔ {membership.clinic.name}
                   </h4>
-                  <p className="mt-1 text-sm text-gray-600">Статус: {membership.status}</p>
+                  <p className="mt-1 text-sm text-ink-soft">Статус: {membership.status}</p>
                   <div className="mt-4 flex gap-3">
                     <Button disabled={membershipActionsDisabled} onClick={() => handleRespondMembership(membership.id, true)}>
                       Подтвердить
@@ -640,7 +640,7 @@ export const AccountPage: React.FC = () => {
             })}
           </div>
         ) : (
-          <p className="mt-6 text-gray-500">Нет заявок, требующих вашего ответа.</p>
+          <p className="mt-6 text-ink-faint">Нет заявок, требующих вашего ответа.</p>
         )}
       </section>
     </div>
@@ -648,18 +648,18 @@ export const AccountPage: React.FC = () => {
 
   const renderClinicSection = () => (
     <div className="space-y-8">
-      <section className="bg-white rounded-2xl shadow-md p-8">
+      <section className="rounded-xl border border-line bg-surface p-8">
         <div className="flex items-center justify-between gap-4">
           <div>
-            <h3 className="text-xl font-semibold text-gray-900">Входящие заявки</h3>
-            <p className="mt-2 text-gray-600">
+            <h3 className="text-xl font-semibold text-ink">Входящие заявки</h3>
+            <p className="mt-2 text-ink-soft">
               Запросы пациентов, которые поступили в ваши клиники или к вашему профилю врача.
             </p>
           </div>
         </div>
 
         {appointmentManagementError ? (
-          <div className="mt-6 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div className="mt-6 rounded-lg bg-danger-tint px-4 py-3 text-sm text-danger">
             {appointmentManagementError}
           </div>
         ) : null}
@@ -667,14 +667,14 @@ export const AccountPage: React.FC = () => {
         {incomingAppointments.length ? (
           <div className="mt-6 space-y-4">
             {incomingAppointments.map((appointment) => (
-              <article key={appointment.id} className="rounded-xl bg-slate-50 p-4">
+              <article key={appointment.id} className="rounded-xl bg-sand p-4">
                 <div className="flex items-start justify-between gap-4 flex-wrap">
                   <div>
-                    <h4 className="font-semibold text-gray-900">{appointment.dentistProfile.fullName}</h4>
-                    <p className="mt-1 text-sm text-gray-600">
+                    <h4 className="font-semibold text-ink">{appointment.dentistProfile.fullName}</h4>
+                    <p className="mt-1 text-sm text-ink-soft">
                       {appointment.clinic.name} · {appointment.clinic.city}
                     </p>
-                    <p className="mt-2 text-sm text-gray-500">
+                    <p className="mt-2 text-sm text-ink-faint">
                       Пациент: {appointment.patientName ?? 'Имя не указано'}
                       {appointment.patientPhone ? ` · ${appointment.patientPhone}` : ''}
                     </p>
@@ -684,11 +684,11 @@ export const AccountPage: React.FC = () => {
                   </p>
                 </div>
 
-                <p className="mt-3 text-sm text-gray-600">
+                <p className="mt-3 text-sm text-ink-soft">
                   Желаемое время: {new Date(appointment.requestedAt).toLocaleString('ru-RU')}
                 </p>
                 {appointment.comment ? (
-                  <p className="mt-2 text-sm text-gray-500">{appointment.comment}</p>
+                  <p className="mt-2 text-sm text-ink-faint">{appointment.comment}</p>
                 ) : null}
 
                 <div className="mt-4 flex gap-3 flex-wrap">
@@ -707,15 +707,15 @@ export const AccountPage: React.FC = () => {
             ))}
           </div>
         ) : (
-          <p className="mt-6 text-gray-500">Входящих заявок пока нет.</p>
+          <p className="mt-6 text-ink-faint">Входящих заявок пока нет.</p>
         )}
       </section>
 
-      <section className="bg-white rounded-2xl shadow-md p-8">
+      <section className="rounded-xl border border-line bg-surface p-8">
         <div className="flex items-center justify-between gap-4">
           <div>
-            <h3 className="text-xl font-semibold text-gray-900">Мои клиники</h3>
-            <p className="mt-2 text-gray-600">
+            <h3 className="text-xl font-semibold text-ink">Мои клиники</h3>
+            <p className="mt-2 text-ink-soft">
               {currentUser.managedClinics.length
                 ? 'Клиники, которыми вы управляете. Новые клиники сначала проходят модерацию.'
                 : 'Пока у вас нет клиник в управлении. Новая клиника сначала проходит модерацию.'}
@@ -727,47 +727,47 @@ export const AccountPage: React.FC = () => {
         </div>
 
         {isCreatingClinicFormVisible ? (
-          <div className="mt-6 space-y-4 rounded-xl border border-slate-200 p-4">
+          <div className="mt-6 space-y-4 rounded-xl border border-line p-4">
             {clinicError ? (
-              <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+              <div className="rounded-lg bg-danger-tint px-4 py-3 text-sm text-danger">
                 {clinicError}
               </div>
             ) : null}
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Название клиники</label>
+              <label className="block text-sm font-medium text-ink-soft mb-2">Название клиники</label>
               <Input value={clinicForm.name} onChange={handleClinicFormChange('name')} disabled={isCreatingClinic} />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Город</label>
+              <label className="block text-sm font-medium text-ink-soft mb-2">Город</label>
               <Input value={clinicForm.city} onChange={handleClinicFormChange('city')} disabled={isCreatingClinic} />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Адрес</label>
+              <label className="block text-sm font-medium text-ink-soft mb-2">Адрес</label>
               <Input value={clinicForm.address} onChange={handleClinicFormChange('address')} disabled={isCreatingClinic} />
             </div>
 
             <div className="grid gap-4 md:grid-cols-2">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Телефон</label>
+                <label className="block text-sm font-medium text-ink-soft mb-2">Телефон</label>
                 <Input value={clinicForm.phone} onChange={handleClinicFormChange('phone')} disabled={isCreatingClinic} />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                <label className="block text-sm font-medium text-ink-soft mb-2">Email</label>
                 <Input type="email" value={clinicForm.email} onChange={handleClinicFormChange('email')} disabled={isCreatingClinic} />
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Описание</label>
+              <label className="block text-sm font-medium text-ink-soft mb-2">Описание</label>
               <textarea
                 rows={4}
                 value={clinicForm.description}
                 onChange={handleClinicFormChange('description')}
                 disabled={isCreatingClinic}
-                className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-2xs outline-hidden focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
+                className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm outline-hidden focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
               />
             </div>
 
@@ -785,12 +785,12 @@ export const AccountPage: React.FC = () => {
         {currentUser.managedClinics.length ? (
           <div className="mt-6 space-y-4">
             {clinicTeamByClinic.map(({ clinic, activeMembers, pendingItems }) => (
-              <article key={clinic.id} className="rounded-xl bg-slate-50 p-4">
+              <article key={clinic.id} className="rounded-xl bg-sand p-4">
                 <div className="flex items-start justify-between gap-4 flex-wrap">
                   <div>
-                    <h4 className="font-semibold text-gray-900">{clinic.name}</h4>
-                    <p className="mt-1 text-sm text-gray-600">{clinic.city}</p>
-                    <p className="mt-2 text-sm text-gray-500">Статус: {clinic.status}</p>
+                    <h4 className="font-semibold text-ink">{clinic.name}</h4>
+                    <p className="mt-1 text-sm text-ink-soft">{clinic.city}</p>
+                    <p className="mt-2 text-sm text-ink-faint">Статус: {clinic.status}</p>
                   </div>
                   <div className="flex gap-3 flex-wrap">
                     <Button variant="outline" onClick={() => startEditingClinic(clinic)}>
@@ -806,47 +806,47 @@ export const AccountPage: React.FC = () => {
                 </div>
 
                 {editingClinicId === clinic.id ? (
-                  <div className="mt-4 space-y-4 rounded-xl border border-slate-200 bg-white p-4">
+                  <div className="mt-4 space-y-4 rounded-xl border border-line bg-surface p-4">
                     {clinicError ? (
-                      <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+                      <div className="rounded-lg bg-danger-tint px-4 py-3 text-sm text-danger">
                         {clinicError}
                       </div>
                     ) : null}
 
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Название клиники</label>
+                      <label className="block text-sm font-medium text-ink-soft mb-2">Название клиники</label>
                       <Input value={clinicForm.name} onChange={handleClinicFormChange('name')} disabled={isUpdatingClinic} />
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Город</label>
+                      <label className="block text-sm font-medium text-ink-soft mb-2">Город</label>
                       <Input value={clinicForm.city} onChange={handleClinicFormChange('city')} disabled={isUpdatingClinic} />
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Адрес</label>
+                      <label className="block text-sm font-medium text-ink-soft mb-2">Адрес</label>
                       <Input value={clinicForm.address} onChange={handleClinicFormChange('address')} disabled={isUpdatingClinic} />
                     </div>
 
                     <div className="grid gap-4 md:grid-cols-2">
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Телефон</label>
+                        <label className="block text-sm font-medium text-ink-soft mb-2">Телефон</label>
                         <Input value={clinicForm.phone} onChange={handleClinicFormChange('phone')} disabled={isUpdatingClinic} />
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                        <label className="block text-sm font-medium text-ink-soft mb-2">Email</label>
                         <Input type="email" value={clinicForm.email} onChange={handleClinicFormChange('email')} disabled={isUpdatingClinic} />
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Описание</label>
+                      <label className="block text-sm font-medium text-ink-soft mb-2">Описание</label>
                       <textarea
                         rows={4}
                         value={clinicForm.description}
                         onChange={handleClinicFormChange('description')}
                         disabled={isUpdatingClinic}
-                        className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-2xs outline-hidden focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
+                        className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm outline-hidden focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
                       />
                     </div>
 
@@ -861,14 +861,14 @@ export const AccountPage: React.FC = () => {
                   </div>
                 ) : null}
 
-                <div className="mt-4 rounded-xl bg-white p-4">
+                <div className="mt-4 rounded-xl bg-surface p-4">
                   <div className="flex items-center justify-between gap-3">
-                    <h5 className="font-medium text-gray-900">Услуги клиники</h5>
-                    <span className="text-sm text-gray-500">{clinic.services.length}</span>
+                    <h5 className="font-medium text-ink">Услуги клиники</h5>
+                    <span className="text-sm text-ink-faint">{clinic.services.length}</span>
                   </div>
 
                   {clinicServiceError && editingClinicServicesId === clinic.id ? (
-                    <div className="mt-3 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+                    <div className="mt-3 rounded-lg bg-danger-tint px-4 py-3 text-sm text-danger">
                       {clinicServiceError}
                     </div>
                   ) : null}
@@ -876,18 +876,18 @@ export const AccountPage: React.FC = () => {
                   {clinic.services.length ? (
                     <div className="mt-3 space-y-3">
                       {clinic.services.map((clinicService) => (
-                        <div key={clinicService.id} className="rounded-md border border-slate-200 p-3">
-                          <p className="font-medium text-gray-900">
+                        <div key={clinicService.id} className="rounded-md border border-line p-3">
+                          <p className="font-medium text-ink">
                             {clinicService.service.name}
                             {clinicService.serviceVariant ? ` · ${clinicService.serviceVariant.name}` : ''}
                           </p>
                           {clinicService.priceFrom || clinicService.priceTo ? (
-                            <p className="mt-1 text-sm text-blue-700">
+                            <p className="mt-1 text-sm text-pine">
                               Цена: от {clinicService.priceFrom ?? '—'} до {clinicService.priceTo ?? '—'} тг
                             </p>
                           ) : null}
                           {clinicService.notes ? (
-                            <p className="mt-1 text-sm text-gray-500">{clinicService.notes}</p>
+                            <p className="mt-1 text-sm text-ink-faint">{clinicService.notes}</p>
                           ) : null}
                           <Button
                             variant="outline"
@@ -901,18 +901,18 @@ export const AccountPage: React.FC = () => {
                       ))}
                     </div>
                   ) : (
-                    <p className="mt-3 text-sm text-gray-500">Пока нет добавленных услуг.</p>
+                    <p className="mt-3 text-sm text-ink-faint">Пока нет добавленных услуг.</p>
                   )}
 
                   {editingClinicServicesId === clinic.id ? (
-                    <div className="mt-4 space-y-4 rounded-lg border border-slate-200 p-4">
+                    <div className="mt-4 space-y-4 rounded-lg border border-line p-4">
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Услуга</label>
+                        <label className="block text-sm font-medium text-ink-soft mb-2">Услуга</label>
                         <select
                           value={clinicServiceForm.serviceVariantId}
                           onChange={handleClinicServiceFormChange('serviceVariantId')}
                           disabled={clinicServiceActionsDisabled}
-                          className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
+                          className="w-full rounded-md border border-line-strong bg-surface px-3 py-2 text-sm"
                         >
                           <option value="">Выберите услугу</option>
                           {servicesData?.services.flatMap((service) => (
@@ -927,7 +927,7 @@ export const AccountPage: React.FC = () => {
 
                       <div className="grid gap-4 md:grid-cols-2">
                         <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-2">Цена от</label>
+                          <label className="block text-sm font-medium text-ink-soft mb-2">Цена от</label>
                           <Input
                             type="number"
                             min={0}
@@ -937,7 +937,7 @@ export const AccountPage: React.FC = () => {
                           />
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-2">Цена до</label>
+                          <label className="block text-sm font-medium text-ink-soft mb-2">Цена до</label>
                           <Input
                             type="number"
                             min={0}
@@ -949,13 +949,13 @@ export const AccountPage: React.FC = () => {
                       </div>
 
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Примечание</label>
+                        <label className="block text-sm font-medium text-ink-soft mb-2">Примечание</label>
                         <textarea
                           rows={3}
                           value={clinicServiceForm.notes}
                           onChange={handleClinicServiceFormChange('notes')}
                           disabled={clinicServiceActionsDisabled}
-                          className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-2xs outline-hidden focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
+                          className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm outline-hidden focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
                         />
                       </div>
 
@@ -972,17 +972,17 @@ export const AccountPage: React.FC = () => {
                 </div>
 
                 <div className="mt-4 grid gap-4 lg:grid-cols-2">
-                  <div className="rounded-xl bg-white p-4">
+                  <div className="rounded-xl bg-surface p-4">
                     <div className="flex items-center justify-between gap-3">
-                      <h5 className="font-medium text-gray-900">Команда клиники</h5>
-                      <span className="text-sm text-gray-500">{activeMembers.length}</span>
+                      <h5 className="font-medium text-ink">Команда клиники</h5>
+                      <span className="text-sm text-ink-faint">{activeMembers.length}</span>
                     </div>
                     {activeMembers.length ? (
                       <div className="mt-3 space-y-3">
                         {activeMembers.map((membership) => (
-                          <div key={membership.id} className="rounded-md border border-slate-200 p-3">
-                            <p className="font-medium text-gray-900">{membership.dentistProfile.fullName}</p>
-                            <p className="mt-1 text-sm text-gray-500">Активный врач клиники</p>
+                          <div key={membership.id} className="rounded-md border border-line p-3">
+                            <p className="font-medium text-ink">{membership.dentistProfile.fullName}</p>
+                            <p className="mt-1 text-sm text-ink-faint">Активный врач клиники</p>
                             <Button
                               variant="outline"
                               className="mt-3"
@@ -995,28 +995,28 @@ export const AccountPage: React.FC = () => {
                         ))}
                       </div>
                     ) : (
-                      <p className="mt-3 text-sm text-gray-500">Пока нет активных врачей в этой клинике.</p>
+                      <p className="mt-3 text-sm text-ink-faint">Пока нет активных врачей в этой клинике.</p>
                     )}
                   </div>
 
-                  <div className="rounded-xl bg-white p-4">
+                  <div className="rounded-xl bg-surface p-4">
                     <div className="flex items-center justify-between gap-3">
-                      <h5 className="font-medium text-gray-900">Ожидают решения</h5>
-                      <span className="text-sm text-gray-500">{pendingItems.length}</span>
+                      <h5 className="font-medium text-ink">Ожидают решения</h5>
+                      <span className="text-sm text-ink-faint">{pendingItems.length}</span>
                     </div>
                     {pendingItems.length ? (
                       <div className="mt-3 space-y-3">
                         {pendingItems.map((membership) => (
-                          <div key={membership.id} className="rounded-md border border-slate-200 p-3">
-                            <p className="font-medium text-gray-900">{membership.dentistProfile.fullName}</p>
-                            <p className="mt-1 text-sm text-gray-500">
+                          <div key={membership.id} className="rounded-md border border-line p-3">
+                            <p className="font-medium text-ink">{membership.dentistProfile.fullName}</p>
+                            <p className="mt-1 text-sm text-ink-faint">
                               {membership.status === 'pending_clinic' ? 'Нужно решение клиники' : 'Ждем ответ врача'}
                             </p>
                           </div>
                         ))}
                       </div>
                     ) : (
-                      <p className="mt-3 text-sm text-gray-500">Нет заявок или приглашений по этой клинике.</p>
+                      <p className="mt-3 text-sm text-ink-faint">Нет заявок или приглашений по этой клинике.</p>
                     )}
                   </div>
                 </div>
@@ -1024,7 +1024,7 @@ export const AccountPage: React.FC = () => {
             ))}
           </div>
         ) : (
-          <p className="mt-6 text-gray-500">У вас пока нет клиник в управлении.</p>
+          <p className="mt-6 text-ink-faint">У вас пока нет клиник в управлении.</p>
         )}
       </section>
     </div>
@@ -1034,17 +1034,17 @@ export const AccountPage: React.FC = () => {
     <div className="space-y-8">
       <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {overviewCards.map((card) => (
-          <article key={card.title} className="rounded-2xl bg-white p-6 shadow-md">
-            <p className="text-sm uppercase tracking-[0.16em] text-slate-400">{card.title}</p>
-            <p className="mt-3 text-3xl font-bold text-slate-900">{card.value}</p>
-            <p className="mt-2 text-sm text-slate-500">{card.description}</p>
+          <article key={card.title} className="rounded-xl border border-line bg-surface p-6">
+            <p className="text-sm uppercase tracking-[0.16em] text-ink-faint">{card.title}</p>
+            <p className="mt-3 text-3xl font-bold text-ink">{card.value}</p>
+            <p className="mt-2 text-sm text-ink-faint">{card.description}</p>
           </article>
         ))}
       </section>
 
       <section className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
-        <div className="rounded-2xl bg-white p-8 shadow-md">
-          <h3 className="text-xl font-semibold text-gray-900">Быстрые действия</h3>
+        <div className="rounded-xl border border-line bg-surface p-8">
+          <h3 className="text-xl font-semibold text-ink">Быстрые действия</h3>
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
             <QuickActionCard
               title="Мои заявки"
@@ -1073,15 +1073,15 @@ export const AccountPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="rounded-2xl bg-white p-8 shadow-md">
-          <h3 className="text-xl font-semibold text-gray-900">Ваши роли</h3>
+        <div className="rounded-xl border border-line bg-surface p-8">
+          <h3 className="text-xl font-semibold text-ink">Ваши роли</h3>
           <div className="mt-6 flex flex-wrap gap-3">
             <RoleBadge label="Пациент" active />
             <RoleBadge label="Врач" active={Boolean(currentUser.dentistProfile)} />
             <RoleBadge label="Клиника" active={currentUser.managedClinics.length > 0} />
           </div>
 
-          <div className="mt-6 space-y-3 text-sm text-slate-600">
+          <div className="mt-6 space-y-3 text-sm text-ink-soft">
             <p>Телефон: {currentUser.phone}</p>
             <p>Email: {currentUser.email}</p>
             {currentUser.dentistProfile ? (
@@ -1100,13 +1100,13 @@ export const AccountPage: React.FC = () => {
     <main className="max-w-6xl mx-auto px-4 py-12">
       <div className="flex items-start justify-between gap-6 flex-wrap mb-8">
         <div>
-          <p className="text-sm uppercase tracking-[0.2em] text-blue-600 font-semibold">
+          <p className="text-sm uppercase tracking-[0.2em] text-pine font-semibold">
             Личный кабинет
           </p>
-          <h2 className="mt-2 text-4xl font-bold text-gray-900">
+          <h2 className="mt-2 text-4xl font-bold text-ink">
             {currentUser.firstName} {currentUser.lastName ?? ''}
           </h2>
-          <p className="mt-3 text-lg text-gray-600">
+          <p className="mt-3 text-lg text-ink-soft">
             {currentUser.email} · {currentUser.phone}
           </p>
         </div>
@@ -1116,7 +1116,7 @@ export const AccountPage: React.FC = () => {
         </Button>
       </div>
 
-      <section className="mb-8 rounded-2xl bg-white p-4 shadow-md">
+      <section className="mb-8 rounded-xl border border-line bg-surface p-4">
         <div className="flex flex-wrap gap-3">
           {availableTabs.map((tab) => (
             <button
@@ -1125,11 +1125,11 @@ export const AccountPage: React.FC = () => {
               onClick={() => setActiveTab(tab.id)}
               className={[
                 'rounded-xl px-4 py-3 text-left transition-colors',
-                activeTab === tab.id ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200',
+                activeTab === tab.id ? 'bg-pine text-white' : 'bg-sand text-ink-soft hover:bg-line',
               ].join(' ')}
             >
               <p className="font-semibold">{tab.label}</p>
-              <p className={`mt-1 text-sm ${activeTab === tab.id ? 'text-blue-50' : 'text-slate-500'}`}>
+              <p className={`mt-1 text-sm ${activeTab === tab.id ? 'text-white/80' : 'text-ink-faint'}`}>
                 {tab.description}
               </p>
             </button>
@@ -1153,10 +1153,10 @@ const QuickActionCard: React.FC<{ title: string; description: string; onClick: (
   <button
     type="button"
     onClick={onClick}
-    className="rounded-2xl border border-slate-200 p-4 text-left transition hover:border-blue-200 hover:bg-blue-50"
+    className="rounded-xl border border-line p-4 text-left transition hover:border-pine/30 hover:bg-pine-tint"
   >
-    <p className="font-semibold text-slate-900">{title}</p>
-    <p className="mt-2 text-sm text-slate-500">{description}</p>
+    <p className="font-semibold text-ink">{title}</p>
+    <p className="mt-2 text-sm text-ink-faint">{description}</p>
   </button>
 )
 
@@ -1164,7 +1164,7 @@ const RoleBadge: React.FC<{ label: string; active: boolean }> = ({ label, active
   <span
     className={[
       'rounded-full px-3 py-1 text-sm font-medium',
-      active ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500',
+      active ? 'bg-pine-tint text-pine' : 'bg-sand text-ink-faint',
     ].join(' ')}
   >
     {label}
@@ -1191,14 +1191,14 @@ function getAppointmentStatusLabel(status: string): string {
 function getAppointmentStatusColor(status: string): string {
   switch (status) {
     case 'confirmed':
-      return 'text-emerald-700'
+      return 'text-pine'
     case 'rejected':
     case 'cancelled':
-      return 'text-rose-700'
+      return 'text-danger'
     case 'completed':
-      return 'text-slate-700'
+      return 'text-ink-soft'
     default:
-      return 'text-blue-700'
+      return 'text-warn'
   }
 }
 

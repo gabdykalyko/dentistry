@@ -5,10 +5,10 @@
 # surface, sand, line, ink, pine…). A Tailwind palette class such as
 # `text-slate-500` is the old design leaking back, so it fails the build.
 #
-# The account area and two islands still carry the old palette. Those
-# counts are frozen in config/design_token_baseline.yml: a file may go down,
-# never up, and a new file may not start. When you clean a file, run this
-# with --update to lower its line in the baseline.
+# Nothing carries the old palette any more, so the baseline in
+# config/design_token_baseline.yml is empty and any palette class fails. The
+# baseline stays for the next time a large file has to be let in gradually:
+# a file may go down, never up, and --update lowers its line.
 
 require 'yaml'
 
