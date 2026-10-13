@@ -80,8 +80,11 @@ for or hosted. The two priorities, with what to take from other platforms in
 3. **Clinical cases with photos.** Step 1 done 2026-10-13: dentists upload
    cases at `/account/cases`, with photos by stage and view, consent,
    moderation until trusted, metadata stripped, and rules at `/cases/rules`
-   (see `docs/decisions.md`). Next: show them on the profile, the procedure
-   page and the card; then a "report" button. The original notes:
+   (see `docs/decisions.md`). Step 2 done the same day: the profile compares the
+   same view before and after side by side, with stages as a strip and
+   procedure chips that work without JavaScript; the procedure page shows
+   "Работы врачей"; every card carries the count. Next: a "report" button
+   under each case. The original notes:
    - a before/after pair is the unit, tagged with a procedure, the number of
      visits and a price band;
    - a case shows on the profile, on its procedure page, and on the card as a

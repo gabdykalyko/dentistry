@@ -26,7 +26,14 @@
             <%= parts.any? ? parts.join(' · ') : t('dentists.card.no_specialization') %>
           </p>
 
-          <p class="mt-2"><%= render 'shared/rating', rating: dentist.rating_average, count: dentist.reviews_count %></p>
+          <p class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+            <%= render 'shared/rating', rating: dentist.rating_average, count: dentist.reviews_count %>
+            <% if local_assigns[:case_count].to_i.positive? %>
+              <a href="<%= dentist_path(id: dentist) %>#cases" class="text-sm text-pine transition hover:text-pine-strong">
+                <%= t('dentist_cases.count', count: local_assigns[:case_count]) %>
+              </a>
+            <% end %>
+          </p>
         </div>
       </div>
 

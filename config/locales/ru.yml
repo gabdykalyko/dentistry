@@ -205,6 +205,7 @@ ru:
       heading: "%{service} в %{city}"
       dentists: Врачи
       no_dentists: "Эту процедуру в %{city} пока никто не добавил."
+      cases: "Работы врачей: %{service}"
       meta_heading: "%{service} в %{city} — цены и врачи"
       meta: "Где сделать %{service} в %{city}: клиники, цены и врачи. Запись онлайн."
 
@@ -422,3 +423,22 @@ ru:
               before_and_after: Нужно хотя бы одно фото «до» и одно «после».
             consent_confirmed_at:
               consent_required: нужно подтвердить
+
+  dentist_cases:
+    photo_alt: "%{stage}, %{view}"
+    during: Этапы лечения
+    more: Ещё снимки
+    filter: Работы по процедуре
+    all: Все
+    trust_note: Работы публикуются с письменного согласия пациентов и без их персональных данных.
+    rules_link: Как мы проверяем работы
+    count:
+      one: "%{count} работа"
+      few: "%{count} работы"
+      many: "%{count} работ"
+      other: "%{count} работы"
+    visits:
+      one: "%{count} визит"
+      few: "%{count} визита"
+      many: "%{count} визитов"
+      other: "%{count} визита"

@@ -1,0 +1,72 @@
+<%# One clinical case. The same view before and after sits side by side, so the
+    change is what the eye compares; stages in between follow as a strip. %>
+<% dentist_case = local_assigns.fetch(:dentist_case) %>
+<% procedure_page = local_assigns[:procedure_page] %>
+<% author = local_assigns[:author] %>
+<% layout = dentist_case.photo_layout %>
+
+<article class="rounded-xl border border-line bg-surface p-5 sm:p-6">
+  <header>
+    <h3 class="text-lg font-semibold text-ink"><%= dentist_case.title %></h3>
+    <p class="mt-1 text-sm text-ink-soft">
+      <% if author %>
+        <a href="<%= dentist_path(id: author) %>" class="font-medium text-ink transition hover:text-pine"><%= author.user.full_name %></a> ·
+      <% end %>
+      <% if dentist_case.procedure_name.present? %>
+        <% if procedure_page %>
+          <a href="<%= procedure_page %>" class="text-pine transition hover:text-pine-strong"><%= dentist_case.procedure_name %></a>
+        <% else %>
+          <%= dentist_case.procedure_name %>
+        <% end %>
+      <% end %>
+    </p>
+  </header>
+
+  <% layout.comparisons.each do |view, before, after| %>
+    <figure class="mt-5">
+      <div class="grid grid-cols-2 gap-2">
+        <% [[before, 'before'], [after, 'after']].each do |photo, stage| %>
+          <div class="relative overflow-hidden rounded-lg border border-line bg-sand">
+            <%= image_tag case_photo_url(photo, :medium), loading: 'lazy', decoding: 'async',
+                          alt: t('dentist_cases.photo_alt', stage: t("case_photos.stage.#{stage}"), view: t("case_photos.view.#{view}")),
+                          class: 'aspect-[4/3] w-full object-cover' %>
+            <span class="absolute left-2 top-2 rounded-full bg-surface/90 px-2.5 py-0.5 text-xs font-medium text-ink">
+              <%= t("case_photos.stage.#{stage}") %>
+            </span>
+          </div>
+        <% end %>
+      </div>
+      <figcaption class="mt-1.5 text-xs text-ink-faint"><%= t("case_photos.view.#{view}") %></figcaption>
+    </figure>
+  <% end %>
+
+  <% [[layout.during, 'dentist_cases.during'], [layout.rest, 'dentist_cases.more']].each do |photos, heading| %>
+    <% next if photos.empty? %>
+    <div class="mt-5">
+      <p class="text-xs font-medium uppercase tracking-wider text-ink-faint"><%= t(heading) %></p>
+      <ul class="mt-2 flex gap-2 overflow-x-auto pb-1">
+        <% photos.each do |photo| %>
+          <li class="shrink-0">
+            <a href="<%= case_photo_url(photo, :large) %>" target="_blank" rel="noopener">
+              <%= image_tag case_photo_url(photo, :thumb), loading: 'lazy', decoding: 'async',
+                            alt: t('dentist_cases.photo_alt', stage: t("case_photos.stage.#{photo.stage}"), view: t("case_photos.view.#{photo.view}")),
+                            class: 'h-24 w-32 rounded-md border border-line object-cover' %>
+            </a>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <% if dentist_case.description.present? %>
+    <p class="mt-5 leading-7 text-ink-soft"><%= dentist_case.description %></p>
+  <% end %>
+
+  <% facts = [] %>
+  <% facts << t('dentist_cases.visits', count: dentist_case.visits_count) if dentist_case.visits_count %>
+  <% facts << price_range(from: dentist_case.price_from, to: dentist_case.price_to) if dentist_case.price_from || dentist_case.price_to %>
+  <% facts << t('dentists.show.completed_on', date: date_local(dentist_case.completed_at)) if dentist_case.completed_at %>
+  <% if facts.any? %>
+    <p class="mt-3 text-sm text-ink-faint"><%= facts.join(' · ') %></p>
+  <% end %>
+</article>

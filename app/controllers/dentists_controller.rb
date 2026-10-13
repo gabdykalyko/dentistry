@@ -37,12 +37,12 @@ class DentistsController < ApplicationController
                              .find(params.expect(:id))
     # Approved only: a case is moderated content, and the status column existed
     # while the page showed everything.
-    @cases = @dentist.dentist_cases.approved.order(completed_at: :desc, created_at: :desc)
+    load_cases
     @memberships = @dentist.clinic_memberships.active.includes(:clinic, :work_schedules).order('clinics.name')
     @clinics = @memberships.map(&:clinic)
     @managed_clinics = current_user&.managed_clinics.to_a
     @reviews = @dentist.reviews.visible.includes(:author).recent_first.limit(20)
-    @procedure_pages = procedure_pages_for(@cases)
+    @procedure_pages = procedure_pages_for(@all_cases)
     @board = Appointments::Services::SlotBoard.new(@memberships)
 
     @page = PageMetadata.build(
@@ -63,16 +63,35 @@ class DentistsController < ApplicationController
     end.to_h
 
     @board = Appointments::Services::SlotBoard.new(@primary_memberships.values)
+    @case_counts = DentistCase.approved.where(dentist_profile_id: @dentists.map(&:id)).group(:dentist_profile_id).count
   end
 
-  # A case names a procedure as free text. Where that matches a real service we
-  # link to its landing page in the dentist's city — internal links a search
-  # engine can follow, and a reader can act on.
+  # Approved only: a case is moderated content. The procedure chips filter by
+  # a query parameter rather than script, so they work without JavaScript; the
+  # page's canonical stays the unfiltered profile.
+  def load_cases
+    @all_cases = @dentist.dentist_cases.approved
+                         .includes(:service, photos: { image_attachment: :blob })
+                         .order(completed_at: :desc, created_at: :desc).to_a
+    @case_procedures = @all_cases.filter_map { |dentist_case| case_procedure(dentist_case) }.uniq
+    @case_procedure = @case_procedures.find { |slug, _name| slug == params[:procedure] }
+    @cases = @case_procedure ? @all_cases.select { |dentist_case| case_procedure(dentist_case) == @case_procedure } : @all_cases
+  end
+
+  def case_procedure(dentist_case)
+    slug = helpers.case_procedure_slug(dentist_case)
+    [slug, dentist_case.procedure_name] if slug
+  end
+
+  # A case names its procedure, by catalogue service or, for older cases, as
+  # free text. Where that is a real service we link to its landing page in the
+  # dentist's city — internal links a search engine can follow, and a reader can
+  # act on. Keyed by slug.
   def procedure_pages_for(cases)
     city_slug = @clinics.first&.city_slug
     return {} if city_slug.blank?
 
-    slugs = cases.map { |dentist_case| Slug.call(dentist_case.procedure_type) }.compact_blank.uniq
+    slugs = cases.filter_map { |dentist_case| case_procedure(dentist_case)&.first }.uniq
     return {} if slugs.empty?
 
     Service.where(slug: slugs).to_h do |service|

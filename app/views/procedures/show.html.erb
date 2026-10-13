@@ -48,7 +48,7 @@
         <% @dentists.each do |dentist| %>
           <% offer = @offers[dentist.id] %>
           <%= render 'dentists/card', dentist:, membership: offer&.dig(:membership), board: @board,
-                                      procedure: @service, offer: %>
+                                      procedure: @service, offer:, case_count: @case_counts[dentist.id] %>
         <% end %>
       </div>
       <%= render 'shared/pagination' %>
@@ -58,6 +58,19 @@
       </p>
     <% end %>
   </section>
+
+  <% if @procedure_cases.any? %>
+    <section class="mt-14" aria-labelledby="procedure-cases">
+      <h2 id="procedure-cases" class="border-b border-line pb-3 text-xl font-semibold text-ink">
+        <%= t('procedures.show.cases', service: @service.name) %>
+      </h2>
+      <div class="mt-6 grid gap-6 lg:grid-cols-2">
+        <% @procedure_cases.each do |dentist_case| %>
+          <%= render 'dentist_cases/case', dentist_case:, author: dentist_case.dentist_profile %>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
 </main>
 
 <%# One dialog for the whole page: the slot links on the cards hand it a time. %>

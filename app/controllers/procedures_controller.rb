@@ -7,6 +7,8 @@ class ProceduresController < ApplicationController
   include CanonicalCityPath
   include Paginated
 
+  PROCEDURE_CASES = 4
+
   def index
     @grouped_services = Service.order(:category, :name).group_by(&:category)
 
@@ -22,6 +24,7 @@ class ProceduresController < ApplicationController
     @sort = DentistProfile::SORTS.key?(params[:sort]) ? params[:sort] : nil
     @dentists = paginate(procedure_dentists)
     load_offers
+    load_cases
 
     @page = PageMetadata.build(
       heading: t('procedures.show.meta_heading', service: @service.name, city: current_city_name),
@@ -55,6 +58,18 @@ class ProceduresController < ApplicationController
                 .where(clinic_memberships: { status: :active })
                 .where(ClinicMembership.arel_table[:dentist_profile_id].eq(DentistProfile.arel_table[:id]))
                 .select(ClinicService.arel_table[:price_from].minimum)
+  end
+
+  # Before/after work for this procedure by dentists practising in the city —
+  # the most persuasive thing a procedure page can show after the prices — and
+  # how many published cases each dentist on the page has.
+  def load_cases
+    city_dentists = DentistProfile.approved.in_city_slug(current_city_slug).select(:id)
+    @procedure_cases = DentistCase.approved.where(service: @service, dentist_profile_id: city_dentists)
+                                  .includes(:service, dentist_profile: :user, photos: { image_attachment: :blob })
+                                  .order(completed_at: :desc, created_at: :desc)
+                                  .limit(PROCEDURE_CASES)
+    @case_counts = DentistCase.approved.where(dentist_profile_id: @dentists.map(&:id)).group(:dentist_profile_id).count
   end
 
   def offered_here

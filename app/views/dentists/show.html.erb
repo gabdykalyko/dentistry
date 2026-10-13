@@ -90,37 +90,42 @@
           <p class="text-sm text-ink-faint"><%= t('dentists.show.no_clinic') %></p>
         <% end %>
 
-        <% if @cases.any? %>
-          <h2 class="mt-8 text-xl font-semibold text-ink mb-3"><%= t('dentists.show.portfolio') %></h2>
-          <ul class="space-y-3">
-            <% @cases.each do |dentist_case| %>
-              <li class="rounded-xl border border-line p-4">
-                <p class="font-medium text-ink"><%= dentist_case.title %></p>
-
-                <% if dentist_case.procedure_type.present? %>
-                  <% page = @procedure_pages[Slug.call(dentist_case.procedure_type)] %>
-                  <p class="mt-1 text-sm">
-                    <% if page %>
-                      <a href="<%= page %>" class="text-pine hover:underline"><%= dentist_case.procedure_type %></a>
-                    <% else %>
-                      <span class="text-ink-faint"><%= dentist_case.procedure_type %></span>
-                    <% end %>
-                  </p>
-                <% end %>
-
-                <% if dentist_case.description.present? %>
-                  <p class="mt-2 text-sm text-ink-soft"><%= dentist_case.description %></p>
-                <% end %>
-
-                <% if dentist_case.completed_at %>
-                  <p class="mt-2 text-xs text-ink-faint"><%= t('dentists.show.completed_on', date: date_local(dentist_case.completed_at)) %></p>
-                <% end %>
-              </li>
-            <% end %>
-          </ul>
-        <% end %>
       </aside>
     </div>
+
+    <% if @all_cases.any? %>
+      <section id="cases" aria-labelledby="cases-heading" class="mt-12">
+        <div class="flex flex-wrap items-baseline justify-between gap-4 border-b border-line pb-3">
+          <h2 id="cases-heading" class="text-2xl font-semibold text-ink">
+            <%= t('dentists.show.portfolio') %>
+            <span class="text-ink-faint"><%= @all_cases.size %></span>
+          </h2>
+          <% if @case_procedures.size > 1 %>
+            <nav aria-label="<%= t('dentist_cases.filter') %>" class="flex flex-wrap gap-2 text-sm">
+              <% [[nil, t('dentist_cases.all')], *@case_procedures].each do |slug, name| %>
+                <% current = slug == @case_procedure&.first %>
+                <a href="<%= dentist_path(id: @dentist, procedure: slug) %>#cases"
+                   <%= tag.attributes(aria: { current: ('true' if current) }) %>
+                   class="rounded-full border px-3 py-1.5 transition <%= current ? 'border-pine bg-pine-tint text-pine-strong' : 'border-line text-ink-soft hover:border-line-strong hover:text-ink' %>">
+                  <%= name %>
+                </a>
+              <% end %>
+            </nav>
+          <% end %>
+        </div>
+
+        <div class="mt-6 grid gap-6 lg:grid-cols-2">
+          <% @cases.each do |dentist_case| %>
+            <%= render 'dentist_cases/case', dentist_case:, procedure_page: @procedure_pages[case_procedure_slug(dentist_case)] %>
+          <% end %>
+        </div>
+
+        <p class="mt-4 text-sm text-ink-faint">
+          <%= t('dentist_cases.trust_note') %>
+          <a href="<%= case_rules_path %>" class="text-pine transition hover:text-pine-strong"><%= t('dentist_cases.rules_link') %></a>
+        </p>
+      </section>
+    <% end %>
 
     <%= render 'shared/reviews', subject: @dentist, reviews: @reviews %>
   </section>

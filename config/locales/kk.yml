@@ -193,6 +193,7 @@ kk:
       heading: "%{city} қаласындағы %{service}"
       dentists: Дәрігерлер
       no_dentists: "%{city} қаласында бұл процедураны әзірге ешкім қоспаған."
+      cases: "Дәрігерлердің жұмыстары: %{service}"
       meta_heading: "%{city} қаласындағы %{service} — бағалары мен дәрігерлері"
       meta: "%{city} қаласында %{service} қайда жасауға болады: клиникалар, бағалар және дәрігерлер. Онлайн жазылу."
 
@@ -408,3 +409,18 @@ kk:
               before_and_after: Кемінде бір «дейін» және бір «кейін» фотосы керек.
             consent_confirmed_at:
               consent_required: расталуы керек
+
+  dentist_cases:
+    photo_alt: "%{stage}, %{view}"
+    during: Емдеу кезеңдері
+    more: Тағы суреттер
+    filter: Процедура бойынша жұмыстар
+    all: Барлығы
+    trust_note: Жұмыстар пациенттердің жазбаша келісімімен және олардың жеке деректерінсіз жарияланады.
+    rules_link: Жұмыстарды қалай тексереміз
+    count:
+      one: "%{count} жұмыс"
+      other: "%{count} жұмыс"
+    visits:
+      one: "%{count} рет келу"
+      other: "%{count} рет келу"

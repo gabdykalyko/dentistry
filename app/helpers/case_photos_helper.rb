@@ -9,4 +9,10 @@ module CasePhotosHelper
 
     url_for(photo.image.variant(resize_to_limit: [edge, edge], saver: { strip: true, quality: 82 }))
   end
+
+  # The key a case's procedure page is looked up by: the catalogue slug, or the
+  # slug of the free-text name older cases carry.
+  def case_procedure_slug(dentist_case)
+    dentist_case.service&.slug || Slug.call(dentist_case.procedure_name.to_s).presence
+  end
 end

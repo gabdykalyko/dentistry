@@ -42,7 +42,8 @@
   <% if @dentists.any? %>
     <div class="mt-6 space-y-4">
       <% @dentists.each do |dentist| %>
-        <%= render 'dentists/card', dentist: dentist, membership: @primary_memberships[dentist.id], board: @board %>
+        <%= render 'dentists/card', dentist: dentist, membership: @primary_memberships[dentist.id], board: @board,
+                                    case_count: @case_counts[dentist.id] %>
       <% end %>
     </div>
 

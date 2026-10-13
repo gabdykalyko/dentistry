@@ -46,7 +46,25 @@ class DentistCase < ApplicationRecord
     service&.name || procedure_type
   end
 
+  # What a profile compares: for each view that has both, the first before and
+  # the last after side by side; the stages in between; and whatever is left.
+  Layout = Data.define(:comparisons, :during, :rest)
+
+  def photo_layout
+    comparisons = photos.group_by(&:view).filter_map { |view, shots| comparison(view, shots) }
+    paired = comparisons.flat_map { |_view, before, after| [before, after] }
+    during = photos.select(&:stage_during?)
+
+    Layout.new(comparisons:, during:, rest: photos.to_a - paired - during)
+  end
+
   private
+
+  def comparison(view, shots)
+    before = shots.find(&:stage_before?)
+    after = shots.reverse.find(&:stage_after?)
+    [view, before, after] if before && after
+  end
 
   def before_and_after_present
     stages = photos.map(&:stage)
