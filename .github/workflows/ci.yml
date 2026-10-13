@@ -36,7 +36,7 @@ jobs:
       # Same major as the development machine on purpose: CI passing on a newer
       # Node than the one you build on is a false sense of safety. Move both
       # together (Node 20 is past EOL, and graphql-codegen already asks for 22).
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version: '20'
           cache: npm
@@ -61,7 +61,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version: '20'
           cache: npm
