@@ -284,8 +284,8 @@ a real device will show.
   the procedure, the clinic and the next free times.
 - They come from a public `dentistCards` query backed by
   `Dentists::Services::Listing`: the site's rules, in a fixed number of queries
-  per page. The web controllers should move onto it next, so the two cannot
-  drift.
+  per page. Since the same day the site's dentist list and procedure page
+  use `Listing` too, so the two cannot drift.
 - Tabs: Поиск, Мои записи, Заявки (dentists and clinic admins only), Профиль.
   Sign-in became a modal, asked for when needed.
 - Next: the dentist's profile in the app, then booking from a slot.
