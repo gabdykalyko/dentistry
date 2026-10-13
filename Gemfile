@@ -9,7 +9,7 @@ ruby '3.3.11'
 # After adding a gem, run sort the gems in alphabetical order:
 # gem exec ordinare
 
-gem 'avo', '~> 4.1'
+gem 'avo', '~> 4.3'
 gem 'aws-sdk-s3', require: false # ActiveStorage on any S3-compatible bucket
 gem 'bootsnap', '>= 1.16.0', require: false # Reduces boot times through caching; required in config/boot.rb
 gem 'devise', '~> 5.0'
@@ -33,11 +33,11 @@ group :development, :test do
   gem 'bundler-audit', require: false
   gem 'dotenv-rails'
   gem 'factory_bot_rails', '~> 6.2'
-  gem 'pry-byebug', '~> 3.10'
+  gem 'pry-byebug', '~> 3.12'
   gem 'pry-rails', '~> 0.3.9'
   gem 'rspec-rails', '~> 8.0'
-  gem 'rubocop', '~> 1.80', require: false
-  gem 'rubocop-rails', '~> 2.34', require: false
+  gem 'rubocop', '~> 1.92', require: false
+  gem 'rubocop-rails', '~> 2.38', require: false
   gem 'rubocop-rspec', '~> 3.7', require: false
 end
 
