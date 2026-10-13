@@ -233,7 +233,7 @@ export const BookingDialog: React.FC<BookingDialogProps> = ({
               )}
             </dl>
 
-            {error && <div className="rounded-md bg-red-50 p-3 text-sm text-red-600">{error}</div>}
+            {error && <div className="rounded-md bg-danger-tint p-3 text-sm text-danger">{error}</div>}
 
             {step === 'done' && (
               <div className="space-y-4">

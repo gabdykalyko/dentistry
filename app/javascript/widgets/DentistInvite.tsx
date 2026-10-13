@@ -41,7 +41,7 @@ export const DentistInvite: React.FC<DentistInviteProps> = ({ dentistProfileId, 
   }
 
   if (sent) {
-    return <p className="text-sm text-emerald-700">{COPY.sent}</p>
+    return <p className="text-sm text-pine-strong">{COPY.sent}</p>
   }
 
   return (
@@ -49,7 +49,7 @@ export const DentistInvite: React.FC<DentistInviteProps> = ({ dentistProfileId, 
       <select
         value={clinicId}
         onChange={(event) => setClinicId(event.target.value)}
-        className="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
+        className="rounded-md border border-line-strong bg-white px-3 py-2 text-sm"
       >
         {clinics.map((clinic) => (
           <option key={clinic.id} value={clinic.id}>
@@ -60,7 +60,7 @@ export const DentistInvite: React.FC<DentistInviteProps> = ({ dentistProfileId, 
       <Button onClick={handleInvite} disabled={isLoading || !clinicId}>
         {isLoading ? COPY.sending : COPY.submit}
       </Button>
-      {error ? <p className="text-sm text-red-700">{error}</p> : null}
+      {error ? <p className="text-sm text-danger">{error}</p> : null}
     </div>
   )
 }

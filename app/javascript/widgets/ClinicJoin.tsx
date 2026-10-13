@@ -35,7 +35,7 @@ export const ClinicJoin: React.FC<{ clinicId: string }> = ({ clinicId }) => {
   }
 
   if (sent) {
-    return <p className="text-sm text-emerald-700">{COPY.sent}</p>
+    return <p className="text-sm text-pine-strong">{COPY.sent}</p>
   }
 
   return (
@@ -43,7 +43,7 @@ export const ClinicJoin: React.FC<{ clinicId: string }> = ({ clinicId }) => {
       <Button onClick={handleRequest} disabled={isLoading}>
         {isLoading ? COPY.sending : COPY.submit}
       </Button>
-      {error ? <p className="text-sm text-red-700">{error}</p> : null}
+      {error ? <p className="text-sm text-danger">{error}</p> : null}
     </div>
   )
 }

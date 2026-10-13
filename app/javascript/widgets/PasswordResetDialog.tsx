@@ -159,7 +159,7 @@ export const PasswordResetDialog: React.FC<PasswordResetDialogProps> = React.mem
 
           <form onSubmit={codeSent ? handleReset : handleRequestCode} className="space-y-4">
             {error && (
-              <div className="p-3 text-sm text-red-600 bg-red-50 rounded-md">{error}</div>
+              <div className="p-3 text-sm text-danger bg-danger-tint rounded-md">{error}</div>
             )}
 
             <div className="space-y-2">
@@ -229,7 +229,7 @@ export const PasswordResetDialog: React.FC<PasswordResetDialogProps> = React.mem
             {codeSent && (
               <button
                 type="button"
-                className="w-full text-sm text-blue-600 hover:underline"
+                className="w-full text-sm text-pine hover:underline"
                 onClick={reset}
                 disabled={isResetting}
               >

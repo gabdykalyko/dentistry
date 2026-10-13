@@ -228,7 +228,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
 
   if (!clinics.length) {
     return (
-      <p className="text-sm text-gray-500">
+      <p className="text-sm text-ink-faint">
         {COPY.noClinics}
       </p>
     )
@@ -237,17 +237,17 @@ export const BookingForm: React.FC<BookingFormProps> = ({
   return (
     <form className="space-y-4" onSubmit={handleSubmit}>
       {!signedIn ? (
-        <p className="rounded-xl border border-sky-100 bg-sky-50 px-4 py-3 text-sm text-sky-800">
+        <p className="rounded-xl border border-line bg-pine-tint px-4 py-3 text-sm text-pine-strong">
           {COPY.guestHint}
         </p>
       ) : null}
 
       <div>
-        <label className="mb-2 block text-sm font-medium text-gray-700">{COPY.clinic}</label>
+        <label className="mb-2 block text-sm font-medium text-ink-soft">{COPY.clinic}</label>
         <select
           value={clinicId}
           onChange={(event) => setClinicId(event.target.value)}
-          className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
+          className="w-full rounded-md border border-line-strong bg-white px-3 py-2 text-sm"
         >
           {clinics.map((clinic) => (
             <option key={clinic.id} value={clinic.id}>
@@ -260,11 +260,11 @@ export const BookingForm: React.FC<BookingFormProps> = ({
       {!signedIn ? (
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-2 block text-sm font-medium text-gray-700">{COPY.name}</label>
+            <label className="mb-2 block text-sm font-medium text-ink-soft">{COPY.name}</label>
             <Input value={name} onChange={(event) => setName(event.target.value)} placeholder={COPY.namePlaceholder} />
           </div>
           <div>
-            <label className="mb-2 block text-sm font-medium text-gray-700">{COPY.phone}</label>
+            <label className="mb-2 block text-sm font-medium text-ink-soft">{COPY.phone}</label>
             <PhoneInput
               value={phone}
               onChange={(value) => {
@@ -278,8 +278,8 @@ export const BookingForm: React.FC<BookingFormProps> = ({
       ) : null}
 
       {!signedIn && !phoneConfirmed ? (
-        <div className="rounded-xl border border-slate-200 p-4">
-          <p className="text-sm text-slate-600">
+        <div className="rounded-xl border border-line p-4">
+          <p className="text-sm text-ink-soft">
             {COPY.confirmHint}
           </p>
           <div className="mt-3 flex flex-wrap items-end gap-3">
@@ -290,7 +290,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
             {codeSent ? (
               <>
                 <div>
-                  <label className="mb-2 block text-sm font-medium text-gray-700">{COPY.code}</label>
+                  <label className="mb-2 block text-sm font-medium text-ink-soft">{COPY.code}</label>
                   <Input
                     value={code}
                     onChange={(event) => setCode(event.target.value)}
@@ -310,7 +310,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
 
       {hasSchedule ? (
         <div>
-          <label className="mb-2 block text-sm font-medium text-gray-700">{COPY.when}</label>
+          <label className="mb-2 block text-sm font-medium text-ink-soft">{COPY.when}</label>
 
           <div className="flex flex-wrap gap-2">
             {days.map((day) => (
@@ -320,8 +320,8 @@ export const BookingForm: React.FC<BookingFormProps> = ({
                 onClick={() => setSelectedDate(day.date)}
                 className={`rounded-xl border px-3 py-2 text-sm transition ${
                   day.date === activeDay?.date
-                    ? 'border-sky-300 bg-sky-50 text-sky-900'
-                    : 'border-slate-200 text-slate-700 hover:bg-slate-50'
+                    ? 'border-line-strong bg-pine-tint text-pine-strong'
+                    : 'border-line text-ink-soft hover:bg-sand'
                 }`}
               >
                 {formatDay(day.date)}
@@ -337,8 +337,8 @@ export const BookingForm: React.FC<BookingFormProps> = ({
                 onClick={() => setRequestedAt(time)}
                 className={`rounded-lg border px-3 py-2 text-sm transition ${
                   time === requestedAt
-                    ? 'border-sky-400 bg-sky-100 font-medium text-sky-900'
-                    : 'border-slate-200 text-slate-700 hover:bg-slate-50'
+                    ? 'border-pine bg-pine-tint font-medium text-pine-strong'
+                    : 'border-line text-ink-soft hover:bg-sand'
                 }`}
               >
                 {formatTime(time)}
@@ -348,14 +348,14 @@ export const BookingForm: React.FC<BookingFormProps> = ({
         </div>
       ) : (
         <div>
-          <label className="mb-2 block text-sm font-medium text-gray-700">{COPY.desiredTime}</label>
+          <label className="mb-2 block text-sm font-medium text-ink-soft">{COPY.desiredTime}</label>
           <input
             type="datetime-local"
             value={requestedAt}
             onChange={(event) => setRequestedAt(event.target.value)}
-            className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
+            className="w-full rounded-md border border-line-strong bg-white px-3 py-2 text-sm"
           />
-          <p className="mt-2 text-sm text-slate-500">
+          <p className="mt-2 text-sm text-ink-faint">
             {isLoadingSlots
               ? COPY.loadingSlots
               : COPY.noSchedule}
@@ -364,18 +364,18 @@ export const BookingForm: React.FC<BookingFormProps> = ({
       )}
 
       <div>
-        <label className="mb-2 block text-sm font-medium text-gray-700">{COPY.comment}</label>
+        <label className="mb-2 block text-sm font-medium text-ink-soft">{COPY.comment}</label>
         <Input value={comment} onChange={(event) => setComment(event.target.value)} placeholder={COPY.commentPlaceholder} />
       </div>
 
       {error ? (
-        <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>
+        <p className="rounded-xl border border-danger/30 bg-danger-tint px-4 py-3 text-sm text-danger">{error}</p>
       ) : null}
       {notice ? (
-        <p className="rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-800">{notice}</p>
+        <p className="rounded-xl border border-line bg-pine-tint px-4 py-3 text-sm text-pine-strong">{notice}</p>
       ) : null}
       {success ? (
-        <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{success}</p>
+        <p className="rounded-xl border border-pine/30 bg-pine-tint px-4 py-3 text-sm text-pine-strong">{success}</p>
       ) : null}
 
       <Button type="submit" disabled={isSubmitting || !clinicId || !requestedAt || !phoneConfirmed}>

@@ -174,7 +174,7 @@ export const RegisterDialog: React.FC<RegisterDialogProps> = React.memo(({ open,
         
         <form onSubmit={handleSubmit} className="space-y-4">
           {error && (
-            <div className="p-3 text-sm text-red-600 bg-red-50 rounded-md">
+            <div className="p-3 text-sm text-danger bg-danger-tint rounded-md">
               {error}
             </div>
           )}
@@ -189,11 +189,11 @@ export const RegisterDialog: React.FC<RegisterDialogProps> = React.memo(({ open,
               required
               disabled={isLoading}
             />
-            <p className="text-xs text-gray-500">{COPY.phoneHint}</p>
+            <p className="text-xs text-ink-faint">{COPY.phoneHint}</p>
           </div>
 
           <div className="space-y-2 rounded-lg border border-line p-3">
-            <p className="text-xs text-gray-500">{COPY.codeHint}</p>
+            <p className="text-xs text-ink-faint">{COPY.codeHint}</p>
             <div className="flex items-end gap-3">
               <Button
                 type="button"
@@ -233,7 +233,7 @@ export const RegisterDialog: React.FC<RegisterDialogProps> = React.memo(({ open,
               autoComplete="email"
               disabled={isLoading}
             />
-            <p className="text-xs text-gray-500">{COPY.emailHint}</p>
+            <p className="text-xs text-ink-faint">{COPY.emailHint}</p>
           </div>
 
           <div className="grid grid-cols-2 gap-4">

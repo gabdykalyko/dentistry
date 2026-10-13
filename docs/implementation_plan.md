@@ -383,9 +383,10 @@ taking anything: it has to pay for itself for one developer.
   → slot tapped → code sent → request created → confirmed), behind one wrapper,
   before any events are sent.
 
-The old palette is still in the account area and in the booking form
-(`config/design_token_baseline.yml`). The booking form is public, so it is
-the one to clean first.
+The old palette is gone from every public island (2026-10-14: the booking
+form and dialog, the sign-in, registration and reset dialogs, invite and
+join). It is left only in the account area, `AccountPage`, 133 classes in
+`config/design_token_baseline.yml`.
 
 ### 8. The informal side: "Журнал" (secondary, after the app)
 
