@@ -18,7 +18,7 @@ gem 'graphql', '~> 2.6'
 gem 'image_processing', '~> 1.14' # libvips: strip photo metadata, resize case photos
 gem 'pg', '>= 0.18', '< 2.0'
 gem 'propshaft' # Avo ships its own assets and needs a pipeline to serve them
-gem 'puma', '~> 7.0'
+gem 'puma', '~> 8.0'
 gem 'rails', '~> 8.1'
 # Russian and Kazakh plural rules, month names and Active Record error
 # messages. Hand-rolling "1 врач / 2 врача / 5 врачей" is a known way to get
