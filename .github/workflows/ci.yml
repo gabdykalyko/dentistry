@@ -45,27 +45,19 @@ jobs:
 
       - run: bin/rails db:create db:schema:load
 
-      - name: Rubocop
-        run: bundle exec rubocop
+      # Every check lives in config/ci.rb, so this is exactly what `bin/ci`
+      # runs on a laptop. Add a check there, not here.
+      - run: bin/ci
 
-      - name: Zeitwerk
-        run: bundle exec rails zeitwerk:check
+  # Separate job: it needs the whole history, and no database or Ruby.
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
 
-      - name: RSpec
-        run: bundle exec rspec
-
-      - name: TypeScript
-        run: npx tsc --noEmit
-
-      # The generated GraphQL types are committed. If regenerating them changes
-      # anything, someone edited a document or the schema without running
-      # codegen, and the committed types are lying.
-      - name: GraphQL types are up to date
+      - name: Gitleaks
         run: |
-          npm run codegen
-          git diff --exit-code -- app/graphql/schema.graphql app/javascript/shared/api/generated/types.ts
-
-      - name: Production build
-        run: bundle exec vite build
-        env:
-          RAILS_ENV: production
+          curl -sSL https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz | tar -xz gitleaks
+          ./gitleaks git --redact --verbose .

@@ -1,0 +1,4 @@
+# The commented-out `config.secret_key` example the Devise generator writes into
+# config/initializers/devise.rb. Random, never used: Devise signs with
+# secret_key_base, which comes from the environment.
+0119e5262cb0a0ffdf01ebf3922a4fdd740866a8:config/initializers/devise.rb:generic-api-key:17
