@@ -15,7 +15,7 @@ gem 'bootsnap', '>= 1.16.0', require: false # Reduces boot times through caching
 gem 'devise', '~> 5.0'
 gem 'devise-jwt', '~> 0.13'
 gem 'graphql', '~> 2.6'
-gem 'image_processing', '~> 1.14' # libvips: strip photo metadata, resize case photos
+gem 'image_processing', '~> 2.2' # libvips: strip photo metadata, resize case photos
 gem 'pg', '>= 0.18', '< 2.0'
 gem 'propshaft' # Avo ships its own assets and needs a pipeline to serve them
 gem 'puma', '~> 7.0'
