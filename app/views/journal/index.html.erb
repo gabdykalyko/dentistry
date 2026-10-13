@@ -38,7 +38,14 @@
   <% end %>
 
   <section class="mt-14" aria-labelledby="journal-news">
-    <h2 id="journal-news" class="border-b border-line pb-3 text-2xl font-semibold text-ink"><%= t('journal.index.news') %></h2>
+    <div class="flex flex-wrap items-baseline justify-between gap-3 border-b border-line pb-3">
+      <h2 id="journal-news" class="text-2xl font-semibold text-ink"><%= t('journal.index.news') %></h2>
+      <% if developer_contact_url %>
+        <a href="<%= developer_contact_url %>" target="_blank" rel="noopener" class="text-sm font-medium text-pine transition hover:text-pine-strong">
+          <%= t('journal.write_developer') %> →
+        </a>
+      <% end %>
+    </div>
     <% if @news.any? %>
       <ol class="mt-6 space-y-6">
         <% @news.each do |post| %>
@@ -54,5 +61,13 @@
     <% else %>
       <p class="mt-6 text-ink-faint"><%= t('journal.index.no_news') %></p>
     <% end %>
+  </section>
+
+  <section class="mt-14 rounded-xl border border-line bg-surface p-6">
+    <h2 class="text-xl font-semibold text-ink"><%= t('suggestions.heading') %></h2>
+    <p class="mt-2 text-ink-soft"><%= t('suggestions.lead') %></p>
+    <a href="<%= new_suggestion_path %>" class="mt-4 inline-block rounded-lg bg-pine px-5 py-2.5 font-medium text-white transition hover:bg-pine-strong">
+      <%= t('suggestions.link') %>
+    </a>
   </section>
 </main>

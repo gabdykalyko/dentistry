@@ -43,6 +43,8 @@ Rails.application.routes.draw do
 
     # The journal: articles, notes and facts, found by searching for a symptom.
     get 'journal' => 'journal#index', as: :journal
+    get 'suggest' => 'suggestions#new', as: :new_suggestion
+    post 'suggest' => 'suggestions#create', as: :suggestion
     get 'journal/:slug' => 'journal#show', as: :journal_post, constraints: { slug: }
 
     get 'dentist/:id' => 'dentists#show', as: :dentist

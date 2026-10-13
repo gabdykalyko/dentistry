@@ -23,6 +23,10 @@
       <ul class="mt-4 space-y-2 text-sm">
         <li><a href="<%= visits_path %>" class="text-ink-soft transition hover:text-pine"><%= t('footer.my_visits') %></a></li>
         <li><a href="<%= journal_path %>" class="text-ink-soft transition hover:text-pine"><%= t('journal.index.heading') %></a></li>
+        <li><a href="<%= new_suggestion_path %>" class="text-ink-soft transition hover:text-pine"><%= t('suggestions.link') %></a></li>
+        <% if developer_contact_url %>
+          <li><a href="<%= developer_contact_url %>" target="_blank" rel="noopener" class="text-ink-soft transition hover:text-pine"><%= t('journal.write_developer') %></a></li>
+        <% end %>
       </ul>
     </nav>
 

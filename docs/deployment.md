@@ -60,6 +60,7 @@ Optional:
 | --- | --- |
 | `TELEGRAM_GATEWAY_TOKEN` | Sends one-time codes through Telegram's Gateway ($0.01 a code, no sender name to register). Without it codes go by SMS, which still has no provider. Numbers without Telegram get `CODE_DELIVERY_FAILED` until SMS exists. |
 | `EXPO_ACCESS_TOKEN` | Optional. Signs requests to Expo's Push Service; only needed if "enhanced push security" is switched on for the EAS project. |
+| `DEVELOPER_TELEGRAM_URL` | Optional. A `https://t.me/...` link for "Написать разработчику" in the footer and the journal; hidden when unset. |
 | `SENTRY_DSN` | Turns error tracking on. Without it the Sentry initializer returns immediately and the app makes no network calls, so this can be filled in after the first deploy. |
 | `JOB_CONCURRENCY` | Worker processes per container, default 1. One is plenty for the traffic this will see. |
 

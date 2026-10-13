@@ -419,8 +419,13 @@ reason to join. Decided 2026-10-13, built after the Expo foundation:
   - Posts edited in Avo with Action Text;
   - the sitemap with `lastmod`.
   
-  Still to do: the home-page fact, the developer's link, the suggestion form,
-  and the first drafts.
+  Part 2 done the same day:
+  - a fact on the home page;
+  - "Написать разработчику" from `DEVELOPER_TELEGRAM_URL`, hidden when unset;
+  - "Предложить врача или клинику" (`/suggest`, no account, rate-limited),
+    queued for staff in Avo.
+
+  Still to do: the first drafts.
 - **How to build it.**
   - One `Post` model with a kind (article, news, fact), a draft/published
     status, and the reviewing dentist.

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_14_150100) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_14_160000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -518,6 +518,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_14_150100) do
     t.index ["category"], name: "index_specializations_on_category"
     t.index ["name"], name: "index_specializations_on_name", unique: true
     t.index ["slug"], name: "index_specializations_on_slug", unique: true
+  end
+
+  create_table "suggestions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "dentist_name"
+    t.string "clinic_name"
+    t.string "city"
+    t.text "comment"
+    t.string "contact"
+    t.string "status", default: "new", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["status"], name: "index_suggestions_on_status"
   end
 
   create_table "users", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
