@@ -1,5 +1,6 @@
 import { Link, Redirect, Stack } from 'expo-router'
-import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native'
+import { useMemo, useState } from 'react'
+import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
 
 import { StatusBadge } from '@/components/StatusBadge'
 import { formatWhen } from '@/lib/format'
@@ -10,6 +11,15 @@ import { colors, radius, space } from '@/lib/theme'
 export default function Inbox() {
   const { token, copy, locale, signOut } = useSession()
   const { requests, loading, error, reload } = useIncomingRequests()
+  const [dentistId, setDentistId] = useState<string | null>(null)
+
+  // A clinic admin sees every dentist's requests; when there is more than one
+  // dentist, they can narrow the list to one.
+  const dentists = useMemo(() => {
+    const byId = new Map(requests.map((request) => [request.dentistProfile.id, request.dentistProfile.fullName]))
+    return [...byId.entries()].sort(([, a], [, b]) => a.localeCompare(b))
+  }, [requests])
+  const shown = dentistId ? requests.filter((request) => request.dentistProfile.id === dentistId) : requests
 
   if (!token) return <Redirect href="/login" />
 
@@ -39,8 +49,23 @@ export default function Inbox() {
           ),
         }}
       />
+      {dentists.length > 1 ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
+          {[[null, copy.allDentists] as const, ...dentists].map(([id, name]) => (
+            <Pressable
+              key={id ?? 'all'}
+              onPress={() => setDentistId(id)}
+              style={[styles.filter, dentistId === id && styles.filterActive]}
+              accessibilityRole="button"
+              accessibilityState={{ selected: dentistId === id }}
+            >
+              <Text style={[styles.filterText, dentistId === id && styles.filterTextActive]}>{name}</Text>
+            </Pressable>
+          ))}
+        </ScrollView>
+      ) : null}
       <FlatList
-        data={requests}
+        data={shown}
         keyExtractor={(request) => request.id}
         contentContainerStyle={styles.list}
         refreshControl={<RefreshControl refreshing={loading} onRefresh={reload} tintColor={colors.pine} />}
@@ -77,6 +102,11 @@ export default function Inbox() {
 
 const styles = StyleSheet.create({
   list: { padding: space(4), gap: space(3) },
+  filters: { paddingHorizontal: space(4), paddingTop: space(3), gap: space(2) },
+  filter: { paddingHorizontal: space(3.5), paddingVertical: space(2), borderWidth: 1, borderColor: colors.line, borderRadius: radius.lg, backgroundColor: colors.surface },
+  filterActive: { borderColor: colors.pine, backgroundColor: colors.pineTint },
+  filterText: { fontSize: 14, color: colors.inkSoft },
+  filterTextActive: { color: colors.pineStrong, fontWeight: '600' },
   headerActions: { flexDirection: 'row', gap: space(5) },
   headerAction: { color: colors.pine, fontSize: 16 },
   card: {

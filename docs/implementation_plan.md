@@ -245,6 +245,10 @@ code, then the patient side.
   in Expo Go since SDK 53 and needs FCM credentials; iOS needs a paid Apple
   Developer account. Not yet seen on a device.
 
+**Step 6 done 2026-10-14: a clinic admin filters the inbox by dentist.** The
+server already gave admins every request at their clinics; the app adds
+dentist chips once more than one dentist appears.
+
 **Step 5 done 2026-10-14: the dentist's schedule.**
 - The app shows the hours kept at each clinic and lets the dentist mark days
   off (`DayOff`, across all clinics, at most 90 days at a time).
