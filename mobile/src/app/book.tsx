@@ -120,7 +120,7 @@ export default function BookScreen() {
         </View>
 
         <Field label={text.name}>
-          <TextInput style={styles.input} value={name} onChangeText={setName} editable={!token} autoComplete="name" />
+          <TextInput style={styles.input} value={name} onChangeText={setName} editable={!token} autoComplete="name" testID="book-name" />
         </Field>
 
         {!token ? (
@@ -132,6 +132,7 @@ export default function BookScreen() {
               editable={sentTo === null}
               keyboardType="phone-pad"
               autoComplete="tel"
+              testID="book-phone"
             />
           </Field>
         ) : null}
@@ -149,6 +150,7 @@ export default function BookScreen() {
                 textContentType="oneTimeCode"
                 maxLength={6}
                 autoFocus
+                testID="book-code"
               />
             </Field>
           </>
@@ -176,6 +178,7 @@ export default function BookScreen() {
           onPress={needsCode ? askForCode : book}
           disabled={busy || !name.trim()}
           accessibilityRole="button"
+          testID="book-submit"
         >
           <Text style={styles.primaryText}>
             {busy ? (needsCode ? copy.sendingCode : text.sending) : needsCode ? copy.getCode : text.submit}

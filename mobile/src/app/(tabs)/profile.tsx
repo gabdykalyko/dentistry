@@ -59,7 +59,7 @@ export default function ProfileScreen() {
       <View style={styles.center}>
         <Text style={styles.centerText}>{copy.patientHint}</Text>
         <Link href="/login" asChild>
-          <Pressable style={styles.primary} accessibilityRole="button">
+          <Pressable style={styles.primary} accessibilityRole="button" testID="sign-in">
             <Text style={styles.primaryText}>{copy.signInPrompt}</Text>
           </Pressable>
         </Link>
@@ -73,7 +73,7 @@ export default function ProfileScreen() {
       <View style={styles.screen}>
         <Text style={styles.name}>{[user?.firstName, user?.lastName].filter(Boolean).join(' ')}</Text>
         <Text style={styles.muted}>{copy.patientHint}</Text>
-        <Pressable onPress={signOut} style={styles.signOut} accessibilityRole="button">
+        <Pressable onPress={signOut} style={styles.signOut} accessibilityRole="button" testID="sign-out">
           <Text style={styles.signOutText}>{copy.signOut}</Text>
         </Pressable>
         <Pressable onPress={confirmDeletion} style={styles.delete} accessibilityRole="button">
@@ -160,7 +160,7 @@ export default function ProfileScreen() {
         </>
       ) : null}
 
-      <Pressable onPress={signOut} style={styles.signOut} accessibilityRole="button">
+      <Pressable onPress={signOut} style={styles.signOut} accessibilityRole="button" testID="sign-out">
         <Text style={styles.signOutText}>{copy.signOut}</Text>
       </Pressable>
       <Pressable onPress={confirmDeletion} style={styles.delete} accessibilityRole="button">

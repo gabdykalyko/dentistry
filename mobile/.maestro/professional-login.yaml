@@ -1,0 +1,35 @@
+appId: kz.dentistry.app
+name: A dentist signs in and sees the inbox
+tags: [professional]
+env:
+  PHONE: '+77001234567'
+  PASSWORD: password123
+---
+- launchApp
+- tapOn:
+    id: tab-profile
+- tapOn:
+    id: sign-in
+- tapOn:
+    id: login-mode-password
+- tapOn:
+    id: login-phone
+- inputText: ${PHONE}
+- tapOn:
+    id: login-password
+- inputText: ${PASSWORD}
+- hideKeyboard
+- tapOn:
+    id: login-submit
+- extendedWaitUntil:
+    visible:
+      id: tab-inbox
+    timeout: 15000
+- tapOn:
+    id: tab-inbox
+- assertVisible:
+    id: inbox-request
+- tapOn:
+    id: tab-profile
+- tapOn:
+    id: sign-out

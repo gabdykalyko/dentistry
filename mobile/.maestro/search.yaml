@@ -1,0 +1,18 @@
+appId: kz.dentistry.app
+name: A patient finds a dentist
+tags: [patient]
+---
+- launchApp
+- tapOn:
+    id: tab-search
+- extendedWaitUntil:
+    visible:
+      id: dentist-card
+    timeout: 10000
+- tapOn:
+    id: dentist-card
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: slot
+    timeout: 10000

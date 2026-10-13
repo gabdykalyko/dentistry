@@ -26,13 +26,13 @@ export default function TabsLayout() {
         sceneStyle: { backgroundColor: colors.canvas },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: copy.tabs.search, tabBarIcon: icon('⌕') }} />
-      <Tabs.Screen name="visits" options={{ title: copy.tabs.visits, tabBarIcon: icon('◷') }} />
+      <Tabs.Screen name="index" options={{ title: copy.tabs.search, tabBarIcon: icon('⌕'), tabBarButtonTestID: 'tab-search' }} />
+      <Tabs.Screen name="visits" options={{ title: copy.tabs.visits, tabBarIcon: icon('◷'), tabBarButtonTestID: 'tab-visits' }} />
       <Tabs.Screen
         name="inbox"
-        options={{ title: copy.tabs.inbox, tabBarIcon: icon('✉'), href: isProfessional ? undefined : null }}
+        options={{ title: copy.tabs.inbox, tabBarIcon: icon('✉'), tabBarButtonTestID: 'tab-inbox', href: isProfessional ? undefined : null }}
       />
-      <Tabs.Screen name="profile" options={{ title: copy.tabs.profile, tabBarIcon: icon('◉') }} />
+      <Tabs.Screen name="profile" options={{ title: copy.tabs.profile, tabBarIcon: icon('◉'), tabBarButtonTestID: 'tab-profile' }} />
     </Tabs>
   )
 }

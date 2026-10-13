@@ -83,7 +83,7 @@ export default function Inbox() {
         }
         renderItem={({ item }) => (
           <Link href={{ pathname: '/request/[id]', params: { id: item.id } }} asChild>
-            <Pressable style={({ pressed }) => [styles.card, pressed && styles.cardPressed]} accessibilityRole="button">
+            <Pressable style={({ pressed }) => [styles.card, pressed && styles.cardPressed]} accessibilityRole="button" testID="inbox-request">
               <View style={styles.cardTop}>
                 <Text style={styles.when}>{formatWhen(item.requestedAt, locale)}</Text>
                 <StatusBadge status={item.status} />

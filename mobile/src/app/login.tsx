@@ -69,6 +69,7 @@ export default function Login() {
             style={[styles.mode, mode === value && styles.modeActive]}
             accessibilityRole="tab"
             accessibilityState={{ selected: mode === value }}
+            testID={`login-mode-${value}`}
           >
             <Text style={[styles.modeText, mode === value && styles.modeTextActive]}>
               {value === 'code' ? copy.byCode : copy.byPassword}
@@ -87,6 +88,7 @@ export default function Login() {
           autoComplete="tel"
           textContentType="telephoneNumber"
           accessibilityLabel={copy.phone}
+          testID="login-phone"
         />
       </Field>
 
@@ -100,6 +102,7 @@ export default function Login() {
             autoComplete="current-password"
             textContentType="password"
             accessibilityLabel={copy.password}
+            testID="login-password"
           />
         </Field>
       ) : null}
@@ -118,6 +121,7 @@ export default function Login() {
               maxLength={6}
               autoFocus
               accessibilityLabel={copy.code}
+              testID="login-code"
             />
           </Field>
         </>
@@ -134,6 +138,7 @@ export default function Login() {
         onPress={mode === 'code' && !waitingForCode ? askForCode : submit}
         disabled={busy}
         accessibilityRole="button"
+        testID="login-submit"
       >
         <Text style={styles.buttonText}>
           {mode === 'code' && !waitingForCode

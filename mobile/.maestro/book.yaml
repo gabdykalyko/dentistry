@@ -1,0 +1,21 @@
+appId: kz.dentistry.app
+name: A guest books a free time up to the code
+tags: [patient]
+---
+- runFlow: search.yaml
+- tapOn:
+    id: slot
+    index: 0
+- tapOn:
+    id: book-name
+- inputText: Test Patient
+- tapOn:
+    id: book-phone
+- inputText: '+77009998877'
+- hideKeyboard
+- tapOn:
+    id: book-submit
+- extendedWaitUntil:
+    visible:
+      id: book-code
+    timeout: 15000

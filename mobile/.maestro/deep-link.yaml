@@ -1,0 +1,10 @@
+appId: kz.dentistry.app
+name: A link opens a dentist's profile
+tags: [links]
+---
+- launchApp
+- openLink: dentistry://dentist/${DENTIST_ID}
+- extendedWaitUntil:
+    visible:
+      id: slot
+    timeout: 10000

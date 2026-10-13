@@ -91,6 +91,7 @@ export default function DentistScreen() {
                       }
                       accessibilityRole="button"
                       accessibilityLabel={`${text.book} ${day(slotDay.date)} ${time(iso)}`}
+                      testID="slot"
                     >
                       <Text style={styles.slot}>{time(iso)}</Text>
                     </Pressable>

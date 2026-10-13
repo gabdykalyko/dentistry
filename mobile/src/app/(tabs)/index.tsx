@@ -98,6 +98,7 @@ export default function SearchScreen() {
         placeholder={text.placeholder}
         placeholderTextColor={colors.inkFaint}
         returnKeyType="search"
+        testID="search-input"
         accessibilityLabel={text.placeholder}
       />
 
@@ -148,7 +149,7 @@ export default function SearchScreen() {
         ListHeaderComponent={header}
         renderItem={({ item }) => (
           <Link href={{ pathname: '/dentist/[id]', params: { id: item.id } }} asChild>
-            <Pressable accessibilityRole="button">
+            <Pressable accessibilityRole="button" testID="dentist-card">
               <DentistCard
                 card={item}
                 procedure={filter?.serviceSlug ? filter.label : undefined}
