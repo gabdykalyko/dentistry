@@ -49,6 +49,12 @@
       <% end %>
     </div>
 
+    <% points = map_points(@cards) %>
+    <% if points.any? %>
+      <div class="mt-4" data-island="clinic-map"
+           data-props="<%= { points:, near: map_near(current_near), collapsed: true }.to_json %>"></div>
+    <% end %>
+
     <% if @cards.any? %>
       <div class="mt-6 space-y-4">
         <% @cards.each do |card| %>

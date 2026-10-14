@@ -168,4 +168,24 @@
   .journal-body strong {
     @apply font-semibold text-ink;
   }
+
+  /* The map (widgets/ClinicMap): OpenStreetMap's tiles are saturated and cool;
+     muted and warmed here so the map sits on the paper ground like the rest of
+     the page. Popups take the site's type and accent. */
+  .clinic-map {
+    @apply bg-sand;
+  }
+  .clinic-map .leaflet-tile-pane {
+    filter: saturate(0.35) sepia(0.12) brightness(1.03);
+  }
+  .clinic-map .leaflet-popup-content-wrapper,
+  .clinic-map .leaflet-popup-tip {
+    @apply rounded-lg text-ink shadow-none;
+  }
+  .clinic-map .leaflet-popup-content {
+    @apply text-sm leading-relaxed;
+  }
+  .clinic-map .leaflet-popup-content a {
+    @apply font-medium text-pine;
+  }
 }

@@ -36,6 +36,13 @@ const API_ISLANDS: Record<string, React.LazyExoticComponent<Island>> = {
   ),
 }
 
+// Heavy but needing no API: loaded when the page has one, without the store.
+const PLAIN_ISLANDS: Record<string, React.LazyExoticComponent<Island>> = {
+  'clinic-map': React.lazy(() =>
+    import('@widgets/ClinicMap').then((m) => ({ default: m.ClinicMap as unknown as Island }))
+  ),
+}
+
 const render = (name: string, props: Record<string, unknown>): React.ReactNode | null => {
   const Eager = EAGER_ISLANDS[name]
   if (Eager) {
@@ -44,6 +51,15 @@ const render = (name: string, props: Record<string, unknown>): React.ReactNode |
         <Eager {...props} />
         <Modals />
       </ModalProvider>
+    )
+  }
+
+  const Plain = PLAIN_ISLANDS[name]
+  if (Plain) {
+    return (
+      <React.Suspense fallback={null}>
+        <Plain {...props} />
+      </React.Suspense>
     )
   }
 

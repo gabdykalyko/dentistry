@@ -59,6 +59,10 @@ deleting it.
   procedure with ILIKE.
 - **Rejected for now**: a search engine and geospatial infrastructure. Revisit
   when ILIKE measurably stops being enough, not before.
+- The map is Leaflet with OpenStreetMap: no key and no fee while traffic is
+  small, and the tiles can be muted to the palette, which a Google or 2GIS
+  embed would not allow. People still get 2GIS one tap away, because that is
+  where Almaty looks places up.
 - "Рядом" did not change that: clinics carry latitude and longitude as plain
   decimals and the distance is a great-circle formula in SQL. A few dozen
   clinics per city do not need PostGIS or a spatial index. The patient's point

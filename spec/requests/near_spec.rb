@@ -66,4 +66,21 @@ RSpec.describe 'Near me', type: :request do
     near_clinic.coordinates = 'где-то тут'
     expect(near_clinic).not_to be_valid
   end
+
+  it 'puts the located clinics of the page on the map, and only those' do
+    get '/dentists/almaty'
+
+    island = response.parsed_body.at_css('[data-island="clinic-map"]')
+    names = JSON.parse(island['data-props'])['points'].pluck('name')
+    expect(names).to contain_exactly('Близкая', 'Далёкая')
+  end
+
+  it "shows a clinic's own page with its map and a 2GIS link, and no map without coordinates" do
+    get "/clinic/#{near_clinic.id}"
+    expect(response.parsed_body.at_css('[data-island="clinic-map"]')).to be_present
+    expect(response.body).to include('Открыть в 2ГИС')
+
+    get "/clinic/#{unplaced_clinic.id}"
+    expect(response.parsed_body.at_css('[data-island="clinic-map"]')).to be_nil
+  end
 end

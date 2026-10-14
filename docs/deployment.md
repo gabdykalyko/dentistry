@@ -86,6 +86,11 @@ Once an S3-compatible bucket exists (uploads are lost on redeploy without it):
 
 ## Still missing before a launch
 
+- **Map tiles.** The map loads OpenStreetMap's own tiles, which their usage
+  policy allows for light use only. Before real traffic, switch `TILES` in
+  `app/javascript/widgets/ClinicMap.tsx` to a tile provider with a key and
+  update the privacy policy's line about maps.
+
 - **A lawyer reads `/privacy`** (`config/locales/*.yml`, `privacy:`). It
   describes what the code collects and where it goes, and it promises storage
   in Kazakhstan, which holds only once the PS Cloud deploy is done. The

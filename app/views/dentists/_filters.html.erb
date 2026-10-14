@@ -107,4 +107,12 @@
       <%= t("filters.sort_#{@sort}") %>
     </span>
   <% end %>
+
+  <%# The map's button joins this row (display: contents) and the map opens
+      under it at full width. Script-only, like the map itself. %>
+  <% points = map_points(@cards) %>
+  <% if points.any? %>
+    <div class="contents" data-island="clinic-map"
+         data-props="<%= { points:, near: map_near(current_near), collapsed: true }.to_json %>"></div>
+  <% end %>
 </div>

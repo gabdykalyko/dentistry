@@ -20,4 +20,22 @@ module MapsHelper
     url = "https://2gis.kz/#{clinic.city_slug}/search/#{query}"
     clinic.located? ? "#{url}?m=#{clinic.longitude.to_f}%2C#{clinic.latitude.to_f}%2F17" : url
   end
+
+  # The located clinics behind a page of cards, one point per clinic with the
+  # dentists seen there, for the map island (widgets/ClinicMap).
+  def map_points(cards)
+    cards.filter_map { |card| card.membership&.clinic }.select(&:located?).uniq.map do |clinic|
+      dentists = cards.select { |card| card.membership&.clinic == clinic }.map { |card| card.dentist.user.full_name }
+      map_point(clinic, dentists:)
+    end
+  end
+
+  def map_point(clinic, dentists: [])
+    { name: clinic.name, address: [clinic.address, clinic.district].compact_blank.join(', '),
+      latitude: clinic.latitude.to_f, longitude: clinic.longitude.to_f, url: clinic_path(id: clinic), dentists: }
+  end
+
+  def map_near(point)
+    point && { latitude: point.latitude, longitude: point.longitude }
+  end
 end

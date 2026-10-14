@@ -193,8 +193,15 @@ home". Needs geocoded clinics before it needs a map.
   far on each card. Every card links its clinic to 2GIS. Plain decimals and a
   great-circle formula in SQL (`GeoPoint`, `Dentists::Services::Nearby`), no
   PostGIS.
-- **Step 2: a map** on the list and the clinic page, Leaflet with
-  OpenStreetMap (no key, no fee; 2GIS later if its data turns out to matter).
+- **Step 2, done 2026-10-14: a map.** "Показать на карте" among the list's
+  filter chips (dentists and procedure pages) opens the page's clinics with
+  "Вы здесь"; a clinic's own page shows its map and "Открыть в 2ГИС". Leaflet
+  with OpenStreetMap tiles, muted to the palette, loaded only when a page has
+  a map (`widgets/ClinicMap`). The app links each clinic to 2GIS instead of
+  embedding a map; an in-app map waits for a reason.
+- **Before traffic grows:** OpenStreetMap's own tile servers are for light
+  use. Move `TILES` in `widgets/ClinicMap.tsx` to a provider with a key
+  (MapTiler, Stadia, or 2GIS) — one line and an attribution.
 - Left for real data: clinics need their coordinates filled in, or they sort
   last and have no distance.
 
