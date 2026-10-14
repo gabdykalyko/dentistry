@@ -14,9 +14,13 @@ module Dentists
         argument :service_slug, String, required: false
         argument :sort, String, required: false, description: 'rating, price or experience'
         argument :page, Integer, required: false
+        argument :near_latitude, Float, required: false,
+                                        description: 'With nearLongitude: sort by distance and give each card one.'
+        argument :near_longitude, Float, required: false
 
-        def resolve(**arguments)
-          listing = Services::Listing.new(**arguments)
+        def resolve(near_latitude: nil, near_longitude: nil, **arguments)
+          near = GeoPoint.parse("#{near_latitude},#{near_longitude}") if near_latitude && near_longitude
+          listing = Services::Listing.new(**arguments, near:)
           AnalyticsEvent.track(:search, source: 'app', **listing.search_summary)
           listing
         end

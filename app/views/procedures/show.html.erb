@@ -31,14 +31,20 @@
 
       <% if @total_count > 1 %>
         <nav aria-label="<%= t('filters.sort') %>" class="flex flex-wrap gap-2 text-sm">
-          <% [[nil, 'sort_default'], ['price', 'sort_price'], ['rating', 'sort_rating'], ['experience', 'sort_experience']].each do |value, key| %>
+          <% sorts = [[nil, 'sort_default'], ['price', 'sort_price'], ['rating', 'sort_rating'], ['experience', 'sort_experience']] %>
+          <% sorts = [['distance', 'sort_distance'], *sorts.drop(1)] if current_near %>
+          <% sorts.each do |value, key| %>
             <% current = value == @sort %>
-            <a href="<%= city_service_procedures_path(city_slug: current_city_slug, service_slug: params[:service_slug], sort: value) %>"
+            <a href="<%= city_service_procedures_path(city_slug: current_city_slug, service_slug: params[:service_slug], sort: value, near: current_near&.to_param) %>"
                <%= tag.attributes(aria: { current: ('true' if current) }) %>
-               class="rounded-full border px-3 py-1.5 transition <%= current ? 'border-pine bg-pine-tint text-pine-strong' : 'border-line text-ink-soft hover:border-line-strong hover:text-ink' %>">
+               class="whitespace-nowrap rounded-full border px-3 py-1.5 transition <%= current ? 'border-pine bg-pine-tint text-pine-strong' : 'border-line text-ink-soft hover:border-line-strong hover:text-ink' %>">
               <%= t("filters.#{key}") %>
             </a>
           <% end %>
+          <%= render 'shared/near_chip',
+                     classes: 'inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-line px-3 py-1.5 text-ink-soft transition hover:border-line-strong hover:text-ink',
+                     active_classes: 'inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-pine bg-pine-tint px-3 py-1.5 text-pine-strong transition',
+                     clear_url: city_service_procedures_path(city_slug: current_city_slug, service_slug: params[:service_slug]) %>
         </nav>
       <% end %>
     </div>
@@ -48,7 +54,7 @@
         <% @cards.each do |card| %>
           <%= render 'dentists/card', dentist: card.dentist, membership: card.membership, board: @board,
                                       procedure: @service, offer: { from: card.price_from, to: card.price_to },
-                                      case_count: card.case_count %>
+                                      case_count: card.case_count, distance_km: card.distance_km %>
         <% end %>
       </div>
       <%= render 'shared/pagination' %>

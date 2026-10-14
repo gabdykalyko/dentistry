@@ -1,5 +1,6 @@
 import { Link, Tabs, router } from 'expo-router'
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import * as Location from 'expo-location'
 import { ActivityIndicator, FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 
 import { graphql } from '@/api/client'
@@ -11,7 +12,13 @@ import { useSession } from '@/lib/session'
 import { track } from '@/lib/track'
 import { colors, radius, space } from '@/lib/theme'
 
-const SORTS = ['default', 'price', 'rating', 'experience'] as const
+const SORTS = ['default', 'distance', 'price', 'rating', 'experience'] as const
+
+type Point = { latitude: number; longitude: number }
+
+// About a hundred metres: enough to sort by, not enough to say where someone
+// lives. The server rounds the same way.
+const round = (value: number) => Math.round(value * 1000) / 1000
 
 // Patients start here, signed in or not: a problem, a name or a procedure,
 // then cards with the free times on them.
@@ -24,6 +31,9 @@ export default function SearchScreen() {
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<SearchFilter | null>(null)
   const [sort, setSort] = useState<(typeof SORTS)[number]>('default')
+  const [near, setNear] = useState<Point | null>(null)
+  const [locating, setLocating] = useState(false)
+  const [nearError, setNearError] = useState<string | null>(null)
   const [cards, setCards] = useState<Card[]>([])
   const [total, setTotal] = useState(0)
   const [page, setPage] = useState(1)
@@ -53,9 +63,12 @@ export default function SearchScreen() {
       query: query || undefined,
       specializationSlug: filter?.specializationSlug,
       serviceSlug: filter?.serviceSlug,
-      sort: sort === 'default' ? undefined : sort,
+      // With a point and nothing else picked, the server sorts by distance.
+      sort: sort === 'default' || sort === 'distance' ? undefined : sort,
+      nearLatitude: near?.latitude,
+      nearLongitude: near?.longitude,
     }),
-    [citySlug, query, filter, sort],
+    [citySlug, query, filter, sort, near],
   )
 
   const load = useCallback(
@@ -84,6 +97,31 @@ export default function SearchScreen() {
     setFilter(next)
     setQuery('')
     setInput('')
+  }
+
+  // "Рядом": where the phone is, asked once, used to sort and never stored.
+  const locate = async () => {
+    setNearError(null)
+    setLocating(true)
+    try {
+      const { granted } = await Location.requestForegroundPermissionsAsync()
+      if (!granted) {
+        setNearError(text.nearDenied)
+        return
+      }
+      const { coords } = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced })
+      setNear({ latitude: round(coords.latitude), longitude: round(coords.longitude) })
+      setSort('distance')
+    } catch {
+      setNearError(text.nearDenied)
+    } finally {
+      setLocating(false)
+    }
+  }
+
+  const clearNear = () => {
+    setNear(null)
+    setSort('default')
   }
 
   const header = (
@@ -124,7 +162,19 @@ export default function SearchScreen() {
       )}
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.sorts}>
-        {SORTS.map((value) => (
+        <Pressable
+          onPress={near ? clearNear : locate}
+          disabled={locating}
+          style={[styles.sort, near && styles.sortActive]}
+          accessibilityRole="button"
+          accessibilityState={{ selected: !!near, busy: locating }}
+          testID="sort-near"
+        >
+          <Text style={[styles.sortText, near && styles.sortTextActive]}>
+            {locating ? text.locating : near ? `${text.near} ×` : text.near}
+          </Text>
+        </Pressable>
+        {SORTS.filter((value) => (near ? value !== 'default' : value !== 'distance')).map((value) => (
           <Pressable
             key={value}
             onPress={() => setSort(value)}
@@ -136,6 +186,7 @@ export default function SearchScreen() {
           </Pressable>
         ))}
       </ScrollView>
+      {nearError ? <Text style={styles.faint}>{nearError}</Text> : null}
       <Text style={styles.faint}>{text.found(total)}</Text>
     </View>
   )

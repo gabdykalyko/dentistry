@@ -11,6 +11,12 @@ module Dentists
         field :name, String, null: false
         field :address, String, null: false
         field :district, String
+        field :latitude, Float
+        field :longitude, Float
+        field :city_slug, String, null: false
+
+        def latitude = object.latitude&.to_f
+        def longitude = object.longitude&.to_f
       end
     end
   end

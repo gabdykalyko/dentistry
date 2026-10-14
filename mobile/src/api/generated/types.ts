@@ -216,10 +216,12 @@ export type DentistCardsQueryVariables = Exact<{
   serviceSlug?: string | null | undefined;
   sort?: string | null | undefined;
   page?: number | null | undefined;
+  nearLatitude?: number | null | undefined;
+  nearLongitude?: number | null | undefined;
 }>;
 
 
-export type DentistCardsQuery = { dentistCards: { totalCount: number, page: number, totalPages: number, cards: Array<{ id: string, fullName: string, specializations: Array<string>, yearsOfExperience: number | null, ratingAverage: number | null, reviewsCount: number, documentsVerified: boolean, casesCount: number, priceFrom: number | null, priceTo: number | null, clinic: { id: string, name: string, address: string, district: string | null } | null, slots: Array<{ date: string, times: Array<string> }> }> } };
+export type DentistCardsQuery = { dentistCards: { totalCount: number, page: number, totalPages: number, cards: Array<{ id: string, fullName: string, specializations: Array<string>, yearsOfExperience: number | null, ratingAverage: number | null, reviewsCount: number, documentsVerified: boolean, casesCount: number, priceFrom: number | null, priceTo: number | null, distanceKm: number | null, clinic: { id: string, name: string, address: string, district: string | null, latitude: number | null, longitude: number | null, citySlug: string } | null, slots: Array<{ date: string, times: Array<string> }> }> } };
 
 export type MyRequestsQueryVariables = Exact<{ [key: string]: never; }>;
 

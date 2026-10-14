@@ -17,7 +17,7 @@ class ApplicationController < ActionController::Base
 
   around_action :switch_locale
 
-  helper_method :current_city_slug, :current_city_name, :available_cities, :alternate_locale_urls
+  helper_method :current_city_slug, :current_city_name, :available_cities, :alternate_locale_urls, :current_near
 
   private
 
@@ -26,6 +26,23 @@ class ApplicationController < ActionController::Base
     return if request.user_agent.to_s.match?(CRAWLER)
 
     AnalyticsEvent.track(name, source: AnalyticsEvent.source_of(request), **properties)
+  end
+
+  # Where the patient said they are ("Рядом"), rounded to about a hundred
+  # metres by GeoPoint. Nil when they did not say.
+  def current_near
+    return @current_near if defined?(@current_near)
+
+    @current_near = GeoPoint.parse(params[:near])
+  end
+
+  # A sort a list accepts: one of the dentist sorts, or distance once there is
+  # a point to measure from — which is also what "Рядом" means when nothing
+  # else was picked.
+  def listing_sort
+    return params[:sort] if DentistProfile::SORTS.key?(params[:sort])
+
+    'distance' if current_near && (params[:sort].blank? || params[:sort] == 'distance')
   end
 
   def switch_locale(&)

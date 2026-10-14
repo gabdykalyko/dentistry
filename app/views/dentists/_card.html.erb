@@ -5,6 +5,7 @@
 <%# On a procedure page the card prices that procedure, not the visit. %>
 <% procedure = local_assigns[:procedure] %>
 <% offer = local_assigns[:offer] %>
+<% distance_km = local_assigns[:distance_km] %>
 
 <article data-dentist-card class="overflow-hidden rounded-xl border border-line bg-surface">
   <div class="grid lg:grid-cols-[1fr_20rem]">
@@ -62,6 +63,15 @@
           </a>
           <p class="mt-1 text-sm text-ink-faint">
             <%= [clinic.address, clinic.district].compact_blank.join(', ') %>
+          </p>
+          <p class="mt-1 flex flex-wrap items-center gap-x-3 text-sm">
+            <% if distance_km %>
+              <span class="font-medium text-ink"><%= distance_from_you(distance_km) %></span>
+            <% end %>
+            <a href="<%= clinic_map_url(clinic) %>" target="_blank" rel="noopener"
+               class="text-ink-faint underline decoration-line underline-offset-2 transition hover:text-pine">
+              <%= t('slots.on_map') %>
+            </a>
           </p>
         </div>
       <% end %>

@@ -58,6 +58,7 @@ ru:
       confirmed_by_clinic_at: { one: Клиника подтвердила, few: Клиника подтвердила, many: Клиника подтвердила, other: Клиника подтвердила }
       confirmed_by_dentist_at: { one: Врач подтвердил, few: Врач подтвердил, many: Врач подтвердил, other: Врач подтвердил }
       consent_confirmed_at: { one: Согласие пациента, few: Согласие пациента, many: Согласие пациента, other: Согласие пациента }
+      coordinates: { one: Координаты, few: Координаты, many: Координаты, other: Координаты }
       contact: { one: Контакт, few: Контакт, many: Контакт, other: Контакт }
       created_at: { one: Создано, few: Создано, many: Создано, other: Создано }
       deletion_requested_at: { one: Просит удалить аккаунт, few: Просит удалить аккаунт, many: Просит удалить аккаунт, other: Просит удалить аккаунт }

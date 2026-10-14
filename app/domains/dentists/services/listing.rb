@@ -17,19 +17,24 @@ module Dentists
       SLOT_DAYS = 3
       SLOTS_PER_DAY = 4
 
-      Card = Data.define(:dentist, :membership, :price_from, :price_to, :case_count, :slots)
+      # `distance_km`: from the patient's point to the card's clinic, when they
+      # said where they are and the clinic has coordinates.
+      Card = Data.define(:dentist, :membership, :price_from, :price_to, :case_count, :slots, :distance_km)
 
       attr_reader :page
 
       # `date`: only dentists with a free time that day. `district_slug` and
-      # `clinic_id` narrow by where they work.
+      # `clinic_id` narrow by where they work. `near` (a GeoPoint) puts the
+      # nearest first and the distance on every card.
       def initialize(city_slug:, query: nil, specialization_slug: nil, service_slug: nil, sort: nil, page: 1,
-        district_slug: nil, clinic_id: nil, date: nil)
+        district_slug: nil, clinic_id: nil, date: nil, near: nil)
         @city_slug = city_slug.to_s.downcase
         @query = query.presence
         @specialization_slug = specialization_slug.presence
         @service = Service.by_slug(service_slug).first if service_slug.present?
-        @sort = DentistProfile::SORTS.key?(sort) ? sort : nil
+        @near = near
+        @sort = DentistProfile::SORTS.key?(sort) || (sort == 'distance' && near) ? sort : nil
+        @sort = 'distance' if near && @sort.nil?
         @page = [page.to_i, 1].max
         @district_slug = district_slug.presence
         @clinic_id = clinic_id.presence
@@ -52,7 +57,7 @@ module Dentists
       # (AnalyticsEvent): categories and whether there was text, never the text.
       def search_summary
         { city: city_slug, specialization: specialization_slug, service: service&.slug,
-          with_query: query.present?, sort:, page: }
+          with_query: query.present?, near: near.present?, sort:, page: }
       end
 
       # The board the cards' free times came from, for the site's slot strip.
@@ -63,7 +68,7 @@ module Dentists
 
       private
 
-      attr_reader :city_slug, :query, :specialization_slug, :service, :sort, :district_slug, :clinic_id, :date
+      attr_reader :city_slug, :query, :specialization_slug, :service, :sort, :district_slug, :clinic_id, :date, :near
 
       def scope
         @scope ||= begin
@@ -92,6 +97,7 @@ module Dentists
 
       def ordered
         return scope.order(procedure_offers.price_order, updated_at: :desc) if sort == 'price' && service
+        return scope.order(nearby.order, updated_at: :desc) if sort == 'distance'
 
         scope.sorted_by(sort)
       end
@@ -99,7 +105,9 @@ module Dentists
       def build_cards
         dentists = page_of_dentists
         offers = service ? procedure_offers.for(dentists) : {}
-        memberships = dentists.to_h { |dentist| [dentist.id, offers.dig(dentist.id, :membership) || home_membership(dentist)] }
+        memberships = dentists.to_h do |dentist|
+          [dentist.id, offers.dig(dentist.id, :membership) || nearby&.nearest(city_memberships(dentist)) || home_membership(dentist)]
+        end
         @board = Appointments::Services::SlotBoard.new(memberships.values.compact)
         counts = DentistCase.published_counts(dentists)
 
@@ -115,16 +123,24 @@ module Dentists
         Card.new(dentist:, membership:, case_count: counts.fetch(dentist.id, 0),
                  price_from: service ? offer&.dig(:from) : dentist.consultation_price_from,
                  price_to: offer&.dig(:to),
-                 slots: membership ? slots(board, membership) : [])
+                 slots: membership ? slots(board, membership) : [],
+                 distance_km: membership && nearby&.distance_km(membership.clinic))
+      end
+
+      def nearby
+        @nearby ||= near && Nearby.new(point: near, city_slug:)
       end
 
       def procedure_offers
         @procedure_offers ||= ProcedureOffers.new(service:, city_slug:)
       end
 
-      def home_membership(dentist)
+      def city_memberships(dentist)
         dentist.clinic_memberships.select { |membership| membership.active? && membership.clinic.city_slug == city_slug }
-               .min_by(&:created_at)
+      end
+
+      def home_membership(dentist)
+        city_memberships(dentist).min_by(&:created_at)
       end
 
       def slots(board, membership)

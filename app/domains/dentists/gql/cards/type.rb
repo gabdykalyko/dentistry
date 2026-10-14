@@ -19,6 +19,7 @@ module Dentists
         field :price_to, Float
         field :clinic, CardClinicType
         field :slots, [SlotDayType], null: false
+        field :distance_km, Float, description: 'From the point searched near, to this card\'s clinic.'
 
         def id = object.dentist.id
         def full_name = object.dentist.user.full_name
@@ -31,6 +32,7 @@ module Dentists
         def price_from = object.price_from&.to_f
         def price_to = object.price_to&.to_f
         def clinic = object.membership&.clinic
+        def distance_km = object.distance_km&.round(2)
       end
     end
   end

@@ -18,7 +18,7 @@ class ProceduresController < ApplicationController
 
   def show
     @service = Service.by_slug(params[:service_slug]).sole
-    @sort = DentistProfile::SORTS.key?(params[:sort]) ? params[:sort] : nil
+    @sort = listing_sort
     load_listing
     track_event(:search, **@listing.search_summary)
 
@@ -36,7 +36,7 @@ class ProceduresController < ApplicationController
   # app, so a procedure's price and its clinic are worked out in one place.
   def load_listing
     @listing = Dentists::Services::Listing.new(city_slug: current_city_slug, service_slug: @service.slug,
-                                               sort: @sort, page: params[:page])
+                                               sort: @sort, page: params[:page], near: current_near)
     @cards = @listing.cards
     @board = @listing.board
     @total_count = @listing.total_count

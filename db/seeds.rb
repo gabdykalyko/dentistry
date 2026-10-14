@@ -135,6 +135,7 @@ CLINICS = [
     address: 'ул. Абая 150',
     city: 'Алматы',
     district: 'Бостандыкский район',
+    coordinates: '43.240518, 76.889871',
     phone: '+77272345678',
     email: 'info@ulybka.kz',
     status: :approved,
@@ -153,6 +154,7 @@ CLINICS = [
     address: 'пр. Назарбаева 88',
     city: 'Алматы',
     district: 'Медеуский район',
+    coordinates: '43.256537, 76.946374',
     phone: '+77272340011',
     email: 'hello@familydental.kz',
     status: :approved,
@@ -172,6 +174,7 @@ CLINICS = [
     address: 'ул. Кабанбай батыра 21',
     city: 'Астана',
     district: 'Есильский район',
+    coordinates: '51.128207, 71.430411',
     phone: '+77172223344',
     email: 'contact@astanasmile.kz',
     status: :approved,
@@ -268,6 +271,7 @@ def create_clinics(users, services)
       record.address = attributes[:address]
       record.city = attributes[:city]
       record.district = attributes[:district]
+      record.coordinates = attributes[:coordinates]
       record.phone = attributes[:phone]
       record.email = attributes[:email]
       record.status = attributes[:status]

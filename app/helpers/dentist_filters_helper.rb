@@ -4,7 +4,7 @@ module DentistFiltersHelper
   # Filters that survive when another one changes. `page` is deliberately not
   # here: changing a filter changes the result set, and page 4 of the old one
   # means nothing in the new one.
-  CARRIED = %i[query sort district clinic_id date].freeze
+  CARRIED = %i[query sort district clinic_id date near].freeze
 
   # A dentist listing address with some filters replaced. Passing nil for one
   # drops it, which is how a chip turns itself off.

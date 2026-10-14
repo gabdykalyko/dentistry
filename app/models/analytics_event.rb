@@ -18,7 +18,7 @@ class AnalyticsEvent < ApplicationRecord
   EVENTS = {
     # A list of dentists was shown: the site's lists and procedure pages, the
     # app's search.
-    'search' => %w[city specialization service with_query sort page],
+    'search' => %w[city specialization service with_query near sort page],
     # A free time was tapped and the booking form opened. Client-side only
     # (EventsController), because the site's dialog opens without a request.
     'slot_opened' => %w[],

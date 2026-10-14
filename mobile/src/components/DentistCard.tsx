@@ -1,7 +1,8 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Linking, Pressable, StyleSheet, Text, View } from 'react-native'
 
 import type { DentistCardsQuery } from '@/api/generated/types'
 import { formatDay, formatMoney, formatTime } from '@/lib/format'
+import { clinicMapUrl } from '@/lib/maps'
 import { useSession } from '@/lib/session'
 import { colors, radius, space } from '@/lib/theme'
 
@@ -64,6 +65,16 @@ export function DentistCard({
         <View style={styles.clinic}>
           <Text style={styles.clinicName}>{card.clinic.name}</Text>
           <Text style={styles.faint}>{[card.clinic.address, card.clinic.district].filter(Boolean).join(', ')}</Text>
+          <View style={styles.line}>
+            {card.distanceKm != null ? <Text style={styles.distance}>{text.distance(card.distanceKm)}</Text> : null}
+            <Pressable
+              onPress={() => card.clinic && Linking.openURL(clinicMapUrl(card.clinic))}
+              accessibilityRole="link"
+              hitSlop={6}
+            >
+              <Text style={styles.mapLink}>{text.onMap}</Text>
+            </Pressable>
+          </View>
         </View>
       ) : null}
 
@@ -101,6 +112,8 @@ const styles = StyleSheet.create({
   price: { marginTop: space(1), fontSize: 17, fontWeight: '600', color: colors.ink },
   clinic: { marginTop: space(1), paddingTop: space(2), borderTopWidth: 1, borderTopColor: colors.line, gap: space(0.5) },
   clinicName: { fontSize: 14, fontWeight: '500', color: colors.ink },
+  distance: { fontSize: 13, fontWeight: '500', color: colors.ink },
+  mapLink: { fontSize: 13, color: colors.inkFaint, textDecorationLine: 'underline' },
   slots: { marginTop: space(2), gap: space(2) },
   slotDay: { gap: space(1) },
   slotDate: { fontSize: 12, color: colors.inkFaint, textTransform: 'capitalize' },

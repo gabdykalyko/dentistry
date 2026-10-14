@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client'
 import { ModalProvider } from '@app/providers/ModalProvider'
 import { Modals } from '@app/components/Modals'
 import { AuthMenu } from '@widgets/AuthMenu'
+import { enableNearButtons } from '@shared/lib/near'
 
 const StoreProvider = React.lazy(() => import('@app/providers/StoreProvider'))
 
@@ -74,3 +75,4 @@ const mount = (element: HTMLElement) => {
 }
 
 document.querySelectorAll<HTMLElement>('[data-island]').forEach(mount)
+enableNearButtons()

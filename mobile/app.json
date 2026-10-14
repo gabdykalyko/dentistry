@@ -70,6 +70,12 @@
         {
           "url": "https://sentry.io/"
         }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Dentistry показывает врачей ближе к вам. Местоположение нужно только для сортировки и нигде не сохраняется."
+        }
       ]
     ],
     "scheme": "dentistry",

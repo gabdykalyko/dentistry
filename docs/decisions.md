@@ -59,6 +59,11 @@ deleting it.
   procedure with ILIKE.
 - **Rejected for now**: a search engine and geospatial infrastructure. Revisit
   when ILIKE measurably stops being enough, not before.
+- "Рядом" did not change that: clinics carry latitude and longitude as plain
+  decimals and the distance is a great-circle formula in SQL. A few dozen
+  clinics per city do not need PostGIS or a spatial index. The patient's point
+  is rounded to about 100 m in the browser, the app and the server, and is
+  never stored: it sorts one page and is gone.
 
 ### Design: the reference's patterns, not its look
 - **Picked**: warm minimalism — off-white paper ground, warm greys, one pine

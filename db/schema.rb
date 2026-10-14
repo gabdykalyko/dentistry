@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_14_180000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_14_190000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -182,6 +182,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_14_180000) do
     t.string "status", default: "pending", null: false
     t.datetime "submitted_at"
     t.datetime "updated_at", null: false
+    t.decimal "latitude", precision: 9, scale: 6
+    t.decimal "longitude", precision: 9, scale: 6
     t.index ["city"], name: "index_clinics_on_city"
     t.index ["city_slug", "district_slug"], name: "index_clinics_on_city_slug_and_district_slug"
     t.index ["city_slug"], name: "index_clinics_on_city_slug"

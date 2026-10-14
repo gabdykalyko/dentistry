@@ -186,6 +186,18 @@ The reference has both. This has a district filter and an address, which is
 enough to compare clinics and not enough to answer "which of these is on my way
 home". Needs geocoded clinics before it needs a map.
 
+- **Step 1, done 2026-10-14: "Рядом".** Clinics have coordinates (pasted from
+  2GIS into one field in Avo). With a point (`?near=`, from the browser's or
+  the phone's location, rounded to ~100 m and never stored) the dentist list,
+  the procedure page and the app's search put the nearest first and say how
+  far on each card. Every card links its clinic to 2GIS. Plain decimals and a
+  great-circle formula in SQL (`GeoPoint`, `Dentists::Services::Nearby`), no
+  PostGIS.
+- **Step 2: a map** on the list and the clinic page, Leaflet with
+  OpenStreetMap (no key, no fee; 2GIS later if its data turns out to matter).
+- Left for real data: clinics need their coordinates filled in, or they sort
+  last and have no distance.
+
 ### 6. Mobile client
 
 The blocker is gone: token auth, phone identity and rate limits are in place.

@@ -147,6 +147,8 @@ export const DENTIST_CARDS = /* GraphQL */ `
     $serviceSlug: String
     $sort: String
     $page: Int
+    $nearLatitude: Float
+    $nearLongitude: Float
   ) {
     dentistCards(
       citySlug: $citySlug
@@ -155,6 +157,8 @@ export const DENTIST_CARDS = /* GraphQL */ `
       serviceSlug: $serviceSlug
       sort: $sort
       page: $page
+      nearLatitude: $nearLatitude
+      nearLongitude: $nearLongitude
     ) {
       totalCount
       page
@@ -170,8 +174,9 @@ export const DENTIST_CARDS = /* GraphQL */ `
         casesCount
         priceFrom
         priceTo
-        clinic { id name address district }
+        clinic { id name address district latitude longitude citySlug }
         slots { date times }
+        distanceKm
       }
     }
   }

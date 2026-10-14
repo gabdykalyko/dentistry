@@ -135,7 +135,9 @@ Each is one line; the reasoning is in `docs/decisions.md`.
 - Solid Queue on the app database. Development runs jobs inline, tests use
   `:test` (assert enqueued, then `perform_enqueued_jobs`).
 - Search is ILIKE (`DentistProfile.search`). No search engine or geospatial
-  stack until ILIKE measurably fails.
+  stack until ILIKE measurably fails. Distance ("Рядом") is decimals on
+  `Clinic` and a formula in SQL (`GeoPoint`), not PostGIS. A patient's point is
+  rounded to ~100 m and never stored.
 - Migrations go through `strong_migrations`. When it stops one, follow its
   recipe; wrapping the code in `safety_assured` needs a comment saying why.
 - Analytics events (`AnalyticsEvent`) never identify a person: no user id,

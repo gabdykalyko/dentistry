@@ -19,6 +19,9 @@ class Avo::Resources::Clinic < Avo::BaseResource
     field :description, as: :textarea, hide_on: :index
     field :city, as: :text, hide_on: :index
     field :district, as: :text, hide_on: :index
+    field :coordinates, as: :text, hide_on: :index,
+                        help: 'Широта и долгота через запятую, например 43.238949, 76.945465. В 2ГИС: правый ' \
+                              'клик по зданию → скопировать координаты. Без них клиника не участвует в «Рядом».'
     field :city_slug, as: :text, hide_on: :index,
                       help: 'Латиницей, как в адресе сайта: almaty для /dentists/almaty.'
     field :email, as: :text, hide_on: :index

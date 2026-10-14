@@ -12,14 +12,15 @@ class DentistsController < ApplicationController
   def index
     @specialization = resolve_specialization
     @query = params[:query].presence
-    @sort = DentistProfile::SORTS.key?(params[:sort]) ? params[:sort] : nil
+    @sort = listing_sort
     @districts = Clinic.districts_by_slug(current_city_slug)
     @district = params[:district].presence if @districts.key?(params[:district])
     @clinic_id = params[:clinic_id].presence
     @date = resolve_date
     # What the "Filters" button counts on its badge: only the values that
     # survived validation, so an unknown district never inflates it.
-    @applied_filters = [@sort, @district, @clinic_id, @date].compact_blank
+    # "Рядом" has its own chip, so its distance sort is not counted twice.
+    @applied_filters = [(@sort unless @sort == 'distance'), @district, @clinic_id, @date].compact_blank
 
     load_listing
     track_event(:search, **@listing.search_summary)
@@ -58,7 +59,7 @@ class DentistsController < ApplicationController
   def load_listing
     @listing = Dentists::Services::Listing.new(
       city_slug: current_city_slug, query: @query, specialization_slug: @specialization&.slug, sort: @sort,
-      district_slug: @district, clinic_id: @clinic_id, date: @date, page: params[:page]
+      district_slug: @district, clinic_id: @clinic_id, date: @date, page: params[:page], near: current_near
     )
     @cards = @listing.cards
     @board = @listing.board

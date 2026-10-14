@@ -23,8 +23,10 @@
         <fieldset>
           <legend class="text-xs font-medium uppercase tracking-wider text-ink-faint"><%= t('filters.sort') %></legend>
           <div class="mt-3 space-y-2">
-            <% [['', t('filters.sort_default')], ['rating', t('filters.sort_rating')],
-                ['price', t('filters.sort_price')], ['experience', t('filters.sort_experience')]].each do |value, label| %>
+            <% sorts = [['', t('filters.sort_default')], ['rating', t('filters.sort_rating')],
+                        ['price', t('filters.sort_price')], ['experience', t('filters.sort_experience')]] %>
+            <% sorts.unshift(['distance', t('filters.sort_distance')]) if current_near %>
+            <% sorts.each do |value, label| %>
               <label class="flex items-center gap-2.5 text-sm text-ink">
                 <input type="radio" name="sort" value="<%= value %>" <%= 'checked' if value == @sort.to_s %>
                        class="h-4 w-4 accent-pine">
@@ -87,7 +89,10 @@
     </div>
   </details>
 
-  <%# The two that get used often enough to deserve a click of their own. %>
+  <%# The ones that get used often enough to deserve a click of their own. %>
+  <%= render 'shared/near_chip', classes: filter_chip_classes(active: false),
+                                 active_classes: filter_chip_classes(active: true),
+                                 clear_url: dentists_filter_path(near: nil, sort: (@sort unless @sort == 'distance')) %>
   <a href="<%= dentists_filter_path(date: @date == Date.current ? nil : Date.current.to_fs(:iso8601)) %>"
      class="<%= filter_chip_classes(active: @date == Date.current) %>">
     <%= t('filters.today') %>
@@ -97,7 +102,7 @@
     <%= t('filters.tomorrow') %>
   </a>
 
-  <% if @sort.present? %>
+  <% if @sort.present? && @sort != 'distance' %>
     <span class="<%= filter_chip_classes(active: true) %>">
       <%= t("filters.sort_#{@sort}") %>
     </span>

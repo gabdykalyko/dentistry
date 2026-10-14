@@ -34,14 +34,34 @@ class Clinic < ApplicationRecord
   validates :phone, presence: true
   validates :email, presence: true
   validates :address, presence: true
+  validates :latitude, numericality: { in: -90..90 }, allow_nil: true
+  validates :longitude, numericality: { in: -180..180 }, allow_nil: true
+  validate :coordinates_come_in_pairs
 
   scope :approved, -> { where(status: :approved) }
+  scope :located, -> { where.not(latitude: nil).where.not(longitude: nil) }
   scope :in_city, ->(city) { where(city: city) }
   scope :in_city_slug, ->(slug) { where(city_slug: slug.to_s.downcase) }
   scope :in_district_slug, ->(slug) { where(district_slug: slug.to_s.downcase) }
   scope :open_at, lambda { |time|
     where(id: OpeningHour.covering(time).select(:clinic_id))
   }
+
+  def located? = latitude.present? && longitude.present?
+
+  # "43.238000, 76.945000", the way 2GIS and Google copy a point, for the staff
+  # panel: one field to paste into instead of two to get backwards.
+  def coordinates
+    "#{latitude}, #{longitude}" if located?
+  end
+
+  # Accepts "43.238949, 76.945465" and keeps the precision a clinic deserves;
+  # anything unreadable is a validation error, not a silent nil.
+  def coordinates=(value)
+    @coordinates_input = value
+    numbers = value.to_s.split(',', 2).map { |part| Float(part.strip, exception: false) }
+    self.latitude, self.longitude = value.blank? || numbers.size != 2 || numbers.any?(&:nil?) ? [nil, nil] : numbers
+  end
 
   # City names for the pages that need to show them, keyed by slug.
   def self.cities_by_slug
@@ -74,6 +94,11 @@ class Clinic < ApplicationRecord
   end
 
   private
+
+  def coordinates_come_in_pairs
+    unreadable = @coordinates_input.present? && !located?
+    errors.add(:coordinates, :invalid) if unreadable || (latitude.present? ^ longitude.present?)
+  end
 
   def current_opening(now)
     opening_hours.to_a.select { |hour| hour.weekday == now.wday }.find { |hour| hour.covers?(now) }
