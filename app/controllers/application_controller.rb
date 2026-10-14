@@ -11,11 +11,22 @@ class ApplicationController < ActionController::Base
   # launches in one city; when there is a second, this is only the default.
   DEFAULT_CITY_SLUG = 'almaty'
 
+  # Crawlers read every list on the site, many times a day; counting them as
+  # searches would bury the patients.
+  CRAWLER = /bot|crawl|spider|slurp|preview|fetch/i
+
   around_action :switch_locale
 
   helper_method :current_city_slug, :current_city_name, :available_cities, :alternate_locale_urls
 
   private
+
+  # A funnel event for this request (AnalyticsEvent), unless a crawler sent it.
+  def track_event(name, **properties)
+    return if request.user_agent.to_s.match?(CRAWLER)
+
+    AnalyticsEvent.track(name, source: AnalyticsEvent.source_of(request), **properties)
+  end
 
   def switch_locale(&)
     I18n.with_locale(params[:locale] || I18n.default_locale, &)

@@ -32,6 +32,15 @@ RSpec.describe 'config/initializers/sentry.rb' do
       load_initializer
     end
 
+    it 'tags errors with the commit the image was built from' do
+      allow(ENV).to receive(:[]).with('SENTRY_RELEASE').and_return(nil)
+      allow(ENV).to receive(:[]).with('SOURCE_COMMIT').and_return('abc1234')
+
+      load_initializer
+
+      expect(Sentry.configuration.release).to eq('abc1234')
+    end
+
     it 'initializes without sending the phone number a user signs in with' do
       expect(Sentry.initialized?).to be(true)
       expect(Sentry.configuration.send_default_pii).to be(false)

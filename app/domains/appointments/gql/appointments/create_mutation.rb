@@ -58,6 +58,8 @@ module Appointments
           # Spend the verification only once the request actually exists, so a
           # failed save does not force the guest to request a new code.
           phone_verifier.consume_verified(phone: attributes[:patient_phone]) if attributes[:signed_in].blank?
+          AnalyticsEvent.track(:request_created, source: context[:api_client] ? 'app' : 'web',
+                                                 signed_in: attributes[:signed_in].present?)
 
           { appointment:, token: patient_token(appointment, signed_in: attributes[:signed_in]), errors: [] }
         end

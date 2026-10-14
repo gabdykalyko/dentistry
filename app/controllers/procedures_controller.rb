@@ -20,6 +20,7 @@ class ProceduresController < ApplicationController
     @service = Service.by_slug(params[:service_slug]).sole
     @sort = DentistProfile::SORTS.key?(params[:sort]) ? params[:sort] : nil
     load_listing
+    track_event(:search, **@listing.search_summary)
 
     @page = PageMetadata.build(
       heading: t('procedures.show.meta_heading', service: @service.name, city: current_city_name),

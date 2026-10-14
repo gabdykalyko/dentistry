@@ -39,12 +39,24 @@ module Appointments
           appointment.responded_at = Time.current
           appointment.scheduled_at = appointment.requested_at if normalized_status == 'confirmed' && appointment.scheduled_at.blank?
 
-          return { appointment:, errors: [] } if appointment.save
+          if appointment.save
+            track_answer(appointment)
+            return { appointment:, errors: [] }
+          end
 
           { appointment: nil, errors: validation_errors_for(appointment.errors) }
         end
 
         private
+
+        # The clinic's answer, and how long the patient waited for it.
+        def track_answer(appointment)
+          return unless appointment.confirmed? || appointment.rejected?
+
+          AnalyticsEvent.track(:request_answered, source: context[:api_client] ? 'app' : 'web',
+                                                  status: appointment.status,
+                                                  hours: ((appointment.responded_at - appointment.created_at) / 1.hour).floor)
+        end
 
         # What this particular person is allowed to do with this particular
         # appointment. Empty means they have no business with it at all.

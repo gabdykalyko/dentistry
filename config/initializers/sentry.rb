@@ -11,6 +11,14 @@ return if ENV['SENTRY_DSN'].blank?
 Sentry.init do |config|
   config.dsn = ENV.fetch('SENTRY_DSN')
   config.environment = Rails.env
+
+  # Which build an error came from, so Sentry can say "first seen in this
+  # release" and a regression points at a deploy. Coolify passes the commit as
+  # SOURCE_COMMIT (the Dockerfile bakes it in); SENTRY_RELEASE wins if set.
+  # Without either, Sentry falls back to guessing, which in a container finds
+  # nothing.
+  release = ENV['SENTRY_RELEASE'].presence || ENV['SOURCE_COMMIT'].presence
+  config.release = release if release
   config.breadcrumbs_logger = %i[active_support_logger]
 
   # People sign in with a phone number here, so "default PII" means handing a

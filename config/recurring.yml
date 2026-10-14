@@ -1,6 +1,14 @@
-# No recurring jobs yet. The file exists so the supervisor stops warning about
-# it on every boot; add tasks per environment when there is something to run on
-# a schedule (expired phone codes and finished jobs are the obvious first two).
+# Solid Queue's recurring tasks, run by the worker (bin/jobs). Production only:
+# in development jobs run inline and there is no scheduler.
 development: {}
 test: {}
-production: {}
+production:
+  # The worker says it is alive; HEARTBEAT_URL is the outside checker that
+  # notices when it stops (docs/deployment.md, docs/runbooks.md).
+  worker_heartbeat:
+    class: WorkerHeartbeatJob
+    schedule: every 5 minutes
+  # One-time-code rows hold phone numbers and are useless after an hour.
+  phone_verification_cleanup:
+    class: PhoneVerificationCleanupJob
+    schedule: every day at 4am

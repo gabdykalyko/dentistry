@@ -44,4 +44,14 @@ RSpec.describe 'Booking from the app', type: :request do
   it 'gives the site no token: its patients ride the session' do
     expect(book({})['token']).to be_nil
   end
+
+  it 'counts the code and the request in the funnel, tagged with where they came from, and nothing personal' do
+    book('X-Dentistry-Client' => 'mobile')
+
+    expect(AnalyticsEvent.where(name: 'code_sent').count).to eq(1)
+    created = AnalyticsEvent.find_by!(name: 'request_created')
+    expect(created.source).to eq('app')
+    expect(created.properties).to eq('signed_in' => false)
+    expect(AnalyticsEvent.pluck(:properties).to_s).not_to include('77771230001', 'Алия')
+  end
 end

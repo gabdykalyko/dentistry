@@ -48,6 +48,13 @@ module Dentists
         @cards ||= build_cards
       end
 
+      # What was asked for, as the funnel's `search` event records it
+      # (AnalyticsEvent): categories and whether there was text, never the text.
+      def search_summary
+        { city: city_slug, specialization: specialization_slug, service: service&.slug,
+          with_query: query.present?, sort:, page: }
+      end
+
       # The board the cards' free times came from, for the site's slot strip.
       def board
         cards

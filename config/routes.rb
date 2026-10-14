@@ -18,6 +18,9 @@ Rails.application.routes.draw do
   get '.well-known/apple-app-site-association' => 'app_links#apple', format: false
   get '.well-known/assetlinks.json' => 'app_links#android', format: false
 
+  # Funnel steps a client sees and the server does not (EventsController).
+  post 'events' => 'events#create', as: :events
+
   get 'robots.txt' => 'sitemaps#robots', as: :robots, defaults: { format: 'text' }
   get 'sitemap.xml' => 'sitemaps#show', as: :sitemap, defaults: { format: 'xml' }
 

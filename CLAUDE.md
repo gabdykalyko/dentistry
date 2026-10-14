@@ -22,6 +22,7 @@ each rule are in `docs/decisions.md`. Path-specific rules load from
 | `docs/market_research.md` | What other platforms do and what to take (Russian) |
 | `docs/product_plan.md` | Product direction |
 | `docs/deployment.md` | How it will run: image, processes, env vars |
+| `docs/runbooks.md` | What to do when it breaks (Russian) |
 | `docs/audit-2026-08-30.md` | Outside audit; read its status block first, many findings are closed |
 | `docs/learning_notes.md` | The developer's learning log |
 
@@ -61,6 +62,8 @@ libvips must be installed for case photos (see README).
 | Case photo cleaning | `Dentists::Services::CasePhoto` (libvips) |
 | Journal (articles, notes, facts) | `Post` (Action Text body), `JournalController`, `/journal` |
 | Admin and moderation | Avo at `/admin`: home queue `Avo::ToolsController`, sidebar groups `Avo::SidebarComponent::SECTIONS` (a new resource goes there), labels `config/locales/avo.ru.yml` |
+| Funnel analytics | `AnalyticsEvent` (closed vocabulary, no personal data), client steps via `EventsController`, last week on the admin home |
+| Recurring jobs | `config/recurring.yml`: worker heartbeat, old phone-code cleanup |
 | CI checks | `config/ci.rb` (Rails), `.github/workflows/ci.yml` job `mobile` |
 | Expo app | `mobile/` — its own `AGENTS.md` and `README.md` |
 
@@ -133,6 +136,9 @@ Each is one line; the reasoning is in `docs/decisions.md`.
   `:test` (assert enqueued, then `perform_enqueued_jobs`).
 - Search is ILIKE (`DentistProfile.search`). No search engine or geospatial
   stack until ILIKE measurably fails.
+- Analytics events (`AnalyticsEvent`) never identify a person: no user id,
+  phone, name or free text. A new event or property is added to `EVENTS` on
+  purpose; anything else raises.
 
 **Design**
 - Colours only from the tokens (`canvas`, `surface`, `sand`, `line`, `ink*`,

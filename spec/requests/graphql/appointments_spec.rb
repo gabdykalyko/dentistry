@@ -547,6 +547,8 @@ RSpec.describe 'GraphQL appointments', type: :request do
       expect(result.dig('data', 'updateAppointmentStatus', 'appointment', 'status')).to eq('confirmed')
       expect(appointment.reload).to be_confirmed
       expect(appointment.responded_at).to be_present
+      answered = AnalyticsEvent.find_by!(name: 'request_answered')
+      expect(answered.properties).to eq('status' => 'confirmed', 'hours' => 0)
     end
 
     # A patient could only ever wait before: calling off a visit was the

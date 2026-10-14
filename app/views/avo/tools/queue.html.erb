@@ -18,6 +18,19 @@
         <% end %>
       <% end %>
 
+      <%= render ui.card(title: 'Воронка за 7 дней', description: 'Сколько раз сделан каждый шаг: всего, с сайта, из приложения. Без имён и телефонов.', padded: true) do %>
+        <table class="w-full text-sm">
+          <% @funnel.each do |label, total, web, app| %>
+            <tr>
+              <td class="py-1 pr-4"><%= label %></td>
+              <td class="py-1 pr-4 text-right font-semibold tabular-nums"><%= total %></td>
+              <td class="py-1 pr-4 text-right tabular-nums">сайт <%= web || '—' %></td>
+              <td class="py-1 text-right tabular-nums">приложение <%= app || '—' %></td>
+            </tr>
+          <% end %>
+        </table>
+      <% end %>
+
       <% if empty.any? %>
         <%= render ui.card(title: 'Пусто', padded: true) do %>
           <p><%= empty.map { |queue, _count, _items| queue.title }.join(' · ') %></p>

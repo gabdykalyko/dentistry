@@ -15,6 +15,7 @@ import {
   useRequestPhoneVerificationMutation,
 } from '@shared/api/hooks'
 import { getMutationErrorMessages } from '@shared/lib/i18n/errors'
+import { track } from '@shared/lib/track'
 import { pickCopy, intlLocale, channelName, channelVia } from '@shared/lib/i18n/copy'
 
 // A slot the patient clicked, read off the link the server rendered.
@@ -130,6 +131,7 @@ export const BookingDialog: React.FC<BookingDialogProps> = ({
       if (!picked) return
 
       event.preventDefault()
+      track('slot_opened')
       setSlot(picked)
       setStep('details')
       setCode('')

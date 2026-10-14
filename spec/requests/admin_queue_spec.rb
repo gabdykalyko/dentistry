@@ -53,4 +53,16 @@ RSpec.describe 'Admin queue', type: :request do
 
     expect(response.body).to include('Сейчас ничего не ждёт.')
   end
+
+  it "shows the week's funnel, split by site and app" do
+    2.times { AnalyticsEvent.track(:search, source: 'web') }
+    AnalyticsEvent.track(:search, source: 'app')
+    AnalyticsEvent.track(:code_sent, channel: 'telegram')
+
+    get '/admin/queue'
+
+    rows = response.parsed_body.css('table tr').map { |row| row.css('td').map { |cell| cell.text.strip } }
+    expect(rows).to include(['Нашли список врачей', '3', 'сайт 2', 'приложение 1'],
+                            ['Получили код', '1', 'сайт —', 'приложение —'])
+  end
 end

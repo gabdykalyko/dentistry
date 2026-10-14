@@ -70,6 +70,7 @@ module Auth
       # never arrived. Returns a failure, or nil when the code is on its way.
       def deliver(verification, code)
         CodeDelivery.deliver(phone: verification.phone, code:)
+        AnalyticsEvent.track(:code_sent, channel: CodeDelivery.channel)
         nil
       rescue CodeDelivery::Failed => e
         Rails.logger.warn("[code] delivery to #{verification.phone.last(4).rjust(12, '*')} failed: #{e.message}")

@@ -22,6 +22,7 @@ class DentistsController < ApplicationController
     @applied_filters = [@sort, @district, @clinic_id, @date].compact_blank
 
     load_listing
+    track_event(:search, **@listing.search_summary)
     @clinics = Clinic.approved.in_city_slug(current_city_slug).order(:name)
     @specializations = Specialization.order(:name)
 

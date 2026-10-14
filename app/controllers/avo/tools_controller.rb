@@ -7,12 +7,23 @@
 class Avo::ToolsController < Avo::ApplicationController
   SHOWN = 5
 
+  # The booking funnel for the last week, each step split by site and app
+  # (AnalyticsEvent). Counts, not people: the events carry no one.
+  FUNNEL = [
+    ['search', 'Нашли список врачей'],
+    ['slot_opened', 'Открыли время записи'],
+    ['code_sent', 'Получили код'],
+    ['request_created', 'Отправили заявку'],
+    ['request_answered', 'Клиника ответила']
+  ].freeze
+
   Queue = Data.define(:title, :hint, :scope, :label, :list_path, :item_path)
 
   def queue
     @page_title = 'Ждёт решения'
     add_breadcrumb title: @page_title
     @queues = queues.map { |queue| [queue, queue.scope.count, queue.scope.limit(SHOWN).to_a] }
+    @funnel = funnel
   end
 
   private
@@ -69,6 +80,18 @@ class Avo::ToolsController < Avo::ApplicationController
         item_path: ->(item) { avo.resources_appointment_path(item) }
       )
     ]
+  end
+
+  def funnel
+    counts = AnalyticsEvent.since(7.days.ago).group(:name, :source).count
+    FUNNEL.map do |name, label|
+      web = counts[[name, 'web']].to_i
+      app = counts[[name, 'app']].to_i
+      unsplit = counts[[name, nil]].to_i
+      # A code is sent by the server, which cannot tell site from app: no split
+      # rather than a misleading zero.
+      unsplit.positive? ? [label, web + app + unsplit, nil, nil] : [label, web + app, web, app]
+    end
   end
 
   def status_filter(value)

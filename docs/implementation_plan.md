@@ -380,15 +380,23 @@ taking anything: it has to pay for itself for one developer.
   - Left: about five system tests (search, booking, inbox) with an axe
     accessibility check. Needs capybara, a headless browser driver and
     axe-core-rspec — new gems, so it waits for a yes.
-- **Stage 4, before deploy.**
-  - `strong_migrations`.
-  - Runbooks: restore a backup, roll back a deploy, the SMS provider is down.
-  - An external uptime check on `/up` and a heartbeat from the jobs worker.
-  - Sentry release markers.
+- **Stage 4, before deploy, mostly done 2026-10-14.**
+  - Done: runbooks in `docs/runbooks.md` (site down, codes not arriving, roll
+    back a deploy, restore a backup, a leaked secret, spam).
+  - Done: the worker's heartbeat (`WorkerHeartbeatJob` to `HEARTBEAT_URL`) and
+    the nightly delete of old one-time-code rows, as Solid Queue recurring
+    tasks. The checkers themselves are picked at deploy.
+  - Done: Sentry releases are the commit the image was built from.
+  - Done along the way: the image did not build at all (`npx` was missing for
+    vite_ruby); fixed and run against an empty database.
+  - Left: `strong_migrations` — a new gem, so it waits for a yes.
 - **Stage 5: the Expo app foundation**, per the checklist in section 6.
-- **Analytics**: one fixed vocabulary of event names along the funnel (search
-  → slot tapped → code sent → request created → confirmed), behind one wrapper,
-  before any events are sent.
+- **Analytics, done 2026-10-14**: the funnel `search → slot_opened → code_sent →
+  request_created → request_answered` in our own table (`AnalyticsEvent`), a
+  closed vocabulary that raises on an unknown event or property, and nothing
+  that identifies a person. Server steps are tracked where they happen; the
+  one client step comes through `POST /events`. The admin home shows the last
+  week. An outside tool can come later; the vocabulary is what it would get.
 
 The old palette is gone from every public island (2026-10-14: the booking
 form and dialog, the sign-in, registration and reset dialogs, invite and

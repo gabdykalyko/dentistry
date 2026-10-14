@@ -29,7 +29,9 @@ RUN apt-get update -qq && \
 # pinned to the same major the developer machine and CI use.
 COPY --from=node:20-slim /usr/local/bin/node /usr/local/bin/node
 COPY --from=node:20-slim /usr/local/lib/node_modules /usr/local/lib/node_modules
-RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm
+# vite_ruby runs the bundler through npx, so both launchers are needed.
+RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm && \
+    ln -s /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
 
 COPY Gemfile Gemfile.lock ./
 RUN bundle install && \
@@ -60,6 +62,12 @@ COPY --from=build /rails /rails
 RUN useradd rails --create-home --shell /bin/bash && \
     chown -R rails:rails db log storage tmp
 USER rails:rails
+
+# The commit this image was built from, for Sentry's releases. Coolify passes it
+# as a build argument. Last, so a new commit does not invalidate the layers
+# above.
+ARG SOURCE_COMMIT=""
+ENV SOURCE_COMMIT=$SOURCE_COMMIT
 
 ENTRYPOINT ["/rails/bin/docker-entrypoint"]
 

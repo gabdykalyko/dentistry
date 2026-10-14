@@ -16,7 +16,9 @@ module Dentists
         argument :page, Integer, required: false
 
         def resolve(**arguments)
-          Services::Listing.new(**arguments)
+          listing = Services::Listing.new(**arguments)
+          AnalyticsEvent.track(:search, source: 'app', **listing.search_summary)
+          listing
         end
       end
     end

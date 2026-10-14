@@ -1,7 +1,8 @@
 # Deployment
 
 Nothing is deployed yet. This file records what the app needs to run somewhere
-real, and what is still missing.
+real, and what is still missing. What to do when something breaks is in
+`docs/runbooks.md` (in Russian).
 
 ## Where it will run
 
@@ -23,7 +24,8 @@ reports still need checking before launch.
 
 ## The image
 
-`docker build -t dentistry .` builds a production image. Node lives in the
+`docker build -t dentistry .` builds a production image (checked 2026-10-14:
+it builds, migrates an empty database, serves pages and assets). Node lives in the
 build stage only, because `assets:precompile` invokes `vite:build` through
 vite_rails; `node_modules` is removed after the bundle is built. The entrypoint
 runs `db:prepare` before booting the server, so migrations apply on deploy.
@@ -38,7 +40,10 @@ The same image runs both, with different commands:
 | worker | `./bin/jobs` | Solid Queue. Deliberately does not migrate, so the two cannot race on a deploy. |
 
 The worker is not optional: one-time codes go out through `SmsDeliveryJob`, so
-without it nobody can book or reset a password. Solid Queue runs on the
+without it nobody can book or reset a password. It also runs the recurring
+tasks in `config/recurring.yml`: a heartbeat every five minutes
+(`WorkerHeartbeatJob`) and a nightly delete of one-time-code rows older than a
+day (`PhoneVerificationCleanupJob`). Solid Queue runs on the
 application's own database, so there is no second database to provision. Started
 before the web process has migrated, the worker will crash-loop until the tables
 exist and then settle — harmless, but do not read it as a broken deploy.
@@ -66,6 +71,8 @@ Optional:
 | `MOBILE_MIN_VERSION` | The oldest app version the API still serves (default `1.0.0`). Raise it only with a breaking API change: older apps then block and send to the store. |
 | `MOBILE_LATEST_VERSION`, `MOBILE_IOS_STORE_URL`, `MOBILE_ANDROID_STORE_URL` | Optional. A newer version is suggested, not forced, and "Обновить" opens the store. |
 | `APPLE_TEAM_ID`, `ANDROID_CERT_SHA256` | Optional. Turn on `/.well-known/apple-app-site-association` and `/.well-known/assetlinks.json`, so a link to a dentist's profile opens the app. The certificate is the Play App Signing SHA-256 from the Play Console (comma-separated if there are several). Without them both files 404 and links open the site. |
+| `HEARTBEAT_URL` | Optional. A push-style check (healthchecks.io, Uptime Kuma's push monitor, Better Stack heartbeats) the worker GETs every five minutes; the checker alarms when the pings stop. The worker can be dead while `/up` is green, and then no code goes out. Without it nothing is sent. |
+| `SOURCE_COMMIT` | Build argument, not a runtime variable: Coolify passes the commit, the Dockerfile bakes it in, and Sentry uses it as the release. `SENTRY_RELEASE` overrides it. |
 | `SENTRY_DSN` | Turns error tracking on. Without it the Sentry initializer returns immediately and the app makes no network calls, so this can be filled in after the first deploy. |
 | `JOB_CONCURRENCY` | Worker processes per container, default 1. One is plenty for the traffic this will see. |
 
@@ -89,7 +96,10 @@ Once an S3-compatible bucket exists (uploads are lost on redeploy without it):
   wired in. Everything around it is done: the send runs in `SmsDeliveryJob` off
   the request, retries three times and then fails loudly. Implementing
   `deliver` is the whole job.
-- **Uptime monitoring.** Does not exist. `/up` is there to point a checker at.
+- **Uptime monitoring.** Two checks, both outside the server so they still
+  work when it is down: an HTTP check on `https://dentistry.kz/up` (the web
+  process) and a heartbeat at `HEARTBEAT_URL` (the worker). Pick the service at
+  deploy time; neither check sends any personal data.
 - **Backups.** Whatever the host offers, restore one once. A backup that has
   never been restored is not a backup.
 - **A Sentry account**, if error tracking is wanted from day one — the code is

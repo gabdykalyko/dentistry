@@ -7,6 +7,7 @@ import { DENTIST_DETAIL } from '@/api/documents'
 import type { DentistDetailQuery, DentistDetailQueryVariables } from '@/api/generated/types'
 import { photoLayout } from '@/lib/photos'
 import { useSession } from '@/lib/session'
+import { track } from '@/lib/track'
 import { colors, radius, space } from '@/lib/theme'
 
 type Detail = NonNullable<DentistDetailQuery['dentistDetail']>
@@ -83,12 +84,13 @@ export default function DentistScreen() {
                   {slotDay.times.map((iso) => (
                     <Pressable
                       key={iso}
-                      onPress={() =>
+                      onPress={() => {
+                        track('slot_opened')
                         router.push({
                           pathname: '/book',
                           params: { dentistId: detail.id, clinicId: clinic.id, at: iso, dentistName: detail.fullName, clinicName: clinic.name },
                         })
-                      }
+                      }}
                       accessibilityRole="button"
                       accessibilityLabel={`${text.book} ${day(slotDay.date)} ${time(iso)}`}
                       testID="slot"

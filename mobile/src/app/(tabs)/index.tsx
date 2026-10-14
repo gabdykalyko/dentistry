@@ -8,6 +8,7 @@ import type { CatalogueQuery, CitiesQuery, DentistCardsQuery, DentistCardsQueryV
 import { type Card, DentistCard } from '@/components/DentistCard'
 import { problemFilters, type SearchFilter } from '@/lib/problems'
 import { useSession } from '@/lib/session'
+import { track } from '@/lib/track'
 import { colors, radius, space } from '@/lib/theme'
 
 const SORTS = ['default', 'price', 'rating', 'experience'] as const
@@ -153,13 +154,14 @@ export default function SearchScreen() {
               <DentistCard
                 card={item}
                 procedure={filter?.serviceSlug ? filter.label : undefined}
-                onSlot={(at) =>
-                  item.clinic &&
+                onSlot={(at) => {
+                  if (!item.clinic) return
+                  track('slot_opened')
                   router.push({
                     pathname: '/book',
                     params: { dentistId: item.id, clinicId: item.clinic.id, at, dentistName: item.fullName, clinicName: item.clinic.name },
                   })
-                }
+                }}
               />
             </Pressable>
           </Link>
