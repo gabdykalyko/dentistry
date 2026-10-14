@@ -6,13 +6,14 @@ import { graphql } from '@/api/client'
 import { DENTIST_DETAIL } from '@/api/documents'
 import type { DentistDetailQuery, DentistDetailQueryVariables } from '@/api/generated/types'
 import { photoLayout } from '@/lib/photos'
+import { formatDay, formatMoney, formatTime } from '@/lib/format'
 import { useSession } from '@/lib/session'
 import { track } from '@/lib/track'
 import { colors, radius, space } from '@/lib/theme'
 
 type Detail = NonNullable<DentistDetailQuery['dentistDetail']>
 
-const money = (amount: number) => `${new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 }).format(amount)} ₸`
+const money = formatMoney
 
 // Everything a patient decides by, in the order they decide: who, where and
 // when, what their work looks like, what other patients say.
@@ -21,7 +22,6 @@ export default function DentistScreen() {
   const { copy, locale } = useSession()
   const [detail, setDetail] = useState<Detail | null>(null)
   const text = copy.dentistPage
-  const intl = locale === 'kk' ? 'kk-KZ' : 'ru-RU'
 
   useEffect(() => {
     graphql<DentistDetailQuery, DentistDetailQueryVariables>(DENTIST_DETAIL, { id })
@@ -31,10 +31,8 @@ export default function DentistScreen() {
 
   if (!detail) return <ActivityIndicator color={colors.pine} style={styles.spinner} />
 
-  const day = (iso: string) =>
-    new Intl.DateTimeFormat(intl, { weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(`${iso}T12:00:00`))
-  const time = (iso: string) =>
-    new Intl.DateTimeFormat('ru-RU', { timeZone: 'Asia/Almaty', hour: '2-digit', minute: '2-digit' }).format(new Date(iso))
+  const day = (iso: string) => formatDay(iso, locale, { weekday: true, month: 'short' })
+  const time = formatTime
 
   const facts = [
     detail.specializations.join(', '),

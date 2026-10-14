@@ -7,6 +7,7 @@ import { API_URL } from '@/api/client'
 import { graphql } from '@/api/client'
 import { MY_DENTIST_OVERVIEW } from '@/api/documents'
 import type { MyDentistOverviewQuery } from '@/api/generated/types'
+import { formatDay } from '@/lib/format'
 import { useSession } from '@/lib/session'
 import { colors, radius, space } from '@/lib/theme'
 
@@ -84,8 +85,7 @@ export default function ProfileScreen() {
     )
   }
 
-  const date = (iso: string) =>
-    new Intl.DateTimeFormat(locale === 'kk' ? 'kk-KZ' : 'ru-RU', { day: 'numeric', month: 'short' }).format(new Date(iso))
+  const date = (iso: string) => formatDay(iso, locale, { month: 'short' })
 
   return (
     <ScrollView

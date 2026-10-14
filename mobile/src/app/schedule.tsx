@@ -12,6 +12,7 @@ import type {
   RemoveDayOffMutation,
   RemoveDayOffMutationVariables,
 } from '@/api/generated/types'
+import { formatDay, formatNumericDate } from '@/lib/format'
 import { useSession } from '@/lib/session'
 import { colors, radius, space } from '@/lib/theme'
 
@@ -39,10 +40,7 @@ export default function ScheduleScreen() {
     load()
   }, [load])
 
-  const formatDate = (iso: string) =>
-    new Intl.DateTimeFormat(locale === 'kk' ? 'kk-KZ' : 'ru-RU', { day: 'numeric', month: 'long' }).format(
-      new Date(`${iso}T12:00:00`),
-    )
+  const formatDate = (iso: string) => formatDay(iso, locale, { month: 'long' })
 
   const add = async () => {
     setBusy(true)
@@ -159,7 +157,7 @@ function DateField({
       ) : (
         <>
           <Pressable onPress={() => setOpen(true)} style={styles.dateButton} accessibilityRole="button">
-            <Text style={styles.hours}>{value.toLocaleDateString(locale === 'kk' ? 'kk-KZ' : 'ru-RU')}</Text>
+            <Text style={styles.hours}>{formatNumericDate(value)}</Text>
           </Pressable>
           {open ? (
             <DateTimePicker

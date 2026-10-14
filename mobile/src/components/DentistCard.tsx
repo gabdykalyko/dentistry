@@ -1,13 +1,11 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 
 import type { DentistCardsQuery } from '@/api/generated/types'
+import { formatDay, formatMoney, formatTime } from '@/lib/format'
 import { useSession } from '@/lib/session'
 import { colors, radius, space } from '@/lib/theme'
 
 export type Card = DentistCardsQuery['dentistCards']['cards'][number]
-
-const money = (amount: number, locale: string) =>
-  `${new Intl.NumberFormat(locale === 'kk' ? 'kk-KZ' : 'ru-RU', { maximumFractionDigits: 0 }).format(amount)} ₸`
 
 // The site's listing card, for a phone: who, how they are rated, the price,
 // where, and the next free times there.
@@ -30,12 +28,9 @@ export function DentistCard({
     const diff = Math.round((day.setHours(0, 0, 0, 0) - today.setHours(0, 0, 0, 0)) / 86_400_000)
     if (diff === 0) return text.today
     if (diff === 1) return text.tomorrow
-    return new Intl.DateTimeFormat(locale === 'kk' ? 'kk-KZ' : 'ru-RU', { weekday: 'short', day: 'numeric' }).format(
-      new Date(`${iso}T12:00:00`),
-    )
+    return formatDay(iso, locale, { weekday: true })
   }
-  const time = (iso: string) =>
-    new Intl.DateTimeFormat('ru-RU', { timeZone: 'Asia/Almaty', hour: '2-digit', minute: '2-digit' }).format(new Date(iso))
+  const time = formatTime
 
   const facts = [card.specializations.join(', '), card.yearsOfExperience ? text.experience(card.yearsOfExperience) : null]
     .filter(Boolean)
@@ -61,7 +56,7 @@ export function DentistCard({
       {card.priceFrom ? (
         <Text style={styles.price}>
           <Text style={styles.soft}>{procedure ?? text.visit} </Text>
-          {text.from === 'от' ? `${text.from} ${money(card.priceFrom, locale)}` : `${money(card.priceFrom, locale)} ${text.from}`}
+          {text.from === 'от' ? `${text.from} ${formatMoney(card.priceFrom)}` : `${formatMoney(card.priceFrom)} ${text.from}`}
         </Text>
       ) : null}
 
