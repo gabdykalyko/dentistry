@@ -122,6 +122,25 @@ deleting it.
   hurts.
 - If a legitimate query trips a limit, raise it on purpose and say why.
 
+### The staff panel is Avo, shaped around the work
+- **Picked**: Avo (free edition) at `/admin`. It replaced a 391-line hand-built
+  moderation page whose every model change touched a resolver, a mutation, a
+  document, the generated types and a component; it also gave every model an
+  interface for the first time. Two people use it, with no design or SEO
+  requirement.
+- **Shaped** so it reads as this product rather than a database browser: it
+  opens on "Ждёт решения" (`Avo::ToolsController#queue`), the sidebar is grouped
+  by task (`Avo::SidebarComponent::SECTIONS`, an ejected component — the free
+  edition has no menu editor), labels and statuses are Russian
+  (`config/locales/avo.ru.yml`, `Avo::Labels`), and each decision is its own
+  button (`Approve`, `Reject`, `HideReview`, `RestoreReview`).
+- **Rejected**: our own admin. Revisit when people outside the team (clinic
+  operators, support) need screens Avo cannot give — and even then, prefer
+  adding pages to Avo over starting again.
+- The ejected sidebar must be re-ejected after a major Avo upgrade, with
+  `SECTIONS` re-applied. A new resource is not in the sidebar until it is
+  placed in `SECTIONS`.
+
 ### Two ways in: cookie session and Bearer token
 - **Picked**: the web client rides a Devise cookie session; API clients (the
   coming app) send `Authorization: Bearer <jwt>`. `Auth::Services::AccessTokens`

@@ -1,4 +1,7 @@
+# frozen_string_literal: true
+
 class Avo::Resources::Service < Avo::BaseResource
+  self.icon = 'tabler/outline/tool'
   # self.icon = "tabler/outline/users"
   # self.avatar = {
   #   source: :avatar
@@ -10,7 +13,6 @@ class Avo::Resources::Service < Avo::BaseResource
   # }
 
   def fields
-    field :id, as: :id
     # field :avatar, as: :avatar
     field :name, as: :text
     field :category, as: :text

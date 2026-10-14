@@ -388,8 +388,19 @@ create_memberships(users, clinics)
 require_relative 'seeds/journal'
 JournalSeeds.call
 
+# Someone who can open /admin. Seeds are for development only; production gets
+# its first admin from `rake staff:create_admin` (docs/deployment.md).
+admin = User.find_or_create_by!(phone: '+77000000001') do |record|
+  record.email = 'admin@dentistry.kz'
+  record.password = 'password123'
+  record.first_name = 'Админ'
+  record.phone_verified = true
+end
+admin.update!(role: :admin) unless admin.admin?
+
 puts 'Seeds completed!'
 puts 'Demo password for all seeded users: password123'
+puts 'Staff panel: /admin as +77000000001'
 puts 'Seeded dentist profiles:'
 USERS.select { |attributes| attributes[:dentist_profile] }.each do |attributes|
   puts "  - #{attributes[:first_name]} #{attributes[:last_name]} (#{attributes[:phone]})"

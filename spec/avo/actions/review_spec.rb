@@ -3,7 +3,8 @@
 require 'rails_helper'
 
 # Moderation used to be a React page with its own resolvers and mutations; it is
-# now this one Avo action, so it is the thing that needs covering.
+# now Avo actions, one per outcome (Одобрить, Отклонить, and for reviews Скрыть
+# and Вернуть), all sharing Avo::Actions::Review.
 RSpec.describe Avo::Actions::Review do
   let(:moderator) do
     User.create!(
@@ -28,12 +29,8 @@ RSpec.describe Avo::Actions::Review do
   end
 
   def run(records, decision)
-    described_class.new.handle(
-      query: records,
-      fields: { decision: },
-      current_user: moderator,
-      resource: nil
-    )
+    action = { 'approved' => Avo::Actions::Approve, 'rejected' => Avo::Actions::Reject }.fetch(decision)
+    action.new.handle(query: records, fields: {}, current_user: moderator, resource: nil)
   end
 
   it 'approves a dentist profile and records who decided' do
@@ -74,5 +71,16 @@ RSpec.describe Avo::Actions::Review do
     run(DentistProfile.where(id: [first.id, second.id]), 'approved')
 
     expect([first.reload, second.reload]).to all(be_approved)
+  end
+
+  it 'hides a review and puts it back' do
+    review = instance_double(Review)
+    allow(review).to receive(:update!)
+
+    Avo::Actions::HideReview.new.handle(query: [review], fields: {}, current_user: moderator, resource: nil)
+    expect(review).to have_received(:update!).with(hash_including(status: :rejected, reviewed_by: moderator))
+
+    Avo::Actions::RestoreReview.new.handle(query: [review], fields: {}, current_user: moderator, resource: nil)
+    expect(review).to have_received(:update!).with(hash_including(status: :approved, reviewed_by: moderator))
   end
 end

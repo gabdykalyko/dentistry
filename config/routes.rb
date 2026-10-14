@@ -90,5 +90,8 @@ Rails.application.routes.draw do
 
   # Staff panel (Avo) at /admin. Moderation lives here rather than in the SPA:
   # it has no design or SEO requirements, only a need to exist.
-  mount_avo
+  mount_avo do
+    # The panel's home: what is waiting for a decision (Avo::ToolsController).
+    get 'queue', to: 'tools#queue', as: :queue
+  end
 end

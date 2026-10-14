@@ -1,0 +1,28 @@
+<%# The panel's home: one card per queue that has something in it, then one
+    line naming the queues that are empty. %>
+<% waiting, empty = @queues.partition { |_queue, count, _items| count.positive? } %>
+<%= render ui.panel(title: @page_title,
+                    description: waiting.any? ? 'Самое старое — сверху. Откройте запись: решение — в кнопке «Действия».' : 'Сейчас ничего не ждёт.') do |panel| %>
+  <% panel.with_body do %>
+    <div class="flex flex-col gap-4">
+      <% waiting.each do |queue, count, items| %>
+        <%= render ui.card(title: "#{queue.title} · #{count}", description: queue.hint, padded: true) do %>
+          <ul class="flex flex-col gap-2">
+            <% items.each do |item| %>
+              <li><%= link_to queue.label.call(item), queue.item_path.call(item), class: 'underline underline-offset-2' %></li>
+            <% end %>
+          </ul>
+          <div class="mt-4">
+            <%= a_link(queue.list_path, size: :sm) { "Весь список (#{count})" } %>
+          </div>
+        <% end %>
+      <% end %>
+
+      <% if empty.any? %>
+        <%= render ui.card(title: 'Пусто', padded: true) do %>
+          <p><%= empty.map { |queue, _count, _items| queue.title }.join(' · ') %></p>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

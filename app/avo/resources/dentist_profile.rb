@@ -1,38 +1,48 @@
+# frozen_string_literal: true
+
 class Avo::Resources::DentistProfile < Avo::BaseResource
   self.title = -> { record.user.full_name }
-  # self.icon = "tabler/outline/users"
-  # self.avatar = {
-  #   source: :avatar
-  # }
-  # self.includes = []
-  # self.attachments = []
-  # self.search = {
-  #   query: -> { query.ransack(id_eq: q, m: "or").result(distinct: false) }
-  # }
+  self.icon = 'tabler/outline/stethoscope'
+  self.includes = %i[user specializations]
+  self.search = {
+    query: lambda {
+      query.joins(:user).where("users.first_name ILIKE :q OR users.last_name ILIKE :q OR users.phone ILIKE :q
+                                OR CONCAT(users.first_name, ' ', users.last_name) ILIKE :q", q: "%#{q}%")
+    }
+  }
 
   def fields
-    field :id, as: :id
-    # field :avatar, as: :avatar
-    field :years_of_experience, as: :number
-    field :bio, as: :textarea
-    field :status, as: :select, enum: ::DentistProfile.statuses
-    field :submitted_at, as: :date_time
-    field :reviewed_at, as: :date_time
-    field :certificates, as: :files
-    field :documents_verified_at, as: :date_time, readonly: true
-    field :documents_verified_by, as: :belongs_to, readonly: true
-    field :user, as: :belongs_to
-    field :reviewed_by, as: :belongs_to
-    field :dentist_specializations, as: :has_many
+    field 'Врач', as: :text, only_on: :index do
+      record.user.full_name
+    end
+    field 'Специальности', as: :text, only_on: :index do
+      record.specializations.map(&:name).join(', ')
+    end
+    field :status, as: :select, options: Avo::Labels.options(:dentist_profile, :status), sortable: true
+    field :documents_verified_at, as: :date_time, format: 'dd.LL.yyyy HH:mm', readonly: true, sortable: true
+    field :submitted_at, as: :date_time, format: 'dd.LL.yyyy HH:mm', sortable: true
+
+    field :user, as: :belongs_to, hide_on: :index
+    field :years_of_experience, as: :number, hide_on: :index
+    field :bio, as: :textarea, hide_on: :index
+    field :certificates, as: :files, hide_on: :index
+    field :documents_verified_by, as: :belongs_to, readonly: true, hide_on: :index
+    field :reviewed_at, as: :date_time, format: 'dd.LL.yyyy HH:mm', hide_on: :index
+    field :reviewed_by, as: :belongs_to, hide_on: :index
+
     field :specializations, as: :has_many, through: :dentist_specializations
     field :clinic_memberships, as: :has_many
-    field :clinics, as: :has_many, through: :clinic_memberships
     field :dentist_cases, as: :has_many
     field :appointments, as: :has_many
   end
 
+  def filters
+    filter Avo::Filters::Status, arguments: { model: :dentist_profile }
+  end
+
   def actions
-    action Avo::Actions::Review
+    action Avo::Actions::Approve
+    action Avo::Actions::Reject
     action Avo::Actions::VerifyDocuments
   end
 end

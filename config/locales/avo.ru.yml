@@ -1,0 +1,161 @@
+# The staff panel at /admin. Russian only: Avo is forced to :ru in
+# config/initializers/avo.rb, and nobody outside the team sees it, so there is
+# no kk twin (spec/i18n_spec.rb compares ru.yml and kk.yml, not this file).
+ru:
+  avo:
+    # Avo's own "Создать новый %{item}" breaks agreement for every feminine
+    # name ("Создать новый Клиника"); these read right for any gender.
+    create_new_item: 'Добавить: %{item}'
+    attach_item: 'Прикрепить: %{item}'
+
+    resource_translations:
+      appointment: { one: Запись, few: Записи, many: Записей, other: Записи }
+      case_photo: { one: Фото работы, few: Фото работ, many: Фото работ, other: Фото работ }
+      case_report: { one: Жалоба на работу, few: Жалобы на работы, many: Жалоб на работы, other: Жалобы на работы }
+      clinic: { one: Клиника, few: Клиники, many: Клиник, other: Клиники }
+      clinic_admin: { one: Админ клиники, few: Админы клиник, many: Админов клиник, other: Админы клиник }
+      clinic_branch: { one: Филиал, few: Филиалы, many: Филиалов, other: Филиалы }
+      clinic_membership: { one: Врач в клинике, few: Врачи в клиниках, many: Врачей в клиниках, other: Врачи в клиниках }
+      clinic_service: { one: Цена в клинике, few: Цены в клиниках, many: Цен в клиниках, other: Цены в клиниках }
+      dentist_case: { one: Работа врача, few: Работы врачей, many: Работ врачей, other: Работы врачей }
+      dentist_profile: { one: Врач, few: Врачи, many: Врачей, other: Врачи }
+      opening_hour: { one: Часы работы клиники, few: Часы работы клиник, many: Часов работы клиник, other: Часы работы клиник }
+      post: { one: Материал журнала, few: Журнал, many: Журнал, other: Журнал }
+      review: { one: Отзыв, few: Отзывы, many: Отзывов, other: Отзывы }
+      service: { one: Услуга, few: Услуги, many: Услуг, other: Услуги }
+      service_variant: { one: Вариант услуги, few: Варианты услуг, many: Вариантов услуг, other: Варианты услуг }
+      specialization: { one: Специальность, few: Специальности, many: Специальностей, other: Специальности }
+      suggestion: { one: Предложение врача, few: Предложения врачей, many: Предложений врачей, other: Предложения врачей }
+      user: { one: Пользователь, few: Пользователи, many: Пользователей, other: Пользователи }
+      work_schedule: { one: Расписание врача, few: Расписания врачей, many: Расписаний врачей, other: Расписания врачей }
+
+    # A field id means the same thing on every resource that has it.
+    field_translations:
+      address: { one: Адрес, few: Адрес, many: Адрес, other: Адрес }
+      admins: { one: Админы, few: Админы, many: Админы, other: Админы }
+      appointment: { one: Запись, few: Запись, many: Запись, other: Запись }
+      appointments: { one: Записи, few: Записи, many: Записи, other: Записи }
+      author: { one: Автор, few: Автор, many: Автор, other: Автор }
+      avatar: { one: Фото, few: Фото, many: Фото, other: Фото }
+      bio: { one: О себе, few: О себе, many: О себе, other: О себе }
+      body: { one: Текст, few: Текст, many: Текст, other: Текст }
+      category: { one: Раздел, few: Раздел, many: Раздел, other: Раздел }
+      certificates: { one: Дипломы и сертификаты, few: Дипломы и сертификаты, many: Дипломы и сертификаты, other: Дипломы и сертификаты }
+      city: { one: Город, few: Город, many: Город, other: Город }
+      city_slug: { one: Город в адресе, few: Город в адресе, many: Город в адресе, other: Город в адресе }
+      clinic: { one: Клиника, few: Клиника, many: Клиника, other: Клиника }
+      clinic_admins: { one: Админы клиники, few: Админы клиники, many: Админы клиники, other: Админы клиники }
+      clinic_branch: { one: Филиал, few: Филиал, many: Филиал, other: Филиал }
+      clinic_branches: { one: Филиалы, few: Филиалы, many: Филиалы, other: Филиалы }
+      clinic_membership: { one: Врач в клинике, few: Врач в клинике, many: Врач в клинике, other: Врач в клинике }
+      clinic_memberships: { one: Врачи и клиники, few: Врачи и клиники, many: Врачи и клиники, other: Врачи и клиники }
+      clinic_name: { one: Клиника, few: Клиника, many: Клиника, other: Клиника }
+      clinic_services: { one: Цены, few: Цены, many: Цены, other: Цены }
+      clinics: { one: Клиники, few: Клиники, many: Клиники, other: Клиники }
+      closes_at: { one: Закрывается, few: Закрывается, many: Закрывается, other: Закрывается }
+      comment: { one: Комментарий, few: Комментарий, many: Комментарий, other: Комментарий }
+      completed_at: { one: Дата лечения, few: Дата лечения, many: Дата лечения, other: Дата лечения }
+      confirmed_by_clinic_at: { one: Клиника подтвердила, few: Клиника подтвердила, many: Клиника подтвердила, other: Клиника подтвердила }
+      confirmed_by_dentist_at: { one: Врач подтвердил, few: Врач подтвердил, many: Врач подтвердил, other: Врач подтвердил }
+      consent_confirmed_at: { one: Согласие пациента, few: Согласие пациента, many: Согласие пациента, other: Согласие пациента }
+      contact: { one: Контакт, few: Контакт, many: Контакт, other: Контакт }
+      created_at: { one: Создано, few: Создано, many: Создано, other: Создано }
+      deletion_requested_at: { one: Просит удалить аккаунт, few: Просит удалить аккаунт, many: Просит удалить аккаунт, other: Просит удалить аккаунт }
+      dentist_cases: { one: Работы, few: Работы, many: Работы, other: Работы }
+      dentist_case: { one: Работа, few: Работа, many: Работа, other: Работа }
+      dentist_name: { one: Врач, few: Врач, many: Врач, other: Врач }
+      dentist_profile: { one: Врач, few: Врач, many: Врач, other: Врач }
+      dentist_profiles: { one: Врачи, few: Врачи, many: Врачи, other: Врачи }
+      description: { one: Описание, few: Описание, many: Описание, other: Описание }
+      district: { one: Район, few: Район, many: Район, other: Район }
+      documents_verified_at: { one: Документы проверены, few: Документы проверены, many: Документы проверены, other: Документы проверены }
+      documents_verified_by: { one: Кто проверил документы, few: Кто проверил документы, many: Кто проверил документы, other: Кто проверил документы }
+      email: { one: Email, few: Email, many: Email, other: Email }
+      email_verified: { one: Email подтверждён, few: Email подтверждён, many: Email подтверждён, other: Email подтверждён }
+      ends_at: { one: До, few: До, many: До, other: До }
+      first_name: { one: Имя, few: Имя, many: Имя, other: Имя }
+      guest_name: { one: Имя (без аккаунта), few: Имя (без аккаунта), many: Имя (без аккаунта), other: Имя (без аккаунта) }
+      guest_phone: { one: Телефон (без аккаунта), few: Телефон (без аккаунта), many: Телефон (без аккаунта), other: Телефон (без аккаунта) }
+      image: { one: Фото, few: Фото, many: Фото, other: Фото }
+      invited_at: { one: Приглашён, few: Приглашён, many: Приглашён, other: Приглашён }
+      invited_by: { one: Кто пригласил, few: Кто пригласил, many: Кто пригласил, other: Кто пригласил }
+      accepted_at: { one: Принял приглашение, few: Принял приглашение, many: Принял приглашение, other: Принял приглашение }
+      kind: { one: Тип, few: Тип, many: Тип, other: Тип }
+      last_name: { one: Фамилия, few: Фамилия, many: Фамилия, other: Фамилия }
+      locale: { one: Язык, few: Язык, many: Язык, other: Язык }
+      logo: { one: Логотип, few: Логотип, many: Логотип, other: Логотип }
+      managed_clinics: { one: Управляет клиниками, few: Управляет клиниками, many: Управляет клиниками, other: Управляет клиниками }
+      name: { one: Название, few: Название, many: Название, other: Название }
+      notes: { one: Примечание, few: Примечание, many: Примечание, other: Примечание }
+      opens_at: { one: Открывается, few: Открывается, many: Открывается, other: Открывается }
+      patient: { one: Пациент, few: Пациент, many: Пациент, other: Пациент }
+      phone: { one: Телефон, few: Телефон, many: Телефон, other: Телефон }
+      phone_verified: { one: Телефон подтверждён, few: Телефон подтверждён, many: Телефон подтверждён, other: Телефон подтверждён }
+      photos: { one: Фото, few: Фото, many: Фото, other: Фото }
+      position: { one: Порядок, few: Порядок, many: Порядок, other: Порядок }
+      price_from: { one: Цена от, few: Цена от, many: Цена от, other: Цена от }
+      price_to: { one: Цена до, few: Цена до, many: Цена до, other: Цена до }
+      procedure_type: { one: Процедура (текстом), few: Процедура (текстом), many: Процедура (текстом), other: Процедура (текстом) }
+      published_at: { one: Опубликовано, few: Опубликовано, many: Опубликовано, other: Опубликовано }
+      rating: { one: Оценка, few: Оценка, many: Оценка, other: Оценка }
+      reason: { one: Причина, few: Причина, many: Причина, other: Причина }
+      reporter: { one: Кто пожаловался, few: Кто пожаловался, many: Кто пожаловался, other: Кто пожаловался }
+      reports: { one: Жалобы, few: Жалобы, many: Жалобы, other: Жалобы }
+      requested_at: { one: Время приёма, few: Время приёма, many: Время приёма, other: Время приёма }
+      resolved_at: { one: Закрыта, few: Закрыта, many: Закрыта, other: Закрыта }
+      resolved_by: { one: Кто закрыл, few: Кто закрыл, many: Кто закрыл, other: Кто закрыл }
+      responded_at: { one: Ответили, few: Ответили, many: Ответили, other: Ответили }
+      reviewable: { one: О ком, few: О ком, many: О ком, other: О ком }
+      reviewed_at: { one: Проверено, few: Проверено, many: Проверено, other: Проверено }
+      reviewed_by: { one: Кто проверил, few: Кто проверил, many: Кто проверил, other: Кто проверил }
+      reviewed_by_dentist: { one: Проверил врач, few: Проверил врач, many: Проверил врач, other: Проверил врач }
+      role: { one: Роль, few: Роль, many: Роль, other: Роль }
+      scheduled_at: { one: Назначено на, few: Назначено на, many: Назначено на, other: Назначено на }
+      service: { one: Услуга, few: Услуга, many: Услуга, other: Услуга }
+      service_variant: { one: Вариант услуги, few: Вариант услуги, many: Вариант услуги, other: Вариант услуги }
+      service_variants: { one: Варианты, few: Варианты, many: Варианты, other: Варианты }
+      services: { one: Услуги, few: Услуги, many: Услуги, other: Услуги }
+      slug: { one: Адрес страницы, few: Адрес страницы, many: Адрес страницы, other: Адрес страницы }
+      specialization: { one: Специальность, few: Специальность, many: Специальность, other: Специальность }
+      specializations: { one: Специальности, few: Специальности, many: Специальности, other: Специальности }
+      stage: { one: Этап, few: Этап, many: Этап, other: Этап }
+      starts_at: { one: С, few: С, many: С, other: С }
+      status: { one: Статус, few: Статус, many: Статус, other: Статус }
+      submitted_at: { one: Подано, few: Подано, many: Подано, other: Подано }
+      summary: { one: Кратко, few: Кратко, many: Кратко, other: Кратко }
+      title: { one: Заголовок, few: Заголовок, many: Заголовок, other: Заголовок }
+      user: { one: Пользователь, few: Пользователь, many: Пользователь, other: Пользователь }
+      view: { one: Ракурс, few: Ракурс, many: Ракурс, other: Ракурс }
+      views_count: { one: Просмотры, few: Просмотры, many: Просмотры, other: Просмотры }
+      visits_count: { one: Визитов, few: Визитов, many: Визитов, other: Визитов }
+      weekday: { one: День недели, few: День недели, many: День недели, other: День недели }
+      years_of_experience: { one: "Стаж, лет", few: "Стаж, лет", many: "Стаж, лет", other: "Стаж, лет" }
+
+  # Not under avo: — these are ours, read by Avo::Labels, and must not collide
+  # with keys Avo reserves.
+  admin:
+    enums:
+      appointment:
+        status: { pending: Ждёт ответа, confirmed: Подтверждена, rejected: Отклонена, cancelled: Отменена, completed: Состоялась }
+      case_report:
+        status: { open: Открыта, resolved: Закрыта }
+        reason: { identifiable: Можно узнать пациента, no_consent: Нет согласия, not_own_work: Чужая работа, misleading: Вводит в заблуждение, other: Другое }
+      clinic:
+        status: { pending: На проверке, approved: Одобрена, rejected: Отклонена }
+      clinic_admin:
+        status: { pending: Приглашён, active: Активен }
+      clinic_membership:
+        status: { pending_clinic: Ждёт клинику, pending_dentist: Ждёт врача, active: Работает, rejected: Отклонено }
+      dentist_case:
+        status: { pending: На проверке, approved: Опубликована, rejected: Отклонена }
+      dentist_profile:
+        status: { pending: На проверке, approved: Одобрен, rejected: Отклонён }
+      post:
+        kind: { article: Статья, news: Новость, fact: Факт }
+        status: { draft: Черновик, published: Опубликовано }
+      review:
+        status: { approved: Опубликован, rejected: Скрыт }
+      suggestion:
+        status: { new: Новое, contacted: Связались, added: Добавили, declined: Не подошло }
+      user:
+        role: { user: Пользователь, moderator: Модератор, admin: Администратор }

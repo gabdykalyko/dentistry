@@ -1,0 +1,77 @@
+# frozen_string_literal: true
+
+# The panel's home page: everything that is waiting for a person, oldest first.
+# Each queue says how many there are, shows the first few with a link straight
+# to the record (where Одобрить / Отклонить live), and links to the whole list
+# already filtered. Russian only, like the rest of the panel.
+class Avo::ToolsController < Avo::ApplicationController
+  SHOWN = 5
+
+  Queue = Data.define(:title, :hint, :scope, :label, :list_path, :item_path)
+
+  def queue
+    @page_title = 'Ждёт решения'
+    add_breadcrumb title: @page_title
+    @queues = queues.map { |queue| [queue, queue.scope.count, queue.scope.limit(SHOWN).to_a] }
+  end
+
+  private
+
+  def queues
+    [
+      Queue.new(
+        title: 'Врачи на проверке', hint: 'Профиль появится в поиске после одобрения.',
+        scope: DentistProfile.pending.includes(:user).order(:submitted_at),
+        label: ->(profile) { profile.user.full_name },
+        list_path: avo.resources_dentist_profiles_path(encoded_filters: status_filter(:pending)),
+        item_path: ->(profile) { avo.resources_dentist_profile_path(profile) }
+      ),
+      Queue.new(
+        title: 'Клиники на проверке', hint: 'Клиника появится на сайте после одобрения.',
+        scope: Clinic.pending.order(:submitted_at),
+        label: :name.to_proc,
+        list_path: avo.resources_clinics_path(encoded_filters: status_filter(:pending)),
+        item_path: ->(clinic) { avo.resources_clinic_path(clinic) }
+      ),
+      Queue.new(
+        title: 'Работы на проверке', hint: 'Первые три работы врача проверяются вручную: фото, согласие, нет лица.',
+        scope: DentistCase.pending.includes(dentist_profile: :user).order(:created_at),
+        label: ->(item) { "#{item.title} — #{item.dentist_profile.user.full_name}" },
+        list_path: avo.resources_dentist_cases_path(encoded_filters: status_filter(:pending)),
+        item_path: ->(item) { avo.resources_dentist_case_path(item) }
+      ),
+      Queue.new(
+        title: 'Жалобы на работы', hint: 'Жалобы о приватности уже скрыли работу с сайта; решите, вернуть ли её.',
+        scope: CaseReport.where(status: :open).includes(:dentist_case).order(:created_at),
+        label: ->(report) { "#{Avo::Labels.labels(:case_report, :reason)[report.reason]} — #{report.dentist_case.title}" },
+        list_path: avo.resources_case_reports_path(encoded_filters: status_filter(:open)),
+        item_path: ->(report) { avo.resources_case_report_path(report) }
+      ),
+      Queue.new(
+        title: 'Предложения врачей', hint: 'Пациенты подсказали, кого добавить. Свяжитесь и отметьте статус.',
+        scope: Suggestion.where(status: :new).order(:created_at),
+        label: ->(item) { [item.dentist_name, item.clinic_name].compact_blank.join(' · ') },
+        list_path: avo.resources_suggestions_path(encoded_filters: status_filter(:new)),
+        item_path: ->(item) { avo.resources_suggestion_path(item) }
+      ),
+      Queue.new(
+        title: 'Просят удалить аккаунт', hint: 'Врачи и админы клиник. Разберитесь с заявками и клиникой, потом удалите.',
+        scope: User.where.not(deletion_requested_at: nil).order(:deletion_requested_at),
+        label: :full_name.to_proc,
+        list_path: avo.resources_users_path(sort_by: :deletion_requested_at, sort_direction: :desc),
+        item_path: ->(user) { avo.resources_user_path(user) }
+      ),
+      Queue.new(
+        title: 'Записи без ответа больше суток', hint: 'Клиника не ответила пациенту. Стоит позвонить в клинику.',
+        scope: Appointment.pending.where(created_at: ...1.day.ago).includes(:clinic).order(:created_at),
+        label: ->(item) { "#{item.clinic.name}, #{I18n.l(item.requested_at, format: '%d.%m %H:%M')}" },
+        list_path: avo.resources_appointments_path(encoded_filters: status_filter(:pending)),
+        item_path: ->(item) { avo.resources_appointment_path(item) }
+      )
+    ]
+  end
+
+  def status_filter(value)
+    Avo::Filters::BaseFilter.encode_filters('Avo::Filters::Status' => value.to_s)
+  end
+end

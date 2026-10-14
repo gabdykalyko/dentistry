@@ -1,4 +1,7 @@
+# frozen_string_literal: true
+
 class Avo::Resources::ClinicService < Avo::BaseResource
+  self.icon = 'tabler/outline/receipt'
   self.title = -> { "#{record.clinic.name}: #{record.service.name}" }
   # self.icon = "tabler/outline/users"
   # self.avatar = {
@@ -11,11 +14,7 @@ class Avo::Resources::ClinicService < Avo::BaseResource
   # }
 
   def fields
-    field :id, as: :id
     # field :avatar, as: :avatar
-    field :clinic_id, as: :text
-    field :service_id, as: :text
-    field :service_variant_id, as: :text
     field :price_from, as: :number
     field :price_to, as: :number
     field :notes, as: :textarea

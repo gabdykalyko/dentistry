@@ -1,42 +1,45 @@
+# frozen_string_literal: true
+
 class Avo::Resources::Clinic < Avo::BaseResource
-  # self.icon = "tabler/outline/users"
-  # self.avatar = {
-  #   source: :avatar
-  # }
-  # self.includes = []
-  # self.attachments = []
-  # self.search = {
-  #   query: -> { query.ransack(id_eq: q, m: "or").result(distinct: false) }
-  # }
+  self.icon = 'tabler/outline/building-hospital'
+  self.search = {
+    query: -> { query.where('name ILIKE :q OR address ILIKE :q OR phone ILIKE :q', q: "%#{q}%") }
+  }
 
   def fields
-    field :id, as: :id
-    # field :avatar, as: :avatar
-    field :name, as: :text
-    field :description, as: :textarea
-    field :address, as: :textarea
-    field :city, as: :text
-    field :district, as: :text
+    field :name, as: :text, sortable: true
+    field :status, as: :select, options: Avo::Labels.options(:clinic, :status), sortable: true
+    field :address, as: :textarea, only_on: %i[show new edit]
+    field 'Адрес', as: :text, only_on: :index do
+      [record.address, record.district].compact_blank.join(', ')
+    end
     field :phone, as: :text
-    field :email, as: :text
-    field :status, as: :select, enum: ::Clinic.statuses
-    field :submitted_at, as: :date_time
-    field :reviewed_at, as: :date_time
-    field :city_slug, as: :text
-    field :logo, as: :file
-    field :photos, as: :files
-    field :reviewed_by, as: :belongs_to
-    field :clinic_admins, as: :has_many
-    field :admins, as: :has_many, through: :clinic_admins
-    field :clinic_branches, as: :has_many
+    field :submitted_at, as: :date_time, format: 'dd.LL.yyyy HH:mm', sortable: true
+
+    field :description, as: :textarea, hide_on: :index
+    field :city, as: :text, hide_on: :index
+    field :district, as: :text, hide_on: :index
+    field :city_slug, as: :text, hide_on: :index,
+                      help: 'Латиницей, как в адресе сайта: almaty для /dentists/almaty.'
+    field :email, as: :text, hide_on: :index
+    field :logo, as: :file, is_image: true, hide_on: :index
+    field :photos, as: :files, hide_on: :index
+    field :reviewed_at, as: :date_time, format: 'dd.LL.yyyy HH:mm', hide_on: :index
+    field :reviewed_by, as: :belongs_to, hide_on: :index
+
     field :clinic_memberships, as: :has_many
-    field :dentist_profiles, as: :has_many, through: :clinic_memberships
+    field :clinic_admins, as: :has_many
     field :clinic_services, as: :has_many
-    field :services, as: :has_many, through: :clinic_services
+    field :clinic_branches, as: :has_many
     field :appointments, as: :has_many
   end
 
+  def filters
+    filter Avo::Filters::Status, arguments: { model: :clinic }
+  end
+
   def actions
-    action Avo::Actions::Review
+    action Avo::Actions::Approve
+    action Avo::Actions::Reject
   end
 end

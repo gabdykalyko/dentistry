@@ -1,4 +1,7 @@
+# frozen_string_literal: true
+
 class Avo::Resources::ClinicBranch < Avo::BaseResource
+  self.icon = 'tabler/outline/map-pin'
   # self.icon = "tabler/outline/users"
   # self.avatar = {
   #   source: :avatar
@@ -10,9 +13,7 @@ class Avo::Resources::ClinicBranch < Avo::BaseResource
   # }
 
   def fields
-    field :id, as: :id
     # field :avatar, as: :avatar
-    field :clinic_id, as: :text
     field :name, as: :text
     field :address, as: :textarea
     field :city, as: :text

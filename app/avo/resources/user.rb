@@ -1,29 +1,34 @@
+# frozen_string_literal: true
+
 class Avo::Resources::User < Avo::BaseResource
   self.title = :full_name
-  self.icon = "tabler/outline/users"
-  # self.avatar = {
-  #   source: :avatar
-  # }
-  # self.includes = []
-  # self.attachments = []
-  # self.search = {
-  #   query: -> { query.ransack(id_eq: q, m: "or").result(distinct: false) }
-  # }
+  self.icon = 'tabler/outline/users'
+  self.search = {
+    query: lambda {
+      query.where("first_name ILIKE :q OR last_name ILIKE :q OR phone ILIKE :q OR email ILIKE :q
+                   OR CONCAT(first_name, ' ', last_name) ILIKE :q", q: "%#{q}%")
+    }
+  }
 
   def fields
-    field :id, as: :id
-    # field :avatar, as: :avatar
+    field 'Имя', as: :text, only_on: :index do
+      record.full_name
+    end
     field :phone, as: :text
     field :email, as: :text
-    field :phone_verified, as: :boolean
-    field :email_verified, as: :boolean
-    field :first_name, as: :text
-    field :last_name, as: :text
-    field :deletion_requested_at, as: :date_time, help: "Врач или админ клиники попросил удалить аккаунт. Удалите вручную, разобравшись с заявками и клиникой."
-    field :role, as: :select, enum: ::User.roles
-    field :avatar, as: :file
+    field :role, as: :select, options: Avo::Labels.options(:user, :role)
+    field :deletion_requested_at, as: :date_time, format: 'dd.LL.yyyy HH:mm', sortable: true,
+                                  help: 'Врач или админ клиники попросил удалить аккаунт. Удалите вручную, ' \
+                                        'разобравшись с заявками и клиникой.'
+    field :created_at, as: :date_time, format: 'dd.LL.yyyy HH:mm', sortable: true, only_on: %i[index show]
+
+    field :first_name, as: :text, hide_on: :index
+    field :last_name, as: :text, hide_on: :index
+    field :phone_verified, as: :boolean, hide_on: :index
+    field :email_verified, as: :boolean, hide_on: :index
+    field :avatar, as: :file, is_image: true, hide_on: :index
+
     field :dentist_profile, as: :has_one
-    field :clinic_admins, as: :has_many
     field :managed_clinics, as: :has_many, through: :clinic_admins
     field :appointments, as: :has_many
   end

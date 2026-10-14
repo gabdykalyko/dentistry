@@ -168,10 +168,11 @@ RSpec.describe 'Page rendering', type: :request do
 
       get '/admin'
 
-      # Avo's root sends you on to the first resource.
-      expect(response).to redirect_to(%r{/admin/resources/})
+      # The panel opens on what is waiting for a decision.
+      expect(response).to redirect_to('/admin/queue')
       follow_redirect!
       expect(response).to have_http_status(:ok)
+      expect(response.body).to include('Ждёт решения')
     end
 
     it 'keeps a patient out of a resource page, not just the root' do

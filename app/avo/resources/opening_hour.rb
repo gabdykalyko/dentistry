@@ -1,4 +1,7 @@
+# frozen_string_literal: true
+
 class Avo::Resources::OpeningHour < Avo::BaseResource
+  self.icon = 'tabler/outline/clock-hour-9'
   self.title = -> { "#{record.clinic.name}: #{record.weekday_name} #{record.to_range_s}" }
   # self.icon = "tabler/outline/users"
   # self.avatar = {
@@ -11,11 +14,10 @@ class Avo::Resources::OpeningHour < Avo::BaseResource
   # }
 
   def fields
-    field :id, as: :id
     # field :avatar, as: :avatar
-    field :weekday, as: :select, options: WorkSchedule::WEEKDAY_NAMES.each_with_index.to_h { |name, index| [index, name] }
-    field :opens_at, as: :date_time
-    field :closes_at, as: :date_time
+    field :weekday, as: :select, options: WorkSchedule::WEEKDAY_NAMES.each_with_index.to_h
+    field :opens_at, as: :time, format: 'HH:mm', picker_format: 'H:i', timezone: 'UTC', time_24hr: true
+    field :closes_at, as: :time, format: 'HH:mm', picker_format: 'H:i', timezone: 'UTC', time_24hr: true
     field :clinic, as: :belongs_to
   end
 end
