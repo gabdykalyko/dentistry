@@ -6,14 +6,26 @@
     That is the no-JavaScript path, and it is also what the booking island
     intercepts: with JavaScript the click opens the dialog instead of loading a
     page. A slot that only works as a button would be a dead end for anyone the
-    script has not reached yet. %>
+    script has not reached yet.
+
+    With script, the arrows page four days at a time and the date field jumps
+    straight to a day, up to SlotFinder's horizon: both fetch this same partial
+    from SlotsController and swap it in (shared/lib/slot-strip.ts). "Показать
+    ещё" reveals the rest of a day's times. Those controls are hidden in the
+    HTML and shown by the script, because without it they could do nothing. %>
 <% membership = local_assigns.fetch(:membership) %>
 <% board = local_assigns.fetch(:board) %>
 <% dentist = membership.dentist_profile %>
 <% clinic = membership.clinic %>
 <% slots = board.slots_for(membership) %>
+<% shown_per_day = 4 %>
+<% window = board.dates.first(SlotsController::WINDOW) %>
+<% last_day = Date.current + Appointments::Services::SlotFinder::HORIZON_DAYS %>
+<% earlier = [window.first - SlotsController::WINDOW, Date.current].max %>
+<% later = window.first + SlotsController::WINDOW %>
+<% extra = window.any? { |date| (slots[date] || []).size > shown_per_day } %>
 
-<% if slots.empty? %>
+<% if membership.work_schedules.empty? %>
   <div class="flex h-full flex-col items-start justify-center gap-3 p-5 text-sm">
     <p class="text-ink-faint"><%= t('slots.none') %></p>
     <a href="<%= dentist_path(id: dentist) %>" class="font-medium text-pine transition hover:text-pine-strong">
@@ -21,39 +33,67 @@
     </a>
   </div>
 <% else %>
-  <div class="grid grid-cols-3 gap-x-2 p-4 sm:grid-cols-4">
-    <% board.dates.first(4).each do |date| %>
-      <div class="min-w-0">
-        <p class="truncate pb-2 text-center text-xs <%= date == Date.current ? 'font-medium text-ink' : 'text-ink-faint' %>">
-          <%= slot_day_label(date) %>
-        </p>
+  <div data-slot-strip data-url="<%= membership_slots_path(membership_id: membership.id) %>" class="p-4">
+    <div hidden data-js-only class="mb-3 flex items-center justify-between gap-2">
+      <button type="button" data-slot-from="<%= earlier.iso8601 %>" <%= 'disabled' if window.first <= Date.current %>
+              aria-label="<%= t('slots.earlier') %>"
+              class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line text-ink-soft transition hover:border-pine hover:text-pine disabled:opacity-30 disabled:hover:border-line disabled:hover:text-ink-soft">‹</button>
+      <label class="min-w-0">
+        <span class="sr-only"><%= t('slots.pick_date') %></span>
+        <input type="date" data-slot-date value="<%= window.first.iso8601 %>"
+               min="<%= Date.current.iso8601 %>" max="<%= last_day.iso8601 %>"
+               class="h-8 w-full rounded-full border border-line bg-surface px-3 text-xs text-ink-soft outline-hidden focus:border-pine">
+      </label>
+      <button type="button" data-slot-from="<%= later.iso8601 %>" <%= 'disabled' if later > last_day %>
+              aria-label="<%= t('slots.later') %>"
+              class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line text-ink-soft transition hover:border-pine hover:text-pine disabled:opacity-30 disabled:hover:border-line disabled:hover:text-ink-soft">›</button>
+    </div>
 
-        <div class="space-y-1.5">
-          <% times = slots[date] || [] %>
-          <% if times.empty? %>
-            <p class="text-center text-sm text-line-strong" aria-hidden="true">—</p>
-          <% else %>
-            <% times.first(4).each do |time| %>
-              <a href="<%= dentist_path(id: dentist, at: time.iso8601, clinic_id: clinic.id) %>"
-                 data-slot-at="<%= time.iso8601 %>"
-                 data-slot-dentist-id="<%= dentist.id %>"
-                 data-slot-dentist-name="<%= dentist.user.full_name %>"
-                 data-slot-clinic-id="<%= clinic.id %>"
-                 data-slot-clinic-name="<%= clinic.name %>"
-                 data-slot-price="<%= dentist.consultation_price_from %>"
-                 class="block rounded-md border border-line bg-surface py-1.5 text-center text-sm text-ink transition hover:border-pine hover:bg-pine-tint hover:text-pine-strong">
-                <%= l(time, format: :hour) %>
-              </a>
+    <div class="grid grid-cols-4 gap-x-2">
+      <% window.each do |date| %>
+        <div class="min-w-0">
+          <% top, bottom = slot_day_heading(date) %>
+          <p class="pb-2 text-center text-xs leading-tight <%= date == Date.current ? 'font-medium text-ink' : 'text-ink-faint' %>">
+            <span class="block truncate"><%= top %></span>
+            <span class="block truncate"><%= bottom %></span>
+          </p>
+
+          <div class="space-y-1.5">
+            <% times = slots[date] || [] %>
+            <% if times.empty? %>
+              <p class="text-center text-sm text-line-strong" aria-hidden="true">—</p>
+            <% else %>
+              <% times.each_with_index do |time, index| %>
+                <a href="<%= dentist_path(id: dentist, at: time.iso8601, clinic_id: clinic.id) %>"
+                   <%= 'hidden data-slot-extra' if index >= shown_per_day %>
+                   data-slot-at="<%= time.iso8601 %>"
+                   data-slot-dentist-id="<%= dentist.id %>"
+                   data-slot-dentist-name="<%= dentist.user.full_name %>"
+                   data-slot-clinic-id="<%= clinic.id %>"
+                   data-slot-clinic-name="<%= clinic.name %>"
+                   data-slot-price="<%= dentist.consultation_price_from %>"
+                   class="block rounded-md border border-line bg-surface py-1.5 text-center text-sm text-ink transition hover:border-pine hover:bg-pine-tint hover:text-pine-strong">
+                  <%= l(time, format: :hour) %>
+                </a>
+              <% end %>
             <% end %>
-          <% end %>
+          </div>
         </div>
-      </div>
-    <% end %>
-  </div>
+      <% end %>
+    </div>
 
-  <p class="px-4 pb-4 text-center text-sm">
-    <a href="<%= dentist_path(id: dentist) %>" class="font-medium text-pine transition hover:text-pine-strong">
-      <%= t('slots.more') %>
-    </a>
-  </p>
+    <% if window.none? { |date| slots[date].present? } %>
+      <p class="mt-3 text-center text-sm text-ink-faint"><%= t('slots.none_these_days') %></p>
+    <% end %>
+
+    <div class="mt-3 flex flex-col items-center gap-1 text-sm">
+      <% if extra %>
+        <button type="button" hidden data-js-only data-slot-more
+                class="font-medium text-pine transition hover:text-pine-strong"><%= t('slots.show_more') %> ↓</button>
+      <% end %>
+      <a href="<%= dentist_path(id: dentist) %>" class="text-ink-faint transition hover:text-pine">
+        <%= t('slots.more') %>
+      </a>
+    </div>
+  </div>
 <% end %>

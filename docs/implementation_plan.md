@@ -205,6 +205,17 @@ home". Needs geocoded clinics before it needs a map.
 - Left for real data: clinics need their coordinates filled in, or they sort
   last and have no distance.
 
+### 5a. Booking further ahead (done 2026-10-14)
+
+A card showed the next four days and nothing else, so "next week" or "in a
+month" meant leaving the list. Taken from doq.kz and improved on: arrows on
+the card page four days at a time, a date field jumps straight to a day (doq
+makes you click the arrow eight times for a month), "Показать ещё" opens the
+rest of a day's times, and a list filtered to a date starts every card on it.
+Paging fetches the same partial from `SlotsController`, so a paged time books
+exactly like the first. The horizon is SlotFinder's 30 days. In the app, a
+dentist's page gets "Другие даты — на месяц вперёд".
+
 ### 6. Mobile client
 
 The blocker is gone: token auth, phone identity and rate limits are in place.

@@ -55,6 +55,8 @@ Rails.application.routes.draw do
     get 'journal/:slug' => 'journal#show', as: :journal_post, constraints: { slug: }
 
     get 'dentist/:id' => 'dentists#show', as: :dentist
+    # A listing card's free times from another day (SlotsController).
+    get 'slots/:membership_id' => 'slots#show', as: :membership_slots
     get 'clinic/:id' => 'clinics#show', as: :clinic
 
     # The city is picked once and remembered, not filtered on every page.

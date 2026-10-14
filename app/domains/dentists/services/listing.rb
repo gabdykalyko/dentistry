@@ -108,7 +108,8 @@ module Dentists
         memberships = dentists.to_h do |dentist|
           [dentist.id, offers.dig(dentist.id, :membership) || nearby&.nearest(city_memberships(dentist)) || home_membership(dentist)]
         end
-        @board = Appointments::Services::SlotBoard.new(memberships.values.compact)
+        # Filtered to a date, the cards start on it: that is the day asked about.
+        @board = Appointments::Services::SlotBoard.new(memberships.values.compact, from: date)
         counts = DentistCase.published_counts(dentists)
 
         dentists.map { |dentist| card_for(dentist, memberships[dentist.id], offers[dentist.id], @board, counts) }

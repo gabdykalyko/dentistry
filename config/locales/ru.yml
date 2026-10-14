@@ -6,6 +6,8 @@ ru:
     formats:
       default: "%d.%m.%Y"
       day_month: "%a, %-d %b"
+      weekday: "%a"
+      short_day: "%-d %b"
   time:
     formats:
       long: "%-d %B %Y, %H:%M"
@@ -90,6 +92,11 @@ ru:
     distance_m: "%{distance} м от вас"
     distance_km: "%{distance} км от вас"
     on_map: На карте
+    earlier: Предыдущие дни
+    later: Следующие дни
+    pick_date: Выбрать дату
+    show_more: Показать ещё
+    none_these_days: В эти дни мест нет. Листайте дальше или выберите дату.
 
   filters:
     title: Фильтры

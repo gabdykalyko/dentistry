@@ -18,11 +18,13 @@ module DatesHelper
 
   # The column heading over a day's free times. "Today" and "tomorrow" are what
   # somebody scanning for the soonest appointment is actually reading for; after
-  # that a weekday and a date say more than a bare date does.
-  def slot_day_label(date)
-    return t('dates.today') if date == Date.current
-    return t('dates.tomorrow') if date == Date.current + 1
-
-    l(date, format: :day_month)
+  # that a weekday and a date say more than a bare date does. Two short lines,
+  # "сегодня" or "пт" over "16 окт.", so a narrow column never cuts them.
+  def slot_day_heading(date)
+    first = if date == Date.current then t('dates.today')
+            elsif date == Date.current + 1 then t('dates.tomorrow')
+            else l(date, format: :weekday)
+            end
+    [first, l(date, format: :short_day)]
   end
 end

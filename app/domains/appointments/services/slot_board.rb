@@ -18,20 +18,24 @@ module Appointments
       # A week is what fits a card without a horizontal scrollbar, and far
       # enough ahead that somebody looking for "as soon as possible" is served.
       DAYS = 7
-      # Enough to show the shape of a day. The rest are on the profile.
-      PER_DAY = 6
+      # A card shows four a day and keeps the rest behind "Показать ещё";
+      # twelve covers a whole working day in half hours.
+      PER_DAY = 12
 
-      def initialize(memberships, dates: nil, days: DAYS, per_day: PER_DAY)
+      # `from`: the first day, for a list filtered to a date or a card paged
+      # forward. Never before today.
+      def initialize(memberships, dates: nil, days: DAYS, per_day: PER_DAY, from: nil)
         @memberships = Array(memberships)
         @dates = dates
         @days = days
         @per_day = per_day
+        @from = [from || Date.current, Date.current].max
       end
 
       # The dates the board covers, whether or not anything is free on them:
       # a card's columns have to line up between one dentist and the next.
       def dates
-        @dates ||= (0...@days).map { |offset| Date.current + offset }
+        @dates ||= (0...@days).map { |offset| @from + offset }
       end
 
       # Ids of the dentists with at least one free time here, for the "coming in

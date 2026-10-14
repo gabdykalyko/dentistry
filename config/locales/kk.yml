@@ -6,6 +6,8 @@ kk:
     formats:
       default: "%d.%m.%Y"
       day_month: "%-d %b, %a"
+      weekday: "%a"
+      short_day: "%-d %b"
   time:
     formats:
       long: "%-d %B %Y, %H:%M"
@@ -88,6 +90,11 @@ kk:
     distance_m: "сізден %{distance} м"
     distance_km: "сізден %{distance} км"
     on_map: Картада
+    earlier: Алдыңғы күндер
+    later: Келесі күндер
+    pick_date: Күнді таңдау
+    show_more: Тағы көрсету
+    none_these_days: Бұл күндері орын жоқ. Әрі қарай қараңыз немесе күнді таңдаңыз.
 
   filters:
     title: Сүзгілер

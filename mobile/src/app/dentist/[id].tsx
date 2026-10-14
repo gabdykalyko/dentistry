@@ -3,10 +3,16 @@ import { useEffect, useState } from 'react'
 import { ActivityIndicator, Image, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 
 import { graphql } from '@/api/client'
-import { DENTIST_DETAIL } from '@/api/documents'
-import type { DentistDetailQuery, DentistDetailQueryVariables } from '@/api/generated/types'
+import { AVAILABLE_SLOTS, DENTIST_DETAIL } from '@/api/documents'
+import type {
+  AvailableSlotsQuery,
+  AvailableSlotsQueryVariables,
+  DentistDetailQuery,
+  DentistDetailQueryVariables,
+} from '@/api/generated/types'
 import { photoLayout } from '@/lib/photos'
 import { formatDay, formatMoney, formatTime } from '@/lib/format'
+import { clinicMapUrl } from '@/lib/maps'
 import { useSession } from '@/lib/session'
 import { track } from '@/lib/track'
 import { colors, radius, space } from '@/lib/theme'
@@ -21,6 +27,17 @@ export default function DentistScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const { copy, locale } = useSession()
   const [detail, setDetail] = useState<Detail | null>(null)
+  // A clinic's month of free days, once asked for; the page itself carries a week.
+  const [month, setMonth] = useState<Record<string, AvailableSlotsQuery['availableSlots']>>({})
+  const [loadingMonth, setLoadingMonth] = useState<string | null>(null)
+
+  const loadMonth = (clinicId: string) => {
+    setLoadingMonth(clinicId)
+    graphql<AvailableSlotsQuery, AvailableSlotsQueryVariables>(AVAILABLE_SLOTS, { dentistProfileId: id, clinicId, days: 30 })
+      .then((data) => setMonth((current) => ({ ...current, [clinicId]: data.availableSlots })))
+      .catch(() => undefined)
+      .finally(() => setLoadingMonth(null))
+  }
   const text = copy.dentistPage
 
   useEffect(() => {
@@ -69,13 +86,16 @@ export default function DentistScreen() {
         <View key={clinic.id} style={styles.card}>
           <Text style={styles.cardTitle}>{clinic.name}</Text>
           <Text style={styles.faint}>{[clinic.address, clinic.district].filter(Boolean).join(', ')}</Text>
+          <Pressable onPress={() => Linking.openURL(clinicMapUrl(clinic))} accessibilityRole="link" hitSlop={6}>
+            <Text style={styles.mapLink}>{text.onMap}</Text>
+          </Pressable>
           {clinic.consultationPrice ? (
             <Text style={styles.body}>
               {text.visit}: {money(clinic.consultationPrice)}
             </Text>
           ) : null}
           {clinic.hasSchedule ? (
-            clinic.slots.map((slotDay) => (
+            (month[clinic.id] ?? clinic.slots).map((slotDay) => (
               <View key={slotDay.date} style={styles.slotDay}>
                 <Text style={styles.slotDate}>{day(slotDay.date)}</Text>
                 <View style={styles.slots}>
@@ -102,6 +122,11 @@ export default function DentistScreen() {
           ) : (
             <Text style={styles.faint}>{text.noSchedule}</Text>
           )}
+          {clinic.hasSchedule && !month[clinic.id] ? (
+            <Pressable onPress={() => loadMonth(clinic.id)} disabled={loadingMonth === clinic.id} accessibilityRole="button">
+              <Text style={styles.moreDates}>{loadingMonth === clinic.id ? text.loadingDates : text.moreDates}</Text>
+            </Pressable>
+          ) : null}
         </View>
       ))}
 
@@ -203,6 +228,8 @@ const styles = StyleSheet.create({
   card: { padding: space(4), gap: space(2), borderWidth: 1, borderColor: colors.line, borderRadius: radius.lg, backgroundColor: colors.surface },
   cardTitle: { fontSize: 16, fontWeight: '600', color: colors.ink },
   slotDay: { gap: space(1) },
+  mapLink: { fontSize: 13, color: colors.inkFaint, textDecorationLine: 'underline' },
+  moreDates: { fontSize: 14, fontWeight: '500', color: colors.pine, paddingTop: space(1) },
   slotDate: { fontSize: 12, color: colors.inkFaint, textTransform: 'capitalize' },
   slots: { flexDirection: 'row', flexWrap: 'wrap', gap: space(1.5) },
   slot: { overflow: 'hidden', paddingHorizontal: space(2.5), paddingVertical: space(1), borderWidth: 1, borderColor: colors.pine, borderRadius: radius.sm, fontSize: 14, color: colors.pineStrong },

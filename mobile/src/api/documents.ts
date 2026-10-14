@@ -207,7 +207,7 @@ export const DENTIST_DETAIL = /* GraphQL */ `
       ratingAverage
       reviewsCount
       documentsVerified
-      clinics { id name address district consultationPrice hasSchedule slots { date times } }
+      clinics { id name address district latitude longitude citySlug consultationPrice hasSchedule slots { date times } }
       cases {
         id title description procedureName visitsCount priceFrom priceTo
         photos { stage view thumbUrl largeUrl }
@@ -256,5 +256,16 @@ export const DELETE_ACCOUNT = /* GraphQL */ `
 export const APP_CONFIG = /* GraphQL */ `
   query AppConfig {
     appConfig { minSupportedVersion latestVersion iosStoreUrl androidStoreUrl }
+  }
+`
+
+// Every day with a free time in the next month, for "Другие даты" on a
+// dentist's page: the page itself carries only the coming week.
+export const AVAILABLE_SLOTS = /* GraphQL */ `
+  query AvailableSlots($dentistProfileId: ID!, $clinicId: ID!, $days: Int) {
+    availableSlots(dentistProfileId: $dentistProfileId, clinicId: $clinicId, days: $days) {
+      date
+      times
+    }
   }
 `

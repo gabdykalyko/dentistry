@@ -311,10 +311,13 @@ type DeleteAccountPayload {
 
 type DentistAtClinic {
   address: String!
+  citySlug: String!
   consultationPrice: Int
   district: String
   hasSchedule: Boolean!
   id: ID!
+  latitude: Float
+  longitude: Float
   name: String!
   slots: [SlotDay!]!
 }
