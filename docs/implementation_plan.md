@@ -86,8 +86,8 @@ for or hosted. The two priorities, with what to take from other platforms in
    linking there. A "Работы врачей" block on the procedure page was tried and
    removed: a case belongs to its dentist, and lists stay lists. Step 3 done:
    "Сообщить о нарушении" under every case, no account needed, rate-limited;
-   privacy reasons hide the case at once, reports queue in Avo. Next: a "report" button
-   under each case. The original notes:
+   privacy reasons hide the case at once, reports queue in Avo. The original
+   notes:
    - a before/after pair is the unit, tagged with a procedure, the number of
      visits and a price band;
    - a case shows on the profile, on its procedure page, and on the card as a
@@ -392,8 +392,8 @@ taking anything: it has to pay for itself for one developer.
 
 The old palette is gone from every public island (2026-10-14: the booking
 form and dialog, the sign-in, registration and reset dialogs, invite and
-join). It is left only in the account area, `AccountPage`, 133 classes in
-`config/design_token_baseline.yml`.
+join), and from the account area (`AccountPage`) the same day, so the
+baseline in `config/design_token_baseline.yml` is empty.
 
 ### 8. The informal side: "Журнал" (secondary, after the app)
 
