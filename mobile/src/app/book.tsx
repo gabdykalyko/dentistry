@@ -11,6 +11,7 @@ import type {
   CreateRequestMutationVariables,
 } from '@/api/generated/types'
 import { formatWhen } from '@/lib/format'
+import { LegalNote } from '@/components/LegalNote'
 import { useSession } from '@/lib/session'
 import { colors, radius, space } from '@/lib/theme'
 
@@ -184,6 +185,7 @@ export default function BookScreen() {
             {busy ? (needsCode ? copy.sendingCode : text.sending) : needsCode ? copy.getCode : text.submit}
           </Text>
         </Pressable>
+        <LegalNote />
 
         {!token ? (
           <Link href="/login" style={styles.link}>

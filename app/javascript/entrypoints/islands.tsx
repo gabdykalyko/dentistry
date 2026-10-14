@@ -5,6 +5,7 @@ import { Modals } from '@app/components/Modals'
 import { AuthMenu } from '@widgets/AuthMenu'
 import { enableNearButtons } from '@shared/lib/near'
 import { enableSlotStrips } from '@shared/lib/slot-strip'
+import { enablePrintButtons } from '@shared/lib/print'
 
 const StoreProvider = React.lazy(() => import('@app/providers/StoreProvider'))
 
@@ -94,3 +95,4 @@ const mount = (element: HTMLElement) => {
 document.querySelectorAll<HTMLElement>('[data-island]').forEach(mount)
 enableNearButtons()
 enableSlotStrips()
+enablePrintButtons()

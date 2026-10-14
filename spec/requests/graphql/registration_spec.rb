@@ -55,6 +55,15 @@ RSpec.describe 'GraphQL registration', type: :request do
     expect(User.find_by(phone:)).to have_attributes(first_name: 'Асель', phone_verified: true)
   end
 
+  it 'records that the terms and the consent were accepted, and which version' do
+    request_code
+    register(code: '123456')
+
+    user = User.find_by(phone:)
+    expect(user.terms_version).to eq(Legal::VERSION)
+    expect(user.terms_accepted_at).to be_within(1.minute).of(Time.current)
+  end
+
   it 'refuses to create an account on a number nobody answered' do
     result = register(code: '123456')
 

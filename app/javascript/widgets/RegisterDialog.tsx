@@ -1,4 +1,5 @@
 import React, { useCallback } from 'react'
+import { LegalNote } from '@shared/ui/LegalNote'
 import { Button } from '@shared/ui/Button'
 import { Input } from '@shared/ui/Input'
 import { PhoneInput } from '@shared/ui/PhoneInput'
@@ -297,6 +298,7 @@ export const RegisterDialog: React.FC<RegisterDialogProps> = React.memo(({ open,
           <Button type="submit" className="w-full" disabled={isLoading || !codeSent}>
             {isLoading ? COPY.submitting : COPY.submit}
           </Button>
+          <LegalNote />
         </form>
       </DialogContent>
     </Dialog>

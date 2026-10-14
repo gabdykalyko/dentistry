@@ -171,13 +171,19 @@ export default function ProfileScreen() {
   )
 }
 
-// The site's policy, in the app's language.
+// The site's policy and terms, in the app's language.
 export function PrivacyLink() {
   const { copy, locale } = useSession()
+  const open = (page: string) => Linking.openURL(`${API_URL}${locale === 'kk' ? '/kk' : ''}/${page}`)
   return (
-    <Pressable onPress={() => Linking.openURL(`${API_URL}${locale === 'kk' ? '/kk' : ''}/privacy`)} style={styles.delete}>
-      <Text style={styles.deleteText}>{copy.privacy}</Text>
-    </Pressable>
+    <>
+      <Pressable onPress={() => open('privacy')} style={styles.delete}>
+        <Text style={styles.deleteText}>{copy.privacy}</Text>
+      </Pressable>
+      <Pressable onPress={() => open('terms')} style={styles.delete}>
+        <Text style={styles.deleteText}>{copy.terms}</Text>
+      </Pressable>
+    </>
   )
 }
 

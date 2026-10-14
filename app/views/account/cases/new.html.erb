@@ -115,7 +115,10 @@
       <input type="checkbox" name="dentist_case[consent]" value="1" required class="mt-1 h-4 w-4 accent-pine">
       <span class="text-sm text-ink">
         <%= t('account.cases.new.consent') %>
-        <span class="mt-1 block text-ink-faint"><%= t('account.cases.new.consent_hint') %></span>
+        <span class="mt-1 block text-ink-faint">
+          <%= t('account.cases.new.consent_hint') %>
+          <a href="<%= case_consent_form_path %>" target="_blank" rel="noopener" class="text-pine underline underline-offset-2 hover:text-pine-strong"><%= t('account.cases.new.consent_form') %></a>
+        </span>
       </span>
     </label>
 

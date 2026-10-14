@@ -150,6 +150,19 @@ deleting it.
   `SECTIONS` re-applied. A new resource is not in the sidebar until it is
   placed in `SECTIONS`.
 
+### Consent is given by the button, and recorded with its version
+- **Picked**: every button that books or registers carries a line saying that
+  pressing it accepts the terms (`/terms`) and gives consent to processing
+  (`/consent`), with links (`LegalNote` on the site and in the app). The server
+  records the acceptance on the user when the booking or the account is made:
+  `terms_accepted_at` and `terms_version` (`Legal::VERSION`), so the date and
+  the text agreed to can be shown on demand.
+- **Rejected for now**: a separate checkbox. It is one more step in the
+  funnel this product exists to shorten; whether the law asks for it is on the
+  list for the lawyer.
+- The texts are drafts in `config/locales` until a lawyer reads them, and the
+  operator is `LEGAL_ENTITY_NAME` because there is no legal entity yet.
+
 ### Two ways in: cookie session and Bearer token
 - **Picked**: the web client rides a Devise cookie session; API clients (the
   coming app) send `Authorization: Bearer <jwt>`. `Auth::Services::AccessTokens`

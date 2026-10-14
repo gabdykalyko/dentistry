@@ -76,6 +76,9 @@ Rails.application.routes.draw do
     # before uploading, and it tells patients why the photos can be trusted.
     get 'cases/rules' => 'case_rules#show', as: :case_rules
     get 'privacy' => 'privacy#show', as: :privacy
+    get 'terms' => 'legal#show', as: :terms, defaults: { document: 'terms' }
+    get 'consent' => 'legal#show', as: :consent, defaults: { document: 'consent' }
+    get 'cases/consent-form' => 'legal#show', as: :case_consent_form, defaults: { document: 'case_consent' }
     get 'cases/:case_id/report/new' => 'case_reports#new', as: :new_case_report
     post 'cases/:case_id/report' => 'case_reports#create', as: :case_report
 

@@ -54,4 +54,10 @@ RSpec.describe 'Booking from the app', type: :request do
     expect(created.properties).to eq('signed_in' => false)
     expect(AnalyticsEvent.pluck(:properties).to_s).not_to include('77771230001', 'Алия')
   end
+
+  it 'records the consent the booking button gave, on the patient it created' do
+    book('X-Dentistry-Client' => 'mobile')
+
+    expect(User.find_by(phone: '+77771230001')).to have_attributes(terms_version: Legal::VERSION)
+  end
 end

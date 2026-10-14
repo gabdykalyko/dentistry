@@ -67,7 +67,7 @@ Optional:
 | `TELEGRAM_GATEWAY_TOKEN` | Sends one-time codes through Telegram's Gateway ($0.01 a code, no sender name to register). Without it codes go by SMS, which still has no provider. Numbers without Telegram get `CODE_DELIVERY_FAILED` until SMS exists. |
 | `EXPO_ACCESS_TOKEN` | Optional. Signs requests to Expo's Push Service; only needed if "enhanced push security" is switched on for the EAS project. |
 | `DEVELOPER_TELEGRAM_URL` | Optional. A `https://t.me/...` link for "Написать разработчику" in the footer and the journal; hidden when unset. |
-| `LEGAL_ENTITY_NAME` | The operator of personal data, named in the privacy policy (`/privacy`). Without it the page says "владелец сервиса Dentistry". |
+| `LEGAL_ENTITY_NAME` | The operator of personal data, named in the terms, the consent and the privacy policy. Without it they say "владелец сервиса Dentistry". |
 | `SUPPORT_EMAIL` | Where the privacy policy tells people to write about their data. |
 | `MOBILE_MIN_VERSION` | The oldest app version the API still serves (default `1.0.0`). Raise it only with a breaking API change: older apps then block and send to the store. |
 | `MOBILE_LATEST_VERSION`, `MOBILE_IOS_STORE_URL`, `MOBILE_ANDROID_STORE_URL` | Optional. A newer version is suggested, not forced, and "Обновить" opens the store. |
@@ -92,10 +92,20 @@ Once an S3-compatible bucket exists (uploads are lost on redeploy without it):
   `app/javascript/widgets/ClinicMap.tsx` to a tile provider with a key and
   update the privacy policy's line about maps.
 
-- **A lawyer reads `/privacy`** (`config/locales/*.yml`, `privacy:`). It
-  describes what the code collects and where it goes, and it promises storage
-  in Kazakhstan, which holds only once the PS Cloud deploy is done. The
-  operator's legal name and a support address are environment variables.
+- **A legal entity.** There is none yet. Open an ИП (online, through eGov or
+  Kaspi) before the first real clinic or patient: someone has to be the
+  operator of personal data and sign with clinics. Set `LEGAL_ENTITY_NAME` to
+  its name; every legal page names it.
+- **A lawyer reads the package once** (`config/locales/*.yml`): `terms:`
+  (`/terms`, with the section for dentists and clinics), `consent:`
+  (`/consent`), `privacy:` (`/privacy`) and `case_consent:`
+  (`/cases/consent-form`). Questions to put to them: is a line under the
+  button enough consent or does it need a checkbox; data localisation; the
+  medical advertising rules for before/after photos, prices and reviews; is
+  the clinic licence line on its page enough. The privacy policy promises
+  storage in Kazakhstan, which holds only once the PS Cloud deploy is done.
+  After any change in substance, bump `Legal::VERSION`.
+- **A Kazakh speaker reads the kk texts**, the legal ones above all.
 
 - **SMS provider.** `Auth::Services::SmsDeliverer` raises in production on
   purpose, so guest booking and password reset cannot work until a provider is

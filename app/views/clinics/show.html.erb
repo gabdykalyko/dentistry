@@ -7,6 +7,9 @@
       <p class="text-sm uppercase tracking-[0.2em] text-pine font-semibold"><%= t('clinics.show.eyebrow') %></p>
       <h1 class="mt-2 text-4xl font-bold text-ink"><%= @clinic.name %></h1>
       <p class="mt-3 text-lg text-ink-soft"><%= [@clinic.city, @clinic.district, @clinic.address].compact_blank.join(', ') %></p>
+      <% if @clinic.license_number.present? %>
+        <p class="mt-1 text-sm text-ink-faint"><%= t('clinics.show.license', number: @clinic.license_number) %></p>
+      <% end %>
       <p class="mt-1 text-sm">
         <a href="<%= clinic_map_url(@clinic) %>" target="_blank" rel="noopener"
            class="text-ink-faint underline decoration-line underline-offset-2 transition hover:text-pine"><%= t('clinics.show.open_in_2gis') %></a>

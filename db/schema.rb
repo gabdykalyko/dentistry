@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_14_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_14_210000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -185,6 +185,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_14_200000) do
     t.datetime "updated_at", null: false
     t.decimal "latitude", precision: 9, scale: 6
     t.decimal "longitude", precision: 9, scale: 6
+    t.string "license_number"
     t.index ["city"], name: "index_clinics_on_city"
     t.index ["city_slug", "district_slug"], name: "index_clinics_on_city_slug_and_district_slug"
     t.index ["city_slug"], name: "index_clinics_on_city_slug"
@@ -556,6 +557,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_14_200000) do
     t.string "role", default: "user", null: false
     t.datetime "updated_at", null: false
     t.datetime "deletion_requested_at"
+    t.datetime "terms_accepted_at"
+    t.string "terms_version"
     t.index ["deletion_requested_at"], name: "index_users_on_deletion_requested_at"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["phone"], name: "index_users_on_phone", unique: true

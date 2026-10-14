@@ -1,4 +1,5 @@
 import React from 'react'
+import { LegalNote } from '@shared/ui/LegalNote'
 import { Button } from '@shared/ui/Button'
 import { Input } from '@shared/ui/Input'
 import { PhoneInput } from '@shared/ui/PhoneInput'
@@ -285,6 +286,7 @@ export const BookingDialog: React.FC<BookingDialogProps> = ({
                       ? copy.confirm
                       : copy.getCode}
                 </Button>
+                <LegalNote />
               </form>
             )}
 

@@ -47,6 +47,8 @@ module Auth
 
           # Spend the proof: it must not go on to authorise a booking as well.
           verifier.consume_verified(phone: user.phone)
+          # The registration form says that registering accepts the terms.
+          user.accept_terms!
           sign_in_user!(user)
 
           { user: user, token: Auth::Services::AccessTokens.issue(user), errors: [] }

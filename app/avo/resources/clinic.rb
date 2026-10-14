@@ -25,6 +25,9 @@ class Avo::Resources::Clinic < Avo::BaseResource
     field :city_slug, as: :text, hide_on: :index,
                       help: 'Латиницей, как в адресе сайта: almaty для /dentists/almaty.'
     field :email, as: :text, hide_on: :index
+    field :license_number, as: :text, hide_on: :index,
+                           help: 'Номер и дата лицензии на медицинскую деятельность, как в документе: ' \
+                                 '«№ 21012345 от 12.03.2021». Показывается на странице клиники.'
     field :logo, as: :file, is_image: true, hide_on: :index
     field :photos, as: :files, hide_on: :index
     field :reviewed_at, as: :date_time, format: 'dd.LL.yyyy HH:mm', hide_on: :index

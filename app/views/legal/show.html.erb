@@ -1,0 +1,49 @@
+<%# One document — the terms, the consent, or the patient's photo consent —
+    as sections of points. The texts are drafts until a lawyer has read them. %>
+<% doc = @document %>
+<main class="mx-auto max-w-3xl px-4 py-12">
+  <h1 class="text-3xl font-semibold text-ink sm:text-4xl"><%= t("#{doc}.heading") %></h1>
+  <p class="mt-4 text-lg leading-8 text-ink-soft"><%= t("#{doc}.lead", operator: @operator) %></p>
+
+  <% t("#{doc}.sections").each do |section| %>
+    <section class="mt-10">
+      <h2 class="text-xl font-semibold text-ink"><%= section[:heading] %></h2>
+      <ul class="mt-4 list-disc space-y-2 pl-5 leading-7 text-ink-soft">
+        <% section[:items].each do |item| %>
+          <li><%= item %></li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+
+  <% if doc == 'case_consent' %>
+    <%# The form itself, to print or copy: blanks to fill in by hand. %>
+    <section class="mt-10 rounded-xl border border-line bg-surface p-6 print:border-0 print:p-0">
+      <h2 class="text-xl font-semibold text-ink"><%= t('case_consent.form.heading') %></h2>
+      <div class="mt-4 space-y-4 leading-8 text-ink">
+        <% t('case_consent.form.lines').each do |line| %>
+          <p><%= line %></p>
+        <% end %>
+      </div>
+      <button type="button" hidden data-print
+              class="mt-6 rounded-lg border border-line px-4 py-2 text-sm font-medium text-ink-soft transition hover:border-line-strong print:hidden">
+        <%= t('case_consent.print') %>
+      </button>
+    </section>
+  <% else %>
+    <section class="mt-10">
+      <h2 class="text-xl font-semibold text-ink"><%= t('privacy.contact.heading') %></h2>
+      <p class="mt-4 leading-7 text-ink-soft">
+        <%= t('privacy.contact.body') %>
+        <% if @contact %>
+          <a href="mailto:<%= @contact %>" class="text-pine hover:text-pine-strong"><%= @contact %></a>.
+        <% end %>
+        <% if developer_contact_url %>
+          <a href="<%= developer_contact_url %>" class="text-pine hover:text-pine-strong" target="_blank" rel="noopener"><%= t('journal.write_developer') %></a>.
+        <% end %>
+      </p>
+    </section>
+  <% end %>
+
+  <p class="mt-10 text-sm text-ink-faint print:hidden"><%= t('privacy.updated', date: Date.parse(Legal::VERSION).strftime('%d.%m.%Y')) %></p>
+</main>

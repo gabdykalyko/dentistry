@@ -1,4 +1,5 @@
 import React from 'react'
+import { LegalNote } from '@shared/ui/LegalNote'
 import {
   useConfirmPhoneVerificationMutation,
   useCreateAppointmentRequestMutation,
@@ -381,6 +382,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
       <Button type="submit" disabled={isSubmitting || !clinicId || !requestedAt || !phoneConfirmed}>
         {isSubmitting ? COPY.sending : COPY.submit}
       </Button>
+      <LegalNote />
     </form>
   )
 }

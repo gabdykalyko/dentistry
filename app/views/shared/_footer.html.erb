@@ -2,7 +2,7 @@
     scrolling for a dentist is not shopping for a professional account, but the
     links still have to exist — for the clinics that come looking, and for a
     crawler that reaches the deeper pages through them. %>
-<footer class="mt-20 border-t border-line bg-sand/60">
+<footer class="print:hidden mt-20 border-t border-line bg-sand/60">
   <div class="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4 lg:px-6">
     <div>
       <p class="text-lg font-semibold tracking-tight text-ink"><%= t('app.name') %></p>
@@ -42,7 +42,9 @@
   <div class="border-t border-line">
     <p class="mx-auto max-w-6xl px-4 py-6 text-xs text-ink-faint lg:px-6">
       <%= t('footer.copyright', year: Date.current.year) %>
+      · <a href="<%= terms_path %>" class="transition hover:text-ink"><%= t('terms.heading') %></a>
       · <a href="<%= privacy_path %>" class="transition hover:text-ink"><%= t('privacy.heading') %></a>
+      · <a href="<%= consent_path %>" class="transition hover:text-ink"><%= t('consent.heading') %></a>
     </p>
   </div>
 </footer>

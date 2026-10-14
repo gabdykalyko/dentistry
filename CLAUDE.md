@@ -82,6 +82,9 @@ Each is one line; the reasoning is in `docs/decisions.md`.
 - Booking with a proved phone and a name creates the patient's account; there
   are no guest rows for new bookings. Patients sign in by phone code, staff may
   use a password.
+- A button that books or registers carries `LegalNote` (site and app), and the
+  server records `accept_terms!` with it. Changing the legal texts in substance
+  means bumping `Legal::VERSION`.
 - Web uses the cookie session; API clients send a Bearer JWT. CSRF is skipped
   only for Bearer requests.
 

@@ -37,6 +37,10 @@ module Appointments
         ActiveRecord::Base.transaction do
           appointment = build(patient: signed_in || patient_from_phone)
           raise ActiveRecord::Rollback unless appointment.save
+
+          # Every booking form says that booking accepts the terms and the
+          # consent to processing, so the booking is where it is recorded.
+          appointment.patient&.accept_terms!
         end
 
         Result.new(appointment:, conflict: false)

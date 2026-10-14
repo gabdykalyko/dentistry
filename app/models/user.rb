@@ -28,6 +28,15 @@ class User < ApplicationRecord
   validates :email, uniqueness: true, allow_blank: true
   validates :first_name, presence: true
 
+  # The terms and the consent to processing (Legal), accepted by booking or
+  # registering: the buttons that do it say so. Recorded again only when the
+  # documents have changed since, so the date stays the one that matters.
+  def accept_terms!(now: Time.current)
+    return if terms_version == Legal::VERSION
+
+    update_columns(terms_accepted_at: now, terms_version: Legal::VERSION) # rubocop:disable Rails/SkipsModelValidations
+  end
+
   def email_required?
     false
   end

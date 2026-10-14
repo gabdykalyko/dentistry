@@ -81,6 +81,7 @@ ru:
       invited_at: { one: Приглашён, few: Приглашён, many: Приглашён, other: Приглашён }
       invited_by: { one: Кто пригласил, few: Кто пригласил, many: Кто пригласил, other: Кто пригласил }
       accepted_at: { one: Принял приглашение, few: Принял приглашение, many: Принял приглашение, other: Принял приглашение }
+      license_number: { one: Лицензия, few: Лицензия, many: Лицензия, other: Лицензия }
       kind: { one: Тип, few: Тип, many: Тип, other: Тип }
       last_name: { one: Фамилия, few: Фамилия, many: Фамилия, other: Фамилия }
       locale: { one: Язык, few: Язык, many: Язык, other: Язык }
