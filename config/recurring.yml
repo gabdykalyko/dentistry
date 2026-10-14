@@ -12,3 +12,7 @@ production:
   phone_verification_cleanup:
     class: PhoneVerificationCleanupJob
     schedule: every day at 4am
+  # The day before a confirmed visit, the patient is reminded.
+  appointment_reminder:
+    class: AppointmentReminderJob
+    schedule: every 15 minutes

@@ -11,20 +11,21 @@ module Appointments
         argument :dentist_profile_id, ID, required: true
         argument :clinic_id, ID, required: true
         argument :days, Integer, required: false,
-                                 description: 'How many days with free time to return, newest first. Default 14.'
+                                 description: 'How many days with free time to return, soonest first. Default 14, ' \
+                                              'at most the booking horizon.'
+
+        # Every free half hour of the day, not a card's handful.
+        ALL_DAY = 48
 
         def resolve(dentist_profile_id:, clinic_id:, days: 14)
-          membership = ClinicMembership.active.find_by(
-            dentist_profile_id:,
-            clinic_id:
-          )
+          membership = ClinicMembership.active.includes(:work_schedules).find_by(dentist_profile_id:, clinic_id:)
           return [] if membership.nil?
 
-          finder = ::Appointments::Services::SlotFinder.new(membership)
-
-          finder.dates_with_slots(limit: days.clamp(1, 30)).map do |date|
-            { date:, times: finder.slots_on(date) }
-          end
+          # A board rather than SlotFinder: two queries for the whole horizon
+          # instead of one per day, which at two months is a hundred and twenty.
+          horizon = ::Appointments::Services::SlotFinder::HORIZON_DAYS
+          board = ::Appointments::Services::SlotBoard.new(membership, days: horizon + 1, per_day: ALL_DAY)
+          board.slots_for(membership).first(days.clamp(1, horizon)).map { |date, times| { date:, times: } }
         end
       end
     end

@@ -42,8 +42,9 @@ The same image runs both, with different commands:
 The worker is not optional: one-time codes go out through `SmsDeliveryJob`, so
 without it nobody can book or reset a password. It also runs the recurring
 tasks in `config/recurring.yml`: a heartbeat every five minutes
-(`WorkerHeartbeatJob`) and a nightly delete of one-time-code rows older than a
-day (`PhoneVerificationCleanupJob`). Solid Queue runs on the
+(`WorkerHeartbeatJob`), a nightly delete of one-time-code rows older than a
+day (`PhoneVerificationCleanupJob`), and every fifteen minutes the reminder
+the day before a confirmed visit (`AppointmentReminderJob`). Solid Queue runs on the
 application's own database, so there is no second database to provision. Started
 before the web process has migrated, the worker will crash-loop until the tables
 exist and then settle — harmless, but do not read it as a broken deploy.

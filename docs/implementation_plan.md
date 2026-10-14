@@ -213,8 +213,14 @@ the card page four days at a time, a date field jumps straight to a day (doq
 makes you click the arrow eight times for a month), "Показать ещё" opens the
 rest of a day's times, and a list filtered to a date starts every card on it.
 Paging fetches the same partial from `SlotsController`, so a paged time books
-exactly like the first. The horizon is SlotFinder's 30 days. In the app, a
-dentist's page gets "Другие даты — на месяц вперёд".
+exactly like the first. In the app, a dentist's page gets "Другие даты".
+
+The horizon went from 30 to 60 days the same day (a busy dentist's next month
+can be full; "after payday" is four to eight weeks out), and with it a
+reminder the day before a confirmed visit: SMS with the time and address,
+and a detail-free push for app users (`AppointmentReminderJob`, every 15
+minutes). It sends nothing real until there is an SMS provider. Per-clinic
+horizons can come when real clinics ask for them.
 
 ### 6. Mobile client
 

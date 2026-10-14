@@ -36,9 +36,38 @@ module Appointments
         deliver(to: patient_phone, text: patient_text)
       end
 
+      # The day before (AppointmentReminderJob). The SMS carries the time and
+      # the address, which is what someone needs on the way; the push says only
+      # that there is a visit tomorrow, because a push goes through Expo's
+      # servers and the details stay one tap away in the app.
+      def remind_patient
+        deliver(to: patient_phone, text: reminder_text)
+        return if appointment.patient.nil?
+
+        Auth::Services::PushSender.new.deliver([appointment.patient]) do |locale|
+          Auth::Services::PushSender::Message.new(
+            title: I18n.t('notifications.push.reminder.title', locale:),
+            body: I18n.t('notifications.push.reminder.body', locale:),
+            data: { url: '/visits' }
+          )
+        end
+      rescue StandardError => e
+        # The SMS is already on its way; a push service having a bad minute
+        # must not stop the other reminders in this run.
+        Rails.error.report(e, handled: true)
+      end
+
       private
 
       attr_reader :appointment
+
+      def reminder_text
+        I18n.t('notifications.patient.reminder',
+               dentist: appointment.dentist_profile.user.full_name, clinic: appointment.clinic.name,
+               address: appointment.clinic.address,
+               at: I18n.l(appointment.requested_at.in_time_zone, format: :hour, locale: :ru),
+               locale: :ru)
+      end
 
       def deliver(to:, text:)
         return if to.blank?

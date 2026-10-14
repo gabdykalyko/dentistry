@@ -33,7 +33,7 @@ export default function DentistScreen() {
 
   const loadMonth = (clinicId: string) => {
     setLoadingMonth(clinicId)
-    graphql<AvailableSlotsQuery, AvailableSlotsQueryVariables>(AVAILABLE_SLOTS, { dentistProfileId: id, clinicId, days: 30 })
+    graphql<AvailableSlotsQuery, AvailableSlotsQueryVariables>(AVAILABLE_SLOTS, { dentistProfileId: id, clinicId, days: 60 })
       .then((data) => setMonth((current) => ({ ...current, [clinicId]: data.availableSlots })))
       .catch(() => undefined)
       .finally(() => setLoadingMonth(null))

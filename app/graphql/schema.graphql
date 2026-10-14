@@ -708,7 +708,7 @@ type Query {
     clinicId: ID!
 
     """
-    How many days with free time to return, newest first. Default 14.
+    How many days with free time to return, soonest first. Default 14, at most the booking horizon.
     """
     days: Int
     dentistProfileId: ID!

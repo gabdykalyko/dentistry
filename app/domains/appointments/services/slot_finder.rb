@@ -11,8 +11,12 @@ module Appointments
     # onboarded properly from becoming unbookable.
     class SlotFinder
       SLOT_MINUTES = 30
-      # How far ahead a patient may pick.
-      HORIZON_DAYS = 30
+      # How far ahead a patient may pick. Two months: a busy dentist's next
+      # month can be full, and "after payday" or "after the holiday" is four to
+      # eight weeks out. Further than that, a weekly schedule starts promising
+      # days nobody has checked, and a visit booked that far ahead is the one
+      # people forget (the reminder the day before is AppointmentReminderJob).
+      HORIZON_DAYS = 60
       TAKEN_STATUSES = %w[pending confirmed].freeze
 
       # The half hours a schedule covers on one date. Shared with SlotBoard,

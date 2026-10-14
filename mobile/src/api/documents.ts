@@ -259,7 +259,7 @@ export const APP_CONFIG = /* GraphQL */ `
   }
 `
 
-// Every day with a free time in the next month, for "Другие даты" on a
+// Every day with a free time in the next two months, for "Другие даты" on a
 // dentist's page: the page itself carries only the coming week.
 export const AVAILABLE_SLOTS = /* GraphQL */ `
   query AvailableSlots($dentistProfileId: ID!, $clinicId: ID!, $days: Int) {

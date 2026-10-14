@@ -63,7 +63,8 @@ libvips must be installed for case photos (see README).
 | Journal (articles, notes, facts) | `Post` (Action Text body), `JournalController`, `/journal` |
 | Admin and moderation | Avo at `/admin`: home queue `Avo::ToolsController`, sidebar groups `Avo::SidebarComponent::SECTIONS` (a new resource goes there), labels `config/locales/avo.ru.yml` |
 | Funnel analytics | `AnalyticsEvent` (closed vocabulary, no personal data), client steps via `EventsController`, last week on the admin home |
-| Recurring jobs | `config/recurring.yml`: worker heartbeat, old phone-code cleanup |
+| Recurring jobs | `config/recurring.yml`: worker heartbeat, old phone-code cleanup, visit reminder the day before |
+| Booking horizon | `SlotFinder::HORIZON_DAYS` (60): slots, the date filter, card paging and the app all read it |
 | CI checks | `config/ci.rb` (Rails), `.github/workflows/ci.yml` job `mobile` |
 | Expo app | `mobile/` — its own `AGENTS.md` and `README.md` |
 

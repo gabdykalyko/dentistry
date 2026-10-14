@@ -7,7 +7,7 @@ class DentistsController < ApplicationController
 
   # How far ahead the "coming in on" chips reach. Past that a patient is
   # planning, not booking, and the calendar on the profile serves them better.
-  DATE_FILTER_HORIZON = 30
+  DATE_FILTER_HORIZON = Appointments::Services::SlotFinder::HORIZON_DAYS
 
   def index
     @specialization = resolve_specialization
