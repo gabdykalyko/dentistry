@@ -136,6 +136,8 @@ Each is one line; the reasoning is in `docs/decisions.md`.
   `:test` (assert enqueued, then `perform_enqueued_jobs`).
 - Search is ILIKE (`DentistProfile.search`). No search engine or geospatial
   stack until ILIKE measurably fails.
+- Migrations go through `strong_migrations`. When it stops one, follow its
+  recipe; wrapping the code in `safety_assured` needs a comment saying why.
 - Analytics events (`AnalyticsEvent`) never identify a person: no user id,
   phone, name or free text. A new event or property is added to `EVENTS` on
   purpose; anything else raises.

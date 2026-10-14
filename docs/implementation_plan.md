@@ -389,7 +389,9 @@ taking anything: it has to pay for itself for one developer.
   - Done: Sentry releases are the commit the image was built from.
   - Done along the way: the image did not build at all (`npx` was missing for
     vite_ruby); fixed and run against an empty database.
-  - Left: `strong_migrations` — a new gem, so it waits for a yes.
+  - Done: `strong_migrations` (approved 2026-10-14). A migration that would
+    lock a busy table or break the running code stops with the safe recipe;
+    migrations wait at most ten seconds for a lock.
 - **Stage 5: the Expo app foundation**, per the checklist in section 6.
 - **Analytics, done 2026-10-14**: the funnel `search → slot_opened → code_sent →
   request_created → request_answered` in our own table (`AnalyticsEvent`), a

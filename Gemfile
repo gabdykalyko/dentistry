@@ -29,6 +29,10 @@ gem 'rails-i18n', '~> 8.0'
 gem 'ruby-vips', '~> 2.2'
 gem 'sentry-rails', '~> 7.1' # No-op without SENTRY_DSN; see config/initializers/sentry.rb
 gem 'solid_queue', '~> 1.7'
+# Stops a migration that would lock a busy table or break the running code
+# during a deploy (removing a column the old code still reads, an index built
+# without CONCURRENTLY) and says how to do it safely. See docs/runbooks.md.
+gem 'strong_migrations', '~> 2.8'
 gem 'vite_rails', '~> 3.11'
 
 group :development, :test do
