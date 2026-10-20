@@ -103,7 +103,7 @@ Planned next:
 
 - Ruby 3.3.11 (mise, rbenv or rvm)
 - PostgreSQL 12+
-- Node.js 20.19+
+- Node.js 24 (`.nvmrc`; `nvm use` picks it up). Node 20 reached end of life on 2026-04-30, and Expo SDK 58 needs 22.13+
 - npm (the lockfile is `package-lock.json`)
 - libvips, for case photos (`sudo apt install libvips42t64` on Ubuntu 24.04,
   `brew install vips` on macOS); the production image already has it

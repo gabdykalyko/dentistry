@@ -26,9 +26,9 @@ RUN apt-get update -qq && \
 
 # Node is needed at build time only: assets:precompile invokes vite:build, which
 # bundles the frontend. Copied from the official image rather than compiled, and
-# pinned to the same major the developer machine and CI use.
-COPY --from=node:20-slim /usr/local/bin/node /usr/local/bin/node
-COPY --from=node:20-slim /usr/local/lib/node_modules /usr/local/lib/node_modules
+# pinned to the same major as .nvmrc, which the developer machine and CI use.
+COPY --from=node:24-slim /usr/local/bin/node /usr/local/bin/node
+COPY --from=node:24-slim /usr/local/lib/node_modules /usr/local/lib/node_modules
 # vite_ruby runs the bundler through npx, so both launchers are needed.
 RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm && \
     ln -s /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
