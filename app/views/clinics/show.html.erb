@@ -35,7 +35,7 @@
     <div class="mb-8" data-island="clinic-map" data-props="<%= { points: [map_point(@clinic)] }.to_json %>"></div>
   <% end %>
 
-  <section class="bg-surface rounded-xl shadow-md p-8">
+  <section class="rounded-xl border border-line bg-surface p-6 sm:p-8">
     <div class="grid gap-8 lg:grid-cols-[1.2fr_1fr]">
       <div>
         <h2 class="text-xl font-semibold text-ink mb-3"><%= t('clinics.show.about') %></h2>
@@ -54,11 +54,10 @@
           <% hours = @clinic.hours_by_weekday %>
           <% if hours.any? %>
             <dl class="space-y-1 text-ink-soft">
-              <% (1..7).map { |day| day % 7 }.each do |weekday| %>
-                <% rows = hours[weekday] %>
+              <% week_hours(hours, closed: true).each do |days, text| %>
                 <div class="flex gap-3">
-                  <dt class="w-10 font-medium text-ink-soft"><%= WorkSchedule::WEEKDAY_NAMES[weekday] %></dt>
-                  <dd><%= rows ? rows.map(&:to_range_s).join(', ') : t('opening.closed_short') %></dd>
+                  <dt class="w-24 shrink-0 font-medium text-ink-soft"><%= days %></dt>
+                  <dd><%= text %></dd>
                 </div>
               <% end %>
             </dl>

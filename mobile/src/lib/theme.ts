@@ -9,7 +9,7 @@ export const colors = {
   lineStrong: '#d6cec1',
   ink: '#1c1b19',
   inkSoft: '#5a554d',
-  inkFaint: '#8a8378',
+  inkFaint: '#746d62',
   pine: '#1f6f5c',
   pineStrong: '#17594a',
   pineTint: '#e9f2ef',

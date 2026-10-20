@@ -91,7 +91,9 @@
         <button type="button" hidden data-js-only data-slot-more
                 class="font-medium text-pine transition hover:text-pine-strong"><%= t('slots.show_more') %> ↓</button>
       <% end %>
-      <a href="<%= dentist_path(id: dentist) %>" class="text-ink-faint transition hover:text-pine">
+      <%# The way to other times without script; with it, the arrows and the
+          date do that, and this would only say it twice. %>
+      <a href="<%= dentist_path(id: dentist) %>" data-no-js class="text-ink-faint transition hover:text-pine">
         <%= t('slots.more') %>
       </a>
     </div>

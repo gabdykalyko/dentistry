@@ -23,7 +23,7 @@
   /* Type */
   --color-ink: #1c1b19;
   --color-ink-soft: #5a554d;
-  --color-ink-faint: #8a8378;
+  --color-ink-faint: #746d62; /* AA (4.5:1) on canvas, surface and sand */
 
   /* The single accent */
   --color-pine: #1f6f5c;

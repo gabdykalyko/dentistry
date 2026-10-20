@@ -6,10 +6,14 @@
 //
 // Everything here is delegated from the document, so strips swapped in later
 // need no setup of their own beyond showing their script-only controls.
-const reveal = (root: ParentNode) =>
+const reveal = (root: ParentNode) => {
   root.querySelectorAll<HTMLElement>('[data-slot-strip] [data-js-only]').forEach((element) => {
     element.hidden = false
   })
+  root.querySelectorAll<HTMLElement>('[data-slot-strip] [data-no-js]').forEach((element) => {
+    element.hidden = true
+  })
+}
 
 async function load(strip: HTMLElement, from: string) {
   const url = new URL(strip.dataset.url ?? '', window.location.origin)
