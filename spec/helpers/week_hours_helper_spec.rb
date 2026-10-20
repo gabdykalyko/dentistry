@@ -3,19 +3,17 @@
 require 'rails_helper'
 
 RSpec.describe WeekHoursHelper do
-  Row = Struct.new(:to_range_s)
-
-  def week(hash) = hash.transform_values { |range| [Row.new(range)] }
+  def week(hash) = hash.transform_values { |range| [Struct.new(:to_range_s).new(range)] }
 
   it 'joins the days that share hours' do
-    weekdays = (1..5).to_h { |wday| [wday, '09:00–17:00'] }.merge(6 => '10:00–14:00')
+    weekdays = (1..5).index_with('09:00–17:00').merge(6 => '10:00–14:00')
 
     expect(helper.week_hours(week(weekdays), closed: true))
       .to eq([['пн–пт', '09:00–17:00'], ['сб', '10:00–14:00'], ['вс', 'закрыто']])
   end
 
   it 'says "every day" and "round the clock" instead of seven rows' do
-    expect(helper.week_hours(week((0..6).to_h { |wday| [wday, '00:00–23:59'] })))
+    expect(helper.week_hours(week((0..6).index_with('00:00–23:59'))))
       .to eq([%w[ежедневно круглосуточно]])
   end
 

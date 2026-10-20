@@ -12,12 +12,9 @@ module WeekHoursHelper
   # door; a dentist's line leaves them out.
   def week_hours(rows_by_weekday, closed: false)
     texts = WEEK.map { |wday| [wday, hours_text(rows_by_weekday[wday])] }
-    return [[t('week_hours.every_day'), texts.first.last]] if texts.map(&:last).uniq.size == 1 && texts.first.last
+    return [[t('week_hours.every_day'), texts.first.last]] if every_day?(texts)
 
-    texts.chunk_while { |(_, a), (_, b)| a == b }.filter_map do |run|
-      text = run.first.last || (t('opening.closed_short') if closed)
-      [days_label(run.map(&:first)), text] if text
-    end
+    runs(texts, closed ? t('opening.closed_short') : nil)
   end
 
   def week_hours_line(rows_by_weekday)
@@ -25,6 +22,20 @@ module WeekHoursHelper
   end
 
   private
+
+  # Consecutive days with the same hours, as [label, hours]; days off become
+  # `closed_text`, or drop out when it is nil.
+  def runs(texts, closed_text)
+    texts.chunk_while { |(_, a), (_, b)| a == b }.filter_map do |run|
+      text = run.first.last || closed_text
+      [days_label(run.map(&:first)), text] if text
+    end
+  end
+
+  def every_day?(texts)
+    hours = texts.map(&:last).uniq
+    hours.size == 1 && hours.first.present?
+  end
 
   def hours_text(rows)
     return nil if rows.blank?
