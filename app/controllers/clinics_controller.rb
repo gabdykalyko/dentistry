@@ -25,8 +25,7 @@ class ClinicsController < ApplicationController
     @clinic = Clinic.approved
                     .includes(:clinic_branches, :opening_hours, clinic_services: %i[service service_variant])
                     .find(params.expect(:id))
-    @dentists = @clinic.clinic_memberships.active.includes(dentist_profile: %i[user specializations])
-                       .map(&:dentist_profile)
+    load_dentists
     @can_request_membership = current_user&.dentist_profile.present?
     @reviews = @clinic.reviews.visible.includes(:author).recent_first.limit(20)
 
@@ -38,6 +37,15 @@ class ClinicsController < ApplicationController
   end
 
   private
+
+  # The clinic's dentists, and each one's next free times here for booking from
+  # the clinic's page: one board for all of them, two queries.
+  def load_dentists
+    @memberships = @clinic.clinic_memberships.active
+                          .includes(:work_schedules, dentist_profile: %i[user specializations]).to_a
+    @dentists = @memberships.map(&:dentist_profile)
+    @board = Appointments::Services::SlotBoard.new(@memberships)
+  end
 
   def filtered_clinics
     scope = Clinic.approved.in_city_slug(current_city_slug)
