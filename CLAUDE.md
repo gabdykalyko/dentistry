@@ -62,6 +62,7 @@ libvips must be installed for case photos (see README).
 | Clinical cases (dentist side) | `Account::CasesController`, `/account/cases`, rules at `/cases/rules` |
 | Case photo cleaning | `Dentists::Services::CasePhoto` (libvips) |
 | Journal (articles, notes, facts) | `Post` (Action Text body), `JournalController`, `/journal` |
+| Onboarding a clinic's people from the panel | `Avo::Actions::AddClinicStaff` → `Clinics::Services::StaffOnboarding` (by phone; they sign in by code) |
 | Admin and moderation | Avo at `/admin`: home queue `Avo::ToolsController`, sidebar groups `Avo::SidebarComponent::SECTIONS` (a new resource goes there), labels `config/locales/avo.ru.yml` |
 | Funnel analytics | `AnalyticsEvent` (closed vocabulary, no personal data), client steps via `EventsController`, last week on the admin home |
 | Recurring jobs | `config/recurring.yml`: worker heartbeat, old phone-code cleanup, visit reminder the day before |

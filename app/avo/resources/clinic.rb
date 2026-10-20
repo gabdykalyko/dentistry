@@ -45,6 +45,7 @@ class Avo::Resources::Clinic < Avo::BaseResource
   end
 
   def actions
+    action Avo::Actions::AddClinicStaff
     action Avo::Actions::Approve
     action Avo::Actions::Reject
   end

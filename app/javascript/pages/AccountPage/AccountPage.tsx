@@ -1083,7 +1083,7 @@ export const AccountPage: React.FC = () => {
 
           <div className="mt-6 space-y-3 text-sm text-ink-soft">
             <p>Телефон: {currentUser.phone}</p>
-            <p>Email: {currentUser.email}</p>
+            {currentUser.email ? <p>Email: {currentUser.email}</p> : null}
             {currentUser.dentistProfile ? (
               <p>Профиль врача: {currentUser.dentistProfile.status}</p>
             ) : null}
@@ -1107,7 +1107,7 @@ export const AccountPage: React.FC = () => {
             {currentUser.firstName} {currentUser.lastName ?? ''}
           </h2>
           <p className="mt-3 text-lg text-ink-soft">
-            {currentUser.email} · {currentUser.phone}
+            {[currentUser.email, currentUser.phone].filter(Boolean).join(' · ')}
           </p>
         </div>
 
