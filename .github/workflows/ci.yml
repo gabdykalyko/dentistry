@@ -5,9 +5,13 @@ on:
     branches: ['**']
   pull_request:
 
+# Pinned rather than ubuntu-latest: the runner image moved to Ubuntu 26 on
+# 2026-10-19, and the system packages installed below (libvips42t64) are named
+# for 24.04. Move all three together, on purpose, when the Dockerfile's base
+# image moves too.
 jobs:
   check:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     services:
       postgres:
@@ -54,7 +58,7 @@ jobs:
 
   # The Expo app: its own package, its own checks. Native builds happen on EAS.
   mobile:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: mobile
@@ -84,7 +88,7 @@ jobs:
 
   # Separate job: it needs the whole history, and no database or Ruby.
   secrets:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
         with:
