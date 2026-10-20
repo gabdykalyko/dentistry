@@ -22,8 +22,9 @@ interface BookingFormProps {
   dentistProfileId: string
   clinics: Clinic[]
   signedIn: boolean
-  patientName?: string
-  patientPhone?: string
+  // null from the server for a guest: a default parameter does not catch it.
+  patientName?: string | null
+  patientPhone?: string | null
 }
 
 const formatDay = (date: string): string =>
@@ -117,8 +118,8 @@ export const BookingForm: React.FC<BookingFormProps> = ({
   const [requestedAt, setRequestedAt] = React.useState(buildDefaultRequestedAt)
   const [selectedDate, setSelectedDate] = React.useState('')
   const [comment, setComment] = React.useState('')
-  const [name, setName] = React.useState(patientName)
-  const [phone, setPhone] = React.useState(patientPhone)
+  const [name, setName] = React.useState(patientName ?? '')
+  const [phone, setPhone] = React.useState(patientPhone ?? '')
   const [code, setCode] = React.useState('')
   const [codeSent, setCodeSent] = React.useState(false)
   const [phoneConfirmed, setPhoneConfirmed] = React.useState(signedIn)

@@ -59,7 +59,7 @@
                                  signedIn: current_user.present?,
                                  patientName: current_user&.full_name,
                                  patientPhone: current_user&.phone,
-                                 clinics: @clinics.map { |clinic| { id: clinic.id, name: clinic.name, city: clinic.city } } }.to_json %>">
+                                 clinics: @clinics.map { |clinic| { id: clinic.id, name: clinic.name, city: clinic.city } } }.compact.to_json %>">
             <noscript>
               <p class="text-sm text-ink-faint">
                 <%= t('dentists.show.needs_javascript') %>
