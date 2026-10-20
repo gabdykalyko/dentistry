@@ -27,6 +27,9 @@ interface BookingFormProps {
   patientPhone?: string | null
 }
 
+// Free days shown before "Ещё даты".
+const DAYS_SHOWN = 6
+
 const formatDay = (date: string): string =>
   new Date(date).toLocaleDateString(intlLocale(), { weekday: 'short', day: 'numeric', month: 'short' })
 
@@ -59,6 +62,7 @@ const COPY = pickCopy({
     checking: 'Проверка…',
     confirm: 'Подтвердить',
     when: 'Когда',
+    moreDays: 'Ещё даты',
     desiredTime: 'Желаемое время',
     loadingSlots: 'Проверяем свободное время…',
     noSchedule: 'Клиника не публикует расписание, поэтому укажите удобное время — она подтвердит или предложит другое.',
@@ -88,6 +92,7 @@ const COPY = pickCopy({
     checking: 'Тексерілуде…',
     confirm: 'Растау',
     when: 'Қашан',
+    moreDays: 'Басқа күндер',
     desiredTime: 'Қалаған уақыт',
     loadingSlots: 'Бос уақыт тексерілуде…',
     noSchedule: 'Клиника кестесін жарияламайды, сондықтан ыңғайлы уақытты көрсетіңіз — ол растайды немесе басқасын ұсынады.',
@@ -117,6 +122,9 @@ export const BookingForm: React.FC<BookingFormProps> = ({
   const [clinicId, setClinicId] = React.useState(clinics[0]?.id ?? '')
   const [requestedAt, setRequestedAt] = React.useState(buildDefaultRequestedAt)
   const [selectedDate, setSelectedDate] = React.useState('')
+  // The first week of free days, the rest a click away: fourteen date chips
+  // pushed the times and the contacts off the screen.
+  const [allDays, setAllDays] = React.useState(false)
   const [comment, setComment] = React.useState('')
   const [name, setName] = React.useState(patientName ?? '')
   const [phone, setPhone] = React.useState(patientPhone ?? '')
@@ -238,26 +246,93 @@ export const BookingForm: React.FC<BookingFormProps> = ({
 
   return (
     <form className="space-y-4" onSubmit={handleSubmit}>
+      {clinics.length > 1 ? (
+        <div>
+          <label className="mb-2 block text-sm font-medium text-ink-soft">{COPY.clinic}</label>
+          <select
+            value={clinicId}
+            onChange={(event) => setClinicId(event.target.value)}
+            className="w-full rounded-md border border-line-strong bg-white px-3 py-2 text-sm"
+          >
+            {clinics.map((clinic) => (
+              <option key={clinic.id} value={clinic.id}>
+                {clinic.name} · {clinic.city}
+              </option>
+            ))}
+          </select>
+        </div>
+      ) : null}
+
+      {hasSchedule ? (
+        <div>
+          <label className="mb-2 block text-sm font-medium text-ink-soft">{COPY.when}</label>
+
+          <div className="flex flex-wrap gap-2">
+            {(allDays ? days : days.slice(0, DAYS_SHOWN)).map((day) => (
+              <button
+                key={day.date}
+                type="button"
+                onClick={() => setSelectedDate(day.date)}
+                className={`rounded-xl border px-3 py-2 text-sm transition ${
+                  day.date === activeDay?.date
+                    ? 'border-line-strong bg-pine-tint text-pine-strong'
+                    : 'border-line text-ink-soft hover:bg-sand'
+                }`}
+              >
+                {formatDay(day.date)}
+              </button>
+            ))}
+            {!allDays && days.length > DAYS_SHOWN ? (
+              <button
+                type="button"
+                onClick={() => setAllDays(true)}
+                className="rounded-xl px-3 py-2 text-sm font-medium text-pine transition hover:text-pine-strong"
+              >
+                {COPY.moreDays}
+              </button>
+            ) : null}
+          </div>
+
+          <div className="mt-3 flex flex-wrap gap-2">
+            {activeDay?.times.map((time) => (
+              <button
+                key={time}
+                type="button"
+                onClick={() => setRequestedAt(time)}
+                className={`rounded-lg border px-3 py-2 text-sm transition ${
+                  time === requestedAt
+                    ? 'border-pine bg-pine-tint font-medium text-pine-strong'
+                    : 'border-line text-ink-soft hover:bg-sand'
+                }`}
+              >
+                {formatTime(time)}
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div>
+          <label className="mb-2 block text-sm font-medium text-ink-soft">{COPY.desiredTime}</label>
+          <input
+            type="datetime-local"
+            value={requestedAt}
+            onChange={(event) => setRequestedAt(event.target.value)}
+            className="w-full rounded-md border border-line-strong bg-white px-3 py-2 text-sm"
+          />
+          <p className="mt-2 text-sm text-ink-faint">
+            {isLoadingSlots
+              ? COPY.loadingSlots
+              : COPY.noSchedule}
+          </p>
+        </div>
+      )}
+
+      {/* Time first, as on a listing card; who is coming, and the code, after. */}
       {!signedIn ? (
         <p className="rounded-xl border border-line bg-pine-tint px-4 py-3 text-sm text-pine-strong">
           {COPY.guestHint}
         </p>
       ) : null}
-
-      <div>
-        <label className="mb-2 block text-sm font-medium text-ink-soft">{COPY.clinic}</label>
-        <select
-          value={clinicId}
-          onChange={(event) => setClinicId(event.target.value)}
-          className="w-full rounded-md border border-line-strong bg-white px-3 py-2 text-sm"
-        >
-          {clinics.map((clinic) => (
-            <option key={clinic.id} value={clinic.id}>
-              {clinic.name} · {clinic.city}
-            </option>
-          ))}
-        </select>
-      </div>
 
       {!signedIn ? (
         <div className="grid gap-4 sm:grid-cols-2">
@@ -309,61 +384,6 @@ export const BookingForm: React.FC<BookingFormProps> = ({
           </div>
         </div>
       ) : null}
-
-      {hasSchedule ? (
-        <div>
-          <label className="mb-2 block text-sm font-medium text-ink-soft">{COPY.when}</label>
-
-          <div className="flex flex-wrap gap-2">
-            {days.map((day) => (
-              <button
-                key={day.date}
-                type="button"
-                onClick={() => setSelectedDate(day.date)}
-                className={`rounded-xl border px-3 py-2 text-sm transition ${
-                  day.date === activeDay?.date
-                    ? 'border-line-strong bg-pine-tint text-pine-strong'
-                    : 'border-line text-ink-soft hover:bg-sand'
-                }`}
-              >
-                {formatDay(day.date)}
-              </button>
-            ))}
-          </div>
-
-          <div className="mt-3 flex flex-wrap gap-2">
-            {activeDay?.times.map((time) => (
-              <button
-                key={time}
-                type="button"
-                onClick={() => setRequestedAt(time)}
-                className={`rounded-lg border px-3 py-2 text-sm transition ${
-                  time === requestedAt
-                    ? 'border-pine bg-pine-tint font-medium text-pine-strong'
-                    : 'border-line text-ink-soft hover:bg-sand'
-                }`}
-              >
-                {formatTime(time)}
-              </button>
-            ))}
-          </div>
-        </div>
-      ) : (
-        <div>
-          <label className="mb-2 block text-sm font-medium text-ink-soft">{COPY.desiredTime}</label>
-          <input
-            type="datetime-local"
-            value={requestedAt}
-            onChange={(event) => setRequestedAt(event.target.value)}
-            className="w-full rounded-md border border-line-strong bg-white px-3 py-2 text-sm"
-          />
-          <p className="mt-2 text-sm text-ink-faint">
-            {isLoadingSlots
-              ? COPY.loadingSlots
-              : COPY.noSchedule}
-          </p>
-        </div>
-      )}
 
       <div>
         <label className="mb-2 block text-sm font-medium text-ink-soft">{COPY.comment}</label>

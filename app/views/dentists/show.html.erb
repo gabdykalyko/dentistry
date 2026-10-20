@@ -31,7 +31,11 @@
   </div>
 
   <section class="rounded-xl border border-line bg-surface p-6 sm:p-8">
-    <div class="grid gap-8 lg:grid-cols-[2fr_1fr]">
+    <%# Booking is what a patient came for, so on a wide screen it has the
+        right column beside the facts that decide it; on a phone it follows
+        them (who, where, at what price). Not sticky: the form is taller than
+        a screen, and a sticky one hides its own submit button. %>
+    <div class="grid gap-8 lg:grid-cols-[1fr_26rem]">
       <div>
         <h2 class="text-xl font-semibold text-ink mb-3"><%= t('dentists.show.about') %></h2>
         <p class="text-ink-soft leading-7"><%= @dentist.bio.presence || t('dentists.show.no_bio') %></p>
@@ -52,8 +56,38 @@
           </div>
         </div>
 
-        <div class="mt-8 rounded-xl border border-line p-6">
-          <h2 class="text-xl font-semibold text-ink mb-3"><%= t('dentists.show.request') %></h2>
+        <div class="mt-8">
+          <h2 class="text-xl font-semibold text-ink mb-3"><%= t('dentists.show.where') %></h2>
+          <% if @clinics.any? %>
+            <ul class="space-y-4">
+              <% @memberships.each do |membership| %>
+                <li class="rounded-xl border border-line p-4">
+                  <a href="<%= clinic_path(id: membership.clinic) %>" class="font-semibold text-ink hover:text-pine">
+                    <%= membership.clinic.name %>
+                  </a>
+                  <p class="mt-1 text-sm text-ink-faint"><%= membership.clinic.city %>, <%= membership.clinic.address %></p>
+                  <p class="mt-2 text-sm text-ink-soft"><%= membership.clinic.phone %></p>
+                  <p class="mt-2 text-sm font-medium text-pine-strong">
+                    <%= membership.consultation_price ? t('dentists.show.visit_price', price: money(membership.consultation_price)) : t('prices.on_request') %>
+                  </p>
+                  <% schedules = membership.work_schedules.in_order %>
+                  <% if schedules.any? %>
+                    <p class="mt-2 text-sm text-ink-soft">
+                      <%= week_hours_line(schedules.group_by(&:weekday)) %>
+                    </p>
+                  <% end %>
+                </li>
+              <% end %>
+            </ul>
+          <% else %>
+            <p class="text-sm text-ink-faint"><%= t('dentists.show.no_clinic') %></p>
+          <% end %>
+        </div>
+      </div>
+
+      <aside>
+        <div class="rounded-xl border border-line bg-canvas p-5 sm:p-6">
+          <h2 class="mb-4 text-xl font-semibold text-ink"><%= t('dentists.show.request') %></h2>
           <div data-island="booking-form"
                data-props="<%= { dentistProfileId: @dentist.id,
                                  signedIn: current_user.present?,
@@ -67,35 +101,6 @@
             </noscript>
           </div>
         </div>
-      </div>
-
-      <aside>
-        <h2 class="text-xl font-semibold text-ink mb-3"><%= t('dentists.show.where') %></h2>
-        <% if @clinics.any? %>
-          <ul class="space-y-4">
-            <% @memberships.each do |membership| %>
-              <li class="rounded-xl border border-line p-4">
-                <a href="<%= clinic_path(id: membership.clinic) %>" class="font-semibold text-ink hover:text-pine">
-                  <%= membership.clinic.name %>
-                </a>
-                <p class="mt-1 text-sm text-ink-faint"><%= membership.clinic.city %>, <%= membership.clinic.address %></p>
-                <p class="mt-2 text-sm text-ink-soft"><%= membership.clinic.phone %></p>
-                <p class="mt-2 text-sm font-medium text-pine-strong">
-                  <%= membership.consultation_price ? t('dentists.show.visit_price', price: money(membership.consultation_price)) : t('prices.on_request') %>
-                </p>
-                <% schedules = membership.work_schedules.in_order %>
-                <% if schedules.any? %>
-                  <p class="mt-2 text-sm text-ink-soft">
-                    <%= week_hours_line(schedules.group_by(&:weekday)) %>
-                  </p>
-                <% end %>
-              </li>
-            <% end %>
-          </ul>
-        <% else %>
-          <p class="text-sm text-ink-faint"><%= t('dentists.show.no_clinic') %></p>
-        <% end %>
-
       </aside>
     </div>
 

@@ -29,10 +29,14 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(
         mask="+{7} (000) 000-00-00"
         lazy={false}
         unmask={true}
-        value={value.startsWith('+') ? value.slice(1) : value}
+        value={(value ?? '').startsWith('+') ? (value ?? '').slice(1) : (value ?? '')}
         onAccept={(unmasked: string) => onChange(unmasked ? `+${unmasked}` : '')}
         onFocus={handleFocus}
         placeholderChar="_"
+        // The phone's digit keypad and its saved number, not a letter keyboard.
+        type="tel"
+        inputMode="tel"
+        autoComplete="tel"
         disabled={disabled}
         inputRef={ref}
         className={cn(
