@@ -23,6 +23,7 @@ each rule are in `docs/decisions.md`. Path-specific rules load from
 | `docs/product_plan.md` | Product direction |
 | `docs/deployment.md` | How it will run: image, processes, env vars |
 | `docs/runbooks.md` | What to do when it breaks (Russian) |
+| `docs/supply.md` | Where dentists and clinics come from (Russian) |
 | `docs/audit-2026-08-30.md` | Outside audit; read its status block first, many findings are closed |
 | `docs/learning_notes.md` | The developer's learning log |
 

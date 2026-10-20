@@ -175,10 +175,13 @@ that exists, ahead of any new feature.
 
 ### 4. Supply
 
-No document here says where dentists and clinics come from. A marketplace with
-an empty catalogue is indexable nothing, and no amount of engineering fixes
-that. Needs an owner, a target number of clinics in the first city, and an
-onboarding path that does not assume the clinic understands the product.
+A marketplace with an empty catalogue is indexable nothing, and no amount of
+engineering fixes that. The plan is in `docs/supply.md` (Russian, 2026-10-20):
+20–30 clinics and 60–100 dentists in Almaty before a public launch, small
+owner-run clinics and dentists who already post their work first, founder-led
+for the first ten, "we fill it in for you" rather than forms. Its development
+tasks: a "Для клиник" page, onboarding a clinic from Avo end to end, and
+photos (with the bucket).
 
 ### 5. A map, and "near me"
 
