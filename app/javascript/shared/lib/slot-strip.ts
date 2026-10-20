@@ -55,6 +55,9 @@ export function enableSlotStrips() {
       strip.querySelectorAll<HTMLElement>('[data-slot-extra]').forEach((link) => {
         link.hidden = false
       })
+      strip.querySelectorAll<HTMLElement>('[data-slot-phone-extra]').forEach((link) => {
+        link.classList.remove('max-sm:hidden')
+      })
       more.hidden = true
     }
   })

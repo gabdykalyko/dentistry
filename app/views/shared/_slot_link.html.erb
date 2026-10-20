@@ -2,18 +2,20 @@
     the address, which works without script, and which the booking dialog
     island catches by its data-slot-* attributes to open the form instead.
     Shared by the listing cards and the home page, so a time books the same
-    wherever it is shown. `extra`: hidden until "Показать ещё". %>
+    wherever it is shown. `extra`: hidden until "Показать ещё"; `phone_extra`:
+    the same, but only on a phone. %>
 <% dentist = local_assigns.fetch(:dentist) %>
 <% clinic = local_assigns.fetch(:clinic) %>
 <% time = local_assigns.fetch(:time) %>
 <a href="<%= dentist_path(id: dentist, at: time.iso8601, clinic_id: clinic.id) %>"
    <%= 'hidden data-slot-extra' if local_assigns[:extra] %>
+   <%= 'data-slot-phone-extra' if local_assigns[:phone_extra] %>
    data-slot-at="<%= time.iso8601 %>"
    data-slot-dentist-id="<%= dentist.id %>"
    data-slot-dentist-name="<%= dentist.user.full_name %>"
    data-slot-clinic-id="<%= clinic.id %>"
    data-slot-clinic-name="<%= clinic.name %>"
    data-slot-price="<%= dentist.consultation_price_from %>"
-   class="<%= local_assigns[:classes] || 'block rounded-md border border-line bg-surface py-1.5 text-center text-sm text-ink transition hover:border-pine hover:bg-pine-tint hover:text-pine-strong' %>">
+   class="<%= local_assigns[:classes] || 'block rounded-md border border-line bg-surface py-1.5 text-center text-sm text-ink transition hover:border-pine hover:bg-pine-tint hover:text-pine-strong' %> <%= 'max-sm:hidden' if local_assigns[:phone_extra] %>">
   <%= l(time, format: :hour) %>
 </a>

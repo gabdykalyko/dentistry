@@ -48,6 +48,8 @@ RSpec.describe 'Paging a card through the month', type: :request do
     first_day = response.parsed_body.css('[data-slot-strip] .grid > div').first
     expect(first_day.css('a[data-slot-at]:not([hidden])').size).to eq(4)
     expect(first_day.css('a[data-slot-extra]').size).to be_positive
+    # On a phone, two of those four wait behind "Показать ещё" as well.
+    expect(first_day.css('a[data-slot-phone-extra]').size).to eq(2)
   end
 
   it 'is not there for a dentist who is not public' do
