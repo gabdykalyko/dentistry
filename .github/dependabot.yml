@@ -33,10 +33,16 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    # Within an SDK, Expo ships patch releases of its own packages and
+    # expo-doctor (in CI) fails until they are taken; those come as one group.
+    # Anything bigger, and everything React Native pins, moves with the SDK.
     ignore:
       - dependency-name: 'expo'
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
       - dependency-name: 'expo-*'
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
       - dependency-name: '@expo/*'
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
       - dependency-name: 'react'
       - dependency-name: 'react-dom'
       - dependency-name: '@types/react'
@@ -46,6 +52,10 @@ updates:
       - dependency-name: '@sentry/react-native'
       - dependency-name: 'typescript'
     groups:
+      # First, so Expo's own patches land together and not in "mobile".
+      expo-patches:
+        patterns: ['expo', 'expo-*', '@expo/*']
+        update-types: [patch]
       mobile:
         update-types: [minor, patch]
 

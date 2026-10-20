@@ -712,6 +712,11 @@ type Query {
     """
     days: Int
     dentistProfileId: ID!
+
+    """
+    First day to look at; today when omitted or past.
+    """
+    from: ISO8601Date
   ): [AvailableDay!]!
   cities: [City!]!
   clinic(id: ID!): Clinic
