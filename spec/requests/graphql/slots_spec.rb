@@ -76,4 +76,24 @@ RSpec.describe 'GraphQL available slots', type: :request do
 
     expect(ask).to eq([])
   end
+
+  it 'starts from a given day and keeps inside the horizon, for a card paging forward' do
+    (0..6).each do |weekday|
+      WorkSchedule.create!(clinic_membership: membership, weekday:, starts_at: '09:00', ends_at: '11:00')
+    end
+    paged = <<~GRAPHQL
+      query($dentistProfileId: ID!, $clinicId: ID!, $from: ISO8601Date, $days: Int) {
+        availableSlots(dentistProfileId: $dentistProfileId, clinicId: $clinicId, from: $from, days: $days) { date }
+      }
+    GRAPHQL
+    ask_from = lambda do |from|
+      graphql_request(query: paged, variables: { dentistProfileId: dentist.id, clinicId: clinic.id, from:, days: 3 })
+        .dig('data', 'availableSlots').pluck('date')
+    end
+    horizon = Appointments::Services::SlotFinder::HORIZON_DAYS
+
+    expect(ask_from.call((Date.current + 40).iso8601)).to eq((40..42).map { |offset| (Date.current + offset).iso8601 })
+    expect(ask_from.call((Date.current + horizon).iso8601)).to eq([(Date.current + horizon).iso8601])
+    expect(ask_from.call((Date.current + horizon + 5).iso8601)).to eq([])
+  end
 end

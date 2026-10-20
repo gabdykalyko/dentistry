@@ -270,6 +270,7 @@ export type AvailableSlotsQueryVariables = Exact<{
   dentistProfileId: string | number;
   clinicId: string | number;
   days?: number | null | undefined;
+  from?: string | null | undefined;
 }>;
 
 

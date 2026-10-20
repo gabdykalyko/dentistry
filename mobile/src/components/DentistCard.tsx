@@ -1,12 +1,29 @@
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native'
+import DateTimePicker from '@react-native-community/datetimepicker'
+import { useState } from 'react'
+import { ActivityIndicator, Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 
-import type { DentistCardsQuery } from '@/api/generated/types'
+import { graphql } from '@/api/client'
+import { AVAILABLE_SLOTS } from '@/api/documents'
+import type { AvailableSlotsQuery, AvailableSlotsQueryVariables, DentistCardsQuery } from '@/api/generated/types'
 import { formatDay, formatMoney, formatTime } from '@/lib/format'
 import { clinicMapUrl } from '@/lib/maps'
 import { useSession } from '@/lib/session'
 import { colors, radius, space } from '@/lib/theme'
 
 export type Card = DentistCardsQuery['dentistCards']['cards'][number]
+type SlotDay = Card['slots'][number]
+
+// The server's booking horizon (SlotFinder::HORIZON_DAYS); it clamps anyway.
+const HORIZON_DAYS = 60
+const DAYS_SHOWN = 3
+const TIMES_SHOWN = 4
+
+const isoDate = (date: Date) =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+const dayAfter = (iso: string) => {
+  const [year, month, day] = iso.split('-').map(Number)
+  return isoDate(new Date(year, month - 1, day + 1))
+}
 
 // The site's listing card, for a phone: who, how they are rated, the price,
 // where, and the next free times there.
@@ -22,6 +39,47 @@ export function DentistCard({
 }) {
   const { copy, locale } = useSession()
   const text = copy.search
+
+  // The card's days of free time, paged like the site's: the next days that
+  // have something free, or from a picked date. `history` is where the earlier
+  // pages started, so "‹" goes back exactly.
+  const [days, setDays] = useState<SlotDay[]>(card.slots)
+  const [history, setHistory] = useState<(string | null)[]>([])
+  const [current, setCurrent] = useState<string | null>(null)
+  const [loading, setLoading] = useState(false)
+  const [picking, setPicking] = useState(false)
+  const [exhausted, setExhausted] = useState(false)
+
+  const show = async (from: string | null, back = false) => {
+    if (!card.clinic) return
+    setLoading(true)
+    try {
+      const data = await graphql<AvailableSlotsQuery, AvailableSlotsQueryVariables>(AVAILABLE_SLOTS, {
+        dentistProfileId: card.id,
+        clinicId: card.clinic.id,
+        days: DAYS_SHOWN,
+        from: from ?? undefined,
+      })
+      setHistory((stack) => (back ? stack.slice(0, -1) : [...stack, current]))
+      setCurrent(from)
+      setDays(data.availableSlots.map((day) => ({ ...day, times: day.times.slice(0, TIMES_SHOWN) })))
+      setExhausted(data.availableSlots.length < DAYS_SHOWN)
+    } catch {
+      // Keep what is on screen; its times still book.
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const next = () => {
+    const last = days[days.length - 1]?.date
+    void show(last ? dayAfter(last) : isoDate(new Date()))
+  }
+  const back = () => void show(history[history.length - 1] ?? null, true)
+  const pick = (date?: Date) => {
+    setPicking(false)
+    if (date) void show(isoDate(date))
+  }
 
   const dayLabel = (iso: string) => {
     const today = new Date()
@@ -78,9 +136,37 @@ export function DentistCard({
         </View>
       ) : null}
 
-      {card.slots.length ? (
+      {card.clinic && card.slots.length ? (
+        <View style={styles.pager}>
+          <Pressable onPress={back} disabled={loading || history.length === 0} hitSlop={8} accessibilityRole="button"
+            accessibilityLabel={text.earlier}>
+            <Text style={[styles.arrow, history.length === 0 && styles.arrowOff]}>‹</Text>
+          </Pressable>
+          <Pressable onPress={() => setPicking(true)} disabled={loading} hitSlop={6} accessibilityRole="button">
+            <Text style={styles.pickDate}>{loading ? '…' : text.pickDate}</Text>
+          </Pressable>
+          <Pressable onPress={next} disabled={loading || exhausted} hitSlop={8} accessibilityRole="button"
+            accessibilityLabel={text.later}>
+            <Text style={[styles.arrow, exhausted && styles.arrowOff]}>›</Text>
+          </Pressable>
+        </View>
+      ) : null}
+      {picking ? (
+        <DateTimePicker
+          value={new Date()}
+          mode="date"
+          display={Platform.OS === 'ios' ? 'inline' : 'default'}
+          minimumDate={new Date()}
+          maximumDate={new Date(Date.now() + HORIZON_DAYS * 86_400_000)}
+          locale={locale === 'kk' ? 'kk-KZ' : 'ru-RU'}
+          onChange={(event, date) => pick(event.type === 'set' ? date : undefined)}
+        />
+      ) : null}
+      {loading && !days.length ? <ActivityIndicator color={colors.pine} /> : null}
+
+      {days.length ? (
         <View style={styles.slots}>
-          {card.slots.map((day) => (
+          {days.map((day) => (
             <View key={day.date} style={styles.slotDay}>
               <Text style={styles.slotDate}>{dayLabel(day.date)}</Text>
               <View style={styles.slotTimes}>
@@ -101,6 +187,10 @@ export function DentistCard({
 }
 
 const styles = StyleSheet.create({
+  pager: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: space(1) },
+  arrow: { fontSize: 22, lineHeight: 24, color: colors.pine, paddingHorizontal: space(2) },
+  arrowOff: { color: colors.line },
+  pickDate: { fontSize: 13, color: colors.inkSoft, textDecorationLine: 'underline' },
   card: { padding: space(4), gap: space(1.5), borderWidth: 1, borderColor: colors.line, borderRadius: radius.lg, backgroundColor: colors.surface },
   name: { fontSize: 18, fontWeight: '600', color: colors.ink },
   soft: { fontSize: 14, color: colors.inkSoft },

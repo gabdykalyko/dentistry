@@ -17,14 +17,21 @@ module Appointments
         # Every free half hour of the day, not a card's handful.
         ALL_DAY = 48
 
-        def resolve(dentist_profile_id:, clinic_id:, days: 14)
+        argument :from, GraphQL::Types::ISO8601Date, required: false,
+                                                     description: 'First day to look at; today when omitted or past.'
+
+        def resolve(dentist_profile_id:, clinic_id:, days: 14, from: nil)
           membership = ClinicMembership.active.includes(:work_schedules).find_by(dentist_profile_id:, clinic_id:)
           return [] if membership.nil?
 
           # A board rather than SlotFinder: two queries for the whole horizon
           # instead of one per day, which at two months is a hundred and twenty.
           horizon = ::Appointments::Services::SlotFinder::HORIZON_DAYS
-          board = ::Appointments::Services::SlotBoard.new(membership, days: horizon + 1, per_day: ALL_DAY)
+          start = [from || Date.current, Date.current].max
+          remaining = (Date.current + horizon - start).to_i + 1
+          return [] unless remaining.positive?
+
+          board = ::Appointments::Services::SlotBoard.new(membership, days: remaining, per_day: ALL_DAY, from: start)
           board.slots_for(membership).first(days.clamp(1, horizon)).map { |date, times| { date:, times: } }
         end
       end
