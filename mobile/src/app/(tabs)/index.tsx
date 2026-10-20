@@ -219,8 +219,8 @@ export default function SearchScreen() {
         )}
         onEndReached={() => !loading && page < pages && load(page + 1)}
         onEndReachedThreshold={0.5}
-        ListEmptyComponent={loading ? null : <Text style={styles.empty}>{text.empty}</Text>}
-        ListFooterComponent={loading ? <ActivityIndicator color={colors.pine} style={styles.spinner} /> : null}
+        ListEmptyComponent={loading ? undefined : <Text style={styles.empty}>{text.empty}</Text>}
+        ListFooterComponent={loading ? <ActivityIndicator color={colors.pine} style={styles.spinner} /> : undefined}
         keyboardShouldPersistTaps="handled"
       />
     </>

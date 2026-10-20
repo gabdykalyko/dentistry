@@ -67,7 +67,7 @@ export default function VisitsScreen() {
       keyExtractor={(visit) => visit.id}
       contentContainerStyle={styles.list}
       refreshControl={<RefreshControl refreshing={loading} onRefresh={load} tintColor={colors.pine} />}
-      ListEmptyComponent={loading ? null : <Text style={[styles.soft, styles.empty]}>{copy.visits.empty}</Text>}
+      ListEmptyComponent={loading ? undefined : <Text style={[styles.soft, styles.empty]}>{copy.visits.empty}</Text>}
       renderItem={({ item }) => (
         <View style={styles.card}>
           <View style={styles.row}>

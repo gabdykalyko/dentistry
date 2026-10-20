@@ -1,14 +1,16 @@
 # Dentistry — mobile
 
-The Expo app (SDK 57, expo-router). For now it is the professional side:
+The Expo app (SDK 58, expo-router). For now it is the professional side:
 sign in as a dentist or clinic admin, see incoming requests, confirm, reject or
 mark a visit done. Push notifications and the patient side come next; see
 `docs/implementation_plan.md`, section 6.
 
 ## Run it on your phone
 
-You need **Expo Go** from the App Store or Google Play. It must support SDK 57,
-which the current store version does.
+You need **Expo Go** from the App Store or Google Play. It must support SDK 58:
+Expo Go's settings list the supported SDK. Expo ships the SDK 58 Expo Go to the
+stores a few weeks after the SDK (released 2026-10-15), and the App Store has
+lagged before; until then, use a development build.
 
 1. Start the Rails API so the phone can reach it:
 

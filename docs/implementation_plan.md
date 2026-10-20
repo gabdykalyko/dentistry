@@ -267,7 +267,8 @@ Needs, on top of the screens:
   format rules. Screens are not shared.
 - Hotwire Native and a single react-native-web codebase were turned down.
 
-**Step 1 done 2026-10-13**: `mobile/` on Expo SDK 57 with expo-router. A
+**Step 1 done 2026-10-13**: `mobile/` on Expo SDK 57 (58 since the upgrade
+below) with expo-router. A
 dentist or clinic admin signs in with a password (Bearer token in
 expo-secure-store) and sees incoming requests, pending first. They open one,
 call the patient, and confirm, reject, cancel or mark it done; the server's

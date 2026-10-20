@@ -70,7 +70,7 @@ export default function Inbox() {
         contentContainerStyle={styles.list}
         refreshControl={<RefreshControl refreshing={loading} onRefresh={reload} tintColor={colors.pine} />}
         ListEmptyComponent={
-          loading ? null : (
+          loading ? undefined : (
             <View style={styles.empty}>
               <Text style={styles.emptyText}>{error ?? copy.empty}</Text>
               {error ? (
