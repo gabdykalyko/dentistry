@@ -3,59 +3,63 @@
       No city select — the city is already chosen in the header — and nothing
       addressed to clinics, which is a different visitor with a different need
       and belongs in the footer. %>
-  <section class="mx-auto max-w-6xl px-4 pt-16 pb-14 sm:pt-24 sm:pb-20 lg:px-6">
-    <h1 class="max-w-3xl text-4xl font-semibold leading-[1.1] text-ink sm:text-5xl lg:text-6xl">
-      <%= t('home.heading') %>
-      <% if current_city_name.present? %>
-        <span class="block text-ink-faint"><%= t('home.heading_city', city: current_city_name) %></span>
-      <% end %>
-    </h1>
-
-    <p class="mt-6 max-w-xl text-lg leading-8 text-ink-soft">
-      <%= t('home.subheading') %>
-    </p>
-
-    <%# A plain GET form: the search works with JavaScript switched off. %>
-    <%= form_with url: city_dentists_path(city_slug: current_city_slug), method: :get, data: { turbo: false } do %>
-      <div class="mt-10 flex max-w-2xl flex-col gap-3 sm:flex-row">
-        <label class="sr-only" for="home-query"><%= t('search.placeholder') %></label>
-        <input type="search" name="query" id="home-query"
-               placeholder="<%= t('search.placeholder') %>"
-               class="h-14 flex-1 rounded-lg border border-line bg-surface px-5 text-base text-ink outline-hidden transition placeholder:text-ink-faint focus:border-pine focus:ring-4 focus:ring-pine-tint">
-        <button type="submit"
-                class="h-14 rounded-lg bg-pine px-8 text-base font-medium text-white transition hover:bg-pine-strong">
-          <%= t('search.submit') %>
-        </button>
-      </div>
-    <% end %>
-
-    <% if @problems.any? %>
-      <nav aria-labelledby="home-problems" class="mt-10 max-w-3xl">
-        <h2 id="home-problems" class="text-sm font-medium text-ink-soft"><%= t('home.problems.heading') %></h2>
-        <ul class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <% @problems.each do |key, path| %>
-            <li>
-              <a href="<%= path %>"
-                 class="flex h-full items-center rounded-lg border border-line bg-surface px-4 py-3 text-sm font-medium text-ink transition hover:border-pine hover:text-pine">
-                <%= t("home.problems.#{key}") %>
-              </a>
-            </li>
-          <% end %>
-        </ul>
-      </nav>
-    <% end %>
-
-    <% if @specializations.any? %>
-      <div class="mt-8 flex flex-wrap items-center gap-2">
-        <span class="mr-1 text-sm text-ink-faint"><%= t('home.often_looked_for') %></span>
-        <% @specializations.each do |specialization| %>
-          <a href="<%= city_specialization_dentists_path(city_slug: current_city_slug, specialization_slug: specialization.slug) %>"
-             class="rounded-full border border-line bg-surface px-4 py-2 text-sm text-ink transition hover:border-pine hover:text-pine">
-            <%= specialization.name %>
-          </a>
+  <section class="mx-auto grid max-w-6xl gap-12 px-4 pt-16 pb-14 sm:pt-24 sm:pb-20 lg:grid-cols-[1fr_22rem] lg:px-6">
+    <div>
+      <h1 class="max-w-3xl text-4xl font-semibold leading-[1.1] text-ink sm:text-5xl lg:text-6xl">
+        <%= t('home.heading') %>
+        <% if current_city_name.present? %>
+          <span class="block text-ink-faint"><%= t('home.heading_city', city: current_city_name) %></span>
         <% end %>
-      </div>
-    <% end %>
+      </h1>
+
+      <p class="mt-6 max-w-xl text-lg leading-8 text-ink-soft">
+        <%= t('home.subheading') %>
+      </p>
+
+      <%# A plain GET form: the search works with JavaScript switched off. %>
+      <%= form_with url: city_dentists_path(city_slug: current_city_slug), method: :get, data: { turbo: false } do %>
+        <div class="mt-10 flex max-w-2xl flex-col gap-3 sm:flex-row">
+          <label class="sr-only" for="home-query"><%= t('search.placeholder') %></label>
+          <input type="search" name="query" id="home-query"
+                 placeholder="<%= t('search.placeholder') %>"
+                 class="h-14 w-full rounded-lg border border-line bg-surface px-5 sm:w-auto sm:flex-1 text-base text-ink outline-hidden transition placeholder:text-ink-faint focus:border-pine focus:ring-4 focus:ring-pine-tint">
+          <button type="submit"
+                  class="h-14 rounded-lg bg-pine px-8 text-base font-medium text-white transition hover:bg-pine-strong">
+            <%= t('search.submit') %>
+          </button>
+        </div>
+      <% end %>
+
+      <% if @problems.any? %>
+        <nav aria-labelledby="home-problems" class="mt-10 max-w-3xl">
+          <h2 id="home-problems" class="text-sm font-medium text-ink-soft"><%= t('home.problems.heading') %></h2>
+          <ul class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <% @problems.each do |key, path| %>
+              <li>
+                <a href="<%= path %>"
+                   class="flex h-full items-center rounded-lg border border-line bg-surface px-4 py-3 text-sm font-medium text-ink transition hover:border-pine hover:text-pine">
+                  <%= t("home.problems.#{key}") %>
+                </a>
+              </li>
+            <% end %>
+          </ul>
+        </nav>
+      <% end %>
+
+      <% if @specializations.any? %>
+        <div class="mt-8 flex flex-wrap items-center gap-2">
+          <span class="mr-1 text-sm text-ink-faint"><%= t('home.often_looked_for') %></span>
+          <% @specializations.each do |specialization| %>
+            <a href="<%= city_specialization_dentists_path(city_slug: current_city_slug, specialization_slug: specialization.slug) %>"
+               class="rounded-full border border-line bg-surface px-4 py-2 text-sm text-ink transition hover:border-pine hover:text-pine">
+              <%= specialization.name %>
+            </a>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+
+    <%= render 'home/free_now', day: @free_day, cards: @free_cards if @free_cards.any? %>
   </section>
 
   <% fact = fact_of_the_day %>
@@ -97,3 +101,9 @@
     </div>
   </section>
 </main>
+
+<%# One dialog for the page: the free times above hand it a time. %>
+<div data-island="booking-dialog"
+     data-props="<%= { signedIn: current_user.present?,
+                       patientName: current_user&.full_name,
+                       patientPhone: current_user&.phone }.compact.to_json %>"></div>

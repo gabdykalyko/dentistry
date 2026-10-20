@@ -4,6 +4,8 @@
 # specialities and procedures exist in the HTML.
 class HomeController < ApplicationController
   POPULAR_LIMIT = 8
+  # Dentists shown with their free times on the first screen.
+  FREE_NOW = 3
 
   # Patients think in problems, not in specialities: nobody searches for an
   # endodontist. Each problem leads to a procedure page when the catalogue has
@@ -25,6 +27,7 @@ class HomeController < ApplicationController
     @specializations = Specialization.order(:name).limit(POPULAR_LIMIT)
     @services = Service.order(:name).limit(POPULAR_LIMIT).select(&:slug)
     @services_count = Service.count
+    @free_day, @free_cards = free_now
 
     @page = PageMetadata.build(
       heading: t('home.meta.heading', city: current_city_name || t('home.meta.country')),
@@ -34,6 +37,20 @@ class HomeController < ApplicationController
   end
 
   private
+
+  # A few dentists with free time today, or tomorrow when today is full or
+  # over: the first screen should show that booking here works now, with times
+  # that book in two clicks. The same Listing as the dentist list, so the
+  # cards cannot disagree with it.
+  def free_now
+    [Date.current, Date.current + 1].each do |day|
+      cards = Dentists::Services::Listing.new(city_slug: current_city_slug, date: day).cards
+                                         .select { |card| card.membership && card.slots.first&.first == day }
+                                         .first(FREE_NOW)
+      return [day, cards] if cards.any?
+    end
+    [nil, []]
+  end
 
   def problem_links
     services = Service.where(slug: PROBLEMS.filter_map { |problem| problem[:service] }).pluck(:slug).to_set

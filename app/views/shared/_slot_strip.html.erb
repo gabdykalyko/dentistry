@@ -64,17 +64,7 @@
               <p class="text-center text-sm text-line-strong" aria-hidden="true">—</p>
             <% else %>
               <% times.each_with_index do |time, index| %>
-                <a href="<%= dentist_path(id: dentist, at: time.iso8601, clinic_id: clinic.id) %>"
-                   <%= 'hidden data-slot-extra' if index >= shown_per_day %>
-                   data-slot-at="<%= time.iso8601 %>"
-                   data-slot-dentist-id="<%= dentist.id %>"
-                   data-slot-dentist-name="<%= dentist.user.full_name %>"
-                   data-slot-clinic-id="<%= clinic.id %>"
-                   data-slot-clinic-name="<%= clinic.name %>"
-                   data-slot-price="<%= dentist.consultation_price_from %>"
-                   class="block rounded-md border border-line bg-surface py-1.5 text-center text-sm text-ink transition hover:border-pine hover:bg-pine-tint hover:text-pine-strong">
-                  <%= l(time, format: :hour) %>
-                </a>
+                <%= render 'shared/slot_link', dentist:, clinic:, time:, extra: index >= shown_per_day %>
               <% end %>
             <% end %>
           </div>
