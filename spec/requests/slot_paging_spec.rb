@@ -38,8 +38,11 @@ RSpec.describe 'Paging a card through the month', type: :request do
     get "/slots/#{membership.id}", params: { from: (Date.current + 365).iso8601 }
     expect(days_shown.max).to be <= Date.current + Appointments::Services::SlotFinder::HORIZON_DAYS
 
+    # The window starts today even when today's hours are over (the spec may
+    # run in the evening), so read the column heads, not the free times.
     get "/slots/#{membership.id}", params: { from: '2020-01-01' }
-    expect(days_shown.min).to eq(Date.current)
+    first_column = response.parsed_body.at_css('[data-slot-strip] .grid > div p').text
+    expect(first_column).to include(I18n.t('dates.today', locale: :ru))
   end
 
   it 'shows four times a day and keeps the rest for "Показать ещё"' do
