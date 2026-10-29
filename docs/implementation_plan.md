@@ -227,11 +227,9 @@ horizons can come when real clinics ask for them.
 
 ### 6. Mobile client
 
-**Waiting to merge: Expo SDK 58** on branch `gabdykalyk/sdk-58` (2026-10-20).
-Ready and checked (tsc, expo-doctor, iOS and Android bundles). main stays on
-SDK 57 until Expo Go on the App Store supports 58, because the developer tests
-on an iPhone whose Expo Go supports only 57. Merge then, rebase first, and
-make a new development build.
+**Expo SDK 58** since 2026-10-29: merged once Expo Go on the App Store
+supported it (the developer tests on an iPhone). Development builds made
+before that need making anew (expo-dev-client's launch URL changed).
 
 The blocker is gone: token auth, phone identity and rate limits are in place.
 Expo, mirroring the layout of the `duel` project.

@@ -76,7 +76,8 @@
         {
           "locationWhenInUsePermission": "Dentistry показывает врачей ближе к вам. Местоположение нужно только для сортировки и нигде не сохраняется."
         }
-      ]
+      ],
+      "expo-status-bar"
     ],
     "scheme": "dentistry",
     "experiments": {
