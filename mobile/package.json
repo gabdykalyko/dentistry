@@ -7,7 +7,7 @@
     "@sentry/react-native": "~8.28.0",
     "expo": "~58.0.21",
     "expo-constants": "~58.0.12",
-    "expo-dev-client": "~58.0.17",
+    "expo-dev-client": "~58.0.18",
     "expo-device": "~58.0.5",
     "expo-image-manipulator": "~58.0.16",
     "expo-image-picker": "~58.0.10",
@@ -15,7 +15,7 @@
     "expo-localization": "~58.0.5",
     "expo-location": "~58.0.20",
     "expo-notifications": "~58.1.7",
-    "expo-router": "~58.0.28",
+    "expo-router": "~58.0.29",
     "expo-secure-store": "~58.0.2",
     "expo-status-bar": "~58.0.4",
     "react": "19.3.0",
@@ -26,7 +26,7 @@
   },
   "devDependencies": {
     "@graphql-codegen/cli": "^7.4.6",
-    "@graphql-codegen/typescript-operations": "^6.1.10",
+    "@graphql-codegen/typescript-operations": "^6.2.0",
     "@types/react": "~19.3.0",
     "typescript": "~6.0.3"
   },
