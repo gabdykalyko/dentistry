@@ -27,7 +27,7 @@ gem 'rails-i18n', '~> 8.0'
 # The libvips binding behind image_processing, which stopped depending on it in
 # 2.0: without it every photo variant fails with LoadError.
 gem 'ruby-vips', '~> 2.2'
-gem 'sentry-rails', '~> 7.1' # No-op without SENTRY_DSN; see config/initializers/sentry.rb
+gem 'sentry-rails', '~> 7.2' # No-op without SENTRY_DSN; see config/initializers/sentry.rb
 gem 'solid_queue', '~> 1.7'
 # Stops a migration that would lock a busy table or break the running code
 # during a deploy (removing a column the old code still reads, an index built
@@ -41,7 +41,7 @@ group :development, :test do
   gem 'dotenv-rails'
   gem 'pry-byebug', '~> 3.12'
   gem 'pry-rails', '~> 0.3.9'
-  gem 'rspec-rails', '~> 8.0'
+  gem 'rspec-rails', '~> 8.1'
   gem 'rubocop', '~> 1.92', require: false
   gem 'rubocop-rails', '~> 2.38', require: false
   gem 'rubocop-rspec', '~> 3.7', require: false
