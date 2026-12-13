@@ -1,5 +1,6 @@
+import { currentLocale } from '@shared/lib/i18n/copy'
 import React from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import {
   useCreateClinicMutation,
   useGetCurrentUserQuery,
@@ -25,10 +26,16 @@ import {
   type GetMyAppointmentRequestsQuery,
 } from '@shared/api/generated/types'
 
+// The home page and profiles are rendered by Rails, not by this React app: a
+// client-side navigate() there finds no route and leaves a blank page.
+const openPublicPage = (path: string) => {
+  const prefix = currentLocale() === 'kk' ? '/kk' : ''
+  window.location.assign(path === '/' ? prefix || '/' : `${prefix}${path}`)
+}
+
 type AccountTab = 'overview' | 'patient' | 'doctor' | 'clinic'
 
 export const AccountPage: React.FC = () => {
-  const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   const { data, error, isLoading } = useGetCurrentUserQuery()
   const { data: incomingAppointmentsData } = useGetIncomingAppointmentRequestsQuery()
@@ -383,7 +390,7 @@ export const AccountPage: React.FC = () => {
           <p className="mt-3 text-ink-soft">
             Войдите в систему, чтобы управлять профилем врача и клиниками.
           </p>
-          <Button className="mt-6" onClick={() => navigate('/')}>
+          <Button className="mt-6" onClick={() => openPublicPage('/')}>
             На главную
           </Button>
         </div>
@@ -807,7 +814,7 @@ export const AccountPage: React.FC = () => {
                     <Button variant="outline" onClick={() => startEditingClinicServices(clinic.id)}>
                       Услуги
                     </Button>
-                    <Button variant="outline" onClick={() => navigate(`/clinic/${clinic.id}`)}>
+                    <Button variant="outline" onClick={() => openPublicPage(`/clinic/${clinic.id}`)}>
                       Публичная страница
                     </Button>
                   </div>
@@ -1076,7 +1083,7 @@ export const AccountPage: React.FC = () => {
             <QuickActionCard
               title="На главную"
               description="Вернуться в каталог и продолжить поиск"
-              onClick={() => navigate('/')}
+              onClick={() => openPublicPage('/')}
             />
           </div>
         </div>
@@ -1122,7 +1129,7 @@ export const AccountPage: React.FC = () => {
           </p>
         </div>
 
-        <Button variant="outline" onClick={() => navigate('/')}>
+        <Button variant="outline" onClick={() => openPublicPage('/')}>
           На главную
         </Button>
       </div>
