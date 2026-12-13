@@ -28,5 +28,5 @@
     </p>
   </section>
 
-  <p class="mt-10 text-sm text-ink-faint"><%= t('privacy.updated', date: '14.10.2026') %></p>
+  <p class="mt-10 text-sm text-ink-faint"><%= t('privacy.updated', date: Date.parse(Legal::VERSION).strftime('%d.%m.%Y')) %></p>
 </main>

@@ -17,7 +17,8 @@ displays what the GraphQL API answers and never re-implements a check.
 ## How it talks to the API
 
 - One `POST /graphql` with `Authorization: Bearer <token>`. The token comes
-  from `loginUser` and lives in `expo-secure-store`, never AsyncStorage.
+  from the Telegram sign-in (`startTelegramLogin`, then `pollTelegramLogin`)
+  and lives in `expo-secure-store`, never AsyncStorage.
 - Documents live in `src/api/documents.ts`; their types are generated into
   `src/api/generated/types.ts` from `../app/graphql/schema.graphql`. After a
   schema change: `npm run codegen` at the root first, then here.

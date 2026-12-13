@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_14_210000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -280,21 +280,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_14_210000) do
     t.check_constraint "weekday >= 0 AND weekday <= 6", name: "opening_hours_weekday_range"
   end
 
-  create_table "phone_verifications", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
-    t.integer "attempts", default: 0, null: false
-    t.string "code_digest", null: false
-    t.datetime "consumed_at"
-    t.datetime "created_at", null: false
-    t.datetime "expires_at", null: false
-    t.string "phone", null: false
-    t.string "request_ip"
-    t.datetime "updated_at", null: false
-    t.datetime "verified_at"
-    t.index ["phone", "created_at"], name: "index_phone_verifications_on_phone_and_created_at"
-    t.index ["phone", "verified_at", "consumed_at"], name: "idx_on_phone_verified_at_consumed_at_2ed9e1f37e"
-    t.index ["request_ip", "created_at"], name: "index_phone_verifications_on_request_ip_and_created_at"
-  end
-
   create_table "posts", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "kind", null: false
     t.string "status", default: "draft", null: false
@@ -544,6 +529,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_14_210000) do
     t.index ["status"], name: "index_suggestions_on_status"
   end
 
+  create_table "telegram_logins", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "token", null: false
+    t.string "poll_secret_digest"
+    t.string "purpose", default: "login", null: false
+    t.string "status", default: "pending", null: false
+    t.uuid "user_id"
+    t.string "client_info"
+    t.datetime "expires_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["token"], name: "index_telegram_logins_on_token", unique: true
+    t.index ["user_id"], name: "index_telegram_logins_on_user_id"
+  end
+
   create_table "users", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "email"
@@ -551,7 +550,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_14_210000) do
     t.string "encrypted_password", null: false
     t.string "first_name", null: false
     t.string "last_name"
-    t.string "phone", null: false
+    t.string "phone"
     t.boolean "phone_verified", default: false, null: false
     t.datetime "remember_created_at"
     t.string "role", default: "user", null: false
@@ -559,10 +558,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_14_210000) do
     t.datetime "deletion_requested_at"
     t.datetime "terms_accepted_at"
     t.string "terms_version"
+    t.bigint "telegram_id"
+    t.string "telegram_username"
     t.index ["deletion_requested_at"], name: "index_users_on_deletion_requested_at"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["phone"], name: "index_users_on_phone", unique: true
     t.index ["role"], name: "index_users_on_role"
+    t.index ["telegram_id"], name: "index_users_on_telegram_id", unique: true
   end
 
   create_table "work_schedules", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -625,5 +627,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_14_210000) do
   add_foreign_key "solid_queue_ready_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_recurring_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_scheduled_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
+  add_foreign_key "telegram_logins", "users", on_delete: :cascade
   add_foreign_key "work_schedules", "clinic_memberships"
 end

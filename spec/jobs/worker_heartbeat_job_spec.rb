@@ -38,6 +38,6 @@ RSpec.describe WorkerHeartbeatJob do
   it 'is scheduled in production' do
     tasks = YAML.load_file(Rails.root.join('config/recurring.yml')).fetch('production')
 
-    expect(tasks.values.pluck('class')).to include('WorkerHeartbeatJob', 'PhoneVerificationCleanupJob')
+    expect(tasks.values.pluck('class')).to include('WorkerHeartbeatJob', 'TelegramLoginCleanupJob')
   end
 end

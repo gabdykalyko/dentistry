@@ -4,23 +4,30 @@ import { Button } from '@shared/ui/Button'
 import { useModal, ModalType } from '@app/providers/ModalProvider'
 
 const COPY = pickCopy({
-  ru: { signIn: 'Войти', register: 'Регистрация' },
-  kk: { signIn: 'Кіру', register: 'Тіркелу' },
+  ru: { signIn: 'Войти' },
+  kk: { signIn: 'Кіру' },
 })
 
 // Shown to visitors who are not signed in. A signed-in header is rendered by
 // Rails, which already knows who you are — no JavaScript needed for that.
+// One button: signing in through Telegram also signs a newcomer up.
 export const AuthMenu: React.FC = () => {
   const { openModal } = useModal()
 
   return (
-    <div className="flex items-center gap-2">
-      <Button variant="ghost" onClick={() => openModal(ModalType.Login)}>
-        {COPY.signIn}
-      </Button>
-      <Button onClick={() => openModal(ModalType.Register)}>
-        {COPY.register}
-      </Button>
-    </div>
+    <Button onClick={() => openModal(ModalType.Login)}>
+      {COPY.signIn}
+    </Button>
+  )
+}
+
+// "Мои записи" and anywhere else a page asks to sign in: the same dialog.
+export const SignInButton: React.FC = () => {
+  const { openModal } = useModal()
+
+  return (
+    <Button onClick={() => openModal(ModalType.Login)}>
+      {pickCopy({ ru: 'Войти через Telegram', kk: 'Telegram арқылы кіру' })}
+    </Button>
   )
 }

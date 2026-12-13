@@ -385,6 +385,15 @@ end
 
 specializations = create_specializations
 services = create_services
+
+# A real deployment gets the reference lists above and nothing invented: no
+# demo dentists or clinics a patient could book, and no admin with a known
+# password. db:prepare runs this on a fresh production database.
+if Rails.env.production? && ENV['SEED_DEMO'].blank?
+  puts 'Production: reference data only (set SEED_DEMO=1 for the demo catalogue).'
+  return
+end
+
 users = create_users_and_dentists(specializations)
 clinics = create_clinics(users, services)
 create_memberships(users, clinics)

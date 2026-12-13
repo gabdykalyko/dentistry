@@ -10,7 +10,7 @@ RSpec.describe 'Uploading a case from the app', type: :request do
                  password: 'password123', password_confirmation: 'password123')
   end
   let!(:dentist) { DentistProfile.create!(user:, status: :approved) }
-  let(:token) { login_as(user).dig('data', 'loginUser', 'token').tap { reset! } }
+  let(:token) { login_as(user).dig('data', 'pollTelegramLogin', 'token').tap { reset! } }
 
   def upload(consent: 'true', rows: { '0' => %w[before front], '1' => %w[after front] }, bearer: token, locale: 'ru')
     photos = rows.transform_values { |(stage, view)| { stage:, view:, image: photo_upload } }
@@ -39,7 +39,7 @@ RSpec.describe 'Uploading a case from the app', type: :request do
     expect(response).to have_http_status(:unauthorized)
 
     patient = User.create!(phone: '+77030000902', first_name: 'Пациент', password: 'password123', password_confirmation: 'password123')
-    upload(bearer: login_as(patient).dig('data', 'loginUser', 'token').tap { reset! })
+    upload(bearer: login_as(patient).dig('data', 'pollTelegramLogin', 'token').tap { reset! })
     expect(response).to have_http_status(:forbidden)
   end
 end

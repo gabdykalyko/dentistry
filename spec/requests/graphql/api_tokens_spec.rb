@@ -40,22 +40,12 @@ RSpec.describe 'GraphQL API tokens', type: :request do
   it 'issues a token on login' do
     result = login_as(user)
 
-    expect(result.dig('data', 'loginUser', 'errors')).to be_empty
-    expect(result.dig('data', 'loginUser', 'token')).to be_present
-  end
-
-  it 'issues no token when the credentials are wrong' do
-    result = graphql_request(
-      query: login_mutation,
-      variables: { input: { phone: user.phone, password: 'wrong-password' } }
-    )
-
-    expect(result.dig('data', 'loginUser', 'token')).to be_nil
-    expect(result.dig('data', 'loginUser', 'errors').pluck('code')).to eq(['INVALID_PASSWORD'])
+    expect(result.dig('data', 'pollTelegramLogin', 'status')).to eq('CONFIRMED')
+    expect(result.dig('data', 'pollTelegramLogin', 'token')).to be_present
   end
 
   it 'authenticates a request carrying the token, with no session involved' do
-    token = login_as(user).dig('data', 'loginUser', 'token')
+    token = login_as(user).dig('data', 'pollTelegramLogin', 'token')
     reset! # drops the session cookie, leaving only the token
 
     result = graphql_request(query: current_user_query, token:)
@@ -64,7 +54,7 @@ RSpec.describe 'GraphQL API tokens', type: :request do
   end
 
   it 'accepts a token-authenticated request without a CSRF token' do
-    token = login_as(user).dig('data', 'loginUser', 'token')
+    token = login_as(user).dig('data', 'pollTelegramLogin', 'token')
     reset!
 
     with_forgery_protection do
@@ -76,9 +66,14 @@ RSpec.describe 'GraphQL API tokens', type: :request do
   end
 
   describe 'signing in from an API client' do
+    # The bot has confirmed; this is the poll that collects the sign-in.
     def login_from_app(headers)
+      token = SecureRandom.alphanumeric(32)
+      secret = SecureRandom.alphanumeric(43)
+      TelegramLogin.start_login!(token:, secret:).update!(user:, status: :confirmed)
+
       with_forgery_protection do
-        post '/graphql', params: { query: login_mutation, variables: { input: { phone: user.phone, password: 'password123' } } }.to_json,
+        post '/graphql', params: { query: poll_telegram_login_mutation, variables: { input: { token:, secret: } } }.to_json,
                          headers: { 'Content-Type' => 'application/json' }.merge(headers)
       end
     end
@@ -87,7 +82,7 @@ RSpec.describe 'GraphQL API tokens', type: :request do
       login_from_app('X-Dentistry-Client' => 'mobile')
 
       expect(response).to have_http_status(:ok)
-      expect(response.parsed_body.dig('data', 'loginUser', 'token')).to be_present
+      expect(response.parsed_body.dig('data', 'pollTelegramLogin', 'token')).to be_present
       expect(response.headers['Set-Cookie'].to_s).not_to include('_dentistry_session')
     end
 
@@ -111,7 +106,7 @@ RSpec.describe 'GraphQL API tokens', type: :request do
   end
 
   it 'revokes the token on logout' do
-    token = login_as(user).dig('data', 'loginUser', 'token')
+    token = login_as(user).dig('data', 'pollTelegramLogin', 'token')
     reset!
 
     expect { graphql_request(query: logout_mutation, token:) }
@@ -129,9 +124,9 @@ RSpec.describe 'GraphQL API tokens', type: :request do
       password: 'password123',
       password_confirmation: 'password123'
     )
-    victim_token = login_as(user).dig('data', 'loginUser', 'token')
+    victim_token = login_as(user).dig('data', 'pollTelegramLogin', 'token')
     reset!
-    attacker_token = login_as(other).dig('data', 'loginUser', 'token')
+    attacker_token = login_as(other).dig('data', 'pollTelegramLogin', 'token')
     reset!
 
     graphql_request(query: logout_mutation, token: attacker_token)

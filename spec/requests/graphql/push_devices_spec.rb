@@ -12,7 +12,7 @@ RSpec.describe 'Push devices', type: :request do
   end
 
   def token_for(person)
-    login_as(person).dig('data', 'loginUser', 'token').tap { reset! }
+    login_as(person).dig('data', 'pollTelegramLogin', 'token').tap { reset! }
   end
 
   it 'registers the phone for whoever is signed in, and moves a token that changed hands' do

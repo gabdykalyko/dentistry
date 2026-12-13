@@ -1,23 +1,6 @@
 # frozen_string_literal: true
 
 module GraphqlHelpers
-  def login_mutation
-    <<~GRAPHQL
-      mutation LoginUser($input: LoginUserInput!) {
-        loginUser(input: $input) {
-          user {
-            id
-          }
-          token
-          errors {
-            code
-            field
-          }
-        }
-      }
-    GRAPHQL
-  end
-
   def graphql_request(query:, variables: {}, operation_name: nil, token: nil)
     host! 'localhost'
 
@@ -42,42 +25,39 @@ module GraphqlHelpers
     ActionController::Base.allow_forgery_protection = was_enabled
   end
 
-  # Walks a phone through the real request/confirm mutations, with the generated
-  # code pinned so the spec can type it back in.
-  def verify_phone!(phone, code: '123456')
-    allow(PhoneVerification).to receive(:generate_code).and_return(code)
+  # Signs in the way the site and the app do: StartTelegramLogin, the bot's
+  # confirmation (written straight to the row, as TelegramUpdate would), then
+  # PollTelegramLogin — which sets the cookie session and returns a Bearer
+  # token at data.pollTelegramLogin.token.
+  def login_as(user)
+    user.update!(telegram_id: next_telegram_id) if user.telegram_id.nil?
+    allow(Auth::Services::TelegramBot).to receive(:username).and_return('dentistry_test_bot')
+    token = SecureRandom.alphanumeric(32)
+    secret = SecureRandom.alphanumeric(43)
 
-    request_result = graphql_request(
-      query: <<~GRAPHQL,
-        mutation RequestPhoneVerification($input: RequestPhoneVerificationInput!) {
-          requestPhoneVerification(input: $input) { success errors { code field } }
-        }
-      GRAPHQL
-      variables: { input: { phone: } }
-    )
-
-    confirm_result = graphql_request(
-      query: <<~GRAPHQL,
-        mutation ConfirmPhoneVerification($input: ConfirmPhoneVerificationInput!) {
-          confirmPhoneVerification(input: $input) { verified errors { code field } }
-        }
-      GRAPHQL
-      variables: { input: { phone:, code: } }
-    )
-
-    [request_result, confirm_result]
+    graphql_request(query: start_telegram_login_mutation, variables: { input: { token:, secret: } })
+    TelegramLogin.find_by!(token:).update!(user:, status: :confirmed)
+    graphql_request(query: poll_telegram_login_mutation, variables: { input: { token:, secret: } })
   end
 
-  def login_as(user, password: 'password123')
-    graphql_request(
-      query: login_mutation,
-      variables: {
-        input: {
-          phone: user.phone,
-          password:
-        }
+  def start_telegram_login_mutation
+    <<~GRAPHQL
+      mutation StartTelegramLogin($input: StartTelegramLoginInput!) {
+        startTelegramLogin(input: $input) { url errors { code field } }
       }
-    )
+    GRAPHQL
+  end
+
+  def poll_telegram_login_mutation
+    <<~GRAPHQL
+      mutation PollTelegramLogin($input: PollTelegramLoginInput!) {
+        pollTelegramLogin(input: $input) { status token user { id firstName telegramUsername } }
+      }
+    GRAPHQL
+  end
+
+  def next_telegram_id
+    @next_telegram_id = (@next_telegram_id || 700_000_000) + 1
   end
 end
 

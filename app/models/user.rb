@@ -1,10 +1,10 @@
 # frozen_string_literal: true
 
 class User < ApplicationRecord
-  # No :recoverable — the password reset runs on a one-time code to the phone
-  # (Auth::GQL::Users::ResetPasswordMutation), because email is optional in
-  # this product and nothing delivers mail.
-  devise :database_authenticatable, :registerable,
+  # Beta: everyone signs in through the Telegram bot (Auth::Services::TelegramUpdate),
+  # so nobody types a password; database_authenticatable stays because Devise
+  # needs a strategy for the cookie session and the JWT.
+  devise :database_authenticatable,
          :rememberable, :validatable,
          :jwt_authenticatable, jwt_revocation_strategy: JwtDenylist
 
@@ -21,10 +21,11 @@ class User < ApplicationRecord
 
   before_validation :normalize_phone
 
-  validates :phone, presence: true, uniqueness: true,
+  # Optional since the beta went Telegram-only; kept for clinics' staff added
+  # before that and for a phone coming back at launch. Unique when present.
+  validates :phone, uniqueness: true, allow_nil: true,
                     format: { with: /\A\+7\d{10}\z/, message: :invalid_phone_format }
-  # Optional: a patient created from a booking has proved a phone number and
-  # nothing else. Still unique when it is there.
+  validates :telegram_id, uniqueness: true, allow_nil: true
   validates :email, uniqueness: true, allow_blank: true
   validates :first_name, presence: true
 
@@ -45,28 +46,47 @@ class User < ApplicationRecord
     false
   end
 
-  # The account a patient gets by booking. No password they will ever type — the
-  # way back in is another one-time code to the same phone — and no email, which
-  # is the whole reason that column became optional.
-  #
-  # Called only after the phone has been verified; nothing here proves identity
-  # on its own.
-  def self.find_or_create_patient_by_phone!(phone:, name:)
-    normalized = normalize_phone_number(phone)
-    existing = find_by(phone: normalized)
-    return existing if existing
-
-    create!(
-      phone: normalized,
-      first_name: name,
-      phone_verified: true,
+  # The account behind a Telegram sign-in: found by the Telegram id, or made
+  # from what Telegram tells us (name, @username). No password anyone will type.
+  def self.find_or_create_from_telegram!(from)
+    find_by(telegram_id: from['id']) || create!(
+      telegram_id: from['id'],
+      telegram_username: from['username'],
+      first_name: from['first_name'].presence || from['username'].presence || 'Telegram',
+      last_name: from['last_name'].presence,
       password: Devise.friendly_token(32)
     )
   end
 
-  def self.find_for_database_authentication(warden_conditions)
-    phone = normalize_phone_number(warden_conditions[:phone])
-    find_by(phone: phone)
+  # A staff invite (Clinics::Services::StaffOnboarding) accepted in the bot.
+  def attach_telegram!(from)
+    update!(telegram_id: from['id'], telegram_username: from['username'])
+  end
+
+  # A staff invite opened by somebody who already has an account (they booked
+  # as a patient first): their account takes over the roles the panel made, and
+  # the empty invited account goes. Refused when both are dentists, which staff
+  # have to sort out by hand. Returns whether it happened.
+  def absorb_invitee!(invitee) # rubocop:disable Naming/PredicateMethod -- it acts; the boolean says whether it did
+    return false if invitee.telegram_id.present? || invitee.appointments.exists?
+    return false if dentist_profile.present? && invitee.dentist_profile.present?
+
+    transaction do
+      invitee.dentist_profile&.update!(user: self)
+      invitee.clinic_admins.each do |role|
+        clinic_admins.exists?(clinic_id: role.clinic_id) ? role.destroy! : role.update!(user: self)
+      end
+      invitee.reload.destroy!
+    end
+    true
+  end
+
+  # Where a clinic writes to this person: their @username, or the in-app link
+  # Telegram resolves by id when they have none.
+  def telegram_url
+    return "https://t.me/#{telegram_username}" if telegram_username.present?
+
+    "tg://user?id=#{telegram_id}" if telegram_id.present?
   end
 
   def self.normalize_phone_number(phone)

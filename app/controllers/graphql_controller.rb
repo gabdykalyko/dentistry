@@ -29,12 +29,16 @@ class GraphqlController < ApplicationController
       current_user: current_user,
       access_token: bearer_token,
       request_ip: request.remote_ip,
+      user_agent: request.user_agent,
       # For absolute photo URLs: the app has no page to resolve a relative one against.
       base_url: request.base_url,
       api_client: api_request?,
       # API clients get a token, never a cookie session: one way in per client.
       sign_in: (->(user) { sign_in(user) } unless api_request?),
-      sign_out: -> { sign_out(current_user) }
+      sign_out: -> { sign_out(current_user) },
+      # Signing in replaces the session's CSRF token (Devise), so a browser that
+      # signs in without reloading needs the new one to send its next mutation.
+      csrf_token: (-> { form_authenticity_token } unless api_request?)
     }
   end
 

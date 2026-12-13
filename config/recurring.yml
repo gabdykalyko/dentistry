@@ -8,9 +8,9 @@ production:
   worker_heartbeat:
     class: WorkerHeartbeatJob
     schedule: every 5 minutes
-  # One-time-code rows hold phone numbers and are useless after an hour.
-  phone_verification_cleanup:
-    class: PhoneVerificationCleanupJob
+  # Telegram sign-in attempts are useless after ten minutes, invites after a week.
+  telegram_login_cleanup:
+    class: TelegramLoginCleanupJob
     schedule: every day at 4am
   # The day before a confirmed visit, the patient is reminded.
   appointment_reminder:

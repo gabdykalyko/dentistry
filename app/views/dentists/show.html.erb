@@ -91,8 +91,6 @@
           <div data-island="booking-form"
                data-props="<%= { dentistProfileId: @dentist.id,
                                  signedIn: current_user.present?,
-                                 patientName: current_user&.full_name,
-                                 patientPhone: current_user&.phone,
                                  clinics: @clinics.map { |clinic| { id: clinic.id, name: clinic.name, city: clinic.city } } }.compact.to_json %>">
             <noscript>
               <p class="text-sm text-ink-faint">

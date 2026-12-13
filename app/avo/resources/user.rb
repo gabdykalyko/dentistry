@@ -5,7 +5,7 @@ class Avo::Resources::User < Avo::BaseResource
   self.icon = 'tabler/outline/users'
   self.search = {
     query: lambda {
-      query.where("first_name ILIKE :q OR last_name ILIKE :q OR phone ILIKE :q OR email ILIKE :q
+      query.where("first_name ILIKE :q OR last_name ILIKE :q OR phone ILIKE :q OR email ILIKE :q OR telegram_username ILIKE :q
                    OR CONCAT(first_name, ' ', last_name) ILIKE :q", q: "%#{q}%")
     }
   }
@@ -14,7 +14,8 @@ class Avo::Resources::User < Avo::BaseResource
     field 'Имя', as: :text, only_on: :index do
       record.full_name
     end
-    field :phone, as: :text
+    field :telegram_username, as: :text, name: 'Telegram'
+    field :phone, as: :text, hide_on: :index
     field :email, as: :text
     field :role, as: :select, options: Avo::Labels.options(:user, :role)
     field :deletion_requested_at, as: :date_time, format: 'dd.LL.yyyy HH:mm', sortable: true,

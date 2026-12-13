@@ -1,0 +1,58 @@
+# frozen_string_literal: true
+
+module Auth
+  module GQL
+    module TelegramLogins
+      # "Войти через Telegram", step one. The site makes a random token (it
+      # goes into the t.me link) and a secret it keeps, opens the link inside
+      # the click, and sends both here. The app has no secure random source, so
+      # it sends neither and gets both back: then it opens the link. Either way
+      # the client then polls PollMutation until the bot confirms.
+      class StartMutation < ::Mutations::BaseMutation
+        graphql_name 'StartTelegramLogin'
+
+        argument :token, String, required: false
+        argument :secret, String, required: false
+        argument :device, String, required: false,
+                                  description: 'How the app names itself in the confirmation ("Приложение, iPhone"). ' \
+                                               'The site leaves it out: it is read from the browser.'
+
+        field :url, String, null: true, description: 'The t.me link to open (the site has opened it already).'
+        field :token, String, null: true, description: 'The login, to poll with: echoed, or made here.'
+        field :secret, String, null: true, description: 'Made here only when the client sent none. Keep it; never show it.'
+        field :errors, [Users::ErrorType], null: false
+
+        def resolve(token: nil, secret: nil, device: nil)
+          bot = Auth::Services::TelegramBot.username
+          return failure('TELEGRAM_UNAVAILABLE') if bot.nil?
+          return failure('VALIDATION_ERROR') if token.present? ^ secret.present?
+
+          made_here = secret.nil?
+          token ||= SecureRandom.alphanumeric(32)
+          secret ||= SecureRandom.alphanumeric(43)
+          login = TelegramLogin.start_login!(token:, secret:, client_info: device.presence || device_summary)
+          { url: login.deep_link(bot), token:, secret: (secret if made_here), errors: [] }
+        rescue ActiveRecord::RecordInvalid, ArgumentError
+          failure('VALIDATION_ERROR')
+        end
+
+        private
+
+        def failure(code)
+          { url: nil, token: nil, secret: nil, errors: [mutation_error(code:)] }
+        end
+
+        # "Chrome на Windows": enough for the person to recognise their own
+        # press, nothing that identifies them.
+        def device_summary
+          agent = context[:user_agent].to_s
+          browser = agent[/Edg|OPR|YaBrowser|Firefox|Chrome|Safari/]
+          browser = { 'Edg' => 'Edge', 'OPR' => 'Opera', 'YaBrowser' => 'Яндекс Браузер' }.fetch(browser, browser)
+          os = agent[/iPhone|iPad|Android|Windows|Mac OS X|Linux/]
+          os = { 'Mac OS X' => 'macOS' }.fetch(os, os)
+          [browser, os].compact.join(' на ').presence
+        end
+      end
+    end
+  end
+end

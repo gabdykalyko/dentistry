@@ -26,7 +26,7 @@ RSpec.describe 'deleteAccount', type: :request do
   end
 
   def delete_account(user)
-    token = login_as(user).dig('data', 'loginUser', 'token').tap { reset! }
+    token = login_as(user).dig('data', 'pollTelegramLogin', 'token').tap { reset! }
     result = graphql_request(query: 'mutation { deleteAccount(input: {}) { outcome } }', token:)
     [result.dig('data', 'deleteAccount', 'outcome'), token]
   end

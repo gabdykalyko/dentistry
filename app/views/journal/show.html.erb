@@ -37,6 +37,4 @@
 
 <%# The related cards' times open the booking dialog, as on the lists. %>
 <div data-island="booking-dialog"
-     data-props="<%= { signedIn: current_user.present?,
-                       patientName: current_user&.full_name,
-                       patientPhone: current_user&.phone }.compact.to_json %>"></div>
+     data-props="<%= { signedIn: current_user.present? }.to_json %>"></div>

@@ -218,11 +218,8 @@ Devise.setup do |config|
 
   # ==> Configuration for :recoverable
   #
-  # Not enabled. Devise recovers a password by emailing a token, and this app
-  # has no mail delivery and treats email as optional — people sign in with a
-  # phone. The reset lives in Auth::GQL::Users::ResetPasswordMutation and runs
-  # on the same one-time code as guest booking; how long that code lasts is
-  # PhoneVerification::CODE_TTL, not config.reset_password_within.
+  # Not enabled. Nobody has a password to recover: in the beta everyone signs
+  # in through the Telegram bot (Auth::Services::TelegramUpdate).
 
   # ==> Configuration for :encryptable
   # Allow you to use another hashing or encryption algorithm besides bcrypt (default).

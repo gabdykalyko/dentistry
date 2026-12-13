@@ -56,7 +56,7 @@ RSpec.describe 'GraphQL appointments', type: :request do
           id
           status
           patientName
-          patientPhone
+          patientTelegramUrl
           clinic {
             id
             name
@@ -117,62 +117,40 @@ RSpec.describe 'GraphQL appointments', type: :request do
       expect(appointment.clinic).to eq(clinic)
     end
 
-    it 'creates a pending appointment request for a patient booking without an account' do
-      dentist_profile, clinic = create_approved_dentist_with_clinic
-      verify_phone!('+7 (777) 123-45-67')
-
-      result = graphql_request(
-        query: create_appointment_request_mutation,
-        variables: {
-          input: {
-            dentistProfileId: dentist_profile.id,
-            clinicId: clinic.id,
-            requestedAt: 2.days.from_now.iso8601,
-            comment: 'Нужна первая консультация',
-            patientName: 'Алия',
-            patientPhone: '+7 (777) 123-45-67'
-          }
-        }
-      )
-
-      expect(result.dig('data', 'createAppointmentRequest', 'errors')).to eq([])
-
-      appointment = Appointment.find(result.dig('data', 'createAppointmentRequest', 'appointment', 'id'))
-      # A proved phone and a name are enough to be somebody: the booking creates
-      # the patient, which is what later lets them sign in and leave a review.
-      expect(appointment.patient).to have_attributes(phone: '+77771234567', first_name: 'Алия')
-      expect(appointment.patient.encrypted_password).to be_present
-      expect(appointment.patient.email).to be_nil
-      expect(appointment.comment).to eq('Нужна первая консультация')
-      expect(PhoneVerification.for_phone('+77771234567').usable).to be_empty
-    end
-
-    it 'books a second visit onto the same patient rather than a second account' do
-      dentist_profile, clinic = create_approved_dentist_with_clinic
-
-      2.times do |index|
-        verify_phone!('+7 (777) 123-45-67')
-        graphql_request(
-          query: create_appointment_request_mutation,
-          variables: {
-            input: {
-              dentistProfileId: dentist_profile.id,
-              clinicId: clinic.id,
-              requestedAt: (index + 2).days.from_now.iso8601,
-              patientName: 'Алия',
-              patientPhone: '+7 (777) 123-45-67'
-            }
-          }
-        )
-      end
-
-      expect(User.where(phone: '+77771234567').count).to eq(1)
-      expect(Appointment.for_phone('+77771234567').count).to eq(2)
-    end
-
     # The model checks availability and then inserts, which is a race. The
     # partial unique index is what actually stops the double booking; this
     # proves the database refuses it even when the check is bypassed entirely.
+    it 'refuses a request from someone who has not signed in' do
+      dentist_profile, clinic = create_approved_dentist_with_clinic
+
+      result = graphql_request(
+        query: create_appointment_request_mutation,
+        variables: { input: { dentistProfileId: dentist_profile.id, clinicId: clinic.id, requestedAt: 2.days.from_now.iso8601 } }
+      )
+
+      expect(result.dig('errors', 0, 'extensions', 'code')).to eq('UNAUTHENTICATED')
+      expect(Appointment.count).to eq(0)
+    end
+
+    it 'caps how many requests one account can file in an hour, and says so' do
+      patient = create_user(phone: '+77020000009', email: 'capped@example.com', first_name: 'Patient')
+      dentist_profile, clinic = create_approved_dentist_with_clinic
+      login_as(patient)
+      Appointment::PATIENT_REQUESTS_PER_WINDOW.times do |i|
+        Appointment.create!(patient:, dentist_profile:, clinic:, status: :pending,
+                            requested_at: (i + 2).days.from_now.change(hour: 10))
+      end
+
+      result = graphql_request(
+        query: create_appointment_request_mutation,
+        variables: { input: { dentistProfileId: dentist_profile.id, clinicId: clinic.id,
+                              requestedAt: 30.days.from_now.change(hour: 10).iso8601 } }
+      )
+
+      expect(result.dig('data', 'createAppointmentRequest',
+                        'errors')).to eq([{ 'code' => 'TOO_MANY_APPOINTMENT_REQUESTS', 'field' => nil }])
+    end
+
     it 'refuses a second live appointment on the same half hour' do
       dentist_profile, clinic = create_approved_dentist_with_clinic
       at = 2.days.from_now.change(min: 0, sec: 0, usec: 0)
@@ -201,109 +179,6 @@ RSpec.describe 'GraphQL appointments', type: :request do
       )
 
       expect(second.save(validate: false)).to be(true)
-    end
-
-    it 'leaves no patient behind when the request itself is rejected' do
-      dentist_profile, clinic = create_approved_dentist_with_clinic
-      membership = dentist_profile.clinic_memberships.active.find_by(clinic:)
-      day = Date.current + 3
-      WorkSchedule.create!(clinic_membership: membership, weekday: day.wday, starts_at: '09:00', ends_at: '10:00')
-      verify_phone!('+7 (777) 123-45-67')
-
-      result = graphql_request(
-        query: create_appointment_request_mutation,
-        variables: {
-          input: {
-            dentistProfileId: dentist_profile.id,
-            clinicId: clinic.id,
-            # Outside the hours the dentist published, so the model rejects it.
-            requestedAt: Time.zone.local(day.year, day.month, day.day, 3, 0).iso8601,
-            patientName: 'Алия',
-            patientPhone: '+7 (777) 123-45-67'
-          }
-        }
-      )
-
-      expect(result.dig('data', 'createAppointmentRequest', 'errors')).not_to be_empty
-      expect(User.where(phone: '+77771234567')).to be_empty
-    end
-
-    it 'refuses a guest request when the phone was never verified' do
-      dentist_profile, clinic = create_approved_dentist_with_clinic
-
-      result = graphql_request(
-        query: create_appointment_request_mutation,
-        variables: {
-          input: {
-            dentistProfileId: dentist_profile.id,
-            clinicId: clinic.id,
-            requestedAt: 2.days.from_now.iso8601,
-            patientName: 'Алия',
-            patientPhone: '+7 (777) 123-45-67'
-          }
-        }
-      )
-
-      expect(result.dig('data', 'createAppointmentRequest', 'appointment')).to be_nil
-      expect(result.dig('data', 'createAppointmentRequest', 'errors')).to eq(
-        [{ 'code' => 'PHONE_NOT_VERIFIED', 'field' => 'patientPhone' }]
-      )
-      expect(Appointment.count).to be_zero
-    end
-
-    it 'caps how many requests one guest phone can file in an hour' do
-      dentist_profile, clinic = create_approved_dentist_with_clinic
-
-      # Distinct half hours: booking the same one three times is now refused by
-      # the unique index, which would hide whether the cap works at all.
-      (Appointment::GUEST_REQUESTS_PER_WINDOW + 1).times do |index|
-        verify_phone!('+77771234567')
-        graphql_request(
-          query: create_appointment_request_mutation,
-          variables: {
-            input: {
-              dentistProfileId: dentist_profile.id,
-              clinicId: clinic.id,
-              requestedAt: (2.days.from_now + (index * 30).minutes).iso8601,
-              patientName: 'Алия',
-              patientPhone: '+77771234567'
-            }
-          }
-        )
-      end
-
-      expect(Appointment.count).to eq(Appointment::GUEST_REQUESTS_PER_WINDOW)
-    end
-
-    it 'reports the cap instead of silently dropping the request' do
-      dentist_profile, clinic = create_approved_dentist_with_clinic
-      Appointment::GUEST_REQUESTS_PER_WINDOW.times do |index|
-        Appointment.create!(
-          dentist_profile:,
-          clinic:,
-          guest_name: 'Алия',
-          guest_phone: '+77771234567',
-          requested_at: (index + 2).days.from_now,
-          status: :pending
-        )
-      end
-      verify_phone!('+77771234567')
-
-      result = graphql_request(
-        query: create_appointment_request_mutation,
-        variables: {
-          input: {
-            dentistProfileId: dentist_profile.id,
-            clinicId: clinic.id,
-            requestedAt: 9.days.from_now.iso8601,
-            patientName: 'Алия',
-            patientPhone: '+77771234567'
-          }
-        }
-      )
-
-      expect(result.dig('data', 'createAppointmentRequest', 'errors').pluck('code'))
-        .to eq(['TOO_MANY_APPOINTMENT_REQUESTS'])
     end
 
     it 'refuses a time the dentist does not work, once a schedule exists' do
@@ -370,25 +245,6 @@ RSpec.describe 'GraphQL appointments', type: :request do
       expect(result.dig('data', 'createAppointmentRequest', 'errors')).to eq([])
     end
 
-    it 'does not ask a signed-in patient to verify a phone' do
-      patient = create_user(phone: '+77020000009', email: 'verified-patient@example.com', first_name: 'Patient')
-      dentist_profile, clinic = create_approved_dentist_with_clinic
-      login_as(patient)
-
-      result = graphql_request(
-        query: create_appointment_request_mutation,
-        variables: {
-          input: {
-            dentistProfileId: dentist_profile.id,
-            clinicId: clinic.id,
-            requestedAt: 2.days.from_now.iso8601
-          }
-        }
-      )
-
-      expect(result.dig('data', 'createAppointmentRequest', 'errors')).to eq([])
-    end
-
     it 'returns a typed mismatch error when the clinic does not belong to the dentist' do
       patient = create_user(phone: '+77020000002', email: 'patient-2@example.com', first_name: 'Patient')
       dentist_profile, = create_approved_dentist_with_clinic
@@ -409,27 +265,6 @@ RSpec.describe 'GraphQL appointments', type: :request do
       expect(result.dig('data', 'createAppointmentRequest', 'appointment')).to be_nil
       expect(result.dig('data', 'createAppointmentRequest', 'errors')).to eq(
         [{ 'code' => 'DENTIST_CLINIC_MISMATCH', 'field' => 'clinicId' }]
-      )
-    end
-
-    it 'returns validation errors when a guest request is missing contact fields' do
-      dentist_profile, clinic = create_approved_dentist_with_clinic
-
-      result = graphql_request(
-        query: create_appointment_request_mutation,
-        variables: {
-          input: {
-            dentistProfileId: dentist_profile.id,
-            clinicId: clinic.id,
-            requestedAt: 1.day.from_now.iso8601
-          }
-        }
-      )
-
-      expect(result.dig('data', 'createAppointmentRequest', 'appointment')).to be_nil
-      expect(result.dig('data', 'createAppointmentRequest', 'errors')).to contain_exactly(
-        { 'code' => 'VALIDATION_ERROR', 'field' => 'guestName' },
-        { 'code' => 'VALIDATION_ERROR', 'field' => 'guestPhone' }
       )
     end
   end
@@ -487,16 +322,16 @@ RSpec.describe 'GraphQL appointments', type: :request do
   end
 
   describe 'incomingAppointmentRequests' do
-    it 'returns clinic-managed incoming requests with guest contact details' do
+    it 'returns clinic-managed incoming requests with a way to write to the patient' do
       clinic_owner = create_user(phone: '+77020000020', email: 'clinic-owner@example.com', first_name: 'Owner')
       dentist_profile, clinic = create_approved_dentist_with_clinic
       ClinicAdmin.create!(clinic:, user: clinic_owner, status: :active, accepted_at: Time.current)
 
+      patient = User.create!(first_name: 'Алия', telegram_id: 555_001, telegram_username: 'aliya', password: 'password123')
       appointment = Appointment.create!(
         dentist_profile:,
         clinic:,
-        guest_name: 'Алия',
-        guest_phone: '+77771234567',
+        patient:,
         requested_at: 2.days.from_now,
         comment: 'Хочу консультацию'
       )
@@ -510,7 +345,7 @@ RSpec.describe 'GraphQL appointments', type: :request do
             'id' => appointment.id,
             'status' => 'pending',
             'patientName' => 'Алия',
-            'patientPhone' => '+77771234567',
+            'patientTelegramUrl' => 'https://t.me/aliya',
             'clinic' => { 'id' => clinic.id, 'name' => clinic.name },
             'dentistProfile' => { 'id' => dentist_profile.id, 'fullName' => dentist_profile.user.first_name }
           }

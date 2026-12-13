@@ -11,6 +11,8 @@ class SitemapsController < ApplicationController
   end
 
   def robots
+    return render(plain: "User-agent: *\nDisallow: /\n") if Rails.configuration.x.noindex
+
     render plain: <<~ROBOTS
       User-agent: *
       Allow: /

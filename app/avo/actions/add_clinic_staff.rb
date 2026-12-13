@@ -2,21 +2,19 @@
 
 module Avo
   module Actions
-    # On a clinic's page: put an owner, an admin or a dentist on the site by
-    # phone, after a call (Clinics::Services::StaffOnboarding). They then sign
-    # in with a code to that phone. Schedules and prices are on the dentist's
-    # membership ("Врачи в клиниках") once it exists.
+    # On a clinic's page: put an owner, an admin or a dentist on the site after
+    # a call (Clinics::Services::StaffOnboarding). The answer is an invite link
+    # to send them; opening it in Telegram makes them that person. Schedules and
+    # prices are on the dentist's membership ("Врачи в клиниках") once it exists.
     class AddClinicStaff < Avo::BaseAction
       self.name = 'Добавить сотрудника'
-      self.message = 'Человек войдёт на сайт по коду на этот номер. Если номер уже есть, добавится только роль.'
+      self.message = 'Получите ссылку-приглашение и отправьте её человеку: он откроет её в Telegram и войдёт.'
       self.confirm_button_label = 'Добавить'
       self.standalone = false
 
       # Ids unlike the clinic's own attributes: Avo prefills an action field
-      # from the record when the names match, and a "phone" field opened with
-      # the clinic's number in it.
+      # from the record when the names match.
       def fields
-        field :person_phone, as: :text, name: 'Телефон', placeholder: '+7 701 234 56 78', required: true
         field :person_first_name, as: :text, name: 'Имя', required: true
         field :person_last_name, as: :text, name: 'Фамилия'
         field :role, as: :select, name: 'Роль', include_blank: false,
@@ -28,10 +26,14 @@ module Avo
         return error('Выберите одну клинику.') unless query.one?
 
         result = Clinics::Services::StaffOnboarding.new(
-          clinic: query.first, phone: fields[:person_phone], first_name: fields[:person_first_name],
+          clinic: query.first, first_name: fields[:person_first_name],
           last_name: fields[:person_last_name], role: fields[:role], by: current_user
         ).call
-        succeed "Готово: #{result.user.full_name}, #{result.user.phone}. Вход — по коду на этот номер."
+        bot = Auth::Services::TelegramBot.username
+        return error('Бот Telegram не настроен: приглашение не отправить.') if bot.nil?
+
+        succeed "Готово: #{result.user.full_name}. Отправьте ссылку (действует 7 дней): " \
+                "#{result.invite.deep_link(bot)}"
       rescue ActiveRecord::RecordInvalid => e
         error "Не получилось: #{e.record.errors.full_messages.to_sentence}"
       end

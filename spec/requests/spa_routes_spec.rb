@@ -192,9 +192,6 @@ RSpec.describe 'Page rendering', type: :request do
   end
 
   def sign_in_as(user)
-    graphql_request(
-      query: login_mutation,
-      variables: { input: { phone: user.phone, password: 'password123' } }
-    )
+    login_as(user)
   end
 end

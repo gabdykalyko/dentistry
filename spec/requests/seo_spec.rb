@@ -72,6 +72,16 @@ RSpec.describe 'SEO surface', type: :request do
     expect(response.body).to include('Disallow: /account', 'Disallow: /admin', '/sitemap.xml')
   end
 
+  it 'keeps a whole NOINDEX deployment (the beta) out of search engines' do
+    allow(Rails.configuration.x).to receive(:noindex).and_return(true)
+
+    get '/robots.txt'
+    expect(response.body).to eq("User-agent: *\nDisallow: /\n")
+
+    get '/dentists/almaty'
+    expect(response.body).to include('name="robots" content="noindex, nofollow"')
+  end
+
   describe 'sitemap' do
     it 'lists city landing pages' do
       get '/sitemap.xml'

@@ -677,6 +677,14 @@ export const AccountPage: React.FC = () => {
                     <p className="mt-2 text-sm text-ink-faint">
                       Пациент: {appointment.patientName ?? 'Имя не указано'}
                       {appointment.patientPhone ? ` · ${appointment.patientPhone}` : ''}
+                      {appointment.patientTelegramUrl ? (
+                        <>
+                          {' · '}
+                          <a href={appointment.patientTelegramUrl} className="font-medium text-pine hover:underline">
+                            Написать в Telegram
+                          </a>
+                        </>
+                      ) : null}
                     </p>
                   </div>
                   <p className={`text-sm font-medium ${getAppointmentStatusColor(appointment.status)}`}>
@@ -1082,7 +1090,8 @@ export const AccountPage: React.FC = () => {
           </div>
 
           <div className="mt-6 space-y-3 text-sm text-ink-soft">
-            <p>Телефон: {currentUser.phone}</p>
+            {currentUser.telegramUsername ? <p>Telegram: @{currentUser.telegramUsername}</p> : null}
+            {currentUser.phone ? <p>Телефон: {currentUser.phone}</p> : null}
             {currentUser.email ? <p>Email: {currentUser.email}</p> : null}
             {currentUser.dentistProfile ? (
               <p>Профиль врача: {currentUser.dentistProfile.status}</p>
@@ -1107,7 +1116,9 @@ export const AccountPage: React.FC = () => {
             {currentUser.firstName} {currentUser.lastName ?? ''}
           </h2>
           <p className="mt-3 text-lg text-ink-soft">
-            {[currentUser.email, currentUser.phone].filter(Boolean).join(' · ')}
+            {[currentUser.telegramUsername && `@${currentUser.telegramUsername}`, currentUser.email, currentUser.phone]
+              .filter(Boolean)
+              .join(' · ')}
           </p>
         </div>
 

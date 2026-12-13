@@ -8,5 +8,5 @@
 # acceptance recorded from then on refers to the new text, while the old ones
 # still say what was agreed to.
 module Legal
-  VERSION = '2026-10-14'
+  VERSION = '2026-12-14'
 end

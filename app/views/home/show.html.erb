@@ -104,6 +104,4 @@
 
 <%# One dialog for the page: the free times above hand it a time. %>
 <div data-island="booking-dialog"
-     data-props="<%= { signedIn: current_user.present?,
-                       patientName: current_user&.full_name,
-                       patientPhone: current_user&.phone }.compact.to_json %>"></div>
+     data-props="<%= { signedIn: current_user.present? }.to_json %>"></div>

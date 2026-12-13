@@ -40,8 +40,7 @@ RSpec.describe 'Reviews', type: :request do
   end
 
   def sign_in_as(user)
-    graphql_request(query: login_mutation,
-                    variables: { input: { phone: user.phone, password: 'password123' } })
+    login_as(user)
   end
 
   def post_review(appointment, target:, rating: 5, body: 'Всё понравилось', tags: nil)

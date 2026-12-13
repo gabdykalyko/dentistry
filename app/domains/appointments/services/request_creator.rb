@@ -2,8 +2,7 @@
 
 module Appointments
   module Services
-    # Turning a proved phone and a chosen half hour into an appointment, and
-    # into a patient when there is not one yet.
+    # Turning a signed-in patient and a chosen half hour into an appointment.
     #
     # This lived in the mutation until the mutation outgrew it. What it holds is
     # genuinely business logic rather than API plumbing: who the patient is, that
@@ -20,22 +19,19 @@ module Appointments
         end
       end
 
-      def initialize(signed_in:, dentist_profile:, clinic:, requested_at:, comment: nil, patient_name: nil,
-        patient_phone: nil)
+      def initialize(signed_in:, dentist_profile:, clinic:, requested_at:, comment: nil)
         @signed_in = signed_in
         @dentist_profile = dentist_profile
         @clinic = clinic
         @requested_at = requested_at
         @comment = comment
-        @patient_name = patient_name
-        @patient_phone = patient_phone
       end
 
       def call
         appointment = nil
 
         ActiveRecord::Base.transaction do
-          appointment = build(patient: signed_in || patient_from_phone)
+          appointment = build(patient: signed_in)
           raise ActiveRecord::Rollback unless appointment.save
 
           # Every booking form says that booking accepts the terms and the
@@ -52,20 +48,7 @@ module Appointments
 
       private
 
-      attr_reader :signed_in, :dentist_profile, :clinic, :requested_at, :comment, :patient_name, :patient_phone
-
-      # Booking without an account still produces one. The phone is proved by
-      # now, so this is the same person the code was sent to — and it is what
-      # lets them sign in later, see their visits and review the appointment,
-      # none of which a guest row could ever do.
-      #
-      # No name, no account: there is nothing to call the patient, and the
-      # appointment's own validation says so more clearly than we could here.
-      def patient_from_phone
-        return nil if patient_phone.blank? || patient_name.blank?
-
-        User.find_or_create_patient_by_phone!(phone: patient_phone, name: patient_name.strip)
-      end
+      attr_reader :signed_in, :dentist_profile, :clinic, :requested_at, :comment
 
       def build(patient:)
         Appointment.new(
@@ -74,8 +57,6 @@ module Appointments
           clinic:,
           requested_at:,
           comment: comment.presence,
-          guest_name: patient.present? ? nil : patient_name&.strip,
-          guest_phone: patient.present? ? nil : patient_phone,
           status: :pending
         )
       end

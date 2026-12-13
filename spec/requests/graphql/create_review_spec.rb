@@ -16,7 +16,7 @@ RSpec.describe 'createReview', type: :request do
     end
   end
   let!(:patient) { User.create!(phone: '+77030001103', first_name: 'Алия', password: 'password123', password_confirmation: 'password123') }
-  let(:token) { login_as(patient).dig('data', 'loginUser', 'token').tap { reset! } }
+  let(:token) { login_as(patient).dig('data', 'pollTelegramLogin', 'token').tap { reset! } }
 
   def visit(status:)
     Appointment.new(patient:, dentist_profile: dentist, clinic:, requested_at: 3.days.ago, status:)

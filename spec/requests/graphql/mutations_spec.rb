@@ -112,24 +112,6 @@ RSpec.describe 'GraphQL mutations', type: :request do
     GRAPHQL
   end
 
-  describe 'loginUser' do
-    it 'returns a typed USER_NOT_FOUND error' do
-      result = graphql_request(query: login_mutation, variables: login_variables)
-
-      expect(result.dig('data', 'loginUser', 'user')).to be_nil
-      expect(result.dig('data', 'loginUser', 'errors')).to eq([{ 'code' => 'USER_NOT_FOUND', 'field' => nil }])
-    end
-
-    def login_variables
-      {
-        input: {
-          phone: '+77771234567',
-          password: 'password123'
-        }
-      }
-    end
-  end
-
   describe 'createClinic' do
     it 'creates a pending clinic for the signed-in user' do
       user = create_user(

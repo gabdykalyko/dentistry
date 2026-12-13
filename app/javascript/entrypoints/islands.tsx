@@ -2,7 +2,7 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { ModalProvider } from '@app/providers/ModalProvider'
 import { Modals } from '@app/components/Modals'
-import { AuthMenu } from '@widgets/AuthMenu'
+import { AuthMenu, SignInButton } from '@widgets/AuthMenu'
 import { enableNearButtons } from '@shared/lib/near'
 import { enableSlotStrips } from '@shared/lib/slot-strip'
 import { enablePrintButtons } from '@shared/lib/print'
@@ -21,6 +21,7 @@ type Island = React.FC<Record<string, unknown>>
 // business downloading before somebody asks for it.
 const EAGER_ISLANDS: Record<string, Island> = {
   'auth-menu': AuthMenu as Island,
+  'sign-in-button': SignInButton as Island,
 }
 
 const API_ISLANDS: Record<string, React.LazyExoticComponent<Island>> = {

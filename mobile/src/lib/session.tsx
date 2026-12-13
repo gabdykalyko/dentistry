@@ -1,25 +1,16 @@
 import * as SecureStore from 'expo-secure-store'
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Linking, Platform } from 'react-native'
 
 import { graphql, GraphQLError, NetworkError } from '@/api/client'
-import {
-  CODE_CHANNEL,
-  CURRENT_USER,
-  DELETE_ACCOUNT,
-  LOGIN_USER,
-  LOGIN_WITH_PHONE_CODE,
-  REQUEST_PHONE_CODE,
-} from '@/api/documents'
+import { CURRENT_USER, DELETE_ACCOUNT, POLL_TELEGRAM_LOGIN, START_TELEGRAM_LOGIN } from '@/api/documents'
 import type {
-  CodeChannelQuery,
   CurrentUserQuery,
   DeleteAccountMutation,
-  LoginUserMutation,
-  LoginUserMutationVariables,
-  LoginWithPhoneCodeMutation,
-  LoginWithPhoneCodeMutationVariables,
-  RequestPhoneCodeMutation,
-  RequestPhoneCodeMutationVariables,
+  PollTelegramLoginMutation,
+  PollTelegramLoginMutationVariables,
+  StartTelegramLoginMutation,
+  StartTelegramLoginMutationVariables,
 } from '@/api/generated/types'
 import { copyFor, deviceLocale, type Copy, type Locale } from '@/lib/copy'
 import { obtainPushToken, registerPushDevice, unregisterPushDevice } from '@/lib/push'
@@ -32,6 +23,13 @@ const PUSH_TOKEN_KEY = 'dentistry.pushToken'
 
 export type CurrentUser = NonNullable<CurrentUserQuery['currentUser']>
 
+// How a Telegram sign-in ended, for the login screen to say.
+export type TelegramOutcome = 'signedIn' | 'rejected' | 'expired' | 'cancelled' | 'unavailable' | 'network'
+
+const POLL_MS = 2000
+const TIMEOUT_MS = 10 * 60 * 1000
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
 type Session = {
   ready: boolean
   token: string | null
@@ -40,13 +38,11 @@ type Session = {
   isProfessional: boolean
   locale: Locale
   copy: Copy
-  signIn: (phone: string, password: string) => Promise<string | null>
-  // Asks for a code; answers an error message, or where the code went.
-  requestCode: (phone: string) => Promise<{ error: string | null; channel: string }>
-  signInWithCode: (phone: string, code: string) => Promise<string | null>
-  // Takes a token the server handed over another way (a booking that created
-  // the patient's account).
-  adopt: (token: string) => Promise<void>
+  // Beta: the only way in. Opens the bot in Telegram and waits (polling) until
+  // the person confirms there; resolves with how it ended.
+  signInWithTelegram: () => Promise<TelegramOutcome>
+  // Stops a sign-in that is waiting.
+  cancelTelegram: () => void
   signOut: () => Promise<void>
   // Deletes a patient's account (and forgets it here), or files a
   // professional's request. Answers "deleted", "requested" or null on failure.
@@ -102,71 +98,53 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     })
   }, [token, locale, copy])
 
-  const describe = useCallback(
-    (failure: unknown) => (failure instanceof NetworkError ? copy.errors.network : copy.errors.generic),
-    [copy],
-  )
-
   const keep = useCallback(async (newToken: string) => {
     await SecureStore.setItemAsync(TOKEN_KEY, newToken)
     setToken(newToken)
   }, [])
 
-  const requestCode = useCallback(
-    async (phone: string) => {
-      try {
-        const [sent, where] = await Promise.all([
-          graphql<RequestPhoneCodeMutation, RequestPhoneCodeMutationVariables>(REQUEST_PHONE_CODE, { input: { phone } }),
-          graphql<CodeChannelQuery>(CODE_CHANNEL),
-        ])
-        const code = sent.requestPhoneVerification?.errors[0]?.code
-        return { error: code ? copy.errors[code] ?? copy.errors.generic : null, channel: where.codeChannel }
-      } catch (failure) {
-        return { error: describe(failure), channel: 'sms' }
-      }
-    },
-    [copy, describe],
-  )
+  // Bumped to stop a waiting sign-in (cancel, or a new one).
+  const attempt = useRef(0)
 
-  const signInWithCode = useCallback(
-    async (phone: string, code: string) => {
-      try {
-        const data = await graphql<LoginWithPhoneCodeMutation, LoginWithPhoneCodeMutationVariables>(
-          LOGIN_WITH_PHONE_CODE,
-          { input: { phone, code } },
-        )
-        const result = data.loginWithPhoneCode
-        const failure = result?.errors[0]?.code
-        if (failure || !result?.token) return copy.errors[failure ?? 'generic'] ?? copy.errors.generic
+  const cancelTelegram = useCallback(() => {
+    attempt.current += 1
+  }, [])
 
-        await keep(result.token)
-        return null
-      } catch (failure) {
-        return describe(failure)
-      }
-    },
-    [copy, describe, keep],
-  )
-
-  // Returns an error message to show, or null when signed in.
-  const signIn = useCallback(
-    async (phone: string, password: string) => {
-      try {
-        const data = await graphql<LoginUserMutation, LoginUserMutationVariables>(LOGIN_USER, {
-          input: { phone, password },
+  const signInWithTelegram = useCallback(async (): Promise<TelegramOutcome> => {
+    const mine = ++attempt.current
+    try {
+      const started = (
+        await graphql<StartTelegramLoginMutation, StartTelegramLoginMutationVariables>(START_TELEGRAM_LOGIN, {
+          input: { device: `${copy.appName}, ${Platform.OS === 'ios' ? 'iPhone' : 'Android'}` },
         })
-        const result = data.loginUser
-        const code = result?.errors[0]?.code
-        if (code || !result?.token) return copy.errors[code ?? 'generic'] ?? copy.errors.generic
+      ).startTelegramLogin
+      if (!started?.url || !started.token || !started.secret || started.errors.length) return 'unavailable'
+      await Linking.openURL(started.url)
 
-        await keep(result.token)
-        return null
-      } catch (failure) {
-        return describe(failure)
+      const input = { token: started.token, secret: started.secret }
+      const startedAt = Date.now()
+      while (Date.now() - startedAt < TIMEOUT_MS) {
+        await sleep(POLL_MS)
+        if (attempt.current !== mine) return 'cancelled'
+        const answer = await graphql<PollTelegramLoginMutation, PollTelegramLoginMutationVariables>(
+          POLL_TELEGRAM_LOGIN,
+          { input },
+        )
+          .then((data) => data.pollTelegramLogin)
+          // Coming back from Telegram can drop a request: ask again next time.
+          .catch(() => null)
+        if (answer?.status === 'CONFIRMED' && answer.token) {
+          await keep(answer.token)
+          return 'signedIn'
+        }
+        if (answer?.status === 'REJECTED') return 'rejected'
+        if (answer?.status === 'EXPIRED') return 'expired'
       }
-    },
-    [copy, describe, keep],
-  )
+      return 'expired'
+    } catch (failure) {
+      return failure instanceof NetworkError ? 'network' : 'unavailable'
+    }
+  }, [copy, keep])
 
   // The phone stops receiving this account's requests before the token goes.
   const signOut = useCallback(async () => {
@@ -198,14 +176,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       isProfessional: Boolean(user?.dentistProfile || user?.managedClinics.length),
       locale,
       copy,
-      signIn,
-      requestCode,
-      signInWithCode,
-      adopt: keep,
+      signInWithTelegram,
+      cancelTelegram,
       signOut,
       deleteAccount,
     }),
-    [ready, token, user, locale, copy, signIn, requestCode, signInWithCode, keep, signOut, deleteAccount],
+    [ready, token, user, locale, copy, signInWithTelegram, cancelTelegram, signOut, deleteAccount],
   )
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>

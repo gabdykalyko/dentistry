@@ -32,6 +32,10 @@ module Dentistry
     # without this a 09:00 slot means 09:00 UTC, which is 14:00 in Almaty.
     config.time_zone = 'Asia/Almaty'
 
+    # NOINDEX=1 keeps a deployment out of search engines (the beta on
+    # dent.hokage.dev): robots.txt disallows everything and every page says noindex.
+    config.x.noindex = ENV['NOINDEX'].present?
+
     # Wall-clock columns must not be shifted by the zone: a schedule's "09:00"
     # means nine in the morning where the clinic stands, not an instant. With
     # :time in this list Rails converted it and a 00:00–23:30 day came out of

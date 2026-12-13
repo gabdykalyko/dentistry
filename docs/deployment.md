@@ -1,8 +1,18 @@
 # Deployment
 
-Nothing is deployed yet. This file records what the app needs to run somewhere
-real, and what is still missing. What to do when something breaks is in
+The beta runs on dent.hokage.dev (below); the public launch is still ahead.
+This file records what the app needs to run somewhere real, and what is still
+missing. What to do when something breaks is in
 `docs/runbooks.md` (in Russian).
+
+## The beta: dent.hokage.dev
+
+Since 2026-12-14, before there are real clinics or strangers, the app runs on
+the developer's Hetzner server in Finland with Coolify (Docker Compose: web,
+worker, Postgres, a volume for uploads). `NOINDEX=1` keeps it out of search
+engines, and the privacy policy says the data is in Finland for the beta. The
+first real clinic, an ИП, or traffic from strangers moves it to the setup below
+(docs/decisions.md, "Beta first").
 
 ## Where it will run
 
@@ -19,8 +29,7 @@ Decided 2026-10-13. The reasons, and the hosts that were turned down, are in
 
 Personal data has to stay in Kazakhstan, so nothing that holds it goes abroad:
 not the database, not the backups, not patients' before/after photos. Sentry
-is abroad, and it already scrubs one-time codes. Phone numbers in error
-reports still need checking before launch.
+is abroad; personal data in error reports still needs checking before launch.
 
 ## The image
 
@@ -39,11 +48,12 @@ The same image runs both, with different commands:
 | web | `./bin/rails server` (the default) | Runs `db:prepare` first, so this is what migrates. |
 | worker | `./bin/jobs` | Solid Queue. Deliberately does not migrate, so the two cannot race on a deploy. |
 
-The worker is not optional: one-time codes go out through `SmsDeliveryJob`, so
-without it nobody can book or reset a password. It also runs the recurring
+The worker is not optional: every Telegram message (a new request for the
+clinic, the answer for the patient) goes out through `TelegramMessageJob`. It
+also runs the recurring
 tasks in `config/recurring.yml`: a heartbeat every five minutes
-(`WorkerHeartbeatJob`), a nightly delete of one-time-code rows older than a
-day (`PhoneVerificationCleanupJob`), and every fifteen minutes the reminder
+(`WorkerHeartbeatJob`), a nightly delete of Telegram sign-in rows a day past
+their expiry (`TelegramLoginCleanupJob`), and every fifteen minutes the reminder
 the day before a confirmed visit (`AppointmentReminderJob`). Solid Queue runs on the
 application's own database, so there is no second database to provision. Started
 before the web process has migrated, the worker will crash-loop until the tables
@@ -58,13 +68,13 @@ Required:
 | `SECRET_KEY_BASE` | `config/master.key` is not in the repository, so credentials cannot be decrypted. Rails reads this instead. |
 | `DATABASE_URL` | Managed Postgres. |
 | `APP_HOST` | The domain. Sets `config.hosts`, so without it the app answers to any Host header. |
+| `TELEGRAM_BOT_TOKEN` | The bot everyone signs in through (beta: the only way in), which also carries the notifications. The entrypoint points its webhook at `https://APP_HOST/telegram/webhook` on every boot. Without it nobody can sign in. |
 | `DEVISE_JWT_SECRET_KEY` | Signs API tokens. Falls back to `secret_key_base`, but a separate key means rotating one does not invalidate the other. |
 
 Optional:
 
 | Variable | Why |
 | --- | --- |
-| `TELEGRAM_GATEWAY_TOKEN` | Sends one-time codes through Telegram's Gateway ($0.01 a code, no sender name to register). Without it codes go by SMS, which still has no provider. Numbers without Telegram get `CODE_DELIVERY_FAILED` until SMS exists. |
 | `EXPO_ACCESS_TOKEN` | Optional. Signs requests to Expo's Push Service; only needed if "enhanced push security" is switched on for the EAS project. |
 | `DEVELOPER_TELEGRAM_URL` | Optional. A `https://t.me/...` link for "Написать разработчику" in the footer and the journal; hidden when unset. |
 | `LEGAL_ENTITY_NAME` | The operator of personal data, named in the terms, the consent and the privacy policy. Without it they say "владелец сервиса Dentistry". |
@@ -75,6 +85,7 @@ Optional:
 | `HEARTBEAT_URL` | Optional. A push-style check (healthchecks.io, Uptime Kuma's push monitor, Better Stack heartbeats) the worker GETs every five minutes; the checker alarms when the pings stop. The worker can be dead while `/up` is green, and then no code goes out. Without it nothing is sent. |
 | `SOURCE_COMMIT` | Build argument, not a runtime variable: Coolify passes the commit, the Dockerfile bakes it in, and Sentry uses it as the release. `SENTRY_RELEASE` overrides it. |
 | `SENTRY_DSN` | Turns error tracking on. Without it the Sentry initializer returns immediately and the app makes no network calls, so this can be filled in after the first deploy. |
+| `NOINDEX` | Any value keeps the whole deployment out of search engines (the beta). |
 | `JOB_CONCURRENCY` | Worker processes per container, default 1. One is plenty for the traffic this will see. |
 
 Once an S3-compatible bucket exists (uploads are lost on redeploy without it):
@@ -107,11 +118,7 @@ Once an S3-compatible bucket exists (uploads are lost on redeploy without it):
   After any change in substance, bump `Legal::VERSION`.
 - **A Kazakh speaker reads the kk texts**, the legal ones above all.
 
-- **SMS provider.** `Auth::Services::SmsDeliverer` raises in production on
-  purpose, so guest booking and password reset cannot work until a provider is
-  wired in. Everything around it is done: the send runs in `SmsDeliveryJob` off
-  the request, retries three times and then fails loudly. Implementing
-  `deliver` is the whole job.
+
 - **Uptime monitoring.** Two checks, both outside the server so they still
   work when it is down: an HTTP check on `https://dentistry.kz/up` (the web
   process) and a heartbeat at `HEARTBEAT_URL` (the worker). Pick the service at
@@ -126,13 +133,15 @@ Once an S3-compatible bucket exists (uploads are lost on redeploy without it):
 
 ## First admin
 
-Seeds are for development only. On a fresh production database:
+Seeds are for development only. On a fresh production database, sign in on the
+site with Telegram once, then promote yourself:
 
 ```bash
-rake staff:create_admin PHONE=+77001234567 EMAIL=you@example.com PASSWORD=... FIRST_NAME=...
+bin/rails staff:make_admin TELEGRAM=your_username
 ```
 
-Then sign in and open `/admin`.
+Then open `/admin`. Clinic staff are added there ("Добавить сотрудника" on a
+clinic), which answers with an invite link to send them.
 
 ## After it is up
 

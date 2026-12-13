@@ -1,14 +1,9 @@
 import React from 'react'
 import { LegalNote } from '@shared/ui/LegalNote'
-import {
-  useConfirmPhoneVerificationMutation,
-  useCreateAppointmentRequestMutation,
-  useGetAvailableSlotsQuery,
-  useRequestPhoneVerificationMutation,
-} from '@shared/api/hooks'
+import { useCreateAppointmentRequestMutation, useGetAvailableSlotsQuery } from '@shared/api/hooks'
 import { Button } from '@shared/ui/Button'
 import { Input } from '@shared/ui/Input'
-import { PhoneInput } from '@shared/ui/PhoneInput'
+import { TelegramLoginButton } from '@widgets/TelegramLoginButton'
 import { getMutationErrorMessages } from '@shared/lib/i18n/errors'
 import { pickCopy, intlLocale } from '@shared/lib/i18n/copy'
 
@@ -22,9 +17,6 @@ interface BookingFormProps {
   dentistProfileId: string
   clinics: Clinic[]
   signedIn: boolean
-  // null from the server for a guest: a default parameter does not catch it.
-  patientName?: string | null
-  patientPhone?: string | null
 }
 
 // Free days shown before "Ещё даты".
@@ -49,18 +41,9 @@ const buildDefaultRequestedAt = (): string => {
 const COPY = pickCopy({
   ru: {
     noClinics: 'У врача пока нет активных клиник, поэтому заявку отправить нельзя.',
-    guestHint: 'Можно отправить заявку без входа в аккаунт: подтвердите телефон кодом, и клиника свяжется с вами.',
+    signInHint: 'Чтобы записаться, войдите через Telegram: туда же придёт ответ клиники.',
     clinic: 'Клиника',
-    name: 'Как к вам обращаться',
-    namePlaceholder: 'Имя пациента',
-    phone: 'Телефон',
-    confirmHint: 'Телефон нужно подтвердить: мы отправим на него одноразовый код.',
-    getCode: 'Получить код',
-    resendCode: 'Отправить код снова',
     sending: 'Отправка…',
-    code: 'Код из сообщения',
-    checking: 'Проверка…',
-    confirm: 'Подтвердить',
     when: 'Когда',
     moreDays: 'Ещё даты',
     desiredTime: 'Желаемое время',
@@ -69,28 +52,14 @@ const COPY = pickCopy({
     comment: 'Комментарий',
     commentPlaceholder: 'Что беспокоит',
     submit: 'Отправить заявку',
-    codeSent: 'Код отправлен. Введите его ниже.',
-    phoneConfirmed: 'Телефон подтверждён.',
     doneSignedIn: 'Заявка отправлена. Следите за ней в личном кабинете.',
-    doneGuest: 'Заявка отправлена. Клиника свяжется с вами по указанному телефону. Посмотреть или отменить запись можно на странице «Мои записи».',
-    failedCode: 'Не удалось отправить код.',
-    failedConfirm: 'Не удалось подтвердить код.',
     failedSubmit: 'Не удалось отправить заявку на приём.',
   },
   kk: {
     noClinics: 'Дәрігердің белсенді клиникалары әзірге жоқ, сондықтан өтінім жіберу мүмкін емес.',
-    guestHint: 'Аккаунтқа кірмей-ақ өтінім жіберуге болады: телефонды кодпен растаңыз, клиника сізбен хабарласады.',
+    signInHint: 'Жазылу үшін Telegram арқылы кіріңіз: клиниканың жауабы да сонда келеді.',
     clinic: 'Клиника',
-    name: 'Сізге қалай жүгінейік',
-    namePlaceholder: 'Пациенттің аты',
-    phone: 'Телефон',
-    confirmHint: 'Телефонды растау керек: оған біржолғы код жібереміз.',
-    getCode: 'Кодты алу',
-    resendCode: 'Кодты қайта жіберу',
     sending: 'Жіберілуде…',
-    code: 'Хабарламадағы код',
-    checking: 'Тексерілуде…',
-    confirm: 'Растау',
     when: 'Қашан',
     moreDays: 'Басқа күндер',
     desiredTime: 'Қалаған уақыт',
@@ -99,26 +68,16 @@ const COPY = pickCopy({
     comment: 'Пікір',
     commentPlaceholder: 'Не мазалайды',
     submit: 'Өтінім жіберу',
-    codeSent: 'Код жіберілді. Оны төменге енгізіңіз.',
-    phoneConfirmed: 'Телефон расталды.',
     doneSignedIn: 'Өтінім жіберілді. Оны жеке кабинетте қадағалаңыз.',
-    doneGuest: 'Өтінім жіберілді. Клиника көрсетілген телефон арқылы хабарласады. Жазбаны «Менің жазбаларым» бетінен көруге немесе болдырмауға болады.',
-    failedCode: 'Кодты жіберу мүмкін болмады.',
-    failedConfirm: 'Кодты растау мүмкін болмады.',
     failedSubmit: 'Қабылдауға өтінім жіберу мүмкін болмады.',
   },
 })
 
-// The only genuinely interactive part of a dentist profile. A guest has to
-// confirm the phone with a one-time code before the request is accepted, so the
-// form walks through that first.
-export const BookingForm: React.FC<BookingFormProps> = ({
-  dentistProfileId,
-  clinics,
-  signedIn,
-  patientName = '',
-  patientPhone = '',
-}) => {
+// The only genuinely interactive part of a dentist profile. Booking needs an
+// account (beta: Telegram sign-in), which the form asks for in place, without
+// losing the time already picked.
+export const BookingForm: React.FC<BookingFormProps> = ({ dentistProfileId, clinics, signedIn: signedInOnLoad }) => {
+  const [signedIn, setSignedIn] = React.useState(signedInOnLoad)
   const [clinicId, setClinicId] = React.useState(clinics[0]?.id ?? '')
   const [requestedAt, setRequestedAt] = React.useState(buildDefaultRequestedAt)
   const [selectedDate, setSelectedDate] = React.useState('')
@@ -126,13 +85,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
   // pushed the times and the contacts off the screen.
   const [allDays, setAllDays] = React.useState(false)
   const [comment, setComment] = React.useState('')
-  const [name, setName] = React.useState(patientName ?? '')
-  const [phone, setPhone] = React.useState(patientPhone ?? '')
-  const [code, setCode] = React.useState('')
-  const [codeSent, setCodeSent] = React.useState(false)
-  const [phoneConfirmed, setPhoneConfirmed] = React.useState(signedIn)
   const [error, setError] = React.useState<string | null>(null)
-  const [notice, setNotice] = React.useState<string | null>(null)
   const [success, setSuccess] = React.useState<string | null>(null)
 
   // Free times for this dentist at the chosen clinic. When the clinic has no
@@ -157,49 +110,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
     if (first && !activeDay?.times.includes(requestedAt)) setRequestedAt(first)
   }, [activeDay, hasSchedule, requestedAt])
 
-  const [requestCode, { isLoading: isSendingCode }] = useRequestPhoneVerificationMutation()
-  const [confirmCode, { isLoading: isConfirmingCode }] = useConfirmPhoneVerificationMutation()
   const [createAppointment, { isLoading: isSubmitting }] = useCreateAppointmentRequestMutation()
-
-  const handleRequestCode = async () => {
-    setError(null)
-    setNotice(null)
-
-    try {
-      const result = await requestCode({ input: { phone } }).unwrap()
-      const errors = result.requestPhoneVerification?.errors ?? []
-
-      if (errors.length) {
-        setError(getMutationErrorMessages(errors))
-        return
-      }
-
-      setCodeSent(true)
-      setNotice(COPY.codeSent)
-    } catch {
-      setError(COPY.failedCode)
-    }
-  }
-
-  const handleConfirmCode = async () => {
-    setError(null)
-    setNotice(null)
-
-    try {
-      const result = await confirmCode({ input: { phone, code } }).unwrap()
-      const errors = result.confirmPhoneVerification?.errors ?? []
-
-      if (errors.length) {
-        setError(getMutationErrorMessages(errors))
-        return
-      }
-
-      setPhoneConfirmed(true)
-      setNotice(COPY.phoneConfirmed)
-    } catch {
-      setError(COPY.failedConfirm)
-    }
-  }
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault()
@@ -213,8 +124,6 @@ export const BookingForm: React.FC<BookingFormProps> = ({
           clinicId,
           requestedAt: new Date(requestedAt).toISOString(),
           comment: comment || undefined,
-          patientName: signedIn ? undefined : name.trim() || undefined,
-          patientPhone: signedIn ? undefined : phone || undefined,
         },
       }).unwrap()
 
@@ -225,12 +134,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({
       }
 
       setComment('')
-      setCode('')
-      setCodeSent(false)
-      if (!signedIn) setPhoneConfirmed(false)
-      setSuccess(signedIn
-        ? COPY.doneSignedIn
-        : COPY.doneGuest)
+      setSuccess(COPY.doneSignedIn)
     } catch {
       setError(COPY.failedSubmit)
     }
@@ -327,61 +231,11 @@ export const BookingForm: React.FC<BookingFormProps> = ({
         </div>
       )}
 
-      {/* Time first, as on a listing card; who is coming, and the code, after. */}
+      {/* Time first, as on a listing card; signing in, if needed, after. */}
       {!signedIn ? (
-        <p className="rounded-xl border border-line bg-pine-tint px-4 py-3 text-sm text-pine-strong">
-          {COPY.guestHint}
-        </p>
-      ) : null}
-
-      {!signedIn ? (
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label className="mb-2 block text-sm font-medium text-ink-soft">{COPY.name}</label>
-            <Input value={name} onChange={(event) => setName(event.target.value)} placeholder={COPY.namePlaceholder} />
-          </div>
-          <div>
-            <label className="mb-2 block text-sm font-medium text-ink-soft">{COPY.phone}</label>
-            <PhoneInput
-              value={phone}
-              onChange={(value) => {
-                setPhone(value)
-                setPhoneConfirmed(false)
-                setCodeSent(false)
-              }}
-            />
-          </div>
-        </div>
-      ) : null}
-
-      {!signedIn && !phoneConfirmed ? (
-        <div className="rounded-xl border border-line p-4">
-          <p className="text-sm text-ink-soft">
-            {COPY.confirmHint}
-          </p>
-          <div className="mt-3 flex flex-wrap items-end gap-3">
-            <Button type="button" variant="outline" onClick={handleRequestCode} disabled={isSendingCode || !phone}>
-              {isSendingCode ? COPY.sending : codeSent ? COPY.resendCode : COPY.getCode}
-            </Button>
-
-            {codeSent ? (
-              <>
-                <div>
-                  <label className="mb-2 block text-sm font-medium text-ink-soft">{COPY.code}</label>
-                  <Input
-                    value={code}
-                    onChange={(event) => setCode(event.target.value)}
-                    placeholder="000000"
-                    inputMode="numeric"
-                    className="w-32"
-                  />
-                </div>
-                <Button type="button" onClick={handleConfirmCode} disabled={isConfirmingCode || code.length < 6}>
-                  {isConfirmingCode ? COPY.checking : COPY.confirm}
-                </Button>
-              </>
-            ) : null}
-          </div>
+        <div className="space-y-3 rounded-xl border border-line p-4">
+          <p className="text-sm text-ink-soft">{COPY.signInHint}</p>
+          <TelegramLoginButton onSignedIn={() => setSignedIn(true)} />
         </div>
       ) : null}
 
@@ -393,14 +247,11 @@ export const BookingForm: React.FC<BookingFormProps> = ({
       {error ? (
         <p className="rounded-xl border border-danger/30 bg-danger-tint px-4 py-3 text-sm text-danger">{error}</p>
       ) : null}
-      {notice ? (
-        <p className="rounded-xl border border-line bg-pine-tint px-4 py-3 text-sm text-pine-strong">{notice}</p>
-      ) : null}
       {success ? (
         <p className="rounded-xl border border-pine/30 bg-pine-tint px-4 py-3 text-sm text-pine-strong">{success}</p>
       ) : null}
 
-      <Button type="submit" disabled={isSubmitting || !clinicId || !requestedAt || !phoneConfirmed}>
+      <Button type="submit" disabled={isSubmitting || !clinicId || !requestedAt || !signedIn}>
         {isSubmitting ? COPY.sending : COPY.submit}
       </Button>
       <LegalNote />

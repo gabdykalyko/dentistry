@@ -53,7 +53,9 @@ lagged before; until then, use a development build.
    Then open `exps://<metro>.trycloudflare.com` in Expo Go (a QR code of that
    address works). Note the `exps://`: https, not `exp://`.
 
-4. Sign in with a dentist from the seeds: `+77001234567` / `password123`.
+4. Sign in with Telegram: the server needs `TELEGRAM_BOT_TOKEN` and a public
+   webhook (see the root README). To sign in as a clinic's dentist, add one in
+   the panel (`/admin`, a clinic → «Добавить сотрудника») and open the invite.
    Expo Go asks you to be signed in to the same Expo account as the computer
    (`npx expo login` there, the profile tab in Expo Go).
 

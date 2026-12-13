@@ -38,16 +38,7 @@ export const api = generatedApi.enhanceEndpoints({
     GetServices: {
       providesTags: ['Service'],
     },
-    RegisterUser: {
-      invalidatesTags: ['CurrentUser', 'ClinicMembership'],
-    },
-    LoginUser: {
-      invalidatesTags: ['CurrentUser', 'ClinicMembership'],
-    },
-    ResetPassword: {
-      invalidatesTags: ['CurrentUser', 'ClinicMembership'],
-    },
-    LoginWithPhoneCode: {
+    PollTelegramLogin: {
       invalidatesTags: ['CurrentUser', 'ClinicMembership'],
     },
     LogoutUser: {
@@ -68,12 +59,6 @@ export const api = generatedApi.enhanceEndpoints({
     },
     GetAvailableSlots: {
       providesTags: ['Appointment'],
-    },
-    RequestPhoneVerification: {
-      invalidatesTags: [],
-    },
-    ConfirmPhoneVerification: {
-      invalidatesTags: [],
     },
     CreateAppointmentRequest: {
       invalidatesTags: ['Appointment'],
@@ -107,18 +92,14 @@ export const api = generatedApi.enhanceEndpoints({
 })
 
 export const {
-  useRegisterUserMutation,
-  useLoginUserMutation,
-  useResetPasswordMutation,
-  useLoginWithPhoneCodeMutation,
+  useStartTelegramLoginMutation,
+  usePollTelegramLoginMutation,
   useLogoutUserMutation,
   useUpsertDentistProfileMutation,
   useCreateClinicMutation,
   useUpdateClinicMutation,
   useCreateAppointmentRequestMutation,
   useGetAvailableSlotsQuery,
-  useRequestPhoneVerificationMutation,
-  useConfirmPhoneVerificationMutation,
   useUpdateAppointmentStatusMutation,
   useUpsertClinicServiceMutation,
   useRemoveClinicServiceMutation,

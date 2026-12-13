@@ -11,7 +11,9 @@ module Appointments
         field :requested_at, GraphQL::Types::ISO8601DateTime, null: false
         field :comment, String, null: true
         field :patient_name, String, null: true
-        field :patient_phone, String, null: true
+        field :patient_phone, String, null: true, description: 'Only on requests from before the Telegram-only beta.'
+        field :patient_telegram_url, String, null: true,
+                                             description: 'Where the clinic writes to the patient: t.me/username or tg://user?id=.'
         field :clinic, ::Clinics::GQL::Clinics::Type, null: false
         field :dentist_profile, ::Dentists::GQL::DentistProfiles::Type, null: false
         field :cancellable, Boolean, null: false,
@@ -38,6 +40,10 @@ module Appointments
 
         def patient_phone
           object.guest_phone.presence || object.patient&.phone
+        end
+
+        def patient_telegram_url
+          object.patient&.telegram_url
         end
       end
     end

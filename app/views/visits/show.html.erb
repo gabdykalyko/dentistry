@@ -8,34 +8,10 @@
     <p class="mt-4 rounded-xl border border-danger/30 bg-danger-tint px-4 py-3 text-sm text-danger"><%= flash[:alert] %></p>
   <% end %>
 
-  <% if @phone.blank? %>
-    <p class="mt-3 text-ink-soft">
-      <%= t('visits.lead') %>
-    </p>
-
-    <%= form_with url: visits_code_path, method: :post, data: { turbo: false }, class: 'mt-6 flex flex-wrap items-end gap-3' do %>
-      <div class="grow">
-        <label class="mb-2 block text-sm font-medium text-ink-soft"><%= t('visits.phone') %></label>
-        <input type="tel" name="phone" placeholder="+7 700 000 00 00" required
-               class="h-12 w-full rounded-lg border border-line bg-surface px-4 outline-hidden focus:border-pine focus:ring-4 focus:ring-line">
-      </div>
-      <button type="submit" class="h-12 rounded-lg bg-primary px-6 font-medium text-primary-foreground hover:bg-primary/90">
-        <%= t('visits.get_code') %>
-      </button>
-    <% end %>
-
-    <%= form_with url: visits_path, method: :post, data: { turbo: false }, class: 'mt-4 flex flex-wrap items-end gap-3' do %>
-      <div>
-        <label class="mb-2 block text-sm font-medium text-ink-soft"><%= t('visits.code') %></label>
-        <input type="text" name="code" inputmode="numeric" placeholder="000000" required
-               class="h-12 w-32 rounded-lg border border-line bg-surface px-4 outline-hidden focus:border-pine focus:ring-4 focus:ring-line">
-      </div>
-      <button type="submit" class="h-12 rounded-lg border border-line px-6 font-medium text-ink-soft hover:bg-sand">
-        <%= t('visits.show_visits') %>
-      </button>
-    <% end %>
+  <% if current_user.nil? %>
+    <p class="mt-3 text-ink-soft"><%= t('visits.lead') %></p>
+    <div class="mt-6" data-island="sign-in-button"></div>
   <% else %>
-    <p class="mt-3 text-ink-soft"><%= t('visits.confirmed', phone: @phone) %></p>
 
     <% if @visits.any? %>
       <div class="mt-6 space-y-4">

@@ -3,25 +3,21 @@
 module Clinics
   module Services
     # "We fill it in for you" (docs/supply.md): staff put a clinic's people on
-    # the site from the panel after a call, and each of them then signs in with
-    # a code to the phone given here.
-    #
-    # The person is found or created by phone like a patient from a booking —
-    # a password nobody has seen, so the way in is the one-time code. As the
-    # clinic's admin they manage it; as a dentist they get an approved profile
-    # (a staff member has just checked them) and an active membership confirmed
-    # on both sides. Everything is found-or-created, so running it twice, or
-    # adding the dentist role to an owner later, changes nothing that exists.
+    # the site from the panel after a call. The person is made here with no way
+    # in yet, and the result carries an invite (TelegramLogin, a week long):
+    # staff send its t.me link, and whoever opens it in Telegram becomes that
+    # person (Auth::Services::TelegramUpdate). As the clinic's admin they manage
+    # it; as a dentist they get an approved profile (a staff member has just
+    # checked them) and an active membership confirmed on both sides.
     class StaffOnboarding
       ROLES = %w[admin dentist both].freeze
 
-      Result = Data.define(:user, :clinic_admin, :membership)
+      Result = Data.define(:user, :clinic_admin, :membership, :invite)
 
-      def initialize(clinic:, phone:, first_name:, role:, by:, last_name: nil)
+      def initialize(clinic:, first_name:, role:, by:, last_name: nil)
         raise ArgumentError, "unknown role #{role}" unless ROLES.include?(role)
 
         @clinic = clinic
-        @phone = phone
         @first_name = first_name.to_s.strip
         @last_name = last_name.to_s.strip.presence
         @role = role
@@ -30,21 +26,15 @@ module Clinics
 
       def call
         ActiveRecord::Base.transaction do
-          user = find_or_create_user
+          user = User.create!(first_name:, last_name:, password: Devise.friendly_token(32))
           Result.new(user:, clinic_admin: (make_admin(user) if role != 'dentist'),
-                     membership: (make_dentist(user) if role != 'admin'))
+                     membership: (make_dentist(user) if role != 'admin'), invite: TelegramLogin.invite!(user))
         end
       end
 
       private
 
-      attr_reader :clinic, :phone, :first_name, :last_name, :role, :by
-
-      def find_or_create_user
-        user = User.find_or_create_patient_by_phone!(phone:, name: first_name)
-        user.update!(last_name:) if last_name && user.last_name.blank?
-        user
-      end
+      attr_reader :clinic, :first_name, :last_name, :role, :by
 
       def make_admin(user)
         ClinicAdmin.find_or_initialize_by(clinic:, user:).tap do |admin|

@@ -18,7 +18,7 @@ RSpec.describe 'A dentist\'s schedule', type: :request do
     ClinicMembership.create!(clinic:, dentist_profile: dentist, status: :active,
                              confirmed_by_clinic_at: Time.current, confirmed_by_dentist_at: Time.current)
   end
-  let(:token) { login_as(dentist.user).dig('data', 'loginUser', 'token').tap { reset! } }
+  let(:token) { login_as(dentist.user).dig('data', 'pollTelegramLogin', 'token').tap { reset! } }
 
   def tomorrow = Date.current + 1
 

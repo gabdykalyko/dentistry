@@ -4,6 +4,7 @@ module Types
   class QueryType < Types::BaseObject
     # Session-aware fields
     field :current_user, resolver: Auth::GQL::Users::CurrentResolver
+    field :telegram_login_bot, resolver: Auth::GQL::TelegramLogins::BotResolver
     field :incoming_appointment_requests, resolver: Appointments::GQL::Appointments::IncomingResolver
     field :available_slots, resolver: Appointments::GQL::Slots::AvailableResolver
     field :my_appointment_requests, resolver: Appointments::GQL::Appointments::MyResolver
@@ -28,13 +29,6 @@ module Types
 
     # Client configuration
     field :app_config, Types::AppConfigType, null: false, description: 'Version gate and store links for the app.'
-    field :code_channel, String, null: false,
-                                 description: 'Where one-time codes arrive: "telegram" or "sms". The app names it in its copy.'
-
-    def code_channel
-      Auth::Services::CodeDelivery.channel
-    end
-
     def app_config
       {
         min_supported_version: ENV.fetch('MOBILE_MIN_VERSION', '1.0.0'),

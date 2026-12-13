@@ -18,7 +18,7 @@ RSpec.describe 'Admin queue', type: :request do
   end
 
   before do
-    graphql_request(query: login_mutation, variables: { input: { phone: moderator.phone, password: 'password123' } })
+    login_as(moderator)
   end
 
   it 'lists what is pending, links to it, and leaves out what is decided' do

@@ -10,8 +10,9 @@ module Appointments
     # marketplace that records an intention but never delivers it has not
     # connected anybody to anybody.
     #
-    # Messages are short on purpose — every segment is money — and they carry no
-    # symptoms or comments, only what is needed to act.
+    # Messages go through the Telegram bot (beta: no SMS) to whoever has signed
+    # in with Telegram, and carry no symptoms or comments, only what is needed
+    # to act. Someone without a Telegram on their account simply gets nothing.
     class Notifier
       # What each side is told about. A move to `completed` is bookkeeping the
       # clinic does after the visit, and nobody needs a text about it.
@@ -22,10 +23,10 @@ module Appointments
       end
 
       # A new request: the clinic has to hear about this without being asked.
-      # By SMS to the clinic's phone, and by push to the dentist's and the
-      # clinic admins' phones where the app is signed in.
+      # In Telegram to the dentist and the clinic's admins, and by push where
+      # the app is signed in.
       def notify_clinic
-        deliver(to: appointment.clinic.phone, text: clinic_text)
+        clinic_staff.each { |user| deliver(to: user, text: clinic_text) }
         PushNotificationJob.perform_later(appointment_id: appointment.id)
       end
 
@@ -33,15 +34,15 @@ module Appointments
       def notify_patient
         return unless PATIENT_EVENTS.include?(appointment.status)
 
-        deliver(to: patient_phone, text: patient_text)
+        deliver(to: appointment.patient, text: patient_text)
       end
 
-      # The day before (AppointmentReminderJob). The SMS carries the time and
+      # The day before (AppointmentReminderJob). The message carries the time and
       # the address, which is what someone needs on the way; the push says only
       # that there is a visit tomorrow, because a push goes through Expo's
       # servers and the details stay one tap away in the app.
       def remind_patient
-        deliver(to: patient_phone, text: reminder_text)
+        deliver(to: appointment.patient, text: reminder_text)
         return if appointment.patient.nil?
 
         Auth::Services::PushSender.new.deliver([appointment.patient]) do |locale|
@@ -52,7 +53,7 @@ module Appointments
           )
         end
       rescue StandardError => e
-        # The SMS is already on its way; a push service having a bad minute
+        # The message is already on its way; a push service having a bad minute
         # must not stop the other reminders in this run.
         Rails.error.report(e, handled: true)
       end
@@ -63,24 +64,34 @@ module Appointments
 
       def reminder_text
         I18n.t('notifications.patient.reminder',
-               dentist: appointment.dentist_profile.user.full_name, clinic: appointment.clinic.name,
-               address: appointment.clinic.address,
+               dentist: h(appointment.dentist_profile.user.full_name), clinic: h(appointment.clinic.name),
+               address: h(appointment.clinic.address),
                at: I18n.l(appointment.requested_at.in_time_zone, format: :hour, locale: :ru),
                locale: :ru)
       end
 
       def deliver(to:, text:)
-        return if to.blank?
+        return if to&.telegram_id.blank?
 
-        SmsDeliveryJob.perform_later(phone: to, text: text)
+        TelegramMessageJob.perform_later(chat_id: to.telegram_id, text:)
       end
 
-      def patient_phone
-        appointment.guest_phone.presence || appointment.patient&.phone
+      def clinic_staff
+        admins = User.where(id: appointment.clinic.clinic_admins.active.select(:user_id))
+        [appointment.dentist_profile.user, *admins].uniq
       end
 
-      def patient_name
-        appointment.guest_name.presence || appointment.patient&.full_name
+      # The name, linked to the patient's Telegram so the clinic can write to
+      # them; escaped, because the message is HTML.
+      def patient_link
+        patient = appointment.patient
+        name = ERB::Util.h(patient&.full_name.presence || appointment.guest_name.to_s)
+        url = patient&.telegram_url
+        url ? %(<a href="#{ERB::Util.h(url)}">#{name}</a>) : name
+      end
+
+      def h(text)
+        ERB::Util.h(text)
       end
 
       # Russian: the language a patient reads the site in is not stored on the
@@ -88,14 +99,14 @@ module Appointments
       # there is somewhere to keep a preference.
       def clinic_text
         I18n.t('notifications.clinic.new_request',
-               patient: patient_name, phone: patient_phone, dentist: appointment.dentist_profile.user.full_name,
+               patient: patient_link, dentist: h(appointment.dentist_profile.user.full_name),
                at: I18n.l(appointment.requested_at.in_time_zone, format: :long, locale: :ru),
                locale: :ru)
       end
 
       def patient_text
         I18n.t("notifications.patient.#{appointment.status}",
-               dentist: appointment.dentist_profile.user.full_name, clinic: appointment.clinic.name,
+               dentist: h(appointment.dentist_profile.user.full_name), clinic: h(appointment.clinic.name),
                at: I18n.l(appointment.requested_at.in_time_zone, format: :long, locale: :ru),
                locale: :ru)
       end

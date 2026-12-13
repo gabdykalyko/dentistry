@@ -52,19 +52,15 @@ Implemented:
 - reviews and ratings, earned by a completed visit
 - price of a visit per dentist per clinic; sorting by price, rating, experience
 - district filter, clinic opening hours, and an "open now" filter
-- one-time phone codes, rate limited per phone and per IP, delivered from a
-  background job so a slow provider cannot slow down a booking
-- booking straight from the listing: free half hours on the card, a dialog for
-  the name and the phone, and a patient account created from that phone — no
-  registration step anywhere in the path
-- signing in with an SMS code (patients) or a password (dentists and clinics);
-  registration proves the phone with a code too, so no account exists on a
-  number nobody answered
+- signing in through the Telegram bot, for everyone (the beta has no phones,
+  codes or passwords): the bot confirms, a first-timer gets an account
+- booking straight from the listing: free half hours on the card and a dialog
+  that asks to sign in through Telegram in place, keeping the chosen time
 - the clinic is told about a new request, and the patient about the answer,
-  by SMS from a background job
+  in Telegram from a background job
 - one live appointment per dentist, clinic and half hour, guaranteed by a
   partial unique index rather than by a check that can race
-- password reset by SMS code
+- clinic staff added from the panel with an invite link they open in Telegram
 - one city, chosen once in the header and remembered, rather than a filter
   repeated on every page; filters behind a single control
 - the whole interface in Russian and Kazakh, Kazakh under /kk, with hreflang
@@ -76,12 +72,8 @@ Implemented:
 - error tracking wired behind `SENTRY_DSN`, silent without one
 
 Planned next:
-- deploy: nothing runs anywhere yet, which is what the rendering work is
-  waiting on. Decided: PS Cloud in Kazakhstan with Coolify, shared with `duel`,
-  on `dentistry.kz`. See `docs/deployment.md`
-- an SMS provider inside `Auth::Services::SmsDeliverer`; it raises in
-  production on purpose, so guest booking needs one before launch. The job, the
-  retries and the failure path around it are already in place.
+- the public launch: the beta runs on dent.hokage.dev; launch moves to PS Cloud
+  in Kazakhstan on `dentistry.kz`. See `docs/deployment.md`
 - photos: dentist portraits, clinic pictures and portfolio before/afters. The
   catalogue is text on every card today, which is a hard way to sell a dentist.
   Needs the bucket, so it rides with the deploy.
@@ -164,9 +156,9 @@ It covers RuboCop, the design-token ratchet, Zeitwerk, gem and npm audits,
 Brakeman, RSpec, TypeScript, GraphQL codegen drift and a production asset
 build. One spec: `bundle exec rspec spec/path_spec.rb`.
 
-Phone verification writes the code to the log instead of sending an SMS in
-development, so the guest booking and password reset flows are usable locally
-end to end.
+Signing in needs a Telegram bot: set `TELEGRAM_BOT_TOKEN` to a test bot. The
+webhook needs a public HTTPS address, so locally run a tunnel (cloudflared) and
+point the bot at it with `APP_HOST=<tunnel host> bin/rails telegram:set_webhook`.
 
 ### Validation
 

@@ -2,10 +2,9 @@
 
 require 'rails_helper'
 
-# A guest could book and then had no way to call it off, because there is no
-# account to log into. Proving the phone again — the same proof booking
-# required — opens their upcoming visits.
-RSpec.describe 'Guest visits', type: :request do
+# "Мои записи": a patient's upcoming visits behind the Telegram sign-in, with
+# the way to call one off.
+RSpec.describe 'Visits', type: :request do
   let!(:clinic) do
     Clinic.create!(
       name: 'Smile City', description: 'x', city: 'Алматы', address: 'ул. Абая 10',
@@ -25,27 +24,19 @@ RSpec.describe 'Guest visits', type: :request do
     profile
   end
 
-  let(:guest_phone) { '+77015551111' }
+  let(:patient) { User.create!(first_name: 'Пациент', telegram_id: 777_101, password: 'password123') }
+  let(:someone_else) { User.create!(first_name: 'Другой', telegram_id: 777_102, password: 'password123') }
 
-  def book(phone: guest_phone, status: :pending, at: 3.days.from_now)
-    Appointment.create!(
-      dentist_profile: dentist, clinic:, guest_name: 'Гость', guest_phone: phone,
-      requested_at: at, status:
-    )
+  def book(patient: self.patient, status: :pending, at: 3.days.from_now)
+    Appointment.create!(dentist_profile: dentist, clinic:, patient:, requested_at: at, status:)
   end
 
-  def prove_phone(phone: guest_phone, code: '123456')
-    allow(PhoneVerification).to receive(:generate_code).and_return(code)
-    post '/visits/code', params: { phone: }
-    post '/visits', params: { code: }
-  end
-
-  it 'asks for a phone before showing anything' do
+  it 'asks to sign in before showing anything' do
     book
 
     get '/visits'
 
-    expect(response.body).to include('Получить код')
+    expect(response.body).to include('Войдите через Telegram', 'data-island="sign-in-button"')
     expect(response.body).not_to include('Отменить')
   end
 
@@ -55,9 +46,9 @@ RSpec.describe 'Guest visits', type: :request do
     expect(response.body).to include('name="robots" content="noindex, nofollow"')
   end
 
-  it 'shows the visits once the phone is proved' do
+  it 'shows the signed-in patient their visits' do
     visit = book
-    prove_phone
+    login_as(patient)
 
     get '/visits'
 
@@ -65,21 +56,9 @@ RSpec.describe 'Guest visits', type: :request do
     expect(response.body).to include(I18n.l(visit.requested_at.in_time_zone, format: :long))
   end
 
-  it 'refuses a wrong code' do
-    book
-    allow(PhoneVerification).to receive(:generate_code).and_return('123456')
-    post '/visits/code', params: { phone: guest_phone }
-    post '/visits', params: { code: '000000' }
-
-    follow_redirect!
-
-    expect(response.body).to include('Неверный код')
-    expect(response.body).not_to include('Отменить')
-  end
-
-  it 'cancels a visit and frees the slot' do
+  it 'cancels a visit' do
     visit = book
-    prove_phone
+    login_as(patient)
 
     delete "/visits/#{visit.id}"
 
@@ -87,7 +66,7 @@ RSpec.describe 'Guest visits', type: :request do
     expect(visit.responded_at).to be_present
   end
 
-  it 'refuses to cancel without a proved phone' do
+  it 'refuses to cancel without signing in' do
     visit = book
 
     delete "/visits/#{visit.id}"
@@ -95,9 +74,9 @@ RSpec.describe 'Guest visits', type: :request do
     expect(visit.reload).to be_pending
   end
 
-  it 'never touches a visit booked on another phone' do
-    other = book(phone: '+77015552222')
-    prove_phone
+  it "never touches somebody else's visit" do
+    other = book(patient: someone_else)
+    login_as(patient)
 
     delete "/visits/#{other.id}"
 
@@ -108,31 +87,10 @@ RSpec.describe 'Guest visits', type: :request do
     book(at: 2.days.ago)
     book(status: :cancelled)
     book(status: :completed, at: 1.day.ago)
-    prove_phone
+    login_as(patient)
 
     get '/visits'
 
     expect(response.body).to include('Предстоящих записей нет')
-  end
-
-  it 'forgets the phone after the window closes' do
-    book
-    prove_phone
-
-    travel VisitsController::SESSION_TTL + 1.minute do
-      get '/visits'
-
-      expect(response.body).to include('Получить код')
-      expect(response.body).not_to include('Отменить')
-    end
-  end
-
-  it 'inherits the code rate limit' do
-    Auth::Services::PhoneVerifier::MAX_PER_PHONE.times { post '/visits/code', params: { phone: guest_phone } }
-
-    post '/visits/code', params: { phone: guest_phone }
-    follow_redirect!
-
-    expect(response.body).to include('Слишком много запросов кода')
   end
 end

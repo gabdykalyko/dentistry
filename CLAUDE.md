@@ -56,9 +56,8 @@ libvips must be installed for case photos (see README).
 | Translations | `config/locales/{ru,kk}.yml`, islands: `app/javascript/shared/lib/i18n` |
 | Slots for one dentist / for a page | `Appointments::Services::SlotFinder` / `SlotBoard` |
 | A page of dentist cards (site lists and the app) | `Dentists::Services::Listing`, prices via `ProcedureOffers` |
-| One-time codes | `Auth::Services::CodeDelivery`: Telegram Gateway when `TELEGRAM_GATEWAY_TOKEN` is set, else SMS |
-| SMS (provider still missing) | `Auth::Services::SmsDeliverer`, `SmsDeliveryJob` |
-| Appointment notifications | `AppointmentNotificationJob` (SMS), `PushNotificationJob` (push, via `Auth::Services::PushSender`) |
+| Telegram sign-in (beta: the only way in) | `StartTelegramLogin`/`PollTelegramLogin` mutations, `TelegramLogin`, the bot's webhook `TelegramWebhookController` → `Auth::Services::TelegramUpdate`, Bot API `Auth::Services::TelegramBot` |
+| Appointment notifications | `AppointmentNotificationJob` → `TelegramMessageJob` (the bot), `PushNotificationJob` (push, via `Auth::Services::PushSender`) |
 | Clinical cases (dentist side) | `Account::CasesController`, `/account/cases`, rules at `/cases/rules` |
 | Case photo cleaning | `Dentists::Services::CasePhoto` (libvips) |
 | Journal (articles, notes, facts) | `Post` (Action Text body), `JournalController`, `/journal` |
@@ -78,12 +77,12 @@ Each is one line; the reasoning is in `docs/decisions.md`.
 - One `User` for everyone. Dentist, clinic admin and membership are attached
   capabilities. Public professional data lives on `DentistProfile` / `Clinic`,
   never on `User`.
-- Every account starts with a proved phone: registration and booking both use
-  a one-time code. Booking trusts a signed-in patient because of that. Do not
-  weaken one without changing the other.
-- Booking with a proved phone and a name creates the patient's account; there
-  are no guest rows for new bookings. Patients sign in by phone code, staff may
-  use a password.
+- Beta: everyone signs in through the Telegram bot, and nothing else — no
+  phone, no code, no password. An account is a confirmed Telegram; booking
+  requires one (no guest booking). A login hands out its session once, only to
+  the client holding its secret.
+- Clinic staff are added from the panel with an invite link; opening it in
+  Telegram makes them that person (or hands the roles to their account).
 - A button that books or registers carries `LegalNote` (site and app), and the
   server records `accept_terms!` with it. Changing the legal texts in substance
   means bumping `Legal::VERSION`.
@@ -101,10 +100,10 @@ Each is one line; the reasoning is in `docs/decisions.md`.
   un-onboarded clinic stays bookable.
 - A dentist's days off (`DayOff`) offer no times in SlotFinder or SlotBoard,
   and so cannot be booked.
-- Request caps follow how the person is authenticated. The phone cap counts
-  across `patient_id` and `guest_phone`.
-- A new request texts the clinic, an answer texts the patient
-  (`AppointmentNotificationJob`).
+- Request caps are per account (`Appointment.patient_limit_reached?`).
+- A new request goes to the dentist and the clinic admins in Telegram, an
+  answer to the patient (`AppointmentNotificationJob`). Messages are HTML:
+  escape anything a person typed.
 - A journal article or fact is medical information: it cannot be published
   without the dentist who checked it (`Post#reviewed_by_dentist`), and its page
   carries the disclaimer.
@@ -201,7 +200,7 @@ device, and the platform that could not be checked is named.
 
 Priorities and their order live in `docs/implementation_plan.md`. In short:
 - the procedure page and clinical cases with photos, built locally;
-- deploy (PS Cloud, Coolify, `dentistry.kz`) when the product is ready to show;
-- an SMS provider;
+- the beta runs on dent.hokage.dev (Finland, NOINDEX, Telegram-only sign-in);
+  the public launch moves to PS Cloud and `dentistry.kz` (data must live in KZ);
 - supply: where dentists and clinics come from;
 - the Expo app, professional side first.

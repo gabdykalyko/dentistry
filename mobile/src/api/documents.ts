@@ -1,13 +1,24 @@
 // The app's GraphQL documents. Plain strings tagged for graphql-codegen, which
 // reads them from here and writes their types to ./generated/types.ts.
 
-// Professionals sign in with a password; patients will sign in with a code.
-export const LOGIN_USER = /* GraphQL */ `
-  mutation LoginUser($input: LoginUserInput!) {
-    loginUser(input: $input) {
+// Everyone signs in through the Telegram bot (beta): start a login (the server
+// makes the token and the secret), open the t.me link, poll until confirmed.
+export const START_TELEGRAM_LOGIN = /* GraphQL */ `
+  mutation StartTelegramLogin($input: StartTelegramLoginInput!) {
+    startTelegramLogin(input: $input) {
+      url
       token
-      user { id firstName lastName role }
-      errors { code field }
+      secret
+      errors { code }
+    }
+  }
+`
+
+export const POLL_TELEGRAM_LOGIN = /* GraphQL */ `
+  mutation PollTelegramLogin($input: PollTelegramLoginInput!) {
+    pollTelegramLogin(input: $input) {
+      status
+      token
     }
   }
 `
@@ -27,6 +38,7 @@ export const INCOMING_REQUESTS = /* GraphQL */ `
       comment
       patientName
       patientPhone
+      patientTelegramUrl
       clinic { id name }
       dentistProfile { id fullName }
     }
@@ -54,30 +66,6 @@ export const UNREGISTER_PUSH_DEVICE = /* GraphQL */ `
   }
 `
 
-// Signing in by a one-time code: ask for one, then trade it for a token.
-export const CODE_CHANNEL = /* GraphQL */ `
-  query CodeChannel {
-    codeChannel
-  }
-`
-
-export const REQUEST_PHONE_CODE = /* GraphQL */ `
-  mutation RequestPhoneCode($input: RequestPhoneVerificationInput!) {
-    requestPhoneVerification(input: $input) {
-      success
-      errors { code field }
-    }
-  }
-`
-
-export const LOGIN_WITH_PHONE_CODE = /* GraphQL */ `
-  mutation LoginWithPhoneCode($input: LoginWithPhoneCodeInput!) {
-    loginWithPhoneCode(input: $input) {
-      token
-      errors { code field }
-    }
-  }
-`
 
 // The catalogue, for tying a case to the procedure it shows.
 export const SERVICES = /* GraphQL */ `
@@ -219,20 +207,10 @@ export const DENTIST_DETAIL = /* GraphQL */ `
 `
 
 // Booking: a guest proves the phone first; a signed-in patient already has.
-export const CONFIRM_PHONE_CODE = /* GraphQL */ `
-  mutation ConfirmPhoneCode($input: ConfirmPhoneVerificationInput!) {
-    confirmPhoneVerification(input: $input) {
-      verified
-      errors { code }
-    }
-  }
-`
-
 export const CREATE_REQUEST = /* GraphQL */ `
   mutation CreateRequest($input: CreateAppointmentRequestInput!) {
     createAppointmentRequest(input: $input) {
       appointment { id status }
-      token
       errors { code field }
     }
   }

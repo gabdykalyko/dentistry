@@ -48,6 +48,16 @@ export default function RequestScreen() {
         </Pressable>
       ) : null}
 
+      {request.patientTelegramUrl ? (
+        <Pressable
+          style={styles.secondary}
+          onPress={() => Linking.openURL(request.patientTelegramUrl!)}
+          accessibilityRole="button"
+        >
+          <Text style={styles.secondaryText}>{copy.writeInTelegram}</Text>
+        </Pressable>
+      ) : null}
+
       {error ? (
         <Text style={styles.error} accessibilityRole="alert">
           {error}

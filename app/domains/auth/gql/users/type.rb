@@ -7,9 +7,9 @@ module Auth
         graphql_name 'User'
 
         field :id, ID, null: false
-        field :phone, String, null: false
-        # Optional since booking started creating patients from a phone number
-        # and nothing else.
+        # Optional since the beta went Telegram-only.
+        field :phone, String, null: true
+        field :telegram_username, String, null: true
         field :email, String, null: true
         field :first_name, String, null: false
         field :last_name, String

@@ -32,37 +32,9 @@ class Appointment < ApplicationRecord
 
   scope :recent_first, -> { order(requested_at: :desc, created_at: :desc) }
   scope :created_since, ->(time) { where(created_at: time..) }
-  scope :from_guest_phone, ->(phone) { where(guest_phone: User.normalize_phone_number(phone)) }
-  # Everything booked from one phone number, whichever side of the patient/guest
-  # split it landed on. Booking creates a patient now, so a request made today
-  # sits in patient_id while last month's sits in guest_phone.
-  scope :for_phone, lambda { |phone|
-    normalized = User.normalize_phone_number(phone)
-
-    where(guest_phone: normalized).or(where(patient_id: User.where(phone: normalized).select(:id)))
-  }
-
-  # A verified phone stops throwaway numbers, but one number can still hammer a
-  # clinic's inbox. These caps are deliberately generous for a real patient.
-  GUEST_REQUESTS_PER_WINDOW = 3
+  # One account can still hammer a clinic's inbox. Generous for a real patient.
   PATIENT_REQUESTS_PER_WINDOW = 10
   REQUEST_WINDOW = 1.hour
-
-  def self.guest_limit_reached?(phone)
-    return false if phone.blank?
-
-    from_guest_phone(phone).created_since(REQUEST_WINDOW.ago).count >= GUEST_REQUESTS_PER_WINDOW
-  end
-
-  # The cap that applies to somebody who proved a phone but did not sign in.
-  # Keyed on the number rather than the account, so creating a patient from a
-  # booking cannot be used to trade the guest's three an hour for a patient's
-  # ten.
-  def self.phone_limit_reached?(phone)
-    return false if phone.blank?
-
-    for_phone(phone).created_since(REQUEST_WINDOW.ago).count >= GUEST_REQUESTS_PER_WINDOW
-  end
 
   def self.patient_limit_reached?(patient)
     return false if patient.blank?

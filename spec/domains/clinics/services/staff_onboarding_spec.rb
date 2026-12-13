@@ -12,14 +12,14 @@ RSpec.describe Clinics::Services::StaffOnboarding do
                    email: 'onboarding@example.com', status: :approved)
   end
 
-  def onboard(role:, phone: '+7 703 000 12 03', first_name: 'Айгуль', last_name: 'Серик')
-    described_class.new(clinic:, phone:, first_name:, last_name:, role:, by: staff).call
+  def onboard(role:, first_name: 'Айгуль', last_name: 'Серик')
+    described_class.new(clinic:, first_name:, last_name:, role:, by: staff).call
   end
 
   it 'puts a dentist on the site: an approved profile and a membership confirmed on both sides' do
     result = onboard(role: 'dentist')
 
-    expect(result.user).to have_attributes(phone: '+77030001203', first_name: 'Айгуль', last_name: 'Серик')
+    expect(result.user).to have_attributes(first_name: 'Айгуль', last_name: 'Серик', telegram_id: nil, phone: nil)
     expect(result.user.dentist_profile).to be_approved
     expect(result.membership).to be_active
     expect(DentistProfile.approved.in_city_slug('almaty')).to include(result.user.dentist_profile)
@@ -33,16 +33,16 @@ RSpec.describe Clinics::Services::StaffOnboarding do
     expect(result.user.dentist_profile).to be_nil
   end
 
-  it 'adds a role to someone already there, and changes nothing when run again' do
-    onboard(role: 'admin')
-    onboard(role: 'both')
-    onboard(role: 'both')
+  it 'comes with a week-long invite for the person to open in Telegram' do
+    invite = onboard(role: 'both').invite
 
-    user = User.find_by!(phone: '+77030001203')
-    expect([ClinicAdmin.where(user:).count, ClinicMembership.where(dentist_profile: user.dentist_profile).count]).to eq([1, 1])
+    expect(invite).to be_invite.and be_pending
+    expect(invite.user.dentist_profile).to be_present
+    expect(invite.expires_at).to be_within(1.minute).of(7.days.from_now)
+    expect(invite.deep_link('dentistry_bot')).to eq("https://t.me/dentistry_bot?start=invite_#{invite.token}")
   end
 
-  it 'refuses a phone that is not one' do
-    expect { onboard(role: 'dentist', phone: '123') }.to raise_error(ActiveRecord::RecordInvalid)
+  it 'refuses an unknown role' do
+    expect { onboard(role: 'owner') }.to raise_error(ArgumentError)
   end
 end

@@ -125,6 +125,7 @@ query GetCurrentUser {
   currentUser {
     id
     phone
+    telegramUsername
     email
     firstName
     lastName
@@ -195,6 +196,7 @@ query GetMyAppointmentRequests {
     comment
     patientName
     patientPhone
+    patientTelegramUrl
     clinic {
       id
       name
@@ -215,6 +217,7 @@ query GetIncomingAppointmentRequests {
     comment
     patientName
     patientPhone
+    patientTelegramUrl
     clinic {
       id
       name

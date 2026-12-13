@@ -151,19 +151,13 @@ it does not, Postgres runs in Coolify on the same server. The backups to
 Hoster.kz are then the only copy that is not on that one machine. Sizing for
 both projects: about 4 vCPU and 8 GB.
 
-### 2. Delivery of one-time codes
+### 2. Delivery of one-time codes — superseded
 
-Update 2026-10-13: codes can go through Telegram's Gateway now
-(`TELEGRAM_GATEWAY_TOKEN`), see `docs/decisions.md`. What follows is still
-true for SMS, which is needed as the fallback for numbers without Telegram and
-for appointment notifications. Start the provider's sender-name registration
-early: the operators take time.
-
-`Auth::Services::SmsDeliverer` raises in production on purpose, so guest booking
-and password reset cannot work until a provider is wired in. That method is now
-all that is missing: the send runs in `SmsDeliveryJob` on Solid Queue, retries
-three times — inside the code's ten-minute life, so it never delivers a code
-that has already expired — and then fails where Sentry can see it.
+2026-12-14: the beta signs everyone in through the Telegram bot and sends every
+notification through it too, so there are no codes and no SMS provider to wire
+(`docs/decisions.md`, "Telegram-only sign-in for the beta"). Revisit only if the
+launch brings phone numbers back, and then through the bot's "share contact"
+button before an SMS provider.
 
 ### 3. Photos
 

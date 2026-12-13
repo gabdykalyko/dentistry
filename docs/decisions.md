@@ -299,9 +299,32 @@ deleting it.
 
 ## Operations
 
+### Telegram-only sign-in for the beta
+- **Decided 2026-12-14** (with the developer). Everyone — patients, dentists,
+  clinic staff, moderators — signs in through the Telegram bot. No phone
+  numbers, no one-time codes, no passwords, no SMS provider.
+- **Why**: there was no SMS provider, Telegram is near-universal in Kazakhstan,
+  and a bot confirmation is free, proves a real person and gives a channel for
+  the clinic's notifications at the same time. A Telegram ID is a better trust
+  anchor for a beta than an unproved phone.
+- **How**: the client makes a token (in the t.me link) and a secret (kept);
+  the app, with no secure random source, lets the server make both. The bot
+  asks to confirm, showing the device; the first poll with the right secret
+  gets the session (cookie) or a JWT (app), once. Booking requires an account.
+  Staff come in through a week-long invite link from the panel.
+- **Kept for later**: `users.phone` is optional, not dropped. At launch a phone
+  can come back through the bot's "share contact" button without a migration.
+- **Rejected**: one bot shared with other projects — one webhook per bot, and
+  patients should hear from "Dentistry".
+
+
 ### Hosting in Kazakhstan, shared with duel
 - **Decided 2026-10-13**: PS Cloud with Coolify, backups at Hoster.kz,
   `dentistry.kz`.
+- **Beta first, 2026-12-14**: until there is a first real clinic, an ИП, or
+  traffic from strangers, the beta runs on the developer's Hetzner server in
+  Finland (dent.hokage.dev, `NOINDEX=1`), and the privacy policy says so. Any of
+  those three moves it to Kazakhstan.
 - The reasoning and the hosts turned down are in `docs/implementation_plan.md`
   under "1. Deploy". The layout is in `docs/deployment.md`.
 - Deploy waits until the product is ready to show.

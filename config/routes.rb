@@ -7,9 +7,17 @@ Rails.application.routes.draw do
   # Machines, not people: no locale, no city, nothing to translate.
   mount GraphiQL::Rails::Engine, at: '/graphiql', graphql_path: '/graphql' if Rails.env.development?
   post '/graphql', to: 'graphql#execute'
-  devise_for :users
+  # Devise for the session and the JWT only: signing in is the Telegram bot
+  # (GraphQL), so its HTML sign-in, sign-up and password pages stay unrouted.
+  devise_for :users, skip: %i[sessions registrations passwords]
+  devise_scope :user do
+    delete 'users/sign_out' => 'devise/sessions#destroy', as: :destroy_user_session
+  end
 
   get 'up' => 'rails/health#show', as: :rails_health_check
+
+  # The Telegram bot's updates (sign-in confirmations, staff invites).
+  post 'telegram/webhook' => 'telegram_webhook#create', as: :telegram_webhook
 
   # The app's file uploads. Everything else it does goes through /graphql.
   post 'api/cases' => 'api/cases#create', as: :api_cases
@@ -83,10 +91,8 @@ Rails.application.routes.draw do
     get 'cases/:case_id/report/new' => 'case_reports#new', as: :new_case_report
     post 'cases/:case_id/report' => 'case_reports#create', as: :case_report
 
-    # A patient's own visits, opened by proving the phone with a one-time code.
+    # A patient's own visits, behind the Telegram sign-in.
     get 'visits' => 'visits#show', as: :visits
-    post 'visits/code' => 'visits#create_code', as: :visits_code
-    post 'visits' => 'visits#create'
     delete 'visits/:id' => 'visits#destroy', as: :visit
 
     # Leaving a review: entitled by a completed appointment, so the appointment

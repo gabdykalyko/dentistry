@@ -20,17 +20,20 @@ RSpec.describe Avo::Actions::AddClinicStaff do
     action
   end
 
-  it 'adds a dentist to the clinic by phone' do
-    run({ person_phone: '+77030001303', person_first_name: 'Айгуль', person_last_name: 'Серик', role: 'dentist' })
+  it 'adds a dentist to the clinic and answers with the invite link' do
+    allow(Auth::Services::TelegramBot).to receive(:username).and_return('dentistry_bot')
+    action = run({ person_first_name: 'Айгуль', person_last_name: 'Серик', role: 'dentist' })
 
-    user = User.find_by!(phone: '+77030001303')
+    user = User.find_by!(first_name: 'Айгуль')
     expect(user.dentist_profile.clinic_memberships.active.map(&:clinic)).to eq([clinic])
+    invite = TelegramLogin.invite.find_by!(user:)
+    expect(action.response[:messages].pick(:body)).to include("https://t.me/dentistry_bot?start=invite_#{invite.token}")
   end
 
-  it 'says what went wrong instead of failing on a bad phone' do
-    action = run({ person_phone: '123', person_first_name: 'Айгуль', role: 'dentist' })
+  it 'says so when there is no bot to send an invite through' do
+    allow(Auth::Services::TelegramBot).to receive(:username).and_return(nil)
+    action = run({ person_first_name: 'Айгуль', role: 'dentist' })
 
     expect(action.response[:messages].pluck(:type)).to include(:error)
-    expect(User.where(first_name: 'Айгуль')).to be_empty
   end
 end

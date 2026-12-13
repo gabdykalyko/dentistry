@@ -17,12 +17,8 @@ module Auth
         value 'FIRST_NAME_BLANK'
         value 'VALIDATION_ERROR'
 
-        # Phone verification
-        value 'TOO_MANY_CODE_REQUESTS'
-        value 'CODE_DELIVERY_FAILED'
-        value 'VERIFICATION_NOT_FOUND'
-        value 'INVALID_CODE'
-        value 'TOO_MANY_ATTEMPTS'
+        # Telegram sign-in
+        value 'TELEGRAM_UNAVAILABLE'
       end
     end
   end
