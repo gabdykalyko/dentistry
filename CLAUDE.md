@@ -61,10 +61,10 @@ libvips must be installed for case photos (see README).
 | Clinical cases (dentist side) | `Account::CasesController`, `/account/cases`, rules at `/cases/rules` |
 | Case photo cleaning | `Dentists::Services::CasePhoto` (libvips) |
 | Journal (articles, notes, facts) | `Post` (Action Text body), `JournalController`, `/journal` |
-| Onboarding a clinic's people from the panel | `Avo::Actions::AddClinicStaff` → `Clinics::Services::StaffOnboarding` (by phone; they sign in by code) |
+| Onboarding a clinic's people from the panel | `Avo::Actions::AddClinicStaff` → `Clinics::Services::StaffOnboarding` (answers with a Telegram invite link) |
 | Admin and moderation | Avo at `/admin`: home queue `Avo::ToolsController`, sidebar groups `Avo::SidebarComponent::SECTIONS` (a new resource goes there), labels `config/locales/avo.ru.yml` |
 | Funnel analytics | `AnalyticsEvent` (closed vocabulary, no personal data), client steps via `EventsController`, last week on the admin home |
-| Recurring jobs | `config/recurring.yml`: worker heartbeat, old phone-code cleanup, visit reminder the day before |
+| Recurring jobs | `config/recurring.yml`: worker heartbeat, old Telegram sign-in cleanup, visit reminder the day before |
 | Booking horizon | `SlotFinder::HORIZON_DAYS` (60): slots, the date filter, card paging and the app all read it |
 | CI checks | `config/ci.rb` (Rails), `.github/workflows/ci.yml` job `mobile` |
 | Expo app | `mobile/` — its own `AGENTS.md` and `README.md` |
@@ -165,7 +165,7 @@ Each is one line; the reasoning is in `docs/decisions.md`.
 - **Ask first**:
   - a new gem or npm package;
   - a schema change that drops or rewrites data;
-  - anything touching auth, the phone-code trust chain or request caps;
+  - anything touching auth, the Telegram sign-in trust chain or request caps;
   - deleting files;
   - a force push.
 - **Never**:
