@@ -21,7 +21,7 @@ export const deviceLocale = (): Locale => (getLocales()[0]?.languageCode === 'kk
 
 const COPY = {
   ru: {
-    appName: 'Dentistry',
+    appName: 'StomDoc',
     signIn: 'Вход',
     signInLead: 'Входите и регистрируйтесь через Telegram — без паролей и кодов. Впервые здесь? Аккаунт создастся сам.',
     telegramButton: 'Войти через Telegram',
@@ -242,7 +242,7 @@ const COPY = {
     } as Record<string, string>,
   },
   kk: {
-    appName: 'Dentistry',
+    appName: 'StomDoc',
     signIn: 'Кіру',
     signInLead: 'Telegram арқылы кіріңіз және тіркеліңіз — құпиясөзсіз және кодсыз. Алғаш рет пе? Аккаунт өзі ашылады.',
     telegramButton: 'Telegram арқылы кіру',

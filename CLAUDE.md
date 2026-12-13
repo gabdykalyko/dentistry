@@ -1,4 +1,4 @@
-# Dentistry
+# StomDoc (the repository is still called dentistry)
 
 A dentist discovery and booking marketplace for Almaty, in Russian and Kazakh.
 Patients find a dentist, see enough trust signals to choose, and request a time;
@@ -200,7 +200,7 @@ device, and the platform that could not be checked is named.
 
 Priorities and their order live in `docs/implementation_plan.md`. In short:
 - the procedure page and clinical cases with photos, built locally;
-- the beta runs on dent.hokage.dev (Finland, NOINDEX, Telegram-only sign-in);
-  the public launch moves to PS Cloud and `dentistry.kz` (data must live in KZ);
+- the beta runs on stomdoc.hokage.dev (Finland, NOINDEX, Telegram-only sign-in);
+  the public launch moves to PS Cloud and `stomdoc.kz` (data must live in KZ);
 - supply: where dentists and clinics come from;
 - the Expo app, professional side first.

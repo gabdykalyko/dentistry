@@ -299,6 +299,16 @@ deleting it.
 
 ## Operations
 
+### The name: StomDoc
+- **Decided 2026-12-14**: the product is called StomDoc ("стоматолог" +
+  "doc"), not Dentistry. "Dentistry" is a dictionary word: it cannot be a
+  trademark, drowns in search, and is awkward to dictate in Russian or Kazakh.
+  StomDoc says what it is in both languages and reads like the doctor-finder
+  services people know. stomdoc.kz was free; not bought yet (a .kz site must be
+  served from Kazakhstan). The bot is @stomdockz_bot.
+- Only what people see changed. The repository, `DentistrySchema` and other
+  code names stay: renaming them buys nothing.
+
 ### Telegram-only sign-in for the beta
 - **Decided 2026-12-14** (with the developer). Everyone — patients, dentists,
   clinic staff, moderators — signs in through the Telegram bot. No phone
@@ -320,10 +330,10 @@ deleting it.
 
 ### Hosting in Kazakhstan, shared with duel
 - **Decided 2026-10-13**: PS Cloud with Coolify, backups at Hoster.kz,
-  `dentistry.kz`.
+  `stomdoc.kz`.
 - **Beta first, 2026-12-14**: until there is a first real clinic, an ИП, or
   traffic from strangers, the beta runs on the developer's Hetzner server in
-  Finland (dent.hokage.dev, `NOINDEX=1`), and the privacy policy says so. Any of
+  Finland (stomdoc.hokage.dev, `NOINDEX=1`), and the privacy policy says so. Any of
   those three moves it to Kazakhstan.
 - The reasoning and the hosts turned down are in `docs/implementation_plan.md`
   under "1. Deploy". The layout is in `docs/deployment.md`.

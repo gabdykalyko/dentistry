@@ -72,8 +72,8 @@ Implemented:
 - error tracking wired behind `SENTRY_DSN`, silent without one
 
 Planned next:
-- the public launch: the beta runs on dent.hokage.dev; launch moves to PS Cloud
-  in Kazakhstan on `dentistry.kz`. See `docs/deployment.md`
+- the public launch: the beta runs on stomdoc.hokage.dev; launch moves to PS Cloud
+  in Kazakhstan on `stomdoc.kz`. See `docs/deployment.md`
 - photos: dentist portraits, clinic pictures and portfolio before/afters. The
   catalogue is text on every card today, which is a hard way to sell a dentist.
   Needs the bucket, so it rides with the deploy.

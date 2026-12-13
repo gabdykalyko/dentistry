@@ -1,11 +1,11 @@
 # Deployment
 
-The beta runs on dent.hokage.dev (below); the public launch is still ahead.
+The beta runs on stomdoc.hokage.dev (below); the public launch is still ahead.
 This file records what the app needs to run somewhere real, and what is still
 missing. What to do when something breaks is in
 `docs/runbooks.md` (in Russian).
 
-## The beta: dent.hokage.dev
+## The beta: stomdoc.hokage.dev
 
 Since 2026-12-14, before there are real clinics or strangers, the app runs on
 the developer's Hetzner server in Finland with Coolify (Docker Compose: web,
@@ -25,7 +25,7 @@ Decided 2026-10-13. The reasons, and the hosts that were turned down, are in
 | Postgres | PS Cloud's managed PostgreSQL if it exists, otherwise in Coolify on the same server |
 | files | PS Cloud object storage (`ACTIVE_STORAGE_SERVICE=s3` plus `S3_ENDPOINT`) |
 | backups | Hoster.kz, a second provider, so one outage cannot take both |
-| domain | `dentistry.kz`, registered at Hoster.kz; DNS stays there, pointing straight at the server |
+| domain | `stomdoc.kz`, registered at Hoster.kz; DNS stays there, pointing straight at the server |
 
 Personal data has to stay in Kazakhstan, so nothing that holds it goes abroad:
 not the database, not the backups, not patients' before/after photos. Sentry
@@ -120,7 +120,7 @@ Once an S3-compatible bucket exists (uploads are lost on redeploy without it):
 
 
 - **Uptime monitoring.** Two checks, both outside the server so they still
-  work when it is down: an HTTP check on `https://dentistry.kz/up` (the web
+  work when it is down: an HTTP check on `https://stomdoc.kz/up` (the web
   process) and a heartbeat at `HEARTBEAT_URL` (the worker). Pick the service at
   deploy time; neither check sends any personal data.
 - **Backups.** Whatever the host offers, restore one once. A backup that has

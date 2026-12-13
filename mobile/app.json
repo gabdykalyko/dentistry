@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Dentistry",
+    "name": "StomDoc",
     "slug": "dentistry",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -10,7 +10,7 @@
       "supportsTablet": false,
       "bundleIdentifier": "kz.dentistry.app",
       "associatedDomains": [
-        "applinks:dentistry.kz"
+        "applinks:stomdoc.kz"
       ]
     },
     "android": {
@@ -29,12 +29,12 @@
           "data": [
             {
               "scheme": "https",
-              "host": "dentistry.kz",
+              "host": "stomdoc.kz",
               "pathPrefix": "/dentist/"
             },
             {
               "scheme": "https",
-              "host": "dentistry.kz",
+              "host": "stomdoc.kz",
               "pathPrefix": "/kk/dentist/"
             }
           ],
@@ -59,8 +59,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Dentistry берёт из галереи фотографии работ, которые вы публикуете.",
-          "cameraPermission": "Dentistry снимает фотографии работ «до» и «после», которые вы публикуете.",
+          "photosPermission": "StomDoc берёт из галереи фотографии работ, которые вы публикуете.",
+          "cameraPermission": "StomDoc снимает фотографии работ «до» и «после», которые вы публикуете.",
           "microphonePermission": false
         }
       ],
@@ -74,7 +74,7 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Dentistry показывает врачей ближе к вам. Местоположение нужно только для сортировки и нигде не сохраняется."
+          "locationWhenInUsePermission": "StomDoc показывает врачей ближе к вам. Местоположение нужно только для сортировки и нигде не сохраняется."
         }
       ],
       "expo-status-bar"

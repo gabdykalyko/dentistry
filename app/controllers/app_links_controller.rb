@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# The two files that let a link to dentistry.kz open the app instead of the
+# The two files that let a link to stomdoc.kz open the app instead of the
 # browser: Apple's app site association and Android's asset links. Both are
 # built from the environment, because the team id and the signing certificate
 # exist only once the store accounts do. Without them the files 404 and links

@@ -21,7 +21,7 @@ RSpec.describe 'Legal documents', type: :request do
 
   it 'names the operator from the environment, or says who it is until there is one' do
     get '/terms'
-    expect(response.body).to include('владелец сервиса Dentistry')
+    expect(response.body).to include('владелец сервиса StomDoc')
 
     allow(ENV).to receive(:fetch).and_call_original
     allow(ENV).to receive(:fetch).with('LEGAL_ENTITY_NAME', nil).and_return('ИП Тестов')

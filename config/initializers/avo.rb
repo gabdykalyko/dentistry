@@ -2,7 +2,7 @@
 
 Avo.configure do |config|
   config.root_path = '/admin'
-  config.app_name = 'Dentistry'
+  config.app_name = 'StomDoc'
 
   # Devise gives us current_user; only staff get past the door. Anyone else is
   # sent to the public site rather than shown a login form for a panel they

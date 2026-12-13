@@ -1,4 +1,4 @@
-# Coolify (Docker Compose build pack) for the beta on dent.hokage.dev
+# Coolify (Docker Compose build pack) for the beta on stomdoc.hokage.dev
 # (docs/deployment.md). The web process migrates; the worker does not.
 # SERVICE_PASSWORD_* / SERVICE_BASE64_* are Coolify magic variables: generated
 # once and kept across deploys. TELEGRAM_BOT_TOKEN is set in Coolify's UI.
@@ -11,7 +11,7 @@ x-app: &app
     DATABASE_URL: postgres://dentistry:${SERVICE_PASSWORD_POSTGRES}@db:5432/dentistry
     SECRET_KEY_BASE: ${SERVICE_BASE64_128_RAILS}
     DEVISE_JWT_SECRET_KEY: ${SERVICE_BASE64_128_JWT}
-    APP_HOST: ${APP_HOST:-dent.hokage.dev}
+    APP_HOST: ${APP_HOST:-stomdoc.hokage.dev}
     TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
     NOINDEX: ${NOINDEX:-1}
     DEVELOPER_TELEGRAM_URL: ${DEVELOPER_TELEGRAM_URL:-}

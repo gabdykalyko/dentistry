@@ -3,7 +3,7 @@
 # What Rails puts in the document head for a page. Rendered server-side so a
 # crawler that never runs the JavaScript still learns what the page is about.
 class PageMetadata
-  SITE_NAME = 'Dentistry'
+  SITE_NAME = 'StomDoc'
 
   attr_reader :title, :description, :canonical, :noindex
 
