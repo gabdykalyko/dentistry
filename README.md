@@ -11,7 +11,7 @@ The current direction is a marketplace-style product:
 ## Tech Stack
 
 **Backend:**
-- Ruby 3.3.11
+- Ruby 3.3.14
 - Rails 8.1
 - PostgreSQL
 - GraphQL (graphql-ruby)
@@ -93,7 +93,7 @@ Planned next:
 
 ## Prerequisites
 
-- Ruby 3.3.11 (mise, rbenv or rvm)
+- Ruby 3.3.14 (mise, rbenv or rvm)
 - PostgreSQL 12+
 - Node.js 24 (`.nvmrc`; `nvm use` picks it up). Node 20 reached end of life on 2026-04-30, and Expo SDK 58 needs 22.13+
 - npm (the lockfile is `package-lock.json`)

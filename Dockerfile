@@ -7,7 +7,7 @@
 # It deliberately does not run db:prepare — see bin/docker-entrypoint. Only the
 # web process migrates, so two processes starting at once cannot race.
 
-ARG RUBY_VERSION=3.3.11
+ARG RUBY_VERSION=3.3.14
 FROM registry.docker.com/library/ruby:$RUBY_VERSION-slim AS base
 
 WORKDIR /rails
