@@ -1,10 +1,9 @@
-import { Link, useFocusEffect } from 'expo-router'
-import { useCallback, useState } from 'react'
+import { Link } from 'expo-router'
+import { useCallback } from 'react'
 import { Alert, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
 
 import { API_URL } from '@/api/client'
-
-import { graphql } from '@/api/client'
+import { keys, useGraphQL, useRefetchOnFocus } from '@/api/query'
 import { MY_DENTIST_OVERVIEW } from '@/api/documents'
 import type { MyDentistOverviewQuery } from '@/api/generated/types'
 import { formatDay } from '@/lib/format'
@@ -15,7 +14,7 @@ type Overview = NonNullable<MyDentistOverviewQuery['myDentistOverview']>
 
 // How patients see this dentist, and where their cases stand in moderation.
 export default function ProfileScreen() {
-  const { token, copy, locale, signOut, user, isProfessional, deleteAccount } = useSession()
+  const { signedIn, copy, locale, signOut, user, isProfessional, deleteAccount } = useSession()
 
   // Both stores require deletion to start in the app. A patient's account
   // goes at once; a professional's becomes a request for staff.
@@ -36,26 +35,19 @@ export default function ProfileScreen() {
         },
       ],
     )
-  const [overview, setOverview] = useState<Overview | null>(null)
-  const [loading, setLoading] = useState(true)
+  const overviewQuery = useGraphQL<MyDentistOverviewQuery>(keys.myOverview, MY_DENTIST_OVERVIEW, undefined, {
+    enabled: signedIn && isProfessional,
+  })
+  const overview: Overview | null = overviewQuery.data?.myDentistOverview ?? null
+  const loading = overviewQuery.isFetching
+  const { refetch } = overviewQuery
+  const load = useCallback(() => void refetch(), [refetch])
   const text = copy.profile
 
-  const load = useCallback(async () => {
-    if (!token || !isProfessional) return
-    setLoading(true)
-    const data = await graphql<MyDentistOverviewQuery>(MY_DENTIST_OVERVIEW, undefined, token).catch(() => null)
-    setOverview(data?.myDentistOverview ?? null)
-    setLoading(false)
-  }, [token, isProfessional])
-
   // Again on every visit: a case may have been approved since.
-  useFocusEffect(
-    useCallback(() => {
-      load()
-    }, [load]),
-  )
+  useRefetchOnFocus(load)
 
-  if (!token) {
+  if (!signedIn) {
     return (
       <View style={styles.center}>
         <Text style={styles.centerText}>{copy.patientHint}</Text>

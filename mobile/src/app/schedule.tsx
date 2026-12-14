@@ -1,9 +1,9 @@
 import DateTimePicker from '@react-native-community/datetimepicker'
 import { Stack } from 'expo-router'
-import { useCallback, useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 
-import { graphql } from '@/api/client'
+import { keys, useGraphQL, useGraphQLMutation } from '@/api/query'
 import { ADD_DAY_OFF, MY_SCHEDULE, REMOVE_DAY_OFF } from '@/api/documents'
 import type {
   AddDayOffMutation,
@@ -23,43 +23,32 @@ const isoDate = (date: Date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
 
 export default function ScheduleScreen() {
-  const { token, copy, locale } = useSession()
-  const [schedule, setSchedule] = useState<Schedule | null>(null)
+  const { copy, locale } = useSession()
+  const schedule: Schedule | null = useGraphQL<MyScheduleQuery>(keys.mySchedule, MY_SCHEDULE).data?.mySchedule ?? null
+  // A day off takes its times out of every listing and profile.
+  const stale = [keys.mySchedule, keys.dentistCards, ['slots'], ['dentist']]
+  const addDayOff = useGraphQLMutation<AddDayOffMutation, AddDayOffMutationVariables>(ADD_DAY_OFF, stale)
+  const removeDayOff = useGraphQLMutation<RemoveDayOffMutation, RemoveDayOffMutationVariables>(REMOVE_DAY_OFF, stale)
   const [from, setFrom] = useState(new Date())
   const [to, setTo] = useState(new Date())
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const text = copy.schedule
 
-  const load = useCallback(async () => {
-    const data = await graphql<MyScheduleQuery>(MY_SCHEDULE, undefined, token).catch(() => null)
-    setSchedule(data?.mySchedule ?? null)
-  }, [token])
-
-  useEffect(() => {
-    load()
-  }, [load])
-
   const formatDate = (iso: string) => formatDay(iso, locale, { month: 'long' })
 
   const add = async () => {
     setBusy(true)
     setError(null)
-    const data = await graphql<AddDayOffMutation, AddDayOffMutationVariables>(
-      ADD_DAY_OFF,
-      { input: { startsOn: isoDate(from), endsOn: isoDate(to < from ? from : to) } },
-      token,
-    ).catch(() => null)
+    const data = await addDayOff
+      .mutateAsync({ input: { startsOn: isoDate(from), endsOn: isoDate(to < from ? from : to) } })
+      .catch(() => null)
     if (!data?.addDayOff?.dayOff) setError(text.failed)
-    await load()
     setBusy(false)
   }
 
   const remove = async (id: string) => {
-    await graphql<RemoveDayOffMutation, RemoveDayOffMutationVariables>(REMOVE_DAY_OFF, { input: { id } }, token).catch(
-      () => null,
-    )
-    await load()
+    await removeDayOff.mutateAsync({ input: { id } }).catch(() => null)
   }
 
   return (

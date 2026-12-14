@@ -2,7 +2,8 @@ import { Stack, router, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 
-import { graphql, NetworkError } from '@/api/client'
+import { NetworkError } from '@/api/client'
+import { keys, useGraphQLMutation } from '@/api/query'
 import { CREATE_REQUEST } from '@/api/documents'
 import type { CreateRequestMutation, CreateRequestMutationVariables } from '@/api/generated/types'
 import { formatWhen } from '@/lib/format'
@@ -17,8 +18,15 @@ type Params = { dentistId: string; clinicId: string; at: string; dentistName: st
 // here once signed in.
 export default function BookScreen() {
   const params = useLocalSearchParams<Params>()
-  const { token, copy, locale } = useSession()
+  const { signedIn, copy, locale } = useSession()
   const text = copy.booking
+  // A new request shows in the patient's visits, and the time is no longer free.
+  const create = useGraphQLMutation<CreateRequestMutation, CreateRequestMutationVariables>(CREATE_REQUEST, [
+    keys.myRequests,
+    keys.dentistCards,
+    ['slots'],
+    ['dentist'],
+  ])
   const [comment, setComment] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -40,19 +48,14 @@ export default function BookScreen() {
 
   const book = () =>
     run(async () => {
-
-      const data = await graphql<CreateRequestMutation, CreateRequestMutationVariables>(
-        CREATE_REQUEST,
-        {
-          input: {
-            dentistProfileId: params.dentistId,
-            clinicId: params.clinicId,
-            requestedAt: params.at,
-            comment: comment.trim() || undefined,
-          },
+      const data = await create.mutateAsync({
+        input: {
+          dentistProfileId: params.dentistId,
+          clinicId: params.clinicId,
+          requestedAt: params.at,
+          comment: comment.trim() || undefined,
         },
-        token,
-      )
+      })
       const result = data.createAppointmentRequest
       const failure = result?.errors[0]?.code
       if (failure || !result?.appointment) return setError(message(failure))
@@ -92,7 +95,7 @@ export default function BookScreen() {
           <Text style={styles.soft}>{params.clinicName}</Text>
         </View>
 
-        {!token ? <Text style={styles.signInFirst}>{text.signInFirst}</Text> : null}
+        {!signedIn ? <Text style={styles.signInFirst}>{text.signInFirst}</Text> : null}
 
         <Field label={text.comment}>
           <TextInput
@@ -113,12 +116,12 @@ export default function BookScreen() {
 
         <Pressable
           style={({ pressed }) => [styles.primary, (pressed || busy) && styles.primaryPressed]}
-          onPress={token ? book : () => router.push('/login')}
+          onPress={signedIn ? book : () => router.push('/login')}
           disabled={busy}
           accessibilityRole="button"
           testID="book-submit"
         >
-          <Text style={styles.primaryText}>{!token ? copy.telegramButton : busy ? text.sending : text.submit}</Text>
+          <Text style={styles.primaryText}>{!signedIn ? copy.telegramButton : busy ? text.sending : text.submit}</Text>
         </Pressable>
         <LegalNote />
       </ScrollView>

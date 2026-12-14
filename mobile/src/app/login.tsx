@@ -11,16 +11,16 @@ import { colors, radius, space } from '@/lib/theme'
 // The button opens the bot; this screen waits until the person confirms there
 // (or cancels), and a first-timer gets an account.
 export default function Login() {
-  const { token, copy, locale, signInWithTelegram, cancelTelegram } = useSession()
+  const { signedIn, copy, locale, signInWithTelegram, cancelTelegram } = useSession()
   const [waiting, setWaiting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   // Signed in: back to wherever sign-in was asked for, or to the start.
   useEffect(() => {
-    if (!token) return
+    if (!signedIn) return
     if (router.canGoBack()) router.back()
     else router.replace('/')
-  }, [token])
+  }, [signedIn])
 
   // Leaving the screen stops the waiting.
   useEffect(() => cancelTelegram, [cancelTelegram])

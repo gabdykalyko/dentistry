@@ -1,6 +1,6 @@
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator'
 
-import { API_URL, NetworkError } from '@/api/client'
+import { API_URL, authHeaders, NetworkError } from '@/api/client'
 import type { Locale } from '@/lib/copy'
 
 export const STAGES = ['before', 'during', 'after'] as const
@@ -31,10 +31,9 @@ export type CaseDraft = {
   photos: DraftPhoto[]
 }
 
-// POST /api/cases, multipart, with the Bearer token. Answers the new case's
-// status, or the server's own error messages (already in `locale`).
+// POST /api/cases, multipart, with the app's credential. Answers the new
+// case's status, or the server's own error messages (already in `locale`).
 export async function submitCase(
-  token: string,
   draft: CaseDraft,
   locale: Locale,
 ): Promise<{ status: string } | { errors: string[] }> {
@@ -56,7 +55,7 @@ export async function submitCase(
   try {
     response = await fetch(`${API_URL}/api/cases`, {
       method: 'POST',
-      headers: { Authorization: `Bearer ${token}`, 'X-Dentistry-Client': 'mobile' },
+      headers: authHeaders(),
       body: form,
     })
   } catch {

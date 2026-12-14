@@ -2,7 +2,7 @@ import { Stack, router, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
 import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 
-import { graphql } from '@/api/client'
+import { keys, useGraphQLMutation } from '@/api/query'
 import { CREATE_REVIEW } from '@/api/documents'
 import type { CreateReviewMutation, CreateReviewMutationVariables } from '@/api/generated/types'
 import { useSession } from '@/lib/session'
@@ -17,8 +17,10 @@ type Params = { appointmentId: string; dentistName: string; clinicName: string }
 // patient who had it can write one, once.
 export default function ReviewScreen() {
   const params = useLocalSearchParams<Params>()
-  const { token, copy } = useSession()
+  const { copy } = useSession()
   const text = copy.review
+  // A reviewed visit is no longer reviewable.
+  const create = useGraphQLMutation<CreateReviewMutation, CreateReviewMutationVariables>(CREATE_REVIEW, [keys.myRequests])
   const [target, setTarget] = useState<'dentist' | 'clinic'>('dentist')
   const [rating, setRating] = useState(5)
   const [tags, setTags] = useState<string[]>([])
@@ -31,11 +33,9 @@ export default function ReviewScreen() {
   const submit = async () => {
     setBusy(true)
     setError(null)
-    const data = await graphql<CreateReviewMutation, CreateReviewMutationVariables>(
-      CREATE_REVIEW,
-      { input: { appointmentId: params.appointmentId, target, rating, tags, body: body.trim() || undefined } },
-      token,
-    ).catch(() => null)
+    const data = await create
+      .mutateAsync({ input: { appointmentId: params.appointmentId, target, rating, tags, body: body.trim() || undefined } })
+      .catch(() => null)
     setBusy(false)
 
     const failure = data?.createReview?.errors[0]?.code

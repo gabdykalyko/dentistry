@@ -1,8 +1,8 @@
 import Constants from 'expo-constants'
-import { useCallback, useEffect, useState, type ReactNode } from 'react'
-import { AppState, Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
+import { useState, type ReactNode } from 'react'
+import { Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 
-import { graphql } from '@/api/client'
+import { keys, useGraphQL } from '@/api/query'
 import { APP_CONFIG } from '@/api/documents'
 import type { AppConfigQuery } from '@/api/generated/types'
 import { useSession } from '@/lib/session'
@@ -20,25 +20,18 @@ const installed = Constants.expoConfig?.version ?? '0.0.0'
 // on a bad connection is worse than an old version.
 export function VersionGate({ children }: { children: ReactNode }) {
   const { copy } = useSession()
-  const [gate, setGate] = useState<Gate>('ok')
-  const [storeUrl, setStoreUrl] = useState<string | null>(null)
   const [dismissed, setDismissed] = useState(false)
-
-  const check = useCallback(async () => {
-    const data = await graphql<AppConfigQuery>(APP_CONFIG).catch(() => null)
-    if (!data) return
-    const config = data.appConfig
-    setStoreUrl(Platform.OS === 'ios' ? config.iosStoreUrl : config.androidStoreUrl)
-    if (compareVersions(installed, config.minSupportedVersion) < 0) setGate('block')
-    else if (config.latestVersion && compareVersions(installed, config.latestVersion) < 0) setGate('soft')
-    else setGate('ok')
-  }, [])
-
-  useEffect(() => {
-    check()
-    const subscription = AppState.addEventListener('change', (state) => state === 'active' && check())
-    return () => subscription.remove()
-  }, [check])
+  // Refetched when the app comes back to the foreground (useAppStateFocus);
+  // a failed check keeps the last answer, or none.
+  const config = useGraphQL<AppConfigQuery>(keys.appConfig, APP_CONFIG, undefined, { staleTime: 0 }).data?.appConfig
+  const storeUrl = config ? (Platform.OS === 'ios' ? config.iosStoreUrl : config.androidStoreUrl) : null
+  const gate: Gate = !config
+    ? 'ok'
+    : compareVersions(installed, config.minSupportedVersion) < 0
+      ? 'block'
+      : config.latestVersion && compareVersions(installed, config.latestVersion) < 0
+        ? 'soft'
+        : 'ok'
 
   const update = () => storeUrl && Linking.openURL(storeUrl)
 

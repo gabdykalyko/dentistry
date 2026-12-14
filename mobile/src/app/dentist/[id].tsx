@@ -1,8 +1,10 @@
 import { Stack, router, useLocalSearchParams } from 'expo-router'
-import { useEffect, useState } from 'react'
+import { useQueries } from '@tanstack/react-query'
+import { useState } from 'react'
 import { ActivityIndicator, Image, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 
 import { graphql } from '@/api/client'
+import { keys, useGraphQL } from '@/api/query'
 import { AVAILABLE_SLOTS, DENTIST_DETAIL } from '@/api/documents'
 import type {
   AvailableSlotsQuery,
@@ -21,30 +23,37 @@ type Detail = NonNullable<DentistDetailQuery['dentistDetail']>
 
 const money = formatMoney
 
+// The booking horizon (SlotFinder::HORIZON_DAYS on the server).
+const HORIZON_DAYS = 60
+
 // Everything a patient decides by, in the order they decide: who, where and
 // when, what their work looks like, what other patients say.
 export default function DentistScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const { copy, locale } = useSession()
-  const [detail, setDetail] = useState<Detail | null>(null)
-  // A clinic's month of free days, once asked for; the page itself carries a week.
-  const [month, setMonth] = useState<Record<string, AvailableSlotsQuery['availableSlots']>>({})
-  const [loadingMonth, setLoadingMonth] = useState<string | null>(null)
-
-  const loadMonth = (clinicId: string) => {
-    setLoadingMonth(clinicId)
-    graphql<AvailableSlotsQuery, AvailableSlotsQueryVariables>(AVAILABLE_SLOTS, { dentistProfileId: id, clinicId, days: 60 })
-      .then((data) => setMonth((current) => ({ ...current, [clinicId]: data.availableSlots })))
-      .catch(() => undefined)
-      .finally(() => setLoadingMonth(null))
-  }
+  const detail: Detail | null =
+    useGraphQL<DentistDetailQuery, DentistDetailQueryVariables>(keys.dentist(id), DENTIST_DETAIL, { id }).data
+      ?.dentistDetail ?? null
+  // A clinic's two months of free days, once asked for; the page itself carries a week.
+  const [monthAsked, setMonthAsked] = useState<string[]>([])
+  const months = useQueries({
+    queries: monthAsked.map((clinicId) => {
+      const variables = { dentistProfileId: id, clinicId, days: HORIZON_DAYS }
+      return {
+        queryKey: [...keys.slots(id, clinicId), variables],
+        queryFn: () => graphql<AvailableSlotsQuery, AvailableSlotsQueryVariables>(AVAILABLE_SLOTS, variables),
+      }
+    }),
+  })
+  const month: Record<string, AvailableSlotsQuery['availableSlots']> = {}
+  let loadingMonth: string | null = null
+  monthAsked.forEach((clinicId, index) => {
+    const result = months[index]
+    if (result?.data) month[clinicId] = result.data.availableSlots
+    else if (result?.isFetching) loadingMonth = clinicId
+  })
+  const loadMonth = (clinicId: string) => setMonthAsked((asked) => (asked.includes(clinicId) ? asked : [...asked, clinicId]))
   const text = copy.dentistPage
-
-  useEffect(() => {
-    graphql<DentistDetailQuery, DentistDetailQueryVariables>(DENTIST_DETAIL, { id })
-      .then((data) => setDetail(data.dentistDetail))
-      .catch(() => undefined)
-  }, [id])
 
   if (!detail) return <ActivityIndicator color={colors.pine} style={styles.spinner} />
 

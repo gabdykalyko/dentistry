@@ -1,9 +1,11 @@
 import { Link, Tabs, router } from 'expo-router'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useInfiniteQuery } from '@tanstack/react-query'
+import { useMemo, useState } from 'react'
 import * as Location from 'expo-location'
 import { ActivityIndicator, FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 
 import { graphql } from '@/api/client'
+import { keys, useGraphQL } from '@/api/query'
 import { CATALOGUE, CITIES, DENTIST_CARDS } from '@/api/documents'
 import type { CatalogueQuery, CitiesQuery, DentistCardsQuery, DentistCardsQueryVariables } from '@/api/generated/types'
 import { type Card, DentistCard } from '@/components/DentistCard'
@@ -25,8 +27,6 @@ const round = (value: number) => Math.round(value * 1000) / 1000
 export default function SearchScreen() {
   const { copy } = useSession()
   const text = copy.search
-  const [citySlug, setCitySlug] = useState('almaty')
-  const [filters, setFilters] = useState<SearchFilter[]>([])
   const [input, setInput] = useState('')
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<SearchFilter | null>(null)
@@ -34,28 +34,24 @@ export default function SearchScreen() {
   const [near, setNear] = useState<Point | null>(null)
   const [locating, setLocating] = useState(false)
   const [nearError, setNearError] = useState<string | null>(null)
-  const [cards, setCards] = useState<Card[]>([])
-  const [total, setTotal] = useState(0)
-  const [page, setPage] = useState(1)
-  const [pages, setPages] = useState(1)
-  const [loading, setLoading] = useState(false)
 
-  useEffect(() => {
-    graphql<CitiesQuery>(CITIES)
-      .then(({ cities }) => setCitySlug(cities.find((city) => city.slug === 'almaty')?.slug ?? cities[0]?.slug ?? 'almaty'))
-      .catch(() => undefined)
-    graphql<CatalogueQuery>(CATALOGUE)
-      .then((data) =>
-        setFilters(
-          problemFilters(
+  const cities = useGraphQL<CitiesQuery>(keys.cities, CITIES, undefined, { staleTime: Infinity })
+  const catalogue = useGraphQL<CatalogueQuery>(keys.catalogue, CATALOGUE, undefined, { staleTime: Infinity })
+  const citySlug = useMemo(() => {
+    const list = cities.data?.cities ?? []
+    return list.find((city) => city.slug === 'almaty')?.slug ?? list[0]?.slug ?? 'almaty'
+  }, [cities.data])
+  const filters = useMemo<SearchFilter[]>(
+    () =>
+      catalogue.data
+        ? problemFilters(
             text.problems,
-            new Set(data.specializations.map((item) => item.slug)),
-            new Set(data.services.map((item) => item.slug)),
-          ),
-        ),
-      )
-      .catch(() => undefined)
-  }, [text.problems])
+            new Set(catalogue.data.specializations.map((item) => item.slug)),
+            new Set(catalogue.data.services.map((item) => item.slug)),
+          )
+        : [],
+    [catalogue.data, text.problems],
+  )
 
   const variables = useMemo<DentistCardsQueryVariables>(
     () => ({
@@ -71,27 +67,18 @@ export default function SearchScreen() {
     [citySlug, query, filter, sort, near],
   )
 
-  const load = useCallback(
-    async (nextPage: number) => {
-      setLoading(true)
-      const data = await graphql<DentistCardsQuery, DentistCardsQueryVariables>(DENTIST_CARDS, {
-        ...variables,
-        page: nextPage,
-      }).catch(() => null)
-      if (data) {
-        setCards((current) => (nextPage === 1 ? data.dentistCards.cards : [...current, ...data.dentistCards.cards]))
-        setTotal(data.dentistCards.totalCount)
-        setPage(data.dentistCards.page)
-        setPages(data.dentistCards.totalPages)
-      }
-      setLoading(false)
-    },
-    [variables],
-  )
-
-  useEffect(() => {
-    load(1)
-  }, [load])
+  // Page after page as the list scrolls; a new search starts from the first.
+  const listing = useInfiniteQuery({
+    queryKey: [...keys.dentistCards, variables],
+    queryFn: ({ pageParam }) =>
+      graphql<DentistCardsQuery, DentistCardsQueryVariables>(DENTIST_CARDS, { ...variables, page: pageParam }),
+    initialPageParam: 1,
+    getNextPageParam: (last) =>
+      last.dentistCards.page < last.dentistCards.totalPages ? last.dentistCards.page + 1 : undefined,
+  })
+  const cards = useMemo<Card[]>(() => listing.data?.pages.flatMap((one) => one.dentistCards.cards) ?? [], [listing.data])
+  const total = listing.data?.pages[0]?.dentistCards.totalCount ?? 0
+  const loading = listing.isFetching
 
   const pick = (next: SearchFilter | null) => {
     setFilter(next)
@@ -217,7 +204,7 @@ export default function SearchScreen() {
             </Pressable>
           </Link>
         )}
-        onEndReached={() => !loading && page < pages && load(page + 1)}
+        onEndReached={() => listing.hasNextPage && !listing.isFetchingNextPage && listing.fetchNextPage()}
         onEndReachedThreshold={0.5}
         ListEmptyComponent={loading ? undefined : <Text style={styles.empty}>{text.empty}</Text>}
         ListFooterComponent={loading ? <ActivityIndicator color={colors.pine} style={styles.spinner} /> : undefined}

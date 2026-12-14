@@ -1,31 +1,19 @@
-import { Link, router, useFocusEffect } from 'expo-router'
-import { useCallback, useState } from 'react'
+import { Link, router } from 'expo-router'
 import { Alert, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native'
 
-import { graphql } from '@/api/client'
-import { MY_REQUESTS } from '@/api/documents'
-import type { MyRequestsQuery } from '@/api/generated/types'
-import { updateStatus } from '@/lib/requests'
+import { useRefetchOnFocus } from '@/api/query'
+import { useMyVisits, useUpdateStatus, type Visit } from '@/lib/requests'
 import { StatusBadge } from '@/components/StatusBadge'
 import { formatWhen } from '@/lib/format'
 import { useSession } from '@/lib/session'
 import { colors, radius, space } from '@/lib/theme'
 
-type Visit = MyRequestsQuery['myAppointmentRequests'][number]
-
 // The patient's own requests and visits, soonest first.
 export default function VisitsScreen() {
-  const { token, copy, locale } = useSession()
-  const [visits, setVisits] = useState<Visit[]>([])
-  const [loading, setLoading] = useState(false)
-
-  const load = useCallback(async () => {
-    if (!token) return
-    setLoading(true)
-    const data = await graphql<MyRequestsQuery>(MY_REQUESTS, undefined, token).catch(() => null)
-    setVisits([...(data?.myAppointmentRequests ?? [])].sort((a, b) => b.requestedAt.localeCompare(a.requestedAt)))
-    setLoading(false)
-  }, [token])
+  const { signedIn, copy, locale } = useSession()
+  const { visits, loading, reload } = useMyVisits()
+  const { change } = useUpdateStatus(copy.updateFailed)
+  useRefetchOnFocus(reload)
 
   // The patient may call off a visit and nothing else (UpdateStatusMutation).
   const cancel = (visit: Visit) =>
@@ -35,20 +23,13 @@ export default function VisitsScreen() {
         text: copy.visits.cancel,
         style: 'destructive',
         onPress: async () => {
-          const failed = await updateStatus(token, visit.id, 'cancelled', copy.updateFailed)
+          const failed = await change(visit.id, 'cancelled')
           if (failed) Alert.alert(failed)
-          await load()
         },
       },
     ])
 
-  useFocusEffect(
-    useCallback(() => {
-      load()
-    }, [load]),
-  )
-
-  if (!token) {
+  if (!signedIn) {
     return (
       <View style={styles.center}>
         <Text style={styles.soft}>{copy.visits.signIn}</Text>
@@ -66,7 +47,7 @@ export default function VisitsScreen() {
       data={visits}
       keyExtractor={(visit) => visit.id}
       contentContainerStyle={styles.list}
-      refreshControl={<RefreshControl refreshing={loading} onRefresh={load} tintColor={colors.pine} />}
+      refreshControl={<RefreshControl refreshing={loading} onRefresh={reload} tintColor={colors.pine} />}
       ListEmptyComponent={loading ? undefined : <Text style={[styles.soft, styles.empty]}>{copy.visits.empty}</Text>}
       renderItem={({ item }) => (
         <View style={styles.card}>

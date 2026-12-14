@@ -1,9 +1,10 @@
 import * as ImagePicker from 'expo-image-picker'
 import { Stack, router } from 'expo-router'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Alert, Image, Linking, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native'
 
-import { API_URL, graphql, NetworkError } from '@/api/client'
+import { API_URL, NetworkError } from '@/api/client'
+import { keys, queryClient, useGraphQL } from '@/api/query'
 import { SERVICES } from '@/api/documents'
 import type { ServicesQuery } from '@/api/generated/types'
 import { type CaseDraft, type DraftPhoto, STAGES, VIEWS, shrink, submitCase } from '@/lib/cases'
@@ -17,18 +18,14 @@ type Service = ServicesQuery['services'][number]
 const nextStage = (photos: DraftPhoto[]): DraftPhoto['stage'] => (photos.length % 2 === 0 ? 'before' : 'after')
 
 export default function NewCase() {
-  const { token, copy, locale } = useSession()
-  const [services, setServices] = useState<Service[]>([])
+  const { signedIn, copy, locale } = useSession()
+  const services: Service[] = useGraphQL<ServicesQuery>(keys.services, SERVICES, undefined, { staleTime: Infinity }).data?.services ?? []
   const [choosingService, setChoosingService] = useState(false)
   const [draft, setDraft] = useState<CaseDraft>({
     title: '', description: '', serviceId: null, visitsCount: '', consent: false, photos: [],
   })
   const [errors, setErrors] = useState<string[]>([])
   const [busy, setBusy] = useState(false)
-
-  useEffect(() => {
-    graphql<ServicesQuery>(SERVICES, undefined, token).then((data) => setServices(data.services)).catch(() => undefined)
-  }, [token])
 
   const update = (patch: Partial<CaseDraft>) => setDraft((current) => ({ ...current, ...patch }))
   const updatePhoto = (index: number, patch: Partial<DraftPhoto>) =>
@@ -52,12 +49,13 @@ export default function NewCase() {
   }
 
   const submit = async () => {
-    if (!token) return
+    if (!signedIn) return
     setBusy(true)
     setErrors([])
     try {
-      const result = await submitCase(token, draft, locale)
+      const result = await submitCase(draft, locale)
       if ('status' in result) {
+        await queryClient.invalidateQueries({ queryKey: keys.myOverview })
         Alert.alert(result.status === 'approved' ? copy.cases.sentApproved : copy.cases.sentPending)
         router.back()
       } else {
