@@ -31,7 +31,11 @@
             <%= t('header.admin') %>
           </a>
         <% end %>
+        <%# Not on a phone: logo, city, language, «Кабинет» and «Выйти» do not
+            fit in 390 px, and the city ran into the language switch. The
+            account page has its own «Выйти». %>
         <%= button_to t('header.sign_out'), destroy_user_session_path, method: :delete,
+                      form_class: 'max-sm:hidden',
                       class: 'text-sm font-medium text-ink-soft transition hover:text-ink' %>
       <% else %>
         <%# Holds the button's place until the island mounts, so the header

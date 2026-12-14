@@ -1,4 +1,5 @@
 import { AuthErrorCode } from '@shared/api/generated/types'
+import { currentLocale as pageLocale } from '@shared/lib/i18n/copy'
 
 type Locale = 'ru' | 'kk' | 'en'
 type MutationErrorLike = { code: string; field?: string | null; message?: string | null }
@@ -111,11 +112,45 @@ const mutationErrorMessages: Record<Locale, Record<string, string>> = {
   },
 }
 
-// TODO: Get from user settings or browser
-const currentLocale: Locale = 'ru'
+// A plain "check the form" leaves the person guessing which field is wrong,
+// so a validation error names its field when the field is known.
+const fieldLabels: Record<'ru' | 'kk', Record<string, string>> = {
+  ru: {
+    name: 'Название',
+    city: 'Город',
+    address: 'Адрес',
+    phone: 'Телефон',
+    email: 'Email',
+    whatsapp: 'WhatsApp',
+    description: 'Описание',
+    bio: 'Описание',
+    years_of_experience: 'Опыт работы',
+    first_name: 'Имя',
+    comment: 'Комментарий',
+  },
+  kk: {
+    name: 'Атауы',
+    city: 'Қала',
+    address: 'Мекенжай',
+    phone: 'Телефон',
+    email: 'Email',
+    whatsapp: 'WhatsApp',
+    description: 'Сипаттама',
+    bio: 'Сипаттама',
+    years_of_experience: 'Жұмыс тәжірибесі',
+    first_name: 'Аты',
+    comment: 'Пікір',
+  },
+}
+
+const fieldValidationMessage = (locale: 'ru' | 'kk', label: string): string =>
+  locale === 'kk' ? `«${label}» өрісін тексеріңіз` : `Проверьте поле «${label}»`
+
+// The page's language (<html lang>), the same one the islands' copy uses.
+const currentLocale = (): 'ru' | 'kk' => pageLocale()
 
 export function getAuthErrorMessage(code: AuthErrorCode): string {
-  return authErrorMessages[currentLocale][code] || authErrorMessages.en[code] || code
+  return authErrorMessages[currentLocale()][code] || authErrorMessages.en[code] || code
 }
 
 export function getAuthErrorMessages(errors: Array<{ code: AuthErrorCode; field?: string | null }>): string {
@@ -123,12 +158,16 @@ export function getAuthErrorMessages(errors: Array<{ code: AuthErrorCode; field?
 }
 
 export function getMutationErrorMessage(error: MutationErrorLike): string {
-  return mutationErrorMessages[currentLocale][error.code]
+  const locale = currentLocale()
+  const label = error.code === 'VALIDATION_ERROR' && error.field ? fieldLabels[locale][error.field] : undefined
+  if (label) return fieldValidationMessage(locale, label)
+
+  return mutationErrorMessages[locale][error.code]
     || mutationErrorMessages.en[error.code]
     || error.message
     || error.code
 }
 
 export function getMutationErrorMessages(errors: MutationErrorLike[]): string {
-  return errors.map((error) => getMutationErrorMessage(error)).join(', ')
+  return [...new Set(errors.map((error) => getMutationErrorMessage(error)))].join(', ')
 }

@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router-dom'
 import {
   useCreateClinicMutation,
   useGetCurrentUserQuery,
+  useLogoutUserMutation,
   useGetIncomingAppointmentRequestsQuery,
   useGetMyAppointmentRequestsQuery,
   useGetMyClinicMembershipsQuery,
@@ -46,7 +47,8 @@ const openPublicPage = (path: string) => {
   window.location.assign(path === '/' ? prefix || '/' : `${prefix}${path}`)
 }
 
-type AccountTab = 'overview' | 'patient' | 'doctor' | 'clinic'
+const ACCOUNT_TABS = ['overview', 'patient', 'doctor', 'clinic'] as const
+type AccountTab = (typeof ACCOUNT_TABS)[number]
 
 export const AccountPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -58,6 +60,7 @@ export const AccountPage: React.FC = () => {
   const { data: specializationsData } = useGetSpecializationsQuery()
   const [upsertDentistProfile, { isLoading: isSavingProfile }] = useUpsertDentistProfileMutation()
   const [createClinic, { isLoading: isCreatingClinic }] = useCreateClinicMutation()
+  const [logoutUser, { isLoading: isLoggingOut }] = useLogoutUserMutation()
   const [updateClinic, { isLoading: isUpdatingClinic }] = useUpdateClinicMutation()
   const [upsertClinicService, { isLoading: isSavingClinicService }] = useUpsertClinicServiceMutation()
   const [removeClinicService, { isLoading: isRemovingClinicService }] = useRemoveClinicServiceMutation()
@@ -65,7 +68,13 @@ export const AccountPage: React.FC = () => {
   const [removeClinicMembership, { isLoading: isRemovingMembership }] = useRemoveClinicMembershipMutation()
   const [updateAppointmentStatus, { isLoading: isUpdatingAppointmentStatus }] = useUpdateAppointmentStatusMutation()
   const currentUser = data?.currentUser
-  const [activeTab, setActiveTab] = React.useState<AccountTab>('overview')
+  // Read from the address on the first render: starting at 'overview' let the
+  // effect below write ?tab=overview over a link to ?tab=clinic before the tab
+  // from the address was applied.
+  const [activeTab, setActiveTab] = React.useState<AccountTab>(() => {
+    const fromUrl = searchParams.get('tab')
+    return ACCOUNT_TABS.includes(fromUrl as AccountTab) ? (fromUrl as AccountTab) : 'overview'
+  })
   const [isEditingDentistProfile, setIsEditingDentistProfile] = React.useState(false)
   const [isCreatingClinicFormVisible, setIsCreatingClinicFormVisible] = React.useState(false)
   const [profileError, setProfileError] = React.useState<string | null>(null)
@@ -349,13 +358,18 @@ export const AccountPage: React.FC = () => {
       { id: 'patient', label: 'Пациент', description: 'Мои заявки на прием' },
     ]
 
-    if (currentUser?.dentistProfile || actionableMemberships.length) {
-      tabs.push({ id: 'doctor', label: 'Врач', description: 'Профиль и связи с клиниками' })
-    }
-
-    if ((currentUser?.managedClinics.length ?? 0) || incomingAppointments.length) {
-      tabs.push({ id: 'clinic', label: 'Клиника', description: 'Клиники, заявки и команда' })
-    }
+    // Always offered: these tabs are also where a dentist creates a profile
+    // and a clinic registers itself («Клиникам» → «Зарегистрироваться самим»).
+    tabs.push(
+      currentUser?.dentistProfile || actionableMemberships.length
+        ? { id: 'doctor', label: 'Врач', description: 'Профиль и связи с клиниками' }
+        : { id: 'doctor', label: 'Врач', description: 'Создать профиль врача' },
+    )
+    tabs.push(
+      (currentUser?.managedClinics.length ?? 0) || incomingAppointments.length
+        ? { id: 'clinic', label: 'Клиника', description: 'Клиники, заявки и команда' }
+        : { id: 'clinic', label: 'Клиника', description: 'Зарегистрировать клинику' },
+    )
 
     return tabs
   }, [actionableMemberships.length, currentUser?.dentistProfile, currentUser?.managedClinics.length, incomingAppointments.length])
@@ -457,7 +471,7 @@ export const AccountPage: React.FC = () => {
 
   const renderPatientSection = () => (
     <section className="rounded-xl border border-line bg-surface p-8">
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h3 className="text-xl font-semibold text-ink">Заявки на прием</h3>
           <p className="mt-2 text-ink-soft">
@@ -518,7 +532,7 @@ export const AccountPage: React.FC = () => {
   const renderDoctorSection = () => (
     <div className="space-y-8">
       <section className="rounded-xl border border-line bg-surface p-8">
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h3 className="text-xl font-semibold text-ink">Профиль врача</h3>
             <p className="mt-2 text-ink-soft">
@@ -602,7 +616,7 @@ export const AccountPage: React.FC = () => {
         {currentUser.dentistProfile ? (
           <div className="mt-6 rounded-xl bg-sand p-4">
             <p className="text-sm text-ink-faint">Статус</p>
-            <p className="text-lg font-medium text-ink">{currentUser.dentistProfile.status}</p>
+            <p className="text-lg font-medium text-ink">{getModerationStatusLabel(currentUser.dentistProfile.status)}</p>
 
             {currentUser.dentistProfile.yearsOfExperience ? (
               <p className="mt-3 text-ink-soft">
@@ -633,7 +647,7 @@ export const AccountPage: React.FC = () => {
       </section>
 
       <section className="rounded-xl border border-line bg-surface p-8">
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h3 className="text-xl font-semibold text-ink">Связи врач-клиника</h3>
             <p className="mt-2 text-ink-soft">
@@ -660,7 +674,7 @@ export const AccountPage: React.FC = () => {
                   <h4 className="mt-1 font-semibold text-ink">
                     {membership.dentistProfile.fullName} ↔ {membership.clinic.name}
                   </h4>
-                  <p className="mt-1 text-sm text-ink-soft">Статус: {membership.status}</p>
+                  <p className="mt-1 text-sm text-ink-soft">Статус: {getMembershipStatusLabel(membership.status)}</p>
                   <div className="mt-4 flex gap-3">
                     <Button disabled={membershipActionsDisabled} onClick={() => handleRespondMembership(membership.id, true)}>
                       Подтвердить
@@ -687,7 +701,7 @@ export const AccountPage: React.FC = () => {
   const renderClinicSection = () => (
     <div className="space-y-8">
       <section className="rounded-xl border border-line bg-surface p-8">
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h3 className="text-xl font-semibold text-ink">Входящие заявки</h3>
             <p className="mt-2 text-ink-soft">
@@ -758,7 +772,7 @@ export const AccountPage: React.FC = () => {
       </section>
 
       <section className="rounded-xl border border-line bg-surface p-8">
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h3 className="text-xl font-semibold text-ink">Мои клиники</h3>
             <p className="mt-2 text-ink-soft">
@@ -771,6 +785,12 @@ export const AccountPage: React.FC = () => {
             Зарегистрировать клинику
           </Button>
         </div>
+
+        {membershipError && activeTab === 'clinic' ? (
+          <div className="mt-6 rounded-lg bg-danger-tint px-4 py-3 text-sm text-danger">
+            {membershipError}
+          </div>
+        ) : null}
 
         {isCreatingClinicFormVisible ? (
           <div className="mt-6 space-y-4 rounded-xl border border-line p-4">
@@ -841,7 +861,7 @@ export const AccountPage: React.FC = () => {
                   <div>
                     <h4 className="font-semibold text-ink">{clinic.name}</h4>
                     <p className="mt-1 text-sm text-ink-soft">{clinic.city}</p>
-                    <p className="mt-2 text-sm text-ink-faint">Статус: {clinic.status}</p>
+                    <p className="mt-2 text-sm text-ink-faint">Статус: {getModerationStatusLabel(clinic.status)}</p>
                   </div>
                   <div className="flex gap-3 flex-wrap">
                     <Button variant="outline" onClick={() => startEditingClinic(clinic)}>
@@ -939,7 +959,7 @@ export const AccountPage: React.FC = () => {
                           </p>
                           {clinicService.priceFrom || clinicService.priceTo ? (
                             <p className="mt-1 text-sm text-pine">
-                              Цена: от {clinicService.priceFrom ?? '—'} до {clinicService.priceTo ?? '—'} тг
+                              Цена: {formatPriceRange(clinicService.priceFrom, clinicService.priceTo)}
                             </p>
                           ) : null}
                           {clinicService.notes ? (
@@ -1068,6 +1088,22 @@ export const AccountPage: React.FC = () => {
                             <p className="mt-1 text-sm text-ink-faint">
                               {membership.status === 'pending_clinic' ? 'Нужно решение клиники' : 'Ждем ответ врача'}
                             </p>
+                            {/* The clinic answers here too, not only from the doctor tab. */}
+                            {membership.status === 'pending_clinic' ? (
+                              <div className="mt-3 flex flex-wrap gap-2">
+                                <Button size="sm" disabled={membershipActionsDisabled} onClick={() => handleRespondMembership(membership.id, true)}>
+                                  Подтвердить
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  disabled={membershipActionsDisabled}
+                                  onClick={() => handleRespondMembership(membership.id, false)}
+                                >
+                                  Отклонить
+                                </Button>
+                              </div>
+                            ) : null}
                           </div>
                         ))}
                       </div>
@@ -1113,14 +1149,26 @@ export const AccountPage: React.FC = () => {
                 description="Отредактировать профиль и ответить на приглашения"
                 onClick={() => setActiveTab('doctor')}
               />
-            ) : null}
+            ) : (
+              <QuickActionCard
+                title="Я врач"
+                description="Создать профиль врача: он появится в каталоге после проверки"
+                onClick={() => setActiveTab('doctor')}
+              />
+            )}
             {(currentUser.managedClinics.length || incomingAppointments.length) ? (
               <QuickActionCard
                 title="Управление клиникой"
                 description="Открыть входящие заявки и клиники"
                 onClick={() => setActiveTab('clinic')}
               />
-            ) : null}
+            ) : (
+              <QuickActionCard
+                title="Зарегистрировать клинику"
+                description="Клиника появится в каталоге после проверки"
+                onClick={() => setActiveTab('clinic')}
+              />
+            )}
             <QuickActionCard
               title="На главную"
               description="Вернуться в каталог и продолжить поиск"
@@ -1142,7 +1190,7 @@ export const AccountPage: React.FC = () => {
             {currentUser.phone ? <p>Телефон: {currentUser.phone}</p> : null}
             {currentUser.email ? <p>Email: {currentUser.email}</p> : null}
             {currentUser.dentistProfile ? (
-              <p>Профиль врача: {currentUser.dentistProfile.status}</p>
+              <p>Профиль врача: {getModerationStatusLabel(currentUser.dentistProfile.status).toLowerCase()}</p>
             ) : null}
             {currentUser.managedClinics.length ? (
               <p>Клиник в управлении: {currentUser.managedClinics.length}</p>
@@ -1170,9 +1218,22 @@ export const AccountPage: React.FC = () => {
           </p>
         </div>
 
-        <Button variant="outline" onClick={() => openPublicPage('/')}>
-          На главную
-        </Button>
+        <div className="flex flex-wrap gap-3">
+          <Button variant="outline" onClick={() => openPublicPage('/')}>
+            На главную
+          </Button>
+          {/* The header hides «Выйти» on a phone, so the account keeps one. */}
+          <Button
+            variant="ghost"
+            disabled={isLoggingOut}
+            onClick={async () => {
+              await logoutUser().unwrap().catch(() => undefined)
+              openPublicPage('/')
+            }}
+          >
+            Выйти
+          </Button>
+        </div>
       </div>
 
       <section className="mb-8 rounded-xl border border-line bg-surface p-4">
@@ -1229,6 +1290,45 @@ const RoleBadge: React.FC<{ label: string; active: boolean }> = ({ label, active
     {label}
   </span>
 )
+
+// The way the site prints prices (PricesHelper#price_range): "8 000 ₸",
+// "15 000 ₸ — 25 000 ₸", "до 25 000 ₸".
+const money = (amount: number) => `${Math.round(amount).toLocaleString('ru-RU')} ₸`
+
+function formatPriceRange(from?: number | null, to?: number | null): string {
+  if (from != null && (to == null || to === from)) return money(from)
+  if (from == null && to != null) return `до ${money(to)}`
+  return `${money(from ?? 0)} — ${money(to ?? 0)}`
+}
+
+// A dentist profile or a clinic: what moderation decided.
+function getModerationStatusLabel(status: string): string {
+  switch (status) {
+    case 'pending':
+      return 'На проверке'
+    case 'approved':
+      return 'Одобрено'
+    case 'rejected':
+      return 'Отклонено'
+    default:
+      return status
+  }
+}
+
+function getMembershipStatusLabel(status: string): string {
+  switch (status) {
+    case 'pending_clinic':
+      return 'Ждёт решения клиники'
+    case 'pending_dentist':
+      return 'Ждёт ответа врача'
+    case 'active':
+      return 'Активна'
+    case 'rejected':
+      return 'Отклонена'
+    default:
+      return status
+  }
+}
 
 function getAppointmentStatusLabel(status: string): string {
   switch (status) {

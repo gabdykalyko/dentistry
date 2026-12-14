@@ -40,7 +40,7 @@
           <%= @district.present? ? @districts[@district] : t('filters.district') %>
           <span aria-hidden="true" class="text-xs">▾</span>
         </summary>
-        <div class="absolute left-0 z-30 mt-2 w-64 rounded-2xl border border-line bg-surface p-2 shadow-[var(--shadow-float)]">
+        <div class="absolute left-0 z-30 mt-2 w-64 max-w-[calc(100vw-10rem)] rounded-2xl border border-line bg-surface p-2 shadow-[var(--shadow-float)]">
           <a href="<%= url_for(request.query_parameters.merge(district: nil, page: nil).compact) %>"
              class="block rounded-md px-3 py-2 text-sm transition hover:bg-sand <%= @district.blank? ? 'font-medium text-pine' : 'text-ink' %>">
             <%= t('filters.district_any') %>

@@ -68,7 +68,7 @@
           <div class="space-y-2 text-ink-soft">
             <p><%= t('clinics.show.phone') %>: <a href="tel:<%= @clinic.phone %>" class="text-pine hover:underline"><%= @clinic.phone %></a></p>
             <% if @clinic.whatsapp.present? %>
-              <p><%= t('whatsapp.short') %>: <a href="<%= clinic_whatsapp_url(@clinic) %>" target="_blank" rel="noopener" data-track="whatsapp_opened" class="text-pine hover:underline"><%= @clinic.whatsapp %></a></p>
+              <p><%= t('whatsapp.short') %>: <a href="<%= clinic_whatsapp_url(@clinic) %>" target="_blank" rel="noopener" data-track="whatsapp_opened" class="text-pine hover:underline"><%= whatsapp_display(@clinic.whatsapp) %></a></p>
             <% end %>
             <p>Email: <a href="mailto:<%= @clinic.email %>" class="text-pine hover:underline"><%= @clinic.email %></a></p>
           </div>
