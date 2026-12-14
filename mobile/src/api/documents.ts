@@ -257,3 +257,95 @@ export const AVAILABLE_SLOTS = /* GraphQL */ `
     }
   }
 `
+
+// The cabinet: what a dentist or a clinic admin edits about themselves. One
+// query for the profile, the managed clinics with their prices, and the
+// dentist–clinic links on both sides.
+export const CABINET = /* GraphQL */ `
+  query Cabinet {
+    currentUser {
+      id
+      dentistProfile { id bio status yearsOfExperience specializations { id name } }
+      managedClinics {
+        id name description city address phone email whatsapp status
+        services { id priceFrom priceTo notes service { id name } serviceVariant { id name } }
+      }
+    }
+    myClinicMemberships { id status clinic { id name } dentistProfile { id fullName } }
+  }
+`
+
+export const SPECIALIZATIONS = /* GraphQL */ `
+  query Specializations {
+    specializations { id name }
+  }
+`
+
+export const SERVICE_VARIANTS = /* GraphQL */ `
+  query ServiceVariants {
+    services { id name serviceVariants { id name } }
+  }
+`
+
+export const UPSERT_DENTIST_PROFILE = /* GraphQL */ `
+  mutation UpsertDentistProfile($input: UpsertDentistProfileInput!) {
+    upsertDentistProfile(input: $input) {
+      dentistProfile { id }
+      errors { code field }
+    }
+  }
+`
+
+export const CREATE_CLINIC = /* GraphQL */ `
+  mutation CreateClinic($input: CreateClinicInput!) {
+    createClinic(input: $input) {
+      clinic { id }
+      errors { code field }
+    }
+  }
+`
+
+export const UPDATE_CLINIC = /* GraphQL */ `
+  mutation UpdateClinic($input: UpdateClinicInput!) {
+    updateClinic(input: $input) {
+      clinic { id }
+      errors { code field }
+    }
+  }
+`
+
+export const UPSERT_CLINIC_SERVICE = /* GraphQL */ `
+  mutation UpsertClinicService($input: UpsertClinicServiceInput!) {
+    upsertClinicService(input: $input) {
+      clinicService { id }
+      errors { code field }
+    }
+  }
+`
+
+export const REMOVE_CLINIC_SERVICE = /* GraphQL */ `
+  mutation RemoveClinicService($input: RemoveClinicServiceInput!) {
+    removeClinicService(input: $input) {
+      success
+      errors { code }
+    }
+  }
+`
+
+export const RESPOND_MEMBERSHIP = /* GraphQL */ `
+  mutation RespondMembership($input: RespondClinicMembershipInput!) {
+    respondClinicMembership(input: $input) {
+      clinicMembership { id status }
+      errors { code }
+    }
+  }
+`
+
+export const REMOVE_MEMBERSHIP = /* GraphQL */ `
+  mutation RemoveMembership($input: RemoveClinicMembershipInput!) {
+    removeClinicMembership(input: $input) {
+      success
+      errors { code }
+    }
+  }
+`
