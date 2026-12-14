@@ -1,0 +1,70 @@
+<main class="mx-auto max-w-2xl px-4 py-12">
+  <a href="<%= account_path %>" class="text-sm text-ink-faint transition hover:text-ink">← <%= t('header.account') %></a>
+  <h1 class="mt-3 text-3xl text-ink sm:text-4xl"><%= t('account.details.heading') %></h1>
+  <p class="mt-3 leading-7 text-ink-soft"><%= t('account.details.lead') %></p>
+
+  <% if flash[:notice] %>
+    <p class="mt-6 rounded-xl border border-line bg-pine-tint px-4 py-3 text-sm text-pine-strong" role="status"><%= flash[:notice] %></p>
+  <% end %>
+  <% if @dentist.errors.any? %>
+    <div class="mt-6 rounded-xl border border-danger/30 bg-danger-tint px-4 py-3 text-sm text-danger" role="alert">
+      <% @dentist.errors.full_messages.each do |message| %><p><%= message %></p><% end %>
+    </div>
+  <% end %>
+
+  <%= form_with model: @dentist, url: account_details_path, method: :patch, data: { turbo: false },
+                class: 'mt-8 space-y-7 rounded-3xl border border-line bg-surface p-6 sm:p-8' do |form| %>
+    <% field_classes = 'mt-2 block w-full rounded-2xl border border-line bg-canvas px-4 py-3 text-ink placeholder:text-ink-faint focus:border-pine focus:outline-none' %>
+
+    <div>
+      <%= form.label :education, t('account.details.education'), class: 'block font-semibold text-ink' %>
+      <p class="mt-1 text-sm text-ink-faint"><%= t('account.details.education_hint') %></p>
+      <%= form.text_area :education, rows: 3, maxlength: DentistProfile::DETAILS_MAX_LENGTH, class: field_classes,
+                                     placeholder: t('account.details.education_placeholder') %>
+    </div>
+
+    <div>
+      <%= form.label :qualifications, t('account.details.qualifications'), class: 'block font-semibold text-ink' %>
+      <p class="mt-1 text-sm text-ink-faint"><%= t('account.details.qualifications_hint') %></p>
+      <%= form.text_area :qualifications, rows: 4, maxlength: DentistProfile::DETAILS_MAX_LENGTH, class: field_classes,
+                                          placeholder: t('account.details.qualifications_placeholder') %>
+    </div>
+
+    <fieldset>
+      <legend class="font-semibold text-ink"><%= t('account.details.languages') %></legend>
+      <%# An empty value first, so unticking every box still sends the field. %>
+      <%= hidden_field_tag 'dentist_profile[languages][]', '', id: nil %>
+      <div class="mt-3 flex flex-wrap gap-2">
+        <% DentistProfile::LANGUAGES.each do |code| %>
+          <label class="inline-flex cursor-pointer items-center gap-2 rounded-full border border-line px-4 py-2 text-sm text-ink transition has-[:checked]:border-pine has-[:checked]:bg-pine-tint has-[:checked]:text-pine-strong">
+            <%= check_box_tag 'dentist_profile[languages][]', code, @dentist.languages.include?(code), id: "language-#{code}", class: 'accent-pine' %>
+            <%= t("languages.#{code}") %>
+          </label>
+        <% end %>
+      </div>
+    </fieldset>
+
+    <div>
+      <label class="flex cursor-pointer items-start gap-3">
+        <%= form.check_box :accepts_children, class: 'mt-1 h-4 w-4 accent-pine' %>
+        <span>
+          <span class="block font-semibold text-ink"><%= t('account.details.accepts_children') %></span>
+          <span class="block text-sm text-ink-faint"><%= t('account.details.accepts_children_hint') %></span>
+        </span>
+      </label>
+    </div>
+
+    <div>
+      <%= form.label :whatsapp, t('account.details.whatsapp'), class: 'block font-semibold text-ink' %>
+      <p class="mt-1 text-sm text-ink-faint"><%= t('account.details.whatsapp_hint') %></p>
+      <%= form.telephone_field :whatsapp, class: field_classes, placeholder: t('account.details.whatsapp_placeholder'),
+                                          autocomplete: 'tel' %>
+    </div>
+
+    <p class="text-sm text-ink-faint"><%= t('account.details.prices_note') %></p>
+
+    <button type="submit" class="h-11 rounded-full bg-pine px-6 text-sm font-semibold text-white transition hover:bg-pine-strong">
+      <%= t('account.details.save') %>
+    </button>
+  <% end %>
+</main>

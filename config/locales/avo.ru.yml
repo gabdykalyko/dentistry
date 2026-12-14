@@ -31,6 +31,8 @@ ru:
 
     # A field id means the same thing on every resource that has it.
     field_translations:
+      accepted_at: { one: Принял приглашение, few: Принял приглашение, many: Принял приглашение, other: Принял приглашение }
+      accepts_children: { one: Принимает детей, few: Принимает детей, many: Принимает детей, other: Принимает детей }
       address: { one: Адрес, few: Адрес, many: Адрес, other: Адрес }
       admins: { one: Админы, few: Админы, many: Админы, other: Админы }
       appointment: { one: Запись, few: Запись, many: Запись, other: Запись }
@@ -58,12 +60,13 @@ ru:
       confirmed_by_clinic_at: { one: Клиника подтвердила, few: Клиника подтвердила, many: Клиника подтвердила, other: Клиника подтвердила }
       confirmed_by_dentist_at: { one: Врач подтвердил, few: Врач подтвердил, many: Врач подтвердил, other: Врач подтвердил }
       consent_confirmed_at: { one: Согласие пациента, few: Согласие пациента, many: Согласие пациента, other: Согласие пациента }
-      coordinates: { one: Координаты, few: Координаты, many: Координаты, other: Координаты }
       contact: { one: Контакт, few: Контакт, many: Контакт, other: Контакт }
+      coordinates: { one: Координаты, few: Координаты, many: Координаты, other: Координаты }
+      cover: { one: Обложка, few: Обложка, many: Обложка, other: Обложка }
       created_at: { one: Создано, few: Создано, many: Создано, other: Создано }
       deletion_requested_at: { one: Просит удалить аккаунт, few: Просит удалить аккаунт, many: Просит удалить аккаунт, other: Просит удалить аккаунт }
-      dentist_cases: { one: Работы, few: Работы, many: Работы, other: Работы }
       dentist_case: { one: Работа, few: Работа, many: Работа, other: Работа }
+      dentist_cases: { one: Работы, few: Работы, many: Работы, other: Работы }
       dentist_name: { one: Врач, few: Врач, many: Врач, other: Врач }
       dentist_profile: { one: Врач, few: Врач, many: Врач, other: Врач }
       dentist_profiles: { one: Врачи, few: Врачи, many: Врачи, other: Врачи }
@@ -71,19 +74,31 @@ ru:
       district: { one: Район, few: Район, many: Район, other: Район }
       documents_verified_at: { one: Документы проверены, few: Документы проверены, many: Документы проверены, other: Документы проверены }
       documents_verified_by: { one: Кто проверил документы, few: Кто проверил документы, many: Кто проверил документы, other: Кто проверил документы }
+      education: { one: Образование, few: Образование, many: Образование, other: Образование }
       email: { one: Email, few: Email, many: Email, other: Email }
       email_verified: { one: Email подтверждён, few: Email подтверждён, many: Email подтверждён, other: Email подтверждён }
       ends_at: { one: До, few: До, many: До, other: До }
       first_name: { one: Имя, few: Имя, many: Имя, other: Имя }
       guest_name: { one: Имя (без аккаунта), few: Имя (без аккаунта), many: Имя (без аккаунта), other: Имя (без аккаунта) }
       guest_phone: { one: Телефон (без аккаунта), few: Телефон (без аккаунта), many: Телефон (без аккаунта), other: Телефон (без аккаунта) }
+      guide_about_kk: { one: Что это (KK), few: Что это (KK), many: Что это (KK), other: Что это (KK) }
+      guide_about_ru: { one: Что это (RU), few: Что это (RU), many: Что это (RU), other: Что это (RU) }
+      guide_duration_kk: { one: Длительность (KK), few: Длительность (KK), many: Длительность (KK), other: Длительность (KK) }
+      guide_duration_ru: { one: Длительность (RU), few: Длительность (RU), many: Длительность (RU), other: Длительность (RU) }
+      guide_faq_kk: { one: Вопросы и ответы (KK), few: Вопросы и ответы (KK), many: Вопросы и ответы (KK), other: Вопросы и ответы (KK) }
+      guide_faq_ru: { one: Вопросы и ответы (RU), few: Вопросы и ответы (RU), many: Вопросы и ответы (RU), other: Вопросы и ответы (RU) }
+      guide_reviewed_at: { one: Тексты проверены, few: Тексты проверены, many: Тексты проверены, other: Тексты проверены }
+      guide_stages_kk: { one: Этапы (KK), few: Этапы (KK), many: Этапы (KK), other: Этапы (KK) }
+      guide_stages_ru: { one: Этапы (RU), few: Этапы (RU), many: Этапы (RU), other: Этапы (RU) }
+      guide_visits_kk: { one: Визитов (KK), few: Визитов (KK), many: Визитов (KK), other: Визитов (KK) }
+      guide_visits_ru: { one: Визитов (RU), few: Визитов (RU), many: Визитов (RU), other: Визитов (RU) }
       image: { one: Фото, few: Фото, many: Фото, other: Фото }
       invited_at: { one: Приглашён, few: Приглашён, many: Приглашён, other: Приглашён }
       invited_by: { one: Кто пригласил, few: Кто пригласил, many: Кто пригласил, other: Кто пригласил }
-      accepted_at: { one: Принял приглашение, few: Принял приглашение, many: Принял приглашение, other: Принял приглашение }
-      license_number: { one: Лицензия, few: Лицензия, many: Лицензия, other: Лицензия }
       kind: { one: Тип, few: Тип, many: Тип, other: Тип }
+      languages: { one: Языки приёма, few: Языки приёма, many: Языки приёма, other: Языки приёма }
       last_name: { one: Фамилия, few: Фамилия, many: Фамилия, other: Фамилия }
+      license_number: { one: Лицензия, few: Лицензия, many: Лицензия, other: Лицензия }
       locale: { one: Язык, few: Язык, many: Язык, other: Язык }
       logo: { one: Логотип, few: Логотип, many: Логотип, other: Логотип }
       managed_clinics: { one: Управляет клиниками, few: Управляет клиниками, many: Управляет клиниками, other: Управляет клиниками }
@@ -99,6 +114,7 @@ ru:
       price_to: { one: Цена до, few: Цена до, many: Цена до, other: Цена до }
       procedure_type: { one: Процедура (текстом), few: Процедура (текстом), many: Процедура (текстом), other: Процедура (текстом) }
       published_at: { one: Опубликовано, few: Опубликовано, many: Опубликовано, other: Опубликовано }
+      qualifications: { one: Сертификаты и курсы, few: Сертификаты и курсы, many: Сертификаты и курсы, other: Сертификаты и курсы }
       rating: { one: Оценка, few: Оценка, many: Оценка, other: Оценка }
       reason: { one: Причина, few: Причина, many: Причина, other: Причина }
       reporter: { one: Кто пожаловался, few: Кто пожаловался, many: Кто пожаловался, other: Кто пожаловался }
@@ -131,6 +147,7 @@ ru:
       views_count: { one: Просмотры, few: Просмотры, many: Просмотры, other: Просмотры }
       visits_count: { one: Визитов, few: Визитов, many: Визитов, other: Визитов }
       weekday: { one: День недели, few: День недели, many: День недели, other: День недели }
+      whatsapp: { one: WhatsApp, few: WhatsApp, many: WhatsApp, other: WhatsApp }
       years_of_experience: { one: "Стаж, лет", few: "Стаж, лет", many: "Стаж, лет", other: "Стаж, лет" }
 
   # Not under avo: — these are ours, read by Avo::Labels, and must not collide

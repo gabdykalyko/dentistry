@@ -55,14 +55,16 @@
   <section class="mt-14 rounded-3xl border border-line bg-surface p-6 sm:p-8">
     <h2 class="text-2xl font-semibold text-ink"><%= t('for_clinics.contact.heading') %></h2>
     <%# "Напишите" only when there is somewhere to write: on a server without
-        a Telegram link or a support address configured, the way in is the
-        account. %>
-    <% reachable = developer_contact_url.present? || @contact.present? %>
+        a WhatsApp number, a Telegram link or a support address configured,
+        the way in is the account. %>
+    <% reachable = developer_contact_url.present? || @contact.present? || @whatsapp.present? %>
     <p class="mt-3 max-w-2xl leading-7 text-ink-soft"><%= reachable ? t('for_clinics.contact.body') : t('for_clinics.contact.body_self') %></p>
     <div class="mt-6 flex flex-wrap items-center gap-3">
+      <%= render 'shared/whatsapp_button', url: whatsapp_url(@whatsapp, t('whatsapp.message.for_clinics')), style: :primary,
+                                           classes: 'px-5 py-2.5 text-base' %>
       <% if developer_contact_url %>
         <a href="<%= developer_contact_url %>" target="_blank" rel="noopener"
-           class="rounded-full bg-pine px-5 py-2.5 font-semibold text-white transition hover:bg-pine-strong"><%= t('for_clinics.contact.telegram') %></a>
+           class="rounded-full px-5 py-2.5 font-semibold transition <%= @whatsapp ? 'border border-line text-ink hover:border-line-strong' : 'bg-pine text-white hover:bg-pine-strong' %>"><%= t('for_clinics.contact.telegram') %></a>
       <% end %>
       <% if @contact %>
         <a href="mailto:<%= @contact %>" class="rounded-full border border-line px-5 py-2.5 font-medium text-ink transition hover:border-line-strong"><%= @contact %></a>

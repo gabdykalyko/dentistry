@@ -1,5 +1,5 @@
-<main class="mx-auto max-w-2xl px-4 py-12">
-  <h1 class="text-3xl font-bold text-ink"><%= t('visits.heading') %></h1>
+<main class="mx-auto max-w-3xl px-4 py-10 sm:py-12">
+  <h1 class="text-3xl text-ink sm:text-4xl"><%= t('visits.heading') %></h1>
 
   <% if flash[:notice] %>
     <p class="mt-4 rounded-xl border border-line bg-pine-tint px-4 py-3 text-sm text-pine"><%= flash[:notice] %></p>
@@ -10,39 +10,43 @@
 
   <% if current_user.nil? %>
     <p class="mt-3 text-ink-soft"><%= t('visits.lead') %></p>
-    <div class="mt-6" data-island="sign-in-button"></div>
+    <ul class="mt-6 space-y-3">
+      <% t('visits.signed_out_points').each do |point| %>
+        <li class="flex items-start gap-3 text-ink-soft">
+          <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-pine-tint text-pine"><%= line_icon(:check, classes: 'h-4 w-4') %></span>
+          <span><%= point %></span>
+        </li>
+      <% end %>
+    </ul>
+    <div class="mt-8" data-island="sign-in-button"></div>
   <% else %>
+    <p class="mt-3 text-ink-soft"><%= t('visits.lead_signed_in') %></p>
 
-    <% if @visits.any? %>
-      <div class="mt-6 space-y-4">
-        <% @visits.each do |visit| %>
-          <article class="rounded-lg border border-line p-4">
-            <div class="flex items-start justify-between gap-4 flex-wrap">
-              <div>
-                <h2 class="font-semibold text-ink">
-                  <a href="<%= dentist_path(id: visit.dentist_profile) %>" class="hover:text-pine">
-                    <%= visit.dentist_profile.user.full_name %>
-                  </a>
-                </h2>
-                <p class="mt-1 text-sm text-ink-faint"><%= visit.clinic.name %>, <%= visit.clinic.city %></p>
-                <p class="mt-2 text-sm text-ink-soft">
-                  <%= datetime_local(visit.requested_at) %>
-                </p>
-                <p class="mt-1 text-sm text-ink-faint">
-                  <%= visit.pending? ? t('visits.status_pending') : t('visits.status_confirmed') %>
-                </p>
-              </div>
+    <section class="mt-8" aria-labelledby="visits-upcoming">
+      <h2 id="visits-upcoming" class="border-b border-line pb-3 font-sans text-xs font-semibold uppercase tracking-wider text-ink-faint"><%= t('visits.upcoming') %></h2>
+      <% if @visits.any? %>
+        <div class="mt-5 space-y-4">
+          <% @visits.each do |visit| %>
+            <%= render 'visits/visit', visit:, cancellable: true %>
+          <% end %>
+        </div>
+      <% else %>
+        <%= render 'shared/empty_state',
+                   title: t('visits.empty'),
+                   body: t('visits.empty_body'),
+                   actions: [[t('visits.find_dentist'), city_dentists_path(city_slug: current_city_slug), :primary]] %>
+      <% end %>
+    </section>
 
-              <%= button_to t('visits.cancel'), visit_path(id: visit), method: :delete, data: { turbo: false },
-                            class: 'rounded-md border border-line px-4 py-2 text-sm font-medium text-ink-soft hover:bg-sand' %>
-            </div>
-          </article>
-        <% end %>
-      </div>
-    <% else %>
-      <p class="mt-6 text-ink-faint">
-        <%= t('visits.empty') %>
-      </p>
+    <% if @history.any? %>
+      <section class="mt-12" aria-labelledby="visits-history">
+        <h2 id="visits-history" class="border-b border-line pb-3 font-sans text-xs font-semibold uppercase tracking-wider text-ink-faint"><%= t('visits.history') %></h2>
+        <div class="mt-5 space-y-4">
+          <% @history.each do |visit| %>
+            <%= render 'visits/visit', visit: %>
+          <% end %>
+        </div>
+      </section>
     <% end %>
   <% end %>
 </main>

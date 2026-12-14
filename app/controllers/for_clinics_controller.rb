@@ -6,6 +6,10 @@
 class ForClinicsController < ApplicationController
   def show
     @contact = ENV.fetch('SUPPORT_EMAIL', nil).presence
+    # The number clinics can write to, the way they write to everyone else.
+    # Only a number that normalises to +7XXXXXXXXXX counts.
+    whatsapp = WhatsappContact.normalize(ENV.fetch('SUPPORT_WHATSAPP', nil))
+    @whatsapp = whatsapp if whatsapp&.match?(WhatsappContact::FORMAT)
     @page = PageMetadata.build(heading: t('for_clinics.heading'), description: t('for_clinics.meta'), canonical: canonical_url)
   end
 end

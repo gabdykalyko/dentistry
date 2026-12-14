@@ -1,18 +1,27 @@
-<main class="mx-auto max-w-4xl px-4 py-12 lg:px-6">
-  <h1 class="text-4xl font-semibold text-ink sm:text-5xl"><%= t('journal.index.heading') %></h1>
+<main class="mx-auto max-w-5xl px-4 py-12 lg:px-6">
+  <h1 class="text-4xl text-ink sm:text-5xl"><%= t('journal.index.heading') %></h1>
   <p class="mt-4 max-w-2xl text-lg leading-8 text-ink-soft"><%= t('journal.index.lead') %></p>
 
   <section class="mt-12" aria-labelledby="journal-articles">
-    <h2 id="journal-articles" class="border-b border-line pb-3 text-2xl font-semibold text-ink"><%= t('journal.index.articles') %></h2>
+    <h2 id="journal-articles" class="border-b border-line pb-3 text-2xl text-ink"><%= t('journal.index.articles') %></h2>
     <% if @articles.any? %>
-      <ul class="mt-6 grid gap-4 sm:grid-cols-2">
-        <% @articles.each do |post| %>
-          <li class="rounded-xl border border-line bg-surface p-5">
-            <a href="<%= journal_post_path(slug: post.slug) %>" class="text-lg font-semibold text-ink transition hover:text-pine"><%= post.title %></a>
-            <% if post.summary.present? %>
-              <p class="mt-2 text-ink-soft"><%= post.summary %></p>
-            <% end %>
-            <%= render 'journal/byline', post: %>
+      <ul class="mt-6 grid gap-6 sm:grid-cols-2">
+        <% @articles.each_with_index do |post, index| %>
+          <%# The newest article leads, across the whole row. %>
+          <li class="<%= 'sm:col-span-2' if index.zero? && @articles.size.odd? %>">
+            <a href="<%= journal_post_path(slug: post.slug) %>"
+               class="card-lift group flex h-full flex-col overflow-hidden rounded-3xl border border-line bg-surface <%= 'sm:flex-row' if index.zero? && @articles.size.odd? %>">
+              <%= render 'journal/cover', post:, loading: (index < 2 ? 'eager' : 'lazy'),
+                                          classes: index.zero? && @articles.size.odd? ? 'aspect-[16/9] w-full sm:aspect-auto sm:w-1/2 sm:min-h-64' : 'aspect-[16/9] w-full' %>
+              <div class="flex flex-1 flex-col p-5 sm:p-6">
+                <p class="text-xs font-semibold uppercase tracking-wider text-pine"><%= post.specialization&.name || post.service&.name || t('journal.index.article') %></p>
+                <h3 class="mt-2 text-xl leading-snug text-ink transition group-hover:text-pine <%= 'sm:text-2xl' if index.zero? %>"><%= post.title %></h3>
+                <% if post.summary.present? %>
+                  <p class="mt-2 leading-7 text-ink-soft"><%= post.summary %></p>
+                <% end %>
+                <div class="mt-auto"><%= render 'journal/byline', post:, link: false %></div>
+              </div>
+            </a>
           </li>
         <% end %>
       </ul>
@@ -22,24 +31,29 @@
   </section>
 
   <% if @facts.any? %>
-    <section class="mt-14" aria-labelledby="journal-facts">
-      <h2 id="journal-facts" class="border-b border-line pb-3 text-2xl font-semibold text-ink"><%= t('journal.facts.heading') %></h2>
-      <ul class="mt-6 grid gap-4 sm:grid-cols-2">
-        <% @facts.each do |fact| %>
-          <li class="rounded-xl border border-line bg-sand p-5">
-            <p class="font-medium text-ink"><%= fact.title %></p>
-            <% if fact.summary.present? %>
-              <p class="mt-2 text-ink-soft"><%= fact.summary %></p>
-            <% end %>
+    <%# Short facts, gathered in one block instead of a run of identical
+        tiles: numbered, two columns on a wide screen. %>
+    <section class="mt-14 rounded-3xl bg-sand p-6 sm:p-8" aria-labelledby="journal-facts">
+      <h2 id="journal-facts" class="font-sans text-xs font-semibold uppercase tracking-wider text-clay"><%= t('journal.facts.heading') %></h2>
+      <ol class="mt-5 grid gap-x-10 sm:grid-cols-2">
+        <% @facts.each_with_index do |fact, index| %>
+          <li class="flex gap-4 border-t border-line-strong/60 py-4 <%= 'sm:border-t-0 sm:pt-0' if index < 2 %> <%= 'border-t-0 pt-0' if index.zero? %>">
+            <span class="font-display text-3xl leading-none text-pine"><%= index + 1 %></span>
+            <div>
+              <p class="font-semibold text-ink"><%= fact.title %></p>
+              <% if fact.summary.present? %>
+                <p class="mt-1 text-sm leading-6 text-ink-soft"><%= fact.summary %></p>
+              <% end %>
+            </div>
           </li>
         <% end %>
-      </ul>
+      </ol>
     </section>
   <% end %>
 
   <section class="mt-14" aria-labelledby="journal-news">
     <div class="flex flex-wrap items-baseline justify-between gap-3 border-b border-line pb-3">
-      <h2 id="journal-news" class="text-2xl font-semibold text-ink"><%= t('journal.index.news') %></h2>
+      <h2 id="journal-news" class="text-2xl text-ink"><%= t('journal.index.news') %></h2>
       <% if developer_contact_url %>
         <a href="<%= developer_contact_url %>" target="_blank" rel="noopener" class="text-sm font-medium text-pine transition hover:text-pine-strong">
           <%= t('journal.write_developer') %> →

@@ -8,7 +8,8 @@ class JournalController < ApplicationController
   RELATED_DENTISTS = 3
 
   def index
-    posts = Post.live.for_locale(I18n.locale).includes(:reviewed_by_dentist)
+    posts = Post.live.for_locale(I18n.locale)
+                .includes(:specialization, :service, { cover_attachment: :blob }, reviewed_by_dentist: :user)
     @articles = posts.article
     @news = posts.news.limit(10)
     @facts = posts.fact.limit(6)

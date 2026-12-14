@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_14_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_090100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -186,6 +186,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_100000) do
     t.decimal "latitude", precision: 9, scale: 6
     t.decimal "longitude", precision: 9, scale: 6
     t.string "license_number"
+    t.string "whatsapp"
     t.index ["city"], name: "index_clinics_on_city"
     t.index ["city_slug", "district_slug"], name: "index_clinics_on_city_slug_and_district_slug"
     t.index ["city_slug"], name: "index_clinics_on_city_slug"
@@ -243,6 +244,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_100000) do
     t.integer "years_of_experience"
     t.datetime "documents_verified_at"
     t.uuid "documents_verified_by_id"
+    t.string "whatsapp"
+    t.text "education"
+    t.text "qualifications"
+    t.string "languages", default: [], null: false, array: true
+    t.boolean "accepts_children", default: false, null: false
     t.index ["consultation_price_from"], name: "index_dentist_profiles_on_consultation_price_from"
     t.index ["documents_verified_by_id"], name: "index_dentist_profiles_on_documents_verified_by_id"
     t.index ["rating_average"], name: "index_dentist_profiles_on_rating_average"
@@ -351,6 +357,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_100000) do
     t.string "name", null: false
     t.string "slug", null: false
     t.datetime "updated_at", null: false
+    t.text "guide_about_ru"
+    t.text "guide_about_kk"
+    t.text "guide_stages_ru"
+    t.text "guide_stages_kk"
+    t.string "guide_duration_ru"
+    t.string "guide_duration_kk"
+    t.string "guide_visits_ru"
+    t.string "guide_visits_kk"
+    t.text "guide_faq_ru"
+    t.text "guide_faq_kk"
+    t.datetime "guide_reviewed_at"
     t.index ["category"], name: "index_services_on_category"
     t.index ["name"], name: "index_services_on_name", unique: true
     t.index ["slug"], name: "index_services_on_slug", unique: true

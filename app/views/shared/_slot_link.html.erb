@@ -7,7 +7,10 @@
 <% dentist = local_assigns.fetch(:dentist) %>
 <% clinic = local_assigns.fetch(:clinic) %>
 <% time = local_assigns.fetch(:time) %>
-<%# The visit price at this clinic, not the dentist's cheapest anywhere. %>
+<%# The visit price at this clinic, not the dentist's cheapest anywhere. The
+    WhatsApp number (the dentist's own, else the clinic's) is only the bare
+    number: the dialog writes the message, so a page of slots stays light. %>
+<% whatsapp = dentist.whatsapp.presence || clinic.whatsapp %>
 <% price = dentist.clinic_memberships.find { |membership| membership.clinic_id == clinic.id }&.consultation_price %>
 <a href="<%= dentist_path(id: dentist, at: time.iso8601, clinic_id: clinic.id) %>"
    <%= 'hidden data-slot-extra' if local_assigns[:extra] %>
@@ -18,6 +21,7 @@
    data-slot-clinic-id="<%= clinic.id %>"
    data-slot-clinic-name="<%= clinic.name %>"
    data-slot-price="<%= price %>"
+   <%= tag.attributes(data: { slot_whatsapp: whatsapp.presence }) %>
    class="<%= local_assigns[:classes] || 'block rounded-lg border border-line bg-surface py-1.5 text-center text-sm text-ink transition hover:border-pine hover:bg-pine-tint hover:text-pine-strong' %> <%= 'max-sm:hidden' if local_assigns[:phone_extra] %>">
   <%= l(time, format: :hour) %>
 </a>

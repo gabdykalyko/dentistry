@@ -1,0 +1,88 @@
+<%# The procedure as a patient asks about it before choosing a dentist: what
+    it is, how it goes, how long, how many visits, what it costs here, and the
+    usual questions. Every part is optional: what the staff panel has not
+    filled in simply is not there, and the price range comes from the
+    clinics' own prices, never from the text. %>
+<% guide = local_assigns[:guide] %>
+<% range = local_assigns[:range] %>
+<div class="mt-8 grid gap-6 lg:grid-cols-[1fr_20rem]">
+  <div class="space-y-8">
+    <% if guide&.about.present? %>
+      <section aria-labelledby="guide-about">
+        <h2 id="guide-about" class="text-2xl text-ink"><%= t('procedures.guide.about') %></h2>
+        <div class="mt-3 max-w-3xl space-y-3 text-lg leading-8 text-ink-soft">
+          <% guide.about.split(/\r?\n\s*\r?\n/).each do |paragraph| %>
+            <p><%= paragraph.strip %></p>
+          <% end %>
+        </div>
+      </section>
+    <% end %>
+
+    <% if guide&.stages.present? %>
+      <section aria-labelledby="guide-stages">
+        <h2 id="guide-stages" class="text-2xl text-ink"><%= t('procedures.guide.stages') %></h2>
+        <ol class="mt-4 space-y-0">
+          <% guide.stages.each_with_index do |stage, index| %>
+            <li class="relative flex gap-4 pb-5 last:pb-0">
+              <% if index < guide.stages.size - 1 %>
+                <span aria-hidden="true" class="absolute left-4 top-9 h-[calc(100%-2.25rem)] w-px bg-line-strong"></span>
+              <% end %>
+              <span class="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-pine bg-surface font-display text-sm font-semibold text-pine"><%= index + 1 %></span>
+              <p class="pt-1 leading-7 text-ink-soft"><%= stage %></p>
+            </li>
+          <% end %>
+        </ol>
+      </section>
+    <% end %>
+  </div>
+
+  <aside class="self-start rounded-3xl border border-line bg-surface p-5 sm:p-6" aria-label="<%= t('procedures.guide.facts') %>">
+    <dl class="space-y-4">
+      <% [[:clock, :duration, guide&.duration], [:calendar, :visits, guide&.visits]].each do |icon, key, value| %>
+        <% next if value.blank? %>
+        <div class="flex gap-3">
+          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-sand text-pine"><%= line_icon(icon) %></span>
+          <div>
+            <dt class="text-xs font-semibold uppercase tracking-wider text-ink-faint"><%= t("procedures.guide.#{key}") %></dt>
+            <dd class="mt-0.5 font-semibold text-ink"><%= value %></dd>
+          </div>
+        </div>
+      <% end %>
+      <% if range %>
+        <div class="flex gap-3">
+          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gold-tint text-gold"><%= line_icon(:wallet) %></span>
+          <div>
+            <dt class="text-xs font-semibold uppercase tracking-wider text-ink-faint"><%= t('procedures.guide.price', city: current_city_name) %></dt>
+            <%# A price never breaks inside a number: only at the dash. %>
+            <dd class="mt-0.5 font-display text-xl text-ink"><%= price_range(from: range[:from], to: range[:to]).gsub(/(?<=\d) (?=[\d₸])/, "\u00A0") %></dd>
+            <dd class="text-xs text-ink-faint"><%= t('procedures.guide.price_clinics', count: range[:clinics]) %></dd>
+          </div>
+        </div>
+      <% end %>
+    </dl>
+    <a href="#dentists" class="mt-5 flex h-11 items-center justify-center rounded-full bg-pine text-sm font-semibold text-white transition hover:bg-pine-strong">
+      <%= t('procedures.guide.choose') %>
+    </a>
+  </aside>
+</div>
+
+<% if guide&.faq.present? %>
+  <section class="mt-10" aria-labelledby="guide-faq">
+    <h2 id="guide-faq" class="text-2xl text-ink"><%= t('procedures.guide.faq') %></h2>
+    <div class="mt-4 divide-y divide-line overflow-hidden rounded-3xl border border-line bg-surface">
+      <% guide.faq.each_with_index do |item, index| %>
+        <details class="group px-5 py-4 sm:px-6" <%= 'open' if index.zero? %>>
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-ink marker:hidden">
+            <%= item.question %>
+            <span aria-hidden="true" class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-sand text-pine transition group-open:rotate-45"><%= line_icon(:plus, classes: 'h-4 w-4') %></span>
+          </summary>
+          <p class="mt-3 max-w-3xl leading-7 text-ink-soft"><%= item.answer %></p>
+        </details>
+      <% end %>
+    </div>
+  </section>
+<% end %>
+
+<% if guide&.present? %>
+  <p class="mt-4 text-sm text-ink-faint"><%= t('procedures.guide.disclaimer') %></p>
+<% end %>

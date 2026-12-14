@@ -14,6 +14,9 @@ class Avo::Resources::Clinic < Avo::BaseResource
       [record.address, record.district].compact_blank.join(', ')
     end
     field :phone, as: :text
+    field :whatsapp, as: :text, hide_on: :index,
+                     help: 'Номер WhatsApp в любом виде: 8 701 123 45 67 или +7 (701) 123-45-67. ' \
+                           'Без номера кнопки «Написать в WhatsApp» нет.'
     field :submitted_at, as: :date_time, format: 'dd.LL.yyyy HH:mm', sortable: true
 
     field :description, as: :textarea, hide_on: :index

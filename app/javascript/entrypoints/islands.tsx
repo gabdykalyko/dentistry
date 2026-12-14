@@ -6,6 +6,7 @@ import { AuthMenu, SignInButton } from '@widgets/AuthMenu'
 import { enableNearButtons } from '@shared/lib/near'
 import { enableSlotStrips } from '@shared/lib/slot-strip'
 import { enablePrintButtons } from '@shared/lib/print'
+import { enableTrackedLinks } from '@shared/lib/track'
 
 const StoreProvider = React.lazy(() => import('@app/providers/StoreProvider'))
 
@@ -97,3 +98,4 @@ document.querySelectorAll<HTMLElement>('[data-island]').forEach(mount)
 enableNearButtons()
 enableSlotStrips()
 enablePrintButtons()
+enableTrackedLinks()

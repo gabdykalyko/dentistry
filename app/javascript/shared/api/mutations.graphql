@@ -58,6 +58,7 @@ mutation CreateClinic($input: CreateClinicInput!) {
       address
       phone
       email
+      whatsapp
       status
     }
     errors {
@@ -78,6 +79,7 @@ mutation UpdateClinic($input: UpdateClinicInput!) {
       address
       phone
       email
+      whatsapp
       status
     }
     errors {

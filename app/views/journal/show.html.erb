@@ -7,11 +7,15 @@
     <% if @post.news? %>
       <p class="text-sm text-ink-faint"><%= date_local(@post.published_at) %></p>
     <% end %>
-    <h1 class="mt-1 text-4xl font-semibold leading-tight text-ink"><%= @post.title %></h1>
+    <h1 class="mt-1 text-4xl leading-tight text-ink sm:text-5xl"><%= @post.title %></h1>
     <% if @post.summary.present? %>
       <p class="mt-4 text-xl leading-8 text-ink-soft"><%= @post.summary %></p>
     <% end %>
     <%= render 'journal/byline', post: @post %>
+
+    <% if @post.cover.attached? %>
+      <%= render 'journal/cover', post: @post, size: :wide, loading: 'eager', classes: 'mt-8 aspect-[2/1] w-full rounded-3xl' %>
+    <% end %>
 
     <div class="journal-body mt-8"><%= @post.body %></div>
 

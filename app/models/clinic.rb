@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class Clinic < ApplicationRecord
+  include WhatsappContact
+
   has_one_attached :logo
   has_many_attached :photos
 

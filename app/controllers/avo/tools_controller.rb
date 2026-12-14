@@ -14,7 +14,8 @@ class Avo::ToolsController < Avo::ApplicationController
     ['slot_opened', 'Открыли время записи'],
     ['code_sent', 'Получили код'],
     ['request_created', 'Отправили заявку'],
-    ['request_answered', 'Клиника ответила']
+    ['request_answered', 'Клиника ответила'],
+    ['whatsapp_opened', 'Написали в WhatsApp']
   ].freeze
 
   Queue = Data.define(:title, :hint, :scope, :label, :list_path, :item_path)
@@ -71,6 +72,13 @@ class Avo::ToolsController < Avo::ApplicationController
         label: :full_name.to_proc,
         list_path: avo.resources_users_path(sort_by: :deletion_requested_at, sort_direction: :desc),
         item_path: ->(user) { avo.resources_user_path(user) }
+      ),
+      Queue.new(
+        title: 'Гиды процедур ждут проверки', hint: 'Тексты на странице процедуры. Прочитайте с врачом и поставьте дату проверки.',
+        scope: Service.where(guide_reviewed_at: nil).where.not(guide_about_ru: [nil, '']).order(:name),
+        label: :name.to_proc,
+        list_path: avo.resources_services_path,
+        item_path: ->(service) { avo.resources_service_path(service) }
       ),
       Queue.new(
         title: 'Записи без ответа больше суток', hint: 'Клиника не ответила пациенту. Стоит позвонить в клинику.',

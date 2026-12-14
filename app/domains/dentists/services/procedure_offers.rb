@@ -22,6 +22,20 @@ module Dentists
                    .transform_values { |offered| cheapest(offered, prices) }
       end
 
+      # What the procedure costs across the city's approved clinics, for the
+      # guide at the top of the procedure page: the cheapest "from", the
+      # dearest "to" (or "from" where a clinic gave only one figure) and how
+      # many clinics that covers. Nil when no clinic has a price, so the page
+      # says nothing rather than show an invented range.
+      def city_range
+        from, to, clinics = offered_here.where.not(price_from: nil).pick(
+          Arel.sql('MIN(clinic_services.price_from)'),
+          Arel.sql('MAX(COALESCE(clinic_services.price_to, clinic_services.price_from))'),
+          Arel.sql('COUNT(DISTINCT clinic_services.clinic_id)')
+        )
+        { from:, to:, clinics: } if from
+      end
+
       # An ORDER BY on each dentist's cheapest price, built from Arel nodes so
       # nothing from a request is interpolated into SQL.
       def price_order

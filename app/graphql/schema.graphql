@@ -131,6 +131,11 @@ type Clinic {
   services: [ClinicService!]!
   status: String!
   updatedAt: ISO8601DateTime!
+
+  """
+  WhatsApp number as +7XXXXXXXXXX, when the clinic gave one.
+  """
+  whatsapp: String
 }
 
 type ClinicHours {
@@ -205,6 +210,11 @@ input CreateClinicInput {
   email: String!
   name: String!
   phone: String!
+
+  """
+  WhatsApp number in any spelling; stored as +7XXXXXXXXXX. Empty removes it.
+  """
+  whatsapp: String
 }
 
 """
@@ -1014,6 +1024,11 @@ input UpdateClinicInput {
   id: ID!
   name: String!
   phone: String!
+
+  """
+  WhatsApp number in any spelling; stored as +7XXXXXXXXXX. Empty removes it.
+  """
+  whatsapp: String
 }
 
 """

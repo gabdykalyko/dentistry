@@ -14,6 +14,7 @@ module Clinics
         field :city_slug, String, null: false
         field :phone, String, null: false
         field :email, String, null: false
+        field :whatsapp, String, description: 'WhatsApp number as +7XXXXXXXXXX, when the clinic gave one.'
         field :status, String, null: false
         field :dentists, [Dentists::GQL::DentistProfiles::Type], null: false
         field :branch_names, [String], null: false

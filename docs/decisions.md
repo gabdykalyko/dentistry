@@ -294,6 +294,39 @@ deleting it.
   form and the app, so cleaning, the before/after rule, consent and moderation
   cannot drift apart.
 
+### WhatsApp is a contact, not a booking channel
+- **Decided 2026-12-14.** In Almaty people talk to clinics in WhatsApp, so a
+  clinic (and a dentist, if they want) can publish a number, and the clinic
+  page, the profile, the booking form and «Мои записи» offer «Написать в
+  WhatsApp» as a `wa.me` link with a prefilled message naming the doctor and
+  the clinic.
+- **Booking stays a request through Telegram.** WhatsApp carries no request,
+  no status and no sign-in; a chat started there is the clinic's own.
+- **Stored as `+7XXXXXXXXXX`**, normalised from whatever the person typed
+  (8…, spaces, brackets), so a link always works. Kazakhstan numbers only.
+- **The message is in the page's language**: a patient on `/kk` writes in
+  Kazakh.
+- Clicks are counted as `whatsapp_opened`, with no properties.
+
+### Doctor's prices come from the clinics
+- **Decided 2026-12-14.** The price table on a profile is built from the
+  clinics' `ClinicService` prices and the visit price of each membership, not a
+  per-dentist price list. One source: the clinic admin already keeps it, and the
+  list, the procedure page and the profile cannot disagree.
+- Certificates on the profile are lines of text the doctor writes. The uploaded
+  documents stay private: they are for verification.
+
+### Procedure guide texts are reviewed after they are published
+- **Decided 2026-12-14.** A procedure page explains the procedure (what it is,
+  stages, duration, visits, FAQ) above its dentists. The texts live on
+  `Service` in Russian and Kazakh and are edited in Avo. The city price range
+  is computed from clinic prices, never typed.
+- The seeded texts show before a dentist checks them; until `guide_reviewed_at`
+  is set they wait in the admin queue. The page carries the disclaimer either
+  way. This differs from a journal article, which cannot be published
+  unchecked, because a guide is general and short and the list below it is
+  the point of the page.
+
 ### Active Storage keyed by UUID
 - Every model has a UUID key, but Active Storage's tables had integer
   `record_id` and variant ids, so a UUID was cast to its leading digits.

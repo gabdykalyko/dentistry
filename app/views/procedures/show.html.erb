@@ -2,6 +2,9 @@
              [t('procedures.index.crumb'), city_procedures_url(city_slug: current_city_slug)],
              [@service.name, city_service_procedures_url(city_slug: current_city_slug, service_slug: params[:service_slug])]] %>
 <%= json_ld breadcrumbs_structured_data(crumbs) %>
+<% if @guide&.faq.present? %>
+  <%= json_ld faq_structured_data(@guide.faq) %>
+<% end %>
 
 <main class="mx-auto max-w-6xl px-4 py-10 lg:px-6">
   <nav aria-label="<%= t('breadcrumbs.label') %>" class="text-sm text-ink-faint">
@@ -13,8 +16,8 @@
   </nav>
 
   <header class="mt-4 max-w-3xl">
-    <p class="text-sm text-pine"><%= @service.category %></p>
-    <h1 class="mt-2 text-3xl font-semibold text-ink sm:text-4xl">
+    <p class="text-sm font-semibold text-pine"><%= @service.category %></p>
+    <h1 class="mt-2 text-3xl text-ink sm:text-5xl">
       <%= t('procedures.show.heading', service: @service.name, city: current_city_name) %>
     </h1>
     <% if @service.description.present? %>
@@ -22,9 +25,13 @@
     <% end %>
   </header>
 
-  <section class="mt-10" aria-labelledby="procedure-dentists">
+  <% if @guide&.present? || @city_range %>
+    <%= render 'procedures/guide', guide: @guide, range: @city_range %>
+  <% end %>
+
+  <section id="dentists" class="mt-10 scroll-mt-6" aria-labelledby="procedure-dentists">
     <div class="flex flex-wrap items-baseline justify-between gap-4 border-b border-line pb-3">
-      <h2 id="procedure-dentists" class="text-xl font-semibold text-ink">
+      <h2 id="procedure-dentists" class="text-2xl text-ink">
         <%= t('procedures.show.dentists') %>
         <span class="text-ink-faint"><%= t('dentists.index.count', count: @total_count) %></span>
       </h2>

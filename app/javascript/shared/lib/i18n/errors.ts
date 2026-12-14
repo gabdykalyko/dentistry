@@ -48,6 +48,7 @@ const authErrorMessages: Record<Locale, Record<AuthErrorCode, string>> = {
 const mutationErrorMessages: Record<Locale, Record<string, string>> = {
   ru: {
     VALIDATION_ERROR: 'Проверьте заполнение формы',
+    INVALID_WHATSAPP: 'Номер WhatsApp должен быть казахстанским: +7 и 10 цифр',
     SPECIALIZATIONS_NOT_FOUND: 'Некоторые специализации не найдены',
     CLINIC_NOT_FOUND: 'Клиника не найдена',
     DENTIST_PROFILE_NOT_FOUND: 'Профиль врача не найден',
@@ -68,6 +69,7 @@ const mutationErrorMessages: Record<Locale, Record<string, string>> = {
   },
   kk: {
     VALIDATION_ERROR: 'Форманы дұрыс толтырыңыз',
+    INVALID_WHATSAPP: 'WhatsApp нөмірі қазақстандық болуы керек: +7 және 10 цифр',
     SPECIALIZATIONS_NOT_FOUND: 'Кейбір мамандықтар табылмады',
     CLINIC_NOT_FOUND: 'Клиника табылмады',
     DENTIST_PROFILE_NOT_FOUND: 'Дәрігер профилі табылмады',
@@ -88,6 +90,7 @@ const mutationErrorMessages: Record<Locale, Record<string, string>> = {
   },
   en: {
     VALIDATION_ERROR: 'Please check the form fields',
+    INVALID_WHATSAPP: 'The WhatsApp number must be a Kazakhstan one: +7 and 10 digits',
     SPECIALIZATIONS_NOT_FOUND: 'Some specializations were not found',
     CLINIC_NOT_FOUND: 'Clinic not found',
     DENTIST_PROFILE_NOT_FOUND: 'Dentist profile not found',

@@ -4,6 +4,7 @@ import { useCreateAppointmentRequestMutation, useGetAvailableSlotsQuery } from '
 import { Button } from '@shared/ui/Button'
 import { Input } from '@shared/ui/Input'
 import { TelegramLoginButton } from '@widgets/TelegramLoginButton'
+import { BookingDone, WhatsappLink } from '@widgets/BookingDone'
 import { getMutationErrorMessages } from '@shared/lib/i18n/errors'
 import { pickCopy, intlLocale } from '@shared/lib/i18n/copy'
 
@@ -11,6 +12,14 @@ interface Clinic {
   id: string
   name: string
   city: string
+  // wa.me link with the message typed, when the dentist or clinic has a number.
+  whatsappUrl?: string
+}
+
+interface Sent {
+  dentistName: string
+  clinicName: string
+  at: string
 }
 
 interface BookingFormProps {
@@ -81,8 +90,9 @@ const COPY = pickCopy({
     comment: 'Комментарий',
     commentPlaceholder: 'Что беспокоит',
     submit: 'Отправить заявку',
-    doneSignedIn: 'Заявка отправлена. Следите за ней в личном кабинете.',
     failedSubmit: 'Не удалось отправить заявку на приём.',
+    orWrite: 'Удобнее переписываться? Клиника ответит в WhatsApp.',
+    again: 'Ещё одна заявка',
   },
   kk: {
     noClinics: 'Дәрігердің белсенді клиникалары әзірге жоқ, сондықтан өтінім жіберу мүмкін емес.',
@@ -99,8 +109,9 @@ const COPY = pickCopy({
     comment: 'Пікір',
     commentPlaceholder: 'Не мазалайды',
     submit: 'Өтінім жіберу',
-    doneSignedIn: 'Өтінім жіберілді. Оны жеке кабинетте қадағалаңыз.',
     failedSubmit: 'Қабылдауға өтінім жіберу мүмкін болмады.',
+    orWrite: 'Хат жазысқан ыңғайлы ма? Клиника WhatsApp-та жауап береді.',
+    again: 'Тағы бір өтінім',
   },
 })
 
@@ -117,7 +128,8 @@ export const BookingForm: React.FC<BookingFormProps> = ({ dentistProfileId, clin
   const [allDays, setAllDays] = React.useState(false)
   const [comment, setComment] = React.useState('')
   const [error, setError] = React.useState<string | null>(null)
-  const [success, setSuccess] = React.useState<string | null>(null)
+  const [sent, setSent] = React.useState<Sent | null>(null)
+  const clinic = clinics.find((candidate) => candidate.id === clinicId)
 
   // Free times for this dentist at the chosen clinic. When the clinic has no
   // schedule on file the list is empty and the form asks for a time instead,
@@ -146,7 +158,6 @@ export const BookingForm: React.FC<BookingFormProps> = ({ dentistProfileId, clin
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault()
     setError(null)
-    setSuccess(null)
 
     try {
       const result = await createAppointment({
@@ -164,8 +175,13 @@ export const BookingForm: React.FC<BookingFormProps> = ({ dentistProfileId, clin
         return
       }
 
+      const appointment = result.createAppointmentRequest?.appointment
       setComment('')
-      setSuccess(COPY.doneSignedIn)
+      setSent({
+        dentistName: appointment?.dentistProfile.fullName ?? '',
+        clinicName: appointment?.clinic.name ?? clinic?.name ?? '',
+        at: appointment?.requestedAt ?? new Date(requestedAt).toISOString(),
+      })
     } catch {
       setError(COPY.failedSubmit)
     }
@@ -177,6 +193,10 @@ export const BookingForm: React.FC<BookingFormProps> = ({ dentistProfileId, clin
         {COPY.noClinics}
       </p>
     )
+  }
+
+  if (sent) {
+    return <BookingDone {...sent} whatsappUrl={clinic?.whatsappUrl} onAgain={() => setSent(null)} againLabel={COPY.again} />
   }
 
   return (
@@ -310,14 +330,19 @@ export const BookingForm: React.FC<BookingFormProps> = ({ dentistProfileId, clin
       {error ? (
         <p className="rounded-xl border border-danger/30 bg-danger-tint px-4 py-3 text-sm text-danger">{error}</p>
       ) : null}
-      {success ? (
-        <p className="rounded-xl border border-pine/30 bg-pine-tint px-4 py-3 text-sm text-pine-strong">{success}</p>
-      ) : null}
-
       <Button type="submit" disabled={isSubmitting || !clinicId || !requestedAt || !signedIn}>
         {isSubmitting ? COPY.sending : COPY.submit}
       </Button>
       <LegalNote />
+
+      {/* The other way in, for people who would rather write than pick a time.
+          Booking itself stays a request through the site. */}
+      {clinic?.whatsappUrl ? (
+        <div className="border-t border-line pt-4">
+          <p className="mb-2 text-sm text-ink-soft">{COPY.orWrite}</p>
+          <WhatsappLink url={clinic.whatsappUrl} />
+        </div>
+      ) : null}
     </form>
   )
 }

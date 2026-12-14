@@ -401,6 +401,9 @@ create_memberships(users, clinics)
 require_relative 'seeds/journal'
 JournalSeeds.call
 
+require_relative 'seeds/procedure_guides'
+ProcedureGuideSeeds.apply!
+
 # Someone who can open /admin. Seeds are for development only; production gets
 # its first admin from `rake staff:create_admin` (docs/deployment.md).
 admin = User.find_or_create_by!(phone: '+77000000001') do |record|

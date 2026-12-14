@@ -5,7 +5,7 @@
     <details> menus anchored under their chip — a menu that needs no script
     to close. %>
 <% kids_available = @specialization&.slug != Dentists::Services::QuickFilters::KIDS_SPECIALIZATION &&
-                    Specialization.exists?(slug: Dentists::Services::QuickFilters::KIDS_SPECIALIZATION) %>
+                    Dentists::Services::QuickFilters.seeing_children.approved.exists? %>
 <% menu_classes = 'absolute z-30 mt-2 rounded-2xl border border-line bg-surface p-2 shadow-[var(--shadow-float)]' %>
 <div class="chip-row -mx-4 flex items-start gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
   <%= render 'shared/near_chip', classes: filter_chip_classes(active: false),

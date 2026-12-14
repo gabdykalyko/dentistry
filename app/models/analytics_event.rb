@@ -27,7 +27,10 @@ class AnalyticsEvent < ApplicationRecord
     # A request reached the clinic.
     'request_created' => %w[signed_in],
     # The clinic or dentist answered.
-    'request_answered' => %w[status hours]
+    'request_answered' => %w[status hours],
+    # «Написать в WhatsApp» was pressed: the other way to a clinic, outside
+    # the request funnel. Client-side only, like slot_opened.
+    'whatsapp_opened' => %w[]
   }.freeze
 
   SOURCES = %w[web app].freeze

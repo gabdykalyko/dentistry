@@ -1,0 +1,29 @@
+<%# An article's cover: the picture staff uploaded, resized and stripped of
+    its metadata, or a drawn illustration in the site's colours until there
+    is one, so a list of articles never reads as a list of grey boxes. The
+    drawing's motif follows the topic and its ground varies by article.
+    `classes` sets the box; `size` is :card or :wide. %>
+<% post = local_assigns.fetch(:post) %>
+<% classes = local_assigns.fetch(:classes, 'aspect-[16/9] w-full') %>
+<% if post.cover.attached? && post.cover.blob.image? %>
+  <% dimensions = local_assigns.fetch(:size, :card) == :wide ? [1600, 800] : [960, 540] %>
+  <%= image_tag url_for(post.cover.variant(resize_to_fill: dimensions, saver: { strip: true, quality: 82 })),
+                alt: '', loading: local_assigns.fetch(:loading, 'lazy'), decoding: 'async',
+                class: "photo-frame object-cover #{classes}" %>
+<% else %>
+  <% motif = journal_cover_motif(post) %>
+  <% ground, accent = journal_cover_palette(post) %>
+  <svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true" class="<%= ground %> <%= classes %>">
+    <rect width="320" height="180" class="fill-current"/>
+    <circle cx="262" cy="34" r="74" class="fill-surface opacity-60"/>
+    <circle cx="44" cy="168" r="46" class="<%= accent %> fill-current opacity-25"/>
+    <path d="M0 132 C 70 104, 130 158, 200 128 S 300 96, 320 116" class="stroke-surface" fill="none" stroke-width="10" stroke-linecap="round" opacity="0.7"/>
+    <g transform="translate(118 38) scale(4.2)" class="text-pine" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">
+      <% IconsHelper::ICONS.fetch(motif).each do |d| %>
+        <path d="<%= d %>"/>
+      <% end %>
+    </g>
+    <circle cx="246" cy="132" r="6" class="<%= accent %> fill-current"/>
+    <circle cx="270" cy="148" r="3.5" class="fill-pine opacity-40"/>
+  </svg>
+<% end %>

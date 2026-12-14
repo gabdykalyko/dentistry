@@ -36,6 +36,7 @@ bin/vite dev                    # assets, port 3036
 bundle exec rspec spec/path     # one spec
 npm run codegen                 # after a schema or .graphql change
 bin/check-design-tokens         # also part of bin/ci
+bin/check-built-assets          # after a production vite build: every url() in the CSS exists (in bin/ci)
 ```
 
 Development Postgres is the system cluster on port 5433 (`PGPORT` in `.env`).
@@ -63,7 +64,10 @@ libvips must be installed for case photos (see README).
 | Dentist portrait | `DentistProfile#photo`, `/account/photo`, cleaning in `Dentists::Services::DentistPhoto`; shown via `shared/_dentist_photo` |
 | List chips and price line | `Dentists::Services::QuickFilters`, `PriceSummary`, `CaseThumbs` (used by `Listing`) |
 | Error pages | `ErrorsController` through `config.exceptions_app` (404 in the site layout, 500 in `layouts/error`) |
-| Journal (articles, notes, facts) | `Post` (Action Text body), `JournalController`, `/journal` |
+| Journal (articles, notes, facts) | `Post` (Action Text body, optional `cover`; without one `journal/_cover` draws an illustration), `JournalController`, `/journal` |
+| WhatsApp contact | `WhatsappContact` (`+7XXXXXXXXXX` on `Clinic` and `DentistProfile`), links and messages in `WhatsappHelper`, button `shared/_whatsapp_button`; «Клиникам» reads `SUPPORT_WHATSAPP` |
+| Doctor's education, languages, children | `DentistProfile` columns, edited at `/account/details` (`Account::DetailsController`) and in Avo; price table from clinic prices via `Dentists::Services::PriceList` |
+| Procedure guide | `Service#guide` (`guide_*_ru/kk` columns, edited in Avo), `procedures/_guide`, city range `ProcedureOffers#city_range`; seed texts `db/seeds/procedure_guides.rb`, `bin/rails procedures:guides` |
 | Onboarding a clinic's people from the panel | `Avo::Actions::AddClinicStaff` → `Clinics::Services::StaffOnboarding` (answers with a Telegram invite link) |
 | Admin and moderation | Avo at `/admin`: home queue `Avo::ToolsController`, sidebar groups `Avo::SidebarComponent::SECTIONS` (a new resource goes there), labels `config/locales/avo.ru.yml` |
 | Funnel analytics | `AnalyticsEvent` (closed vocabulary, no personal data), client steps via `EventsController`, last week on the admin home |

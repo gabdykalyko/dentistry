@@ -26,5 +26,10 @@ CI.run do
        'npm run codegen && git diff --exit-code -- app/graphql/schema.graphql ' \
        'app/javascript/shared/api/generated/types.ts'
 
-  step 'Build: production assets', 'env RAILS_ENV=production bundle exec vite build'
+  # --force: vite_ruby skips a build whose sources did not change, and the
+  # check below must read this build's output.
+  step 'Build: production assets', 'env RAILS_ENV=production bundle exec vite build --force'
+  # Vite leaves a url() it cannot resolve as it is, with only a warning: the
+  # fonts shipped as 404s that way once.
+  step 'Build: every url() in the CSS resolves', 'bin/check-built-assets'
 end

@@ -2,6 +2,7 @@ import React from 'react'
 import { LegalNote } from '@shared/ui/LegalNote'
 import { Button } from '@shared/ui/Button'
 import { TelegramLoginButton } from '@widgets/TelegramLoginButton'
+import { BookingDone, WhatsappLink } from '@widgets/BookingDone'
 import {
   Dialog,
   DialogContent,
@@ -22,6 +23,8 @@ interface Slot {
   clinicId: string
   clinicName: string
   price: string
+  // The bare number (dentist's own, else the clinic's), when there is one.
+  whatsapp: string
 }
 
 interface BookingDialogProps {
@@ -36,12 +39,14 @@ const COPY = {
     price: 'Приём',
     confirm: 'Записаться',
     booking: 'Записываем…',
-    doneTitle: 'Вы записаны',
-    doneBody: 'Клиника ответит вам в Telegram.',
+    doneTitle: 'Заявка отправлена',
     signInHint: 'Чтобы записаться, войдите через Telegram: туда же придёт ответ клиники.',
-    myVisits: 'Мои записи',
     close: 'Закрыть',
     failedBooking: 'Не удалось записаться на приём',
+    orWrite: 'Или напишите в клинику в WhatsApp',
+    // Must read like whatsapp.message.dentist_at in config/locales.
+    whatsappMessage: (dentist: string, clinic: string) =>
+      `Здравствуйте! Пишу с сайта StomDoc: хочу записаться к врачу ${dentist} в клинике «${clinic}».`,
   },
   kk: {
     title: 'Қабылдауға жазылу',
@@ -50,17 +55,18 @@ const COPY = {
     price: 'Қабылдау',
     confirm: 'Жазылу',
     booking: 'Жазылуда…',
-    doneTitle: 'Сіз жазылдыңыз',
-    doneBody: 'Клиника сізге Telegram-да жауап береді.',
+    doneTitle: 'Өтінім жіберілді',
     signInHint: 'Жазылу үшін Telegram арқылы кіріңіз: клиниканың жауабы да сонда келеді.',
-    myVisits: 'Менің жазбаларым',
     close: 'Жабу',
     failedBooking: 'Жазылу мүмкін болмады',
+    orWrite: 'Немесе клиникаға WhatsApp-та жазыңыз',
+    whatsappMessage: (dentist: string, clinic: string) =>
+      `Сәлеметсіз бе! StomDoc сайтынан жазып отырмын: «${clinic}» клиникасында ${dentist} дәрігерге қабылдауға жазылғым келеді.`,
   },
 }
 
 const readSlot = (link: HTMLElement): Slot | null => {
-  const { slotAt, slotDentistId, slotDentistName, slotClinicId, slotClinicName, slotPrice } = link.dataset
+  const { slotAt, slotDentistId, slotDentistName, slotClinicId, slotClinicName, slotPrice, slotWhatsapp } = link.dataset
   if (!slotAt || !slotDentistId || !slotClinicId) return null
 
   return {
@@ -70,6 +76,7 @@ const readSlot = (link: HTMLElement): Slot | null => {
     clinicId: slotClinicId,
     clinicName: slotClinicName ?? '',
     price: slotPrice ?? '',
+    whatsapp: slotWhatsapp ?? '',
   }
 }
 
@@ -110,6 +117,12 @@ export const BookingDialog: React.FC<BookingDialogProps> = ({ signedIn: signedIn
   }, [])
 
   const close = () => setSlot(null)
+
+  const whatsappUrl = slot?.whatsapp
+    ? `https://wa.me/${slot.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(
+        copy.whatsappMessage(slot.dentistName, slot.clinicName)
+      )}`
+    : undefined
 
   const book = async () => {
     const result = await createAppointment({
@@ -154,40 +167,38 @@ export const BookingDialog: React.FC<BookingDialogProps> = ({ signedIn: signedIn
         {slot && (
           <>
             <DialogHeader>
-              <DialogTitle>{step === 'done' ? copy.doneTitle : copy.title}</DialogTitle>
-              <DialogDescription>{slot.dentistName}</DialogDescription>
+              <DialogTitle className={step === 'done' ? 'sr-only' : undefined}>
+                {step === 'done' ? copy.doneTitle : copy.title}
+              </DialogTitle>
+              <DialogDescription className={step === 'done' ? 'sr-only' : undefined}>{slot.dentistName}</DialogDescription>
             </DialogHeader>
 
-            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-lg bg-secondary p-4 text-sm">
-              <dt className="text-muted-foreground">{copy.when}</dt>
-              <dd className="font-medium">{when}</dd>
-              <dt className="text-muted-foreground">{copy.where}</dt>
-              <dd className="font-medium">{slot.clinicName}</dd>
-              {slot.price && (
-                <>
-                  <dt className="text-muted-foreground">{copy.price}</dt>
-                  <dd className="font-medium">{Number(slot.price).toLocaleString(intlLocale())} ₸</dd>
-                </>
-              )}
-            </dl>
+            {step === 'details' && (
+              <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-lg bg-secondary p-4 text-sm">
+                <dt className="text-muted-foreground">{copy.when}</dt>
+                <dd className="font-medium">{when}</dd>
+                <dt className="text-muted-foreground">{copy.where}</dt>
+                <dd className="font-medium">{slot.clinicName}</dd>
+                {slot.price && (
+                  <>
+                    <dt className="text-muted-foreground">{copy.price}</dt>
+                    <dd className="font-medium">{Number(slot.price).toLocaleString(intlLocale())} ₸</dd>
+                  </>
+                )}
+              </dl>
+            )}
 
             {error && <div className="rounded-md bg-danger-tint p-3 text-sm text-danger">{error}</div>}
 
             {step === 'done' && (
-              <div className="space-y-4">
-                <p className="text-sm text-muted-foreground">{copy.doneBody}</p>
-                <div className="flex gap-3">
-                  <a
-                    href="/visits"
-                    className="flex-1 rounded-md bg-primary px-4 py-2.5 text-center text-sm font-medium text-primary-foreground"
-                  >
-                    {copy.myVisits}
-                  </a>
-                  <Button type="button" variant="ghost" onClick={close}>
-                    {copy.close}
-                  </Button>
-                </div>
-              </div>
+              <BookingDone
+                dentistName={slot.dentistName}
+                clinicName={slot.clinicName}
+                at={slot.at}
+                whatsappUrl={whatsappUrl}
+                onAgain={close}
+                againLabel={copy.close}
+              />
             )}
 
             {step === 'details' && !signedIn && (
@@ -204,6 +215,11 @@ export const BookingDialog: React.FC<BookingDialogProps> = ({ signedIn: signedIn
                 </Button>
                 <LegalNote />
               </form>
+            )}
+            {step === 'details' && whatsappUrl && (
+              <div className="border-t border-line pt-4 text-center">
+                <WhatsappLink url={whatsappUrl} label={copy.orWrite} className="inline-flex items-center gap-2 text-sm font-semibold text-pine transition hover:text-pine-strong" />
+              </div>
             )}
           </>
         )}

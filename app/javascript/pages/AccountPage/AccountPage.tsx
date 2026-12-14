@@ -29,8 +29,14 @@ import {
 // The home page and profiles are rendered by Rails, not by this React app: a
 // client-side navigate() there finds no route and leaves a blank page.
 const DENTIST_LINKS = pickCopy({
-  ru: { photo: 'Фото профиля', cases: 'Мои работы «до/после»' },
-  kk: { photo: 'Профиль суреті', cases: 'Менің жұмыстарым «дейін/кейін»' },
+  ru: { photo: 'Фото профиля', details: 'Образование, языки, WhatsApp', cases: 'Мои работы «до/после»' },
+  kk: { photo: 'Профиль суреті', details: 'Білімі, тілдер, WhatsApp', cases: 'Менің жұмыстарым «дейін/кейін»' },
+})
+
+// The clinic form's WhatsApp field.
+const CLINIC_WHATSAPP = pickCopy({
+  ru: { label: 'WhatsApp', hint: 'Номер, на который пациенты могут написать. Без него кнопки «Написать в WhatsApp» не будет.' },
+  kk: { label: 'WhatsApp', hint: 'Пациенттер жаза алатын нөмір. Онсыз «WhatsApp-қа жазу» батырмасы болмайды.' },
 })
 
 const localePath = (path: string): string => (currentLocale() === 'kk' ? `/kk${path}` : path)
@@ -79,6 +85,7 @@ export const AccountPage: React.FC = () => {
     address: '',
     phone: '',
     email: '',
+    whatsapp: '',
   })
   const [clinicServiceForm, setClinicServiceForm] = React.useState({
     serviceVariantId: '',
@@ -151,6 +158,7 @@ export const AccountPage: React.FC = () => {
           address: clinicForm.address,
           phone: clinicForm.phone,
           email: clinicForm.email,
+          whatsapp: clinicForm.whatsapp || undefined,
         },
       }).unwrap()
 
@@ -167,6 +175,7 @@ export const AccountPage: React.FC = () => {
         address: '',
         phone: '',
         email: '',
+        whatsapp: '',
       })
     } catch (submitError) {
       console.error('Clinic create error:', submitError)
@@ -184,6 +193,7 @@ export const AccountPage: React.FC = () => {
       address: clinic.address,
       phone: clinic.phone,
       email: clinic.email,
+      whatsapp: clinic.whatsapp ?? '',
     })
   }, [])
 
@@ -202,6 +212,7 @@ export const AccountPage: React.FC = () => {
           address: clinicForm.address,
           phone: clinicForm.phone,
           email: clinicForm.email,
+          whatsapp: clinicForm.whatsapp,
         },
       }).unwrap()
 
@@ -610,6 +621,9 @@ export const AccountPage: React.FC = () => {
               <a href={localePath('/account/photo')} className="rounded-full bg-surface px-4 py-2 text-pine transition hover:text-pine-strong">
                 {DENTIST_LINKS.photo}
               </a>
+              <a href={localePath('/account/details')} className="rounded-full bg-surface px-4 py-2 text-pine transition hover:text-pine-strong">
+                {DENTIST_LINKS.details}
+              </a>
               <a href={localePath('/account/cases')} className="rounded-full bg-surface px-4 py-2 text-pine transition hover:text-pine-strong">
                 {DENTIST_LINKS.cases}
               </a>
@@ -790,6 +804,11 @@ export const AccountPage: React.FC = () => {
                 <label className="block text-sm font-medium text-ink-soft mb-2">Email</label>
                 <Input type="email" value={clinicForm.email} onChange={handleClinicFormChange('email')} disabled={isCreatingClinic} />
               </div>
+              <div className="md:col-span-2">
+                <label className="block text-sm font-medium text-ink-soft mb-2">{CLINIC_WHATSAPP.label}</label>
+                <Input type="tel" value={clinicForm.whatsapp} onChange={handleClinicFormChange('whatsapp')} disabled={isCreatingClinic} placeholder="+7 701 123 45 67" />
+                <p className="mt-1 text-xs text-ink-faint">{CLINIC_WHATSAPP.hint}</p>
+              </div>
             </div>
 
             <div>
@@ -868,6 +887,11 @@ export const AccountPage: React.FC = () => {
                       <div>
                         <label className="block text-sm font-medium text-ink-soft mb-2">Email</label>
                         <Input type="email" value={clinicForm.email} onChange={handleClinicFormChange('email')} disabled={isUpdatingClinic} />
+                      </div>
+                      <div className="md:col-span-2">
+                        <label className="block text-sm font-medium text-ink-soft mb-2">{CLINIC_WHATSAPP.label}</label>
+                        <Input type="tel" value={clinicForm.whatsapp} onChange={handleClinicFormChange('whatsapp')} disabled={isUpdatingClinic} placeholder="+7 701 123 45 67" />
+                        <p className="mt-1 text-xs text-ink-faint">{CLINIC_WHATSAPP.hint}</p>
                       </div>
                     </div>
 
