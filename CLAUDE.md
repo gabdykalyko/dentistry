@@ -77,6 +77,7 @@ libvips must be installed for case photos (see README).
 | Booking horizon | `SlotFinder::HORIZON_DAYS` (60): slots, the date filter, card paging and the app all read it |
 | CI checks | `config/ci.rb` (Rails), `.github/workflows/ci.yml` job `mobile` |
 | Expo app | `mobile/` — its own `AGENTS.md` and `README.md` |
+| Cabinet in the app (doctor's profile, clinics, prices, team) | `mobile/src/app/doctor.tsx`, `mobile/src/app/clinics/`, `mobile/src/lib/cabinet.ts`; links from the profile tab |
 | The app on the web (`/app`) | `bin/build-app-web` → `public/app` + `lib/app_shell/index.html`, served by `AppShellController`; platform files `mobile/src/**/*.web.ts(x)` |
 
 ## Invariants

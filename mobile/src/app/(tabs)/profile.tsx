@@ -61,6 +61,7 @@ export default function ProfileScreen() {
       <View style={styles.screen}>
         <Text style={styles.name}>{[user?.firstName, user?.lastName].filter(Boolean).join(' ')}</Text>
         <Text style={styles.muted}>{copy.patientHint}</Text>
+        <CabinetLinks />
         <Pressable onPress={signOut} style={styles.signOut} accessibilityRole="button" testID="sign-out">
           <Text style={styles.signOutText}>{copy.signOut}</Text>
         </Pressable>
@@ -147,6 +148,8 @@ export default function ProfileScreen() {
         </>
       ) : null}
 
+      <CabinetLinks />
+
       <Pressable onPress={signOut} style={styles.signOut} accessibilityRole="button" testID="sign-out">
         <Text style={styles.signOutText}>{copy.signOut}</Text>
       </Pressable>
@@ -155,6 +158,37 @@ export default function ProfileScreen() {
       </Pressable>
       <PrivacyLink />
     </ScrollView>
+  )
+}
+
+// Where a dentist or a clinic admin edits what patients see: the doctor's
+// profile and the clinics they run. Offered to everyone signed in, since this
+// is also how a doctor or a clinic joins.
+function CabinetLinks() {
+  const { copy, user } = useSession()
+  const text = copy.cabinet
+  const hasProfile = Boolean(user?.dentistProfile)
+  const hasClinics = Boolean(user?.managedClinics.length)
+  return (
+    <>
+      <Text style={styles.heading}>{hasProfile || hasClinics ? text.title : text.forProfessionals}</Text>
+      <View style={styles.links}>
+        {/* One style object, not an array: Link asChild on the web hands the
+            style to a DOM element, which cannot take an array. */}
+        <Link href="/doctor" asChild>
+          <Pressable style={styles.linkRow} accessibilityRole="button" testID="cabinet-doctor">
+            <Text style={styles.linkText}>{hasProfile ? text.doctorProfile : text.createDoctorProfile}</Text>
+            <Text style={styles.linkArrow}>›</Text>
+          </Pressable>
+        </Link>
+        <Link href={hasClinics ? '/clinics' : '/clinics/new'} asChild>
+          <Pressable style={styles.linkRowLast} accessibilityRole="button" testID="cabinet-clinics">
+            <Text style={styles.linkText}>{hasClinics ? text.myClinics : text.registerClinic}</Text>
+            <Text style={styles.linkArrow}>›</Text>
+          </Pressable>
+        </Link>
+      </View>
+    </>
   )
 }
 
@@ -211,5 +245,10 @@ const styles = StyleSheet.create({
   signOutText: { fontSize: 16, color: colors.danger },
   delete: { marginTop: space(3), alignItems: 'center', paddingVertical: space(3) },
   deleteText: { fontSize: 14, color: colors.inkFaint, textDecorationLine: 'underline' },
+  links: { borderWidth: 1, borderColor: colors.line, borderRadius: radius.lg, backgroundColor: colors.surface },
+  linkRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space(4), minHeight: 52, borderBottomWidth: 1, borderBottomColor: colors.line },
+  linkRowLast: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space(4), minHeight: 52 },
+  linkText: { flex: 1, fontSize: 16, color: colors.ink },
+  linkArrow: { fontSize: 20, color: colors.inkFaint },
   status: { overflow: 'hidden', paddingHorizontal: space(2.5), paddingVertical: space(1), borderRadius: radius.lg, fontSize: 12 },
 })
