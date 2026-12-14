@@ -24,7 +24,9 @@ displays what the GraphQL API answers and never re-implements a check.
   schema change: `npm run codegen` at the root first, then here.
 - Branch on error codes (`UNAUTHENTICATED`, typed mutation errors), never on
   message text.
-- Colours come from `src/lib/theme.ts`, which mirrors the site's tokens.
+- Colours come from `src/lib/theme.ts`, which re-exports `src/lib/tokens.ts`,
+  generated from `design/tokens.json` at the root (`node
+  scripts/build-tokens.mjs`). No colour literal in a screen; CI fails on one.
 
 ## Expo (from the template)
 

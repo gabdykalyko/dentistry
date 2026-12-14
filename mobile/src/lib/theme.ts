@@ -1,23 +1,9 @@
-// The site's design tokens (app/javascript/app/index.css), so the app and the
-// web read as one product: warm paper, warm greys, one pine accent, borders
-// rather than shadows. Change a colour there and here together.
-export const colors = {
-  canvas: '#fffdfb',
-  surface: '#ffffff',
-  sand: '#f6f1ea',
-  line: '#e7e1d8',
-  lineStrong: '#d6cec1',
-  ink: '#1c1b19',
-  inkSoft: '#5a554d',
-  inkFaint: '#746d62',
-  pine: '#1f6f5c',
-  pineStrong: '#17594a',
-  pineTint: '#e9f2ef',
-  warn: '#8a5a12',
-  warnTint: '#fdf4e5',
-  danger: '#b3261e',
-  dangerTint: '#fdeceb',
-} as const
+// The design tokens, shared with the site: design/tokens.json is the one
+// source, scripts/build-tokens.mjs writes ./tokens.ts from it. Warm paper,
+// warm greys, one pine accent, borders rather than shadows. Change a colour in
+// tokens.json, never here or in a screen.
+export { colors, fonts, type ColorName } from './tokens'
+import { radius as tokenRadius } from './tokens'
 
-export const radius = { sm: 6, md: 10, lg: 14 } as const
+export const radius = { sm: tokenRadius.sm, md: tokenRadius.md, lg: tokenRadius.lg } as const
 export const space = (n: number) => n * 4

@@ -219,7 +219,7 @@ const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: space(8), gap: space(4) },
   centerText: { fontSize: 15, color: colors.inkSoft, textAlign: 'center' },
   primary: { height: 48, paddingHorizontal: space(8), alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.pine },
-  primaryText: { color: '#fff', fontSize: 16, fontWeight: '600' },
+  primaryText: { color: colors.onPine, fontSize: 16, fontWeight: '600' },
   signOut: { marginTop: space(8), height: 48, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.lineStrong, borderRadius: radius.md },
   signOutText: { fontSize: 16, color: colors.danger },
   delete: { marginTop: space(3), alignItems: 'center', paddingVertical: space(3) },

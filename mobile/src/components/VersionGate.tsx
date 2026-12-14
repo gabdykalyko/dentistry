@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
   title: { fontSize: 24, fontWeight: '600', color: colors.ink, textAlign: 'center' },
   body: { fontSize: 16, color: colors.inkSoft, textAlign: 'center', lineHeight: 23 },
   primary: { height: 50, paddingHorizontal: space(10), alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.pine },
-  primaryText: { color: '#fff', fontSize: 17, fontWeight: '600' },
+  primaryText: { color: colors.onPine, fontSize: 17, fontWeight: '600' },
   banner: {
     position: 'absolute',
     left: space(4),

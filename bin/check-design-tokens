@@ -1,7 +1,7 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-# Colours come from the named tokens in app/javascript/app/index.css (canvas,
+# Colours come from the named tokens in design/tokens.json (canvas,
 # surface, sand, line, ink, pine…). A Tailwind palette class such as
 # `text-slate-500` is the old design leaking back, so it fails the build.
 #

@@ -99,7 +99,7 @@ const styles = StyleSheet.create({
   value: { fontSize: 17, color: colors.ink },
   actions: { marginTop: space(4), gap: space(3) },
   primary: { height: 50, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.pine },
-  primaryText: { color: '#fff', fontSize: 17, fontWeight: '600' },
+  primaryText: { color: colors.onPine, fontSize: 17, fontWeight: '600' },
   secondary: {
     height: 50,
     alignItems: 'center',
