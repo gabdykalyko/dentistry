@@ -3,11 +3,10 @@
 # Solid Queue inside itself (SOLID_QUEUE_IN_PUMA), so there is no worker.
 # SERVICE_PASSWORD_* / SERVICE_BASE64_* are Coolify magic variables: generated
 # once and kept across deploys. TELEGRAM_BOT_TOKEN is set in Coolify's UI.
+# The image is built by GitHub Actions and pushed to GHCR (.github/workflows/image.yml);
+# there is no build: section, so Coolify only pulls it and nothing is built on the server.
 x-app: &app
-  build:
-    context: .
-    args:
-      SOURCE_COMMIT: ${SOURCE_COMMIT:-}
+  image: ghcr.io/gabdykalyko/dentistry:main
   environment:
     DATABASE_URL: postgres://dentistry:${SERVICE_PASSWORD_POSTGRES}@db:5432/dentistry
     SECRET_KEY_BASE: ${SERVICE_BASE64_128_RAILS}
