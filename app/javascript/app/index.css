@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+/* Colours, fonts and shadows: generated from design/tokens.json. */
+@import './tokens.css';
 
 /*
   Two faces, both self-hosted (no request to Google from a patient's browser,
@@ -121,46 +123,12 @@
 
   Two layers on purpose: named colours the server-rendered pages use directly
   (bg-canvas, text-ink, border-line), and the shadcn HSL variables the React
-  components already speak, retuned to the same palette so an island cannot
-  drift away from the page it sits on.
+  components already speak, pointed at the same palette so an island cannot
+  drift away from the page it sits on. Both come from design/tokens.json
+  (./tokens.css, generated); the block below only maps the shadcn names onto
+  Tailwind colours.
 */
 @theme {
-  /* Type */
-  --font-sans: 'Manrope', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Lora', ui-serif, Georgia, serif;
-
-  /* Surfaces */
-  --color-canvas: #fbf7f1;
-  --color-surface: #ffffff;
-  --color-sand: #f1e9dd;
-  --color-line: #e5dccd;
-  --color-line-strong: #d3c7b4;
-
-  /* Ink */
-  --color-ink: #1d1b17;
-  --color-ink-soft: #5d574c;
-  --color-ink-faint: #736a5d; /* AA (4.5:1) on canvas, surface and sand */
-
-  /* The single accent */
-  --color-pine: #1f6f5c;
-  --color-pine-strong: #17594a;
-  --color-pine-tint: #e3efe9;
-
-  /* Warm highlights, used sparingly: stars, and the odd marker */
-  --color-gold: #9a7022; /* the star colour, AA on surface as text */
-  --color-gold-tint: #f7eedb;
-  --color-clay: #c8754a;
-
-  /* Soft warm shadows, only for what floats */
-  --shadow-float: 0 10px 30px -12px rgb(60 40 10 / 0.18);
-  --shadow-lift: 0 18px 40px -22px rgb(60 40 10 / 0.35);
-
-  /* States */
-  --color-warn: #8a5a12;
-  --color-warn-tint: #fdf4e5;
-  --color-danger: #b3261e;
-  --color-danger-tint: #fdeceb;
-
   /* shadcn tokens, same palette */
   --color-border: hsl(var(--border));
   --color-input: hsl(var(--input));
@@ -206,31 +174,6 @@
   ::backdrop,
   ::file-selector-button {
     border-color: var(--color-line, currentcolor);
-  }
-}
-
-@layer base {
-  :root {
-    --background: 36 60% 96%;
-    --foreground: 40 6% 10%;
-    --card: 0 0% 100%;
-    --card-foreground: 40 6% 10%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 40 6% 10%;
-    --primary: 166 56% 28%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 36 43% 91%;
-    --secondary-foreground: 40 6% 10%;
-    --muted: 36 43% 91%;
-    --muted-foreground: 37 8% 33%;
-    --accent: 36 43% 91%;
-    --accent-foreground: 40 6% 10%;
-    --destructive: 3 71% 41%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 38 32% 85%;
-    --input: 38 32% 85%;
-    --ring: 166 56% 28%;
-    --radius: 0.75rem;
   }
 }
 

@@ -83,6 +83,16 @@ jobs:
           npm run codegen
           git diff --exit-code -- src/api/generated/types.ts
 
+      # src/lib/tokens.ts comes from design/tokens.json; a screen takes its
+      # colours from there, never as a literal.
+      - name: Design tokens
+        run: |
+          node ../scripts/build-tokens.mjs --check
+          if grep -rnE "['\"]#[0-9a-fA-F]{3,8}['\"]" src --include='*.ts' --include='*.tsx' --exclude=tokens.ts --exclude-dir=generated; then
+            echo "Colour literal in the app: use a token from src/lib/theme.ts" >&2
+            exit 1
+          fi
+
       - name: Expo doctor
         run: npx --yes expo-doctor
 

@@ -91,7 +91,7 @@ const styles = StyleSheet.create({
   error: { marginTop: space(4), color: colors.danger, fontSize: 14 },
   button: { height: 48, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.pine },
   buttonPressed: { backgroundColor: colors.pineStrong },
-  buttonText: { color: '#fff', fontSize: 17, fontWeight: '600' },
+  buttonText: { color: colors.onPine, fontSize: 17, fontWeight: '600' },
   legal: { marginTop: space(4) },
   link: { marginTop: space(4), alignItems: 'center' },
   linkText: { color: colors.pine, fontSize: 15 },

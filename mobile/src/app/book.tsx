@@ -152,5 +152,5 @@ const styles = StyleSheet.create({
   error: { marginBottom: space(3), fontSize: 14, color: colors.danger },
   primary: { height: 50, paddingHorizontal: space(8), alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.pine },
   primaryPressed: { backgroundColor: colors.pineStrong },
-  primaryText: { color: '#fff', fontSize: 17, fontWeight: '600' },
+  primaryText: { color: colors.onPine, fontSize: 17, fontWeight: '600' },
 })

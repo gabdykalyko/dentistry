@@ -18,7 +18,9 @@ paths:
   booking island intercepts it. It must keep working without JavaScript.
 
 ## Design tokens
-- Colours come only from the tokens in `app/javascript/app/index.css`: `canvas`,
+- Colours come only from the tokens in `design/tokens.json` (generated into
+  `app/javascript/app/tokens.css`; edit the JSON, then `node
+  scripts/build-tokens.mjs`): `canvas`,
   `surface`, `sand`, `line` (`line-strong`), `ink`, `ink-soft`, `ink-faint`,
   `pine` (`pine-strong`, `pine-tint`), `gold` (`gold-tint`) for ratings, `clay`. A Tailwind palette class (`text-slate-500`, `bg-sky-50`) is
   the old design leaking back. `bin/check-design-tokens` fails on any new one.

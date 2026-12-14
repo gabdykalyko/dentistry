@@ -36,6 +36,7 @@ bin/vite dev                    # assets, port 3036
 bundle exec rspec spec/path     # one spec
 npm run codegen                 # after a schema or .graphql change
 bin/check-design-tokens         # also part of bin/ci
+node scripts/build-tokens.mjs   # after editing design/tokens.json (CI runs it with --check)
 bin/check-built-assets          # after a production vite build: every url() in the CSS exists (in bin/ci)
 ```
 
@@ -53,7 +54,7 @@ libvips must be installed for case photos (see README).
 | Public pages (server-rendered) | `app/controllers/*_controller.rb`, `app/views/` |
 | Islands and account area (React) | `app/javascript/{widgets,pages}` |
 | GraphQL documents / generated types | `app/javascript/shared/api/*.graphql`, `…/generated/types.ts` |
-| Design tokens | `app/javascript/app/index.css` |
+| Design tokens | `design/tokens.json` → `node scripts/build-tokens.mjs` → `app/javascript/app/tokens.css`, `mobile/src/lib/tokens.ts` (both generated) |
 | Translations | `config/locales/{ru,kk}.yml`, islands: `app/javascript/shared/lib/i18n` |
 | Slots for one dentist / for a page | `Appointments::Services::SlotFinder` / `SlotBoard` |
 | A page of dentist cards (site lists and the app) | `Dentists::Services::Listing`, prices via `ProcedureOffers` |
@@ -160,8 +161,9 @@ Each is one line; the reasoning is in `docs/decisions.md`.
 
 **Design**
 - Colours only from the tokens (`canvas`, `surface`, `sand`, `line`, `ink*`,
-  `pine*`, `gold*`, `clay`). Never Tailwind's palette; `bin/check-design-tokens`
-  enforces it. Lora (`font-display`) for headings and names, Manrope for the
+  `pine*`, `gold*`, `clay`), defined once in `design/tokens.json` for the site
+  and the app. Never Tailwind's palette; `bin/check-design-tokens` enforces it.
+  No colour literal in an app screen either. Lora (`font-display`) for headings and names, Manrope for the
   rest, self-hosted. Warm minimalism, the opposite of the reference's blue
   portal.
 - A dentist's portrait goes through `Dentists::Services::DentistPhoto`

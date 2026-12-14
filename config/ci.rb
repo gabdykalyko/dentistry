@@ -9,6 +9,8 @@
 CI.run do
   step 'Style: Ruby', 'bundle exec rubocop'
   step 'Style: design tokens', 'bin/check-design-tokens'
+  # tokens.css and the app's tokens.ts are generated from design/tokens.json.
+  step 'Style: generated tokens are current', 'node scripts/build-tokens.mjs --check'
   step 'Autoload: Zeitwerk', 'bundle exec rails zeitwerk:check'
 
   step 'Security: gem audit', 'bundle exec bundle-audit check --update'

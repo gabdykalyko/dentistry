@@ -1,0 +1,54 @@
+/* Generated from design/tokens.json by scripts/build-tokens.mjs — do not edit. */
+
+@theme {
+  --font-sans: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Lora', ui-serif, Georgia, serif;
+
+  --color-canvas: #fbf7f1;
+  --color-surface: #ffffff;
+  --color-sand: #f1e9dd;
+  --color-line: #e5dccd;
+  --color-line-strong: #d3c7b4;
+  --color-ink: #1d1b17;
+  --color-ink-soft: #5d574c;
+  --color-ink-faint: #736a5d;
+  --color-pine: #1f6f5c;
+  --color-pine-strong: #17594a;
+  --color-pine-tint: #e3efe9;
+  --color-on-pine: #ffffff;
+  --color-gold: #9a7022;
+  --color-gold-tint: #f7eedb;
+  --color-clay: #c8754a;
+  --color-warn: #8a5a12;
+  --color-warn-tint: #fdf4e5;
+  --color-danger: #b3261e;
+  --color-danger-tint: #fdeceb;
+
+  --shadow-float: 0 10px 30px -12px rgb(60 40 10 / 0.18);
+  --shadow-lift: 0 18px 40px -22px rgb(60 40 10 / 0.35);
+}
+
+@layer base {
+  :root {
+    --background: 36 56% 96%;
+    --foreground: 40 12% 10%;
+    --card: 0 0% 100%;
+    --card-foreground: 40 12% 10%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 40 12% 10%;
+    --primary: 166 56% 28%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 36 42% 91%;
+    --secondary-foreground: 40 12% 10%;
+    --muted: 36 42% 91%;
+    --muted-foreground: 39 10% 33%;
+    --accent: 36 42% 91%;
+    --accent-foreground: 40 12% 10%;
+    --destructive: 3 71% 41%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 38 32% 85%;
+    --input: 38 32% 85%;
+    --ring: 166 56% 28%;
+    --radius: 0.75rem;
+  }
+}

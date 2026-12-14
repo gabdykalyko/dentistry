@@ -86,9 +86,10 @@ deleting it.
   (badges, before/after thumbnails) and three nearest times — without the
   map for now. Numbers on the home page come from the database and hide when
   they are zero: no invented figures.
-- Colours are named tokens in `app/javascript/app/index.css`. The shadcn HSL
-  variables are tuned to the same palette so an island cannot drift from its
-  page. `bin/check-design-tokens` enforces it.
+- Colours are named tokens in `design/tokens.json` (see "One token file for
+  the site and the app"). The shadcn HSL variables point at the same palette
+  so an island cannot drift from its page. `bin/check-design-tokens` enforces
+  that no Tailwind palette class leaks back.
 
 ## Architecture
 
@@ -103,6 +104,11 @@ deleting it.
   935 characters on the home page and 1824 on the dentist list.
 
 ### Web and mobile: the Rails site plus a separate Expo app on one API
+- **Superseded on 2026-12-14 by ADR 0001 in `hokage-ops`**
+  (`docs/decisions/0001-client-architecture.md`), in the part about
+  react-native-web: the product after sign-in is now the one Expo app, built
+  for iOS, Android and the web under `/app`. The public site stays on Rails
+  as below. See "Client architecture: ADR 0001".
 - **Decided 2026-10-13.**
 - **Picked**: keep the Rails site, and add one Expo (expo-router) app in this
   repo as `mobile/`, for patients, dentists and clinic admins. It shares:
@@ -124,6 +130,42 @@ deleting it.
   partial unique index, typed GraphQL errors — and the app only displays them.
 - `duel` is already built this way, and stays so. What the two projects share
   is the playbook (EAS, Sentry, push, release checklist), not code.
+
+### Client architecture: ADR 0001
+- **Decided 2026-12-14** by the owner, for every hokage product
+  (`hokage-ops`, `docs/decisions/0001-client-architecture.md`; the steps for
+  this repo are in `docs/research/migration-plan.md`, section «dentistry»).
+- **Picked**:
+  - the public layer stays Rails as it is: catalogue, profiles, SEO, `/kk`,
+    and a patient's booking without installing anything;
+  - the product after sign-in is the one Expo app in `mobile/`, built for
+    iOS, Android and the web. The web build is static (`web.output:
+    "single"`), served by Rails under `/app`, with no Node server;
+  - the web build rides the Rails cookie session (httpOnly, `SameSite=Lax`,
+    CSRF); the phone apps keep their JWT in `expo-secure-store`; nothing goes
+    to `localStorage`;
+  - GraphQL with codegen stays (a recorded deviation from the REST/OpenAPI
+    standard); the app reads it through TanStack Query;
+  - one token file, `design/tokens.json`, for the site and the app.
+- **Rejected**: Expo for the public pages too (a Node server per product and
+  a rewrite of a site whose SEO works); two web clients (every screen twice);
+  a Telegram Mini App.
+- Sign-in stays Telegram-only for now. A phone-number sign-in must exist
+  before the first App Store submission; until then TestFlight and internal
+  testing only.
+
+### One token file for the site and the app
+- **Picked**: `design/tokens.json` holds the colours, fonts, shadows and radii.
+  `node scripts/build-tokens.mjs` writes `app/javascript/app/tokens.css`
+  (Tailwind `@theme` and the shadcn variables, as HSL computed from the same
+  colours) and `mobile/src/lib/tokens.ts`. Both outputs are committed; CI runs
+  the script with `--check` and fails when either is stale. The same pattern
+  as duel's PR #42.
+- **Rejected**: keeping `mobile/src/lib/theme.ts` as a hand-made mirror. It
+  had already drifted: the app's canvas, sand and line were a different warm
+  white from the site's.
+- Light only: neither the site nor the app has a dark theme yet. When one
+  comes, `color` splits into `light` and `dark` like duel's.
 
 ### Models are flat in app/models
 - **Picked**: domain folders (`app/domains/*`) hold GraphQL types, resolvers,
