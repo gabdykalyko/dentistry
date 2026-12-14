@@ -1,5 +1,6 @@
 # Coolify (Docker Compose build pack) for the beta on stomdoc.hokage.dev
-# (docs/deployment.md). The web process migrates; the worker does not.
+# (docs/deployment.md). One app container: Puma migrates on start and runs
+# Solid Queue inside itself (SOLID_QUEUE_IN_PUMA), so there is no worker.
 # SERVICE_PASSWORD_* / SERVICE_BASE64_* are Coolify magic variables: generated
 # once and kept across deploys. TELEGRAM_BOT_TOKEN is set in Coolify's UI.
 x-app: &app
@@ -13,10 +14,10 @@ x-app: &app
     DEVISE_JWT_SECRET_KEY: ${SERVICE_BASE64_128_JWT}
     APP_HOST: ${APP_HOST:-stomdoc.hokage.dev}
     TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
-    NOINDEX: ${NOINDEX:-1}
     DEVELOPER_TELEGRAM_URL: ${DEVELOPER_TELEGRAM_URL:-}
     SENTRY_DSN: ${SENTRY_DSN:-}
     RAILS_LOG_LEVEL: info
+    SOLID_QUEUE_IN_PUMA: "true"
   depends_on:
     db:
       condition: service_healthy
@@ -35,12 +36,14 @@ services:
       timeout: 5s
       start_period: 60s
       start_interval: 2s
-
-  worker:
-    <<: *app
-    command: ["./bin/jobs"]
-    volumes:
-      - dent-storage-data:/rails/storage
+    # The server's 3.7 GB is shared by every app on it. Web now runs the jobs
+    # too; the limit leaves room for a job and an image variant at once.
+    deploy:
+      resources:
+        limits:
+          memory: 512m
+        reservations:
+          memory: 256m
 
   db:
     image: postgres:16-alpine
@@ -56,6 +59,12 @@ services:
       timeout: 5s
       retries: 10
     restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 256m
+        reservations:
+          memory: 128m
 
 volumes:
   dent-storage-data:
