@@ -1,4 +1,4 @@
-import { Redirect, Stack, router } from 'expo-router'
+import { Stack, router } from 'expo-router'
 import { ScrollView, Text } from 'react-native'
 
 import { useGraphQLMutation } from '@/api/query'
@@ -6,6 +6,7 @@ import { CREATE_CLINIC } from '@/api/documents'
 import type { CreateClinicMutation, CreateClinicMutationVariables } from '@/api/generated/types'
 import { ClinicForm } from '@/components/cabinet/ClinicForm'
 import { formStyles } from '@/components/cabinet/Form'
+import { SignInFirst } from '@/components/SignInFirst'
 import { CABINET_STALE } from '@/lib/cabinet'
 import { useSession } from '@/lib/session'
 
@@ -16,7 +17,7 @@ export default function NewClinicScreen() {
   const text = copy.cabinet
   const create = useGraphQLMutation<CreateClinicMutation, CreateClinicMutationVariables>(CREATE_CLINIC, CABINET_STALE)
 
-  if (!signedIn) return <Redirect href="/login" />
+  if (!signedIn) return <SignInFirst />
 
   return (
     <ScrollView contentContainerStyle={formStyles.screen} keyboardShouldPersistTaps="handled">

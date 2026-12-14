@@ -42,14 +42,13 @@ RSpec.describe 'For clinics page', type: :request do
     expect(response.body).not_to include(I18n.t('for_clinics.contact.body'), 'mailto:')
   end
 
-  # «Зарегистрироваться самим» must land on the clinic tab of the account,
-  # which a brand-new account did not even have; the footer's «Профиль врача»
-  # on the doctor tab.
-  it 'sends self-registration to the clinic tab and dentists to the doctor tab' do
+  # «Зарегистрироваться самим» opens the app's new-clinic screen, the footer's
+  # «Профиль врача» the doctor's profile, both in the page's language.
+  it 'sends self-registration and dentists into the app' do
     get '/for-clinics'
-    expect(response.body).to include('href="/account?tab=clinic"', 'href="/account?tab=doctor"')
+    expect(response.body).to include('href="/app/clinics/new"', 'href="/app/doctor"')
 
     get '/kk/for-clinics'
-    expect(response.body).to include('href="/kk/account?tab=clinic"')
+    expect(response.body).to include('href="/app/clinics/new?lang=kk"', 'href="/app/doctor?lang=kk"')
   end
 end

@@ -1,9 +1,2 @@
-export const TAG_TYPES = [
-  'CurrentUser',
-  'Appointment',
-  'Clinic',
-  'Dentist',
-  'ClinicMembership',
-  'Specialization',
-  'Service',
-] as const
+// What the islands cache: the free times, which a new request changes.
+export const TAG_TYPES = ['Appointment'] as const

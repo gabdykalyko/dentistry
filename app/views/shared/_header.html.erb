@@ -23,7 +23,7 @@
       <%= render 'shared/locale_switch' %>
 
       <% if current_user %>
-        <a href="<%= account_path %>" class="text-sm font-medium text-ink-soft transition hover:text-ink">
+        <a href="<%= app_screen_path('/profile') %>" class="text-sm font-medium text-ink-soft transition hover:text-ink">
           <%= t('header.account') %>
         </a>
         <% if current_user.moderator? || current_user.admin? %>
@@ -33,7 +33,7 @@
         <% end %>
         <%# Not on a phone: logo, city, language, «Кабинет» and «Выйти» do not
             fit in 390 px, and the city ran into the language switch. The
-            account page has its own «Выйти». %>
+            app has its own «Выйти». %>
         <%= button_to t('header.sign_out'), destroy_user_session_path, method: :delete,
                       form_class: 'max-sm:hidden',
                       class: 'text-sm font-medium text-ink-soft transition hover:text-ink' %>

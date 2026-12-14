@@ -139,27 +139,43 @@ RSpec.describe 'Page rendering', type: :request do
     end
   end
 
-  describe 'the account area' do
-    it 'is the only page still served as a React shell' do
-      login_as(User.create!(first_name: 'Дана', last_name: 'Кабинетова', phone: '+77030009901',
-                            password: 'password123', password_confirmation: 'password123'))
+  # The React account area is gone; the cabinet is the app (ADR 0001). An old
+  # link lands on the same screen at /app, in the language it came in, signed
+  # in or not (the app asks a stranger to sign in, then opens it).
+  describe 'the old account address' do
+    it 'opens the profile in the app' do
       get '/account'
-
-      expect(response).to have_http_status(:ok)
-      expect(response.body).to include('id="root"')
+      expect(response).to redirect_to('/app/profile')
     end
 
-    # Signed out, the shell had nothing to show but a blank page: it now says
-    # what the account is for and offers the one way in.
-    it 'asks a stranger to sign in through Telegram, in both languages' do
-      get '/account'
+    it 'keeps the tab it pointed at' do
+      { 'doctor' => '/app/doctor', 'clinic' => '/app/clinics', 'patient' => '/app/visits',
+        'overview' => '/app/profile' }.each do |tab, screen|
+        get "/account?tab=#{tab}"
+        expect(response).to redirect_to(screen)
+      end
+    end
 
-      expect(response).to have_http_status(:ok)
-      expect(response.body).to include(I18n.t('account.signed_out.heading'), 'data-island="sign-in-button"')
-      expect(response.body).not_to include('id="root"')
+    it 'keeps Kazakh' do
+      get '/kk/account?tab=doctor'
+      expect(response).to redirect_to('/app/doctor?lang=kk')
+    end
 
-      get '/kk/account'
-      expect(response.body).to include(I18n.t('account.signed_out.heading', locale: :kk), '<html lang="kk"')
+    it 'is not where the header sends a signed-in person: «Кабинет» opens the app' do
+      login_as(User.create!(first_name: 'Дана', last_name: 'Кабинетова', phone: '+77030009902',
+                            password: 'password123', password_confirmation: 'password123'))
+      get '/dentists/almaty'
+      expect(response.body).to include('href="/app/profile"')
+
+      get '/kk/dentists/almaty'
+      expect(response.body).to include('href="/app/profile?lang=kk"')
+    end
+
+    it 'takes a signed-in person there too' do
+      login_as(User.create!(first_name: 'Дана', last_name: 'Кабинетова', phone: '+77030009901',
+                            password: 'password123', password_confirmation: 'password123'))
+      get '/account?tab=clinic'
+      expect(response).to redirect_to('/app/clinics')
     end
   end
 

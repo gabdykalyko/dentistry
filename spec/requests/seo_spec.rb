@@ -65,7 +65,7 @@ RSpec.describe 'SEO surface', type: :request do
   end
 
   it 'keeps private pages out of the index' do
-    get '/account'
+    get '/visits'
 
     expect(response.body).to include('name="robots" content="noindex, nofollow"')
   end
@@ -95,11 +95,11 @@ RSpec.describe 'SEO surface', type: :request do
     end
 
     it 'keeps private pages out even when open', :indexing do
-      get '/account'
+      get '/visits'
       expect(response.body).to include('name="robots" content="noindex, nofollow"')
 
       get '/robots.txt'
-      expect(response.body).to include('Disallow: /account', 'Disallow: /kk/account', 'Disallow: /visits',
+      expect(response.body).to include('Disallow: /account', 'Disallow: /kk/account', 'Disallow: /app', 'Disallow: /visits',
                                        'Disallow: /admin', 'Disallow: /graphql')
     end
   end

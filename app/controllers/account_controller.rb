@@ -1,28 +1,13 @@
 # frozen_string_literal: true
 
-# The only surface still rendered by React: everything here is behind a login,
-# so nothing needs to be in the HTML and no crawler should look.
+# /account was the React account area. The cabinet is the app now (ADR 0001,
+# its web build at /app), so an old link — a bookmark, a message, another
+# site — lands on the same screen there, in the language it came in. The app
+# asks a stranger to sign in and then opens that screen.
 class AccountController < ApplicationController
-  layout 'application'
+  SCREENS = { 'doctor' => '/doctor', 'clinic' => '/clinics', 'patient' => '/visits' }.freeze
 
   def show
-    return signed_out unless current_user
-
-    @page = PageMetadata.build(
-      heading: 'Личный кабинет',
-      description: 'Личный раздел.',
-      canonical: canonical_url,
-      noindex: true
-    )
-  end
-
-  private
-
-  # Nobody signed in: not the React shell's dead end ("Аккаунт недоступен"),
-  # but a page of the site with its header and the one way in.
-  def signed_out
-    @page = PageMetadata.build(heading: t('account.signed_out.heading'), description: t('account.signed_out.lead'),
-                               canonical: canonical_url, noindex: true)
-    render :signed_out, layout: 'public'
+    redirect_to helpers.app_screen_path(SCREENS.fetch(params[:tab].to_s, '/profile'))
   end
 end

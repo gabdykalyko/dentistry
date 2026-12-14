@@ -19,6 +19,7 @@ import type {
 import { ClinicForm } from '@/components/cabinet/ClinicForm'
 import { Badge, Button, Field, Section, formStyles, moderationTone } from '@/components/cabinet/Form'
 import { ServicePicker, type Variant } from '@/components/cabinet/ServicePicker'
+import { SignInFirst } from '@/components/SignInFirst'
 import { CABINET_STALE, type ManagedClinic, type Membership, describeErrors, useCabinet } from '@/lib/cabinet'
 import { ask } from '@/lib/dialog'
 import { formatMoney } from '@/lib/format'
@@ -36,7 +37,7 @@ export default function ClinicScreen() {
   const update = useGraphQLMutation<UpdateClinicMutation, UpdateClinicMutationVariables>(UPDATE_CLINIC, CABINET_STALE)
   const clinic = clinics.find((item) => item.id === id)
 
-  if (!signedIn) return <Redirect href="/login" />
+  if (!signedIn) return <SignInFirst />
   if (isPending) return <Stack.Screen options={{ title: '' }} />
   if (!clinic) return <Redirect href="/clinics" />
 

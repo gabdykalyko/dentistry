@@ -15,7 +15,6 @@ export default defineConfig({
   resolve: {
     alias: {
       '@app': resolve(__dirname, './app/javascript/app'),
-      '@pages': resolve(__dirname, './app/javascript/pages'),
       '@widgets': resolve(__dirname, './app/javascript/widgets'),
       '@shared': resolve(__dirname, './app/javascript/shared'),
     }

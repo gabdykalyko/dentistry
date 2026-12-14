@@ -1,7 +1,8 @@
-import { Link, Redirect, Stack, router } from 'expo-router'
+import { Link, Stack, router } from 'expo-router'
 import { Pressable, ScrollView, Text, View } from 'react-native'
 
 import { Badge, Button, formStyles, moderationTone } from '@/components/cabinet/Form'
+import { SignInFirst } from '@/components/SignInFirst'
 import { useCabinet } from '@/lib/cabinet'
 import { useSession } from '@/lib/session'
 
@@ -12,7 +13,7 @@ export default function ClinicsScreen() {
   const text = copy.cabinet
   const { clinics, memberships, isPending } = useCabinet()
 
-  if (!signedIn) return <Redirect href="/login" />
+  if (!signedIn) return <SignInFirst />
 
   return (
     <ScrollView contentContainerStyle={formStyles.screen}>
