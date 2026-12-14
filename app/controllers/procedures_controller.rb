@@ -20,6 +20,13 @@ class ProceduresController < ApplicationController
     @service = Service.by_slug(params[:service_slug]).sole
     @sort = listing_sort
     load_listing
+    # The guide above the list: what the procedure is, how it goes, what it
+    # costs across the city. Only the first page carries it; the next pages
+    # are the list.
+    if @page_number == 1
+      @guide = @service.guide
+      @city_range = Dentists::Services::ProcedureOffers.new(service: @service, city_slug: current_city_slug).city_range
+    end
     track_event(:search, **@listing.search_summary)
 
     @page = PageMetadata.build(

@@ -150,6 +150,7 @@ query GetCurrentUser {
       address
       phone
       email
+      whatsapp
       status
       services {
         id

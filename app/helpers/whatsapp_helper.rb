@@ -1,0 +1,38 @@
+# frozen_string_literal: true
+
+# «Написать в WhatsApp»: a wa.me link with the first message already typed, so
+# the clinic knows who is being asked about and where the patient came from.
+# Booking itself stays a request through the site; this is the other way in
+# for people who would rather just write. No number, no link: callers hide the
+# button when these return nil.
+module WhatsappHelper
+  def whatsapp_url(number, message)
+    return nil if number.blank?
+
+    "https://wa.me/#{number.delete('+')}?text=#{ERB::Util.url_encode(message)}"
+  end
+
+  def clinic_whatsapp_url(clinic)
+    whatsapp_url(clinic.whatsapp, t('whatsapp.message.clinic', clinic: clinic.name))
+  end
+
+  # The dentist's own number when they gave one, otherwise the first of their
+  # clinics that has one. The message names the dentist and the clinic.
+  def dentist_whatsapp_url(dentist, clinics)
+    name = dentist.user.full_name
+    if dentist.whatsapp.present?
+      clinic = clinics.first
+      message = clinic ? t('whatsapp.message.dentist_at', dentist: name, clinic: clinic.name) : t('whatsapp.message.dentist', dentist: name)
+      return whatsapp_url(dentist.whatsapp, message)
+    end
+
+    clinic = clinics.find { |candidate| candidate.whatsapp.present? }
+    whatsapp_url(clinic.whatsapp, t('whatsapp.message.dentist_at', dentist: name, clinic: clinic.name)) if clinic
+  end
+
+  # For the booking dialog: the same message, for one dentist at one clinic.
+  def booking_whatsapp_url(dentist, clinic)
+    number = dentist.whatsapp.presence || clinic.whatsapp
+    whatsapp_url(number, t('whatsapp.message.dentist_at', dentist: dentist.user.full_name, clinic: clinic.name))
+  end
+end

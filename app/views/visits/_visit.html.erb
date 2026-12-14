@@ -1,0 +1,70 @@
+<%# One request with where it stands. `cancellable`: the coming visits offer
+    to call it off; the past ones may offer a review instead. %>
+<% dentist = visit.dentist_profile %>
+<article class="rounded-3xl border border-line bg-surface p-5 sm:p-6">
+  <div class="flex flex-wrap items-start justify-between gap-4">
+    <div class="flex min-w-0 items-start gap-4">
+      <%= render 'shared/dentist_photo', dentist:, classes: 'h-14 w-14 rounded-2xl' %>
+      <div class="min-w-0">
+        <h2 class="text-xl text-ink">
+          <a href="<%= dentist_path(id: dentist) %>" class="transition hover:text-pine"><%= dentist.user.full_name %></a>
+        </h2>
+        <p class="mt-0.5 text-sm text-ink-faint"><%= visit.clinic.name %>, <%= visit.clinic.address %></p>
+        <p class="mt-2 flex items-center gap-1.5 text-sm font-semibold text-ink">
+          <%= line_icon(:calendar, classes: 'h-4 w-4 text-pine') %><%= datetime_local(visit.requested_at) %>
+        </p>
+      </div>
+    </div>
+    <span class="rounded-full px-3 py-1 text-xs font-semibold <%= visit_status_classes(visit) %>"><%= t("visits.status.#{visit.status}") %></span>
+  </div>
+
+  <ol class="mt-5 grid gap-3 sm:flex sm:items-start sm:gap-0" aria-label="<%= t('visits.progress') %>">
+    <% steps = visit_steps(visit) %>
+    <% steps.each_with_index do |step, index| %>
+      <% last = index == steps.size - 1 %>
+      <li class="relative flex gap-3 sm:flex-1 sm:flex-col sm:gap-2" <%= tag.attributes(aria: { current: ('step' if step[:state] == :current) }) %>>
+        <div class="flex items-center sm:w-full">
+          <span class="relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2
+                       <%= { done: 'border-pine bg-pine text-white', current: 'border-pine bg-surface text-pine',
+                             todo: 'border-line-strong bg-surface text-ink-faint', stopped: 'border-ink-faint bg-ink-faint text-white' }[step[:state]] %>">
+            <% if step[:state] == :done %>
+              <%= line_icon(:check, classes: 'h-4 w-4') %>
+            <% elsif step[:state] == :stopped %>
+              <%= line_icon(:cross, classes: 'h-3.5 w-3.5') %>
+            <% elsif step[:state] == :current %>
+              <span class="h-2 w-2 rounded-full bg-pine"></span>
+            <% end %>
+          </span>
+          <% unless last %>
+            <span aria-hidden="true" class="hidden h-0.5 flex-1 sm:block <%= steps[index + 1][:state] == :todo || steps[index + 1][:state] == :current ? 'bg-line' : 'bg-pine' %>"></span>
+          <% end %>
+        </div>
+        <div class="sm:pr-3">
+          <p class="text-sm font-semibold <%= step[:state] == :todo ? 'text-ink-faint' : 'text-ink' %>"><%= t("visits.step.#{step[:key]}") %></p>
+          <p class="text-xs text-ink-faint">
+            <% if step[:state] == :current && step[:key] == :confirmed %>
+              <%= t('visits.step.waiting') %>
+            <% elsif step[:at] %>
+              <%= step[:key].in?(%i[visit completed]) ? date_local(step[:at]) : datetime_local(step[:at]) %>
+            <% end %>
+          </p>
+        </div>
+      </li>
+    <% end %>
+  </ol>
+
+  <% review = visit.completed? && visit.review.blank? %>
+  <% if local_assigns[:cancellable] || review %>
+    <div class="mt-5 flex flex-wrap gap-2 border-t border-line pt-4">
+      <% if review %>
+        <a href="<%= new_appointment_review_path(appointment_id: visit) %>"
+           class="rounded-full bg-pine px-4 py-2 text-sm font-semibold text-white transition hover:bg-pine-strong"><%= t('visits.review') %></a>
+      <% end %>
+      <% if local_assigns[:cancellable] %>
+        <%= render 'shared/whatsapp_button', url: booking_whatsapp_url(dentist, visit.clinic), classes: 'px-4 py-2' %>
+        <%= button_to t('visits.cancel'), visit_path(id: visit), method: :delete, data: { turbo: false },
+                      class: 'rounded-full border border-line px-4 py-2 text-sm font-medium text-ink-soft transition hover:border-line-strong hover:bg-sand' %>
+      <% end %>
+    </div>
+  <% end %>
+</article>

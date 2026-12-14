@@ -1,0 +1,11 @@
+<%# «Написать в WhatsApp». `url` comes from WhatsappHelper; nothing renders
+    without one. `style` is :primary (filled) or :secondary (outlined). %>
+<% url = local_assigns[:url] %>
+<% if url %>
+  <% primary = local_assigns.fetch(:style, :secondary) == :primary %>
+  <a href="<%= url %>" target="_blank" rel="noopener" data-track="whatsapp_opened"
+     class="inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition <%= primary ? 'bg-pine text-white hover:bg-pine-strong' : 'border border-line bg-surface text-pine-strong hover:border-pine hover:bg-pine-tint' %> <%= local_assigns[:classes] %>">
+    <%= line_icon(:whatsapp, classes: 'h-5 w-5') %>
+    <%= local_assigns.fetch(:label) { t('whatsapp.write') } %>
+  </a>
+<% end %>

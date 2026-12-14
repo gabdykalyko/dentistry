@@ -45,6 +45,17 @@ module StructuredDataHelper
 
   # Where this page sits, so a search result can show the path instead of a bare
   # URL.
+  # The procedure guide's questions, so a search engine can show them as such.
+  def faq_structured_data(items)
+    {
+      '@context' => 'https://schema.org',
+      '@type' => 'FAQPage',
+      mainEntity: items.map do |item|
+        { '@type' => 'Question', name: item.question, acceptedAnswer: { '@type' => 'Answer', text: item.answer } }
+      end
+    }
+  end
+
   def breadcrumbs_structured_data(items)
     {
       '@context' => 'https://schema.org',

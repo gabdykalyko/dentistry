@@ -20,7 +20,7 @@
 <% thumbs = local_assigns[:thumbs] || [] %>
 <% slots = local_assigns[:slots] || [] %>
 <% first_day, first_times = slots.first %>
-<% kids = dentist.specializations.any? { |specialization| specialization.slug == Dentists::Services::QuickFilters::KIDS_SPECIALIZATION } %>
+<% kids = dentist.accepts_children? || dentist.specializations.any? { |specialization| specialization.slug == Dentists::Services::QuickFilters::KIDS_SPECIALIZATION } %>
 
 <article data-dentist-card
          class="card-lift grid grid-cols-[5.5rem_1fr] gap-x-4 gap-y-4 rounded-3xl border border-line bg-surface p-4 sm:grid-cols-[8.5rem_1fr] sm:p-5 lg:grid-cols-[8.5rem_1fr_15rem] lg:gap-x-6">

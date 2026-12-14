@@ -25,6 +25,15 @@ class Avo::Resources::DentistProfile < Avo::BaseResource
     field :user, as: :belongs_to, hide_on: :index
     field :years_of_experience, as: :number, hide_on: :index
     field :bio, as: :textarea, hide_on: :index
+    field :education, as: :textarea, hide_on: :index,
+                      help: 'По строке на пункт: «КазНМУ им. Асфендиярова, стоматология, 2012».'
+    field :qualifications, as: :textarea, hide_on: :index,
+                           help: 'Сертификаты и курсы, по строке на пункт.'
+    field :languages, as: :tags, hide_on: :index, suggestions: DentistProfile::LANGUAGES, enforce_suggestions: true,
+                      help: 'Языки приёма: ru, kk, en.'
+    field :accepts_children, as: :boolean, hide_on: :index
+    field :whatsapp, as: :text, hide_on: :index,
+                     help: 'Свой WhatsApp врача, если он сам отвечает пациентам. Иначе кнопка ведёт в WhatsApp клиники.'
     # Cleaned and cropped on assignment (DentistProfile#photo=), like any upload.
     field :photo, as: :file, is_image: true, hide_on: :index
     field :certificates, as: :files, hide_on: :index

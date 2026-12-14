@@ -103,4 +103,63 @@ RSpec.describe 'Procedure page', type: :request do
 
     expect(with_six).to eq(with_two)
   end
+
+  describe 'the guide above the list' do
+    before do
+      service.update!(guide_about_ru: "Кариес — разрушение эмали.\n\nНа ранней стадии хватает реминерализации.",
+                      guide_stages_ru: "1. Осмотр\n2. Анестезия\n- Пломба", guide_duration_ru: '30–60 минут',
+                      guide_visits_ru: 'Обычно 1 визит',
+                      guide_faq_ru: "Больно ли?\nНет, под анестезией.\n\nСколько служит пломба?\nОбычно 5–10 лет.",
+                      guide_about_kk: 'Кариес — кіреукенің бұзылуы.')
+    end
+
+    it 'explains the procedure, its stages, duration and visits, and answers the usual questions' do
+      get '/procedures/almaty/lechenie-kariesa'
+
+      page = response.parsed_body
+      expect(page.text).to include('Кариес — разрушение эмали.', 'На ранней стадии хватает реминерализации.')
+      expect(page.css('#guide-stages ~ ol li').map { |item| item.text.squish }).to eq(['1 Осмотр', '2 Анестезия', '3 Пломба'])
+      expect(page.text).to include('30–60 минут', 'Обычно 1 визит', 'Больно ли?', 'Нет, под анестезией.')
+      expect(page.text.index('Частые вопросы')).to be < page.text.index('Айгуль Тест')
+    end
+
+    it 'gives search engines the questions as an FAQ' do
+      get '/procedures/almaty/lechenie-kariesa'
+
+      faq = response.parsed_body.css('script[type="application/ld+json"]').map { |tag| JSON.parse(tag.text) }
+                    .find { |data| data['@type'] == 'FAQPage' }
+      expect(faq['mainEntity'].pluck('name')).to eq(['Больно ли?', 'Сколько служит пломба?'])
+    end
+
+    it "works out the city's price range from the clinics' own prices" do
+      get '/procedures/almaty/lechenie-kariesa'
+
+      # The numbers do not break across lines, so their spaces are non-breaking.
+      expect(response.body).to include("8\u00A0000\u00A0₸ — 40\u00A0000\u00A0₸", 'по ценам 2 клиник')
+    end
+
+    it 'uses the Kazakh text on the Kazakh page and the Russian one where there is none' do
+      get '/kk/procedures/almaty/lechenie-kariesa'
+
+      expect(response.body).to include('Кариес — кіреукенің бұзылуы.', '30–60 минут', 'Жиі қойылатын сұрақтар')
+      expect(response.body).not_to include('Кариес — разрушение эмали.')
+    end
+
+    it 'leaves the guide to the first page of the list' do
+      stub_const('Dentists::Services::Listing::PER_PAGE', 1)
+
+      get '/procedures/almaty/lechenie-kariesa', params: { page: 2 }
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).not_to include('Кариес — разрушение эмали.', 'Частые вопросы')
+    end
+  end
+
+  it 'shows neither a guide nor a range for a procedure with no text and no prices' do
+    other = Service.create!(name: 'Отбеливание', category: 'Эстетика')
+
+    get "/procedures/almaty/#{other.slug}"
+
+    expect(response.body).not_to include(I18n.t('procedures.guide.choose'), I18n.t('procedures.guide.faq'))
+  end
 end

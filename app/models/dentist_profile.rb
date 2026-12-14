@@ -1,6 +1,15 @@
 # frozen_string_literal: true
 
 class DentistProfile < ApplicationRecord
+  include WhatsappContact
+
+  # The languages a dentist can hold an appointment in. Codes, so a filter or
+  # the app can use them; the words come from the locale files.
+  LANGUAGES = %w[ru kk en].freeze
+  # Free text, one item a line: enough for a diploma and a few courses, short
+  # enough to read on a phone.
+  DETAILS_MAX_LENGTH = 2000
+
   PHOTO_TYPES = CasePhoto::CONTENT_TYPES
   PHOTO_MAX_SIZE = CasePhoto::MAX_SIZE
 
@@ -27,6 +36,11 @@ class DentistProfile < ApplicationRecord
   enum :status, { pending: 'pending', approved: 'approved', rejected: 'rejected' }
 
   validates :user_id, uniqueness: true
+  validates :education, :qualifications, length: { maximum: DETAILS_MAX_LENGTH }
+
+  # Unknown codes are dropped rather than refused: the forms only offer the
+  # three, and the panel's free-form array should not be able to break a page.
+  before_validation { self.languages = (languages || []).map(&:to_s).compact_blank.uniq & LANGUAGES }
   validate :photo_is_a_photo
 
   scope :approved, -> { where(status: :approved) }
@@ -67,6 +81,14 @@ class DentistProfile < ApplicationRecord
     documents_verified_at.present?
   end
 
+  # "Высшее: КазНМУ, 2012" and the like, one per line, blanks dropped.
+  def education_lines = lines_of(education)
+
+  def qualification_lines = lines_of(qualifications)
+
+  # Languages in a fixed order (ru, kk, en), whatever order they were ticked in.
+  def ordered_languages = LANGUAGES & languages
+
   # Every way a portrait arrives — the dentist's own page, the staff panel —
   # goes through here, so a raw upload with its GPS and file name is never
   # what gets stored. Anything already prepared (a blob, a hash) passes.
@@ -93,6 +115,10 @@ class DentistProfile < ApplicationRecord
   }
 
   private
+
+  def lines_of(text)
+    text.to_s.lines.map(&:strip).compact_blank
+  end
 
   def photo_is_a_photo
     return unless photo.attached?

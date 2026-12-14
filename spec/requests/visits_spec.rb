@@ -83,7 +83,7 @@ RSpec.describe 'Visits', type: :request do
     expect(other.reload).to be_pending
   end
 
-  it 'leaves out visits that have already happened or been closed' do
+  it 'keeps past and closed visits in the history, without the way to cancel them' do
     book(at: 2.days.ago)
     book(status: :cancelled)
     book(status: :completed, at: 1.day.ago)
@@ -91,6 +91,64 @@ RSpec.describe 'Visits', type: :request do
 
     get '/visits'
 
-    expect(response.body).to include('Предстоящих записей нет')
+    expect(response.body).to include('Предстоящих записей нет', 'История')
+    history = response.parsed_body.at_css('section[aria-labelledby="visits-history"]')
+    expect(history.css('article').size).to eq(3)
+    expect(history.text).not_to include('Отменить')
+  end
+
+  describe 'where each request stands' do
+    def steps_of(article)
+      article.css('ol li').map { |step| step.at_css('p').text.squish }
+    end
+
+    it 'shows a new request as sent and waiting for the clinic' do
+      book
+      login_as(patient)
+
+      get '/visits'
+
+      article = response.parsed_body.at_css('section[aria-labelledby="visits-upcoming"] article')
+      expect(article.text).to include('Ожидает подтверждения', 'Ждём ответа клиники')
+      expect(steps_of(article)).to eq(['Заявка отправлена', 'Подтверждена', 'Приём'])
+      expect(article.at_css('[aria-current="step"]').text).to include('Подтверждена')
+    end
+
+    it 'shows a confirmed one as confirmed, with the visit still to come' do
+      book(status: :confirmed).update!(responded_at: Time.current)
+      login_as(patient)
+
+      get '/visits'
+
+      article = response.parsed_body.at_css('section[aria-labelledby="visits-upcoming"] article')
+      expect(article.text).to include('Подтверждена')
+      expect(article.at_css('[aria-current="step"]')).to be_nil
+    end
+
+    it 'shows a completed one as done, offering a review once' do
+      visit = book(status: :completed, at: 1.day.ago)
+      login_as(patient)
+
+      get '/visits'
+      article = response.parsed_body.at_css('section[aria-labelledby="visits-history"] article')
+      expect(steps_of(article)).to eq(['Заявка отправлена', 'Подтверждена', 'Завершена'])
+      expect(article.at_css("a[href='/appointments/#{visit.id}/review/new']")).to be_present
+
+      Review.create!(appointment: visit, author: patient, reviewable: dentist, rating: 5)
+      get '/visits'
+      expect(response.body).not_to include("/appointments/#{visit.id}/review/new")
+    end
+
+    it 'stops a cancelled or declined one where it stopped' do
+      book(status: :cancelled)
+      book(status: :rejected, at: 4.days.from_now)
+      login_as(patient)
+
+      get '/visits'
+
+      articles = response.parsed_body.css('section[aria-labelledby="visits-history"] article')
+      expect(articles.map { |article| steps_of(article) })
+        .to contain_exactly(['Заявка отправлена', 'Отменена'], ['Заявка отправлена', 'Клиника отклонила'])
+    end
   end
 end

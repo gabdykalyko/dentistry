@@ -1,11 +1,15 @@
 # frozen_string_literal: true
 
-# A patient's upcoming visits, with the way to call one off. Behind the Telegram
-# sign-in like the rest of the account: the page asks for it when nobody is
-# signed in.
+# A patient's visits: the coming ones, with the way to call one off, and the
+# ones already answered or past, each with where its request stands (sent →
+# confirmed → completed, or cancelled). Behind the Telegram sign-in like the
+# rest of the account: the page asks for it when nobody is signed in.
 class VisitsController < ApplicationController
+  HISTORY_LIMIT = 20
+
   def show
     @visits = current_user ? upcoming_visits : Appointment.none
+    @history = current_user ? past_visits : Appointment.none
 
     @page = PageMetadata.build(
       heading: t('visits.heading'),
@@ -33,7 +37,17 @@ class VisitsController < ApplicationController
     current_user.appointments
                 .where(status: %i[pending confirmed])
                 .where(requested_at: Time.current..)
-                .includes(:clinic, dentist_profile: :user)
+                .includes(:clinic, dentist_profile: [:user, { photo_attachment: :blob }])
                 .order(:requested_at)
+  end
+
+  # Everything else, newest first: closed requests and visits whose time has
+  # passed. A completed one without a review offers to leave it.
+  def past_visits
+    current_user.appointments
+                .where.not(id: upcoming_visits.select(:id))
+                .includes(:clinic, :review, dentist_profile: [:user, { photo_attachment: :blob }])
+                .recent_first
+                .limit(HISTORY_LIMIT)
   end
 end

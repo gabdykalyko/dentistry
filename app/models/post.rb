@@ -10,7 +10,15 @@
 class Post < ApplicationRecord
   KINDS = %w[article news fact].freeze
 
+  COVER_TYPES = CasePhoto::CONTENT_TYPES
+  COVER_MAX_SIZE = CasePhoto::MAX_SIZE
+
   has_rich_text :body
+  # A picture for the article's card and the top of its page, uploaded in the
+  # staff panel. Not a patient photo: it is shown through a resized variant
+  # with its metadata stripped, and without one the card draws an
+  # illustration instead.
+  has_one_attached :cover
 
   belongs_to :reviewed_by_dentist, class_name: 'DentistProfile', optional: true
   belongs_to :specialization, optional: true
@@ -23,6 +31,7 @@ class Post < ApplicationRecord
   validates :slug, presence: true, uniqueness: true
   validates :locale, inclusion: { in: %w[ru kk] }
   validates :reviewed_by_dentist, presence: true, if: -> { published? && (article? || fact?) }
+  validate :cover_is_a_picture
 
   # Fixed when the post is created: a published URL must not move when the
   # title is edited.
@@ -38,4 +47,13 @@ class Post < ApplicationRecord
   def to_param = slug
 
   def medical? = article? || fact?
+
+  private
+
+  def cover_is_a_picture
+    return unless cover.attached?
+
+    errors.add(:cover, :invalid_type) unless COVER_TYPES.include?(cover.blob.content_type)
+    errors.add(:cover, :too_large) if cover.blob.byte_size > COVER_MAX_SIZE
+  end
 end

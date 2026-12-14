@@ -12,3 +12,6 @@ export const currentLocale = (): 'ru' | 'kk' =>
 
 // What Intl wants: a BCP 47 tag, not the two letters the page is tagged with.
 export const intlLocale = (): string => (currentLocale() === 'kk' ? 'kk-KZ' : 'ru-RU')
+
+// A site path in the page's language: Kazakh pages live under /kk.
+export const localePath = (path: string): string => (currentLocale() === 'kk' ? `/kk${path}` : path)

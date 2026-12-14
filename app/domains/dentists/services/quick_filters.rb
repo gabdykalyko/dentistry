@@ -9,7 +9,8 @@ module Dentists
     class QuickFilters
       PRICE_CAPS = [10_000].freeze
       RATINGS = [4.5].freeze
-      # The speciality behind "Детский приём".
+      # "Детский приём": a paediatric dentist, or any dentist who says on their
+      # profile that they see children.
       KIDS_SPECIALIZATION = 'detskiy-stomatolog'
 
       # The filters a request asked for, validated: { price_max:, rating_min:,
@@ -38,8 +39,13 @@ module Dentists
         ids = ids.where(id: within_price.select(:dentist_profile_id)) if price_max
         ids = ids.where(dentist_profiles: { rating_average: rating_min.. }).where('dentist_profiles.reviews_count > 0') if rating_min
         ids = ids.where(id: DentistCase.approved.select(:dentist_profile_id)) if with_cases
-        ids = ids.where(id: DentistProfile.with_specialization_slug(KIDS_SPECIALIZATION).select(:id)) if kids
+        ids = ids.where(id: self.class.seeing_children.select(:id)) if kids
         ids
+      end
+
+      def self.seeing_children
+        DentistProfile.where(accepts_children: true)
+                      .or(DentistProfile.where(id: DentistProfile.with_specialization_slug(KIDS_SPECIALIZATION).select(:id)))
       end
 
       private

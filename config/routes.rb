@@ -86,6 +86,10 @@ Rails.application.routes.draw do
     get 'account/photo' => 'account/photos#show', as: :account_photo
     patch 'account/photo' => 'account/photos#update'
     delete 'account/photo' => 'account/photos#destroy'
+    # Education, courses, languages, children, WhatsApp: the profile facts
+    # patients compare dentists by.
+    get 'account/details' => 'account/details#show', as: :account_details
+    patch 'account/details' => 'account/details#update'
 
     # What may and may not be published as a case. Public: dentists read it
     # before uploading, and it tells patients why the photos can be trusted.

@@ -14,6 +14,9 @@ class Avo::Resources::Post < Avo::BaseResource
     field :published_at, as: :date_time, format: 'dd.LL.yyyy HH:mm', sortable: true
     field :slug, as: :text, hide_on: :index, help: 'Адрес. Задаётся при создании и потом не меняется.'
     field :summary, as: :textarea, hide_on: :index
+    field :cover, as: :file, is_image: true, hide_on: :index,
+                  help: 'Обложка статьи: горизонтальная, от 1600 px в ширину, JPEG, PNG или WebP. ' \
+                        'Без неё на карточке будет рисунок. Не фото пациентов.'
     field :body, as: :trix, hide_on: :index
     field :reviewed_by_dentist, as: :belongs_to, hide_on: :index
     field :specialization, as: :belongs_to, hide_on: :index,

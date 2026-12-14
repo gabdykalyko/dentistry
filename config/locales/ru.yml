@@ -245,6 +245,16 @@ ru:
       no_clinic: Врач пока не привязан к клинике.
       portfolio: Работы
       completed_on: "Завершено %{date}"
+      languages: Языки приёма
+      accepts_children: Принимает детей
+      education: Образование
+      qualifications: Сертификаты и курсы
+      prices: Цены
+      price_procedure: Услуга
+      price_clinic: Клиника
+      price_cost: Стоимость
+      price_visit: Приём (консультация)
+      prices_note: Цены указывают клиники. Точную стоимость врач назовёт после осмотра.
 
   clinics:
     logo_alt: "%{name}, логотип"
@@ -304,6 +314,21 @@ ru:
       no_dentists: "Эту процедуру в %{city} пока никто не добавил."
       meta_heading: "%{service} в %{city} — цены и врачи"
       meta: "Где сделать %{service} в %{city}: клиники, цены и врачи. Запись онлайн."
+    guide:
+      about: Что это
+      stages: Как проходит
+      facts: Коротко о процедуре
+      duration: Длительность
+      visits: Визитов
+      price: "Цена в %{city}"
+      price_clinics:
+        one: "по ценам %{count} клиники"
+        few: "по ценам %{count} клиник"
+        many: "по ценам %{count} клиник"
+        other: "по ценам %{count} клиники"
+      choose: Выбрать врача
+      faq: Частые вопросы
+      disclaimer: Справочная информация. План лечения, сроки и точную цену врач назовёт после осмотра.
 
   reviews:
     first:
@@ -353,10 +378,33 @@ ru:
   visits:
     heading: Мои записи
     lead: Войдите через Telegram, чтобы увидеть свои записи и при необходимости отменить их.
-    status_pending: Ожидает подтверждения клиники
-    status_confirmed: Клиника подтвердила
+    lead_signed_in: Здесь видно, на каком этапе каждая заявка. Ответ клиники придёт и в Telegram.
+    signed_out_points:
+      - Все заявки и их статус в одном месте
+      - Ответ клиники приходит в Telegram
+      - Запись можно отменить в один клик
+    upcoming: Предстоящие
+    history: История
     cancel: Отменить
-    empty: Предстоящих записей нет. Прошедшие и отменённые здесь не показываются.
+    empty: Предстоящих записей нет
+    empty_body: Выберите врача и удобное время — заявка появится здесь.
+    find_dentist: Найти врача
+    progress: Ход заявки
+    review: Оставить отзыв
+    status:
+      pending: Ожидает подтверждения
+      confirmed: Подтверждена
+      completed: Завершена
+      cancelled: Отменена
+      rejected: Отклонена клиникой
+    step:
+      sent: Заявка отправлена
+      confirmed: Подтверждена
+      visit: Приём
+      completed: Завершена
+      cancelled: Отменена
+      rejected: Клиника отклонила
+      waiting: Ждём ответа клиники
     description: Ваши записи на приём.
     sign_in_first: Сначала войдите через Telegram.
     not_found: Запись не найдена.
@@ -405,6 +453,24 @@ ru:
     copyright: "© %{year} StomDoc"
 
   account:
+    details:
+      heading: Образование, языки и контакты
+      lead: Это видят пациенты в вашем профиле и по этому сравнивают врачей. Сохраняется сразу, без повторной проверки.
+      education: Образование
+      education_hint: По строке на пункт.
+      education_placeholder: "КазНМУ им. С. Асфендиярова, стоматология, 2012\nОрдинатура по терапевтической стоматологии, 2014"
+      qualifications: Сертификаты и курсы
+      qualifications_hint: "По строке на пункт: название, кто проводил, год."
+      qualifications_placeholder: "Эндодонтия под микроскопом, 2021\nСертификат специалиста, 2023"
+      languages: Языки приёма
+      accepts_children: Принимаю детей
+      accepts_children_hint: Профиль попадёт в фильтр «Детский приём».
+      whatsapp: Свой WhatsApp
+      whatsapp_hint: Если вы сами отвечаете пациентам. Без него кнопка в профиле ведёт в WhatsApp клиники.
+      whatsapp_placeholder: +7 701 123 45 67
+      prices_note: Цены на процедуры указывает клиника в своём разделе кабинета, они видны в вашем профиле.
+      save: Сохранить
+      saved: Сохранено.
     photo:
       heading: Фото профиля
       lead: Лицо врача — первое, на что смотрит пациент. Фото появится в списке врачей, на главной и на вашей странице.
@@ -550,13 +616,18 @@ ru:
     messages:
       invalid_type: должен быть фотографией в формате JPEG, PNG или WebP
       too_large: больше 15 МБ
+      invalid_whatsapp: "должен быть казахстанским номером: +7 и 10 цифр"
 
   activerecord:
     attributes:
       dentist_profile:
         photo: Фото
+        whatsapp: WhatsApp
+        education: Образование
+        qualifications: Сертификаты и курсы
       clinic:
         coordinates: Координаты
+        whatsapp: WhatsApp
       dentist_case:
         title: Название
         description: Описание
@@ -644,6 +715,7 @@ ru:
       lead: Понятно о зубах — что болит, почему и как это лечат. Каждую статью проверяет врач. И немного о том, что нового у нас.
       meta: Статьи о стоматологических заболеваниях и лечении, проверенные врачами, и новости StomDoc.
       articles: Статьи
+      article: Статья
       no_articles: Первые статьи уже пишутся и проходят проверку врачом.
       news: Что нового
       no_news: Здесь будут заметки об обновлениях сайта.
@@ -894,3 +966,17 @@ ru:
     internal:
       title: Что-то сломалось
       body: Мы уже знаем об ошибке и чиним её. Попробуйте обновить страницу через минуту.
+
+  languages:
+    ru: Русский
+    kk: Казахский
+    en: Английский
+
+  whatsapp:
+    write: Написать в WhatsApp
+    short: WhatsApp
+    message:
+      clinic: "Здравствуйте! Пишу с сайта StomDoc: хочу записаться на приём в клинику «%{clinic}»."
+      dentist: "Здравствуйте! Пишу с сайта StomDoc: хочу записаться на приём к врачу %{dentist}."
+      dentist_at: "Здравствуйте! Пишу с сайта StomDoc: хочу записаться к врачу %{dentist} в клинике «%{clinic}»."
+      for_clinics: "Здравствуйте! Хочу добавить нашу клинику на StomDoc."

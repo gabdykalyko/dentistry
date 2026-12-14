@@ -106,6 +106,18 @@ for or hosted. The two priorities, with what to take from other platforms in
      profile summing them up as "Пациенты отмечают: …";
    - a "why these reviews can be trusted" box (done 2026-10-13): on every
      profile's reviews, with the date of the latest one.
+5. Redesign stage 2 (2026-12-14), for the Almaty market:
+   - «Написать в WhatsApp» for clinics and dentists with a number, beside
+     the Telegram booking, never instead of it;
+   - the profile shows education, certificates, languages, «Принимает детей»
+     and a price table from the clinics' prices;
+   - the procedure page opens with a guide (what it is, stages, duration,
+     visits, the city's price range, FAQ). Seed texts for three procedures
+     wait for a dentist's check in the admin queue;
+   - «Заявка отправлена» after booking, and a status timeline in «Мои записи»;
+   - journal covers, with a drawn fallback.
+   Left for the owner: run `bin/rails procedures:guides` after deploy, set
+   `SUPPORT_WHATSAPP`, and have a dentist read the guide texts.
 
 ### 1. Deploy
 

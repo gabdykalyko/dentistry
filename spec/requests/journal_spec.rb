@@ -69,4 +69,45 @@ RSpec.describe 'Journal', type: :request do
     get "/journal/#{fact.slug}"
     expect(response).to have_http_status(:not_found)
   end
+
+  describe 'covers' do
+    it 'draws an illustration for an article without a cover' do
+      article('Кариес: что это')
+
+      get '/journal'
+
+      card = response.parsed_body.at_css('#journal-articles ~ ul li')
+      expect(card.at_css('svg[aria-hidden="true"]')).to be_present
+      expect(card.at_css('img')).to be_nil
+    end
+
+    it 'shows the uploaded cover, resized, on the card and on the page' do
+      post = article('Кариес: что это')
+      post.cover.attach(io: StringIO.new(jpeg_with_exif), filename: 'cover.jpg', content_type: 'image/jpeg')
+
+      get '/journal'
+      expect(response.parsed_body.at_css('#journal-articles ~ ul li img')['src']).to include('/rails/active_storage/representations/')
+
+      get "/journal/#{post.slug}"
+      expect(response.parsed_body.at_css('article img')['src']).to include('/rails/active_storage/representations/')
+    end
+
+    it 'refuses a cover that is not a picture' do
+      post = article('Кариес: что это')
+      post.cover.attach(io: StringIO.new('%PDF-1.4'), filename: 'cover.pdf', content_type: 'application/pdf')
+
+      expect(post).not_to be_valid
+      expect(post.errors.details[:cover]).to include(error: :invalid_type)
+    end
+  end
+
+  it 'gathers the facts into one numbered block' do
+    3.times { |index| Post.create!(kind: :fact, title: "Факт #{index}", status: :published, reviewed_by_dentist: reviewer) }
+
+    get '/journal'
+
+    blocks = response.parsed_body.css('section[aria-labelledby="journal-facts"]')
+    expect(blocks.size).to eq(1)
+    expect(blocks.first.css('ol li').size).to eq(3)
+  end
 end
