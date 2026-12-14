@@ -68,6 +68,7 @@ RSpec.describe 'Paging a card through the month', type: :request do
 
     get '/dentists/almaty', params: { date: date.iso8601 }
 
-    expect(days_shown.first).to eq(date)
+    card_days = response.parsed_body.css('[data-slot-card] a[data-slot-at]').map { |link| Time.zone.parse(link['data-slot-at']).to_date }
+    expect(card_days.uniq).to eq([date])
   end
 end

@@ -33,7 +33,7 @@ RSpec.describe 'Page rendering', type: :request do
     it 'puts the home page content in the HTML' do
       get '/'
 
-      expect(response.body).to include('Найти стоматолога')
+      expect(response.body).to include(I18n.t('home.problems.heading'))
       expect(response.body).to include('Алматы', 'Ортодонт')
       expect(response.body).not_to include('id="root"')
     end
@@ -141,10 +141,25 @@ RSpec.describe 'Page rendering', type: :request do
 
   describe 'the account area' do
     it 'is the only page still served as a React shell' do
+      login_as(User.create!(first_name: 'Дана', last_name: 'Кабинетова', phone: '+77030009901',
+                            password: 'password123', password_confirmation: 'password123'))
       get '/account'
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include('id="root"')
+    end
+
+    # Signed out, the shell had nothing to show but a blank page: it now says
+    # what the account is for and offers the one way in.
+    it 'asks a stranger to sign in through Telegram, in both languages' do
+      get '/account'
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include(I18n.t('account.signed_out.heading'), 'data-island="sign-in-button"')
+      expect(response.body).not_to include('id="root"')
+
+      get '/kk/account'
+      expect(response.body).to include(I18n.t('account.signed_out.heading', locale: :kk), '<html lang="kk"')
     end
   end
 

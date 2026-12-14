@@ -28,14 +28,41 @@ const formatDay = (date: string): string =>
 const formatTime = (time: string): string =>
   new Date(time).toLocaleTimeString(intlLocale(), { hour: '2-digit', minute: '2-digit' })
 
+const pad = (value: number) => String(value).padStart(2, '0')
+
+const isoDay = (date: Date): string => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+
 const buildDefaultRequestedAt = (): string => {
   const date = new Date()
   date.setDate(date.getDate() + 1)
-  date.setHours(10, 0, 0, 0)
 
-  const pad = (value: number) => String(value).padStart(2, '0')
+  return `${isoDay(date)}T10:00`
+}
 
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`
+// A clinic without a published schedule still takes a wished-for time. The
+// browser's own date-time field printed "14-Dec-2026" in English in the middle
+// of a Russian page, so the form offers its own: the next two weeks as day
+// chips in the page's language, and the half hours of a working day.
+const FREE_FORM_DAYS = 14
+const FREE_FORM_TIMES = Array.from({ length: 23 }, (_, index) => {
+  const minutes = 9 * 60 + index * 30
+  return `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`
+})
+
+const freeFormDays = (): string[] =>
+  Array.from({ length: FREE_FORM_DAYS }, (_, index) => {
+    const date = new Date()
+    date.setDate(date.getDate() + index + 1)
+    return isoDay(date)
+  })
+
+const formatPlainDay = (day: string): string => {
+  const [year, month, date] = day.split('-').map(Number)
+  return new Date(year, month - 1, date).toLocaleDateString(intlLocale(), {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+  })
 }
 
 const COPY = pickCopy({
@@ -47,6 +74,8 @@ const COPY = pickCopy({
     when: 'Когда',
     moreDays: 'Ещё даты',
     desiredTime: 'Желаемое время',
+    desiredDay: 'День',
+    desiredHour: 'Время',
     loadingSlots: 'Проверяем свободное время…',
     noSchedule: 'Клиника не публикует расписание, поэтому укажите удобное время — она подтвердит или предложит другое.',
     comment: 'Комментарий',
@@ -63,6 +92,8 @@ const COPY = pickCopy({
     when: 'Қашан',
     moreDays: 'Басқа күндер',
     desiredTime: 'Қалаған уақыт',
+    desiredDay: 'Күн',
+    desiredHour: 'Уақыт',
     loadingSlots: 'Бос уақыт тексерілуде…',
     noSchedule: 'Клиника кестесін жарияламайды, сондықтан ыңғайлы уақытты көрсетіңіз — ол растайды немесе басқасын ұсынады.',
     comment: 'Пікір',
@@ -156,7 +187,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({ dentistProfileId, clin
           <select
             value={clinicId}
             onChange={(event) => setClinicId(event.target.value)}
-            className="w-full rounded-md border border-line-strong bg-white px-3 py-2 text-sm"
+            className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm"
           >
             {clinics.map((clinic) => (
               <option key={clinic.id} value={clinic.id}>
@@ -216,13 +247,45 @@ export const BookingForm: React.FC<BookingFormProps> = ({ dentistProfileId, clin
         </div>
       ) : (
         <div>
-          <label className="mb-2 block text-sm font-medium text-ink-soft">{COPY.desiredTime}</label>
-          <input
-            type="datetime-local"
-            value={requestedAt}
-            onChange={(event) => setRequestedAt(event.target.value)}
-            className="w-full rounded-md border border-line-strong bg-white px-3 py-2 text-sm"
-          />
+          <p className="mb-2 block text-sm font-medium text-ink-soft">{COPY.desiredTime}</p>
+          <div className="flex flex-wrap gap-2" role="group" aria-label={COPY.desiredDay}>
+            {(allDays ? freeFormDays() : freeFormDays().slice(0, DAYS_SHOWN)).map((day) => (
+              <button
+                key={day}
+                type="button"
+                aria-pressed={requestedAt.startsWith(day)}
+                onClick={() => setRequestedAt(`${day}T${requestedAt.slice(11, 16) || '10:00'}`)}
+                className={`rounded-xl border px-3 py-2 text-sm transition ${
+                  requestedAt.startsWith(day)
+                    ? 'border-line-strong bg-pine-tint text-pine-strong'
+                    : 'border-line text-ink-soft hover:bg-sand'
+                }`}
+              >
+                {formatPlainDay(day)}
+              </button>
+            ))}
+            {!allDays ? (
+              <button
+                type="button"
+                onClick={() => setAllDays(true)}
+                className="rounded-xl px-3 py-2 text-sm font-medium text-pine transition hover:text-pine-strong"
+              >
+                {COPY.moreDays}
+              </button>
+            ) : null}
+          </div>
+          <label className="mt-3 block text-sm text-ink-soft">
+            <span className="sr-only">{COPY.desiredHour}</span>
+            <select
+              value={requestedAt.slice(11, 16)}
+              onChange={(event) => setRequestedAt(`${requestedAt.slice(0, 10)}T${event.target.value}`)}
+              className="h-10 rounded-xl border border-line bg-surface px-3 text-sm text-ink"
+            >
+              {FREE_FORM_TIMES.map((time) => (
+                <option key={time} value={time}>{time}</option>
+              ))}
+            </select>
+          </label>
           <p className="mt-2 text-sm text-ink-faint">
             {isLoadingSlots
               ? COPY.loadingSlots

@@ -1,17 +1,25 @@
-<%# The header a patient meets: where they are, what language, and a way in.
-    Nothing else. The catalogue links that used to sit here are in the footer —
-    a crawler still follows them, and a person looking for a dentist is not
-    helped by being asked to choose between three catalogues first. %>
-<header class="border-b border-line bg-canvas print:hidden">
-  <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-3 px-4 py-4 lg:px-6">
-    <div class="flex items-center gap-5">
-      <a href="<%= root_path %>" class="text-lg font-semibold tracking-tight text-ink">
-        <%= t('app.name') %>
+<%# The header a patient meets: the name, where they are, the three catalogues,
+    the language, and a way in. On a phone the catalogue links fold away — the
+    home page's search and chips do that job there, and the footer keeps every
+    link for a crawler. %>
+<header class="border-b border-line/70 bg-canvas/95 print:hidden">
+  <div class="mx-auto flex max-w-6xl items-center justify-between gap-x-4 gap-y-3 px-4 py-3.5 lg:px-6">
+    <div class="flex min-w-0 items-center gap-5">
+      <a href="<%= root_path %>" class="font-display text-2xl font-semibold tracking-tight text-ink">
+        <%= t('header.logo_first') %><span class="text-pine"><%= t('header.logo_second') %></span>
       </a>
       <%= render 'shared/city_picker' %>
     </div>
 
-    <div class="flex items-center gap-3">
+    <nav aria-label="<%= t('header.nav_label') %>" class="hidden items-center gap-7 text-[15px] font-medium text-ink-soft md:flex">
+      <a href="<%= city_dentists_path(city_slug: current_city_slug) %>" class="transition hover:text-pine"><%= t('header.nav.dentists') %></a>
+      <a href="<%= city_clinics_path(city_slug: current_city_slug) %>" class="transition hover:text-pine"><%= t('header.nav.clinics') %></a>
+      <a href="<%= city_procedures_path(city_slug: current_city_slug) %>" class="transition hover:text-pine"><%= t('header.nav.prices') %></a>
+      <a href="<%= journal_path %>" class="transition hover:text-pine"><%= t('header.nav.journal') %></a>
+      <a href="<%= for_clinics_path %>" class="transition hover:text-pine"><%= t('header.nav.for_clinics') %></a>
+    </nav>
+
+    <div class="flex shrink-0 items-center gap-3">
       <%= render 'shared/locale_switch' %>
 
       <% if current_user %>
@@ -26,7 +34,9 @@
         <%= button_to t('header.sign_out'), destroy_user_session_path, method: :delete,
                       class: 'text-sm font-medium text-ink-soft transition hover:text-ink' %>
       <% else %>
-        <div data-island="auth-menu"></div>
+        <%# Holds the button's place until the island mounts, so the header
+            does not jump. %>
+        <div data-island="auth-menu" class="min-h-10 min-w-[5.5rem]"></div>
       <% end %>
     </div>
   </div>

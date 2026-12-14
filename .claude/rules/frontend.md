@@ -19,13 +19,21 @@ paths:
 
 ## Design tokens
 - Colours come only from the tokens in `app/javascript/app/index.css`: `canvas`,
-  `surface`, `sand`, `line`, `ink`, `ink-soft`, `ink-faint`, `pine`
-  (`pine-strong`). A Tailwind palette class (`text-slate-500`, `bg-sky-50`) is
+  `surface`, `sand`, `line` (`line-strong`), `ink`, `ink-soft`, `ink-faint`,
+  `pine` (`pine-strong`, `pine-tint`), `gold` (`gold-tint`) for ratings, `clay`. A Tailwind palette class (`text-slate-500`, `bg-sky-50`) is
   the old design leaking back. `bin/check-design-tokens` fails on any new one.
 - After cleaning old classes out of a file, run `bin/check-design-tokens
   --update` to lower the baseline.
-- Borders instead of shadows, small radii, no gradients. Type carries the page:
-  large tight headings, generous space. No coloured header bar.
+- Borders first; a soft shadow (`shadow-float`, `card-lift`) only for what
+  floats or lifts on hover. Rounded (cards `rounded-3xl`, buttons and chips
+  `rounded-full`). No gradients except the `skeleton` shimmer. Type carries the
+  page: Lora (`font-display`, applied to h1–h3) for headings and names, Manrope
+  for the interface. No coloured header bar.
+- A person is shown with their photo (`shared/_dentist_photo`), a clinic with
+  its logo (`shared/_clinic_logo`); initials only stand in until there is one.
+- A number on a public page comes from the database and is hidden when it is
+  zero or missing. Never a placeholder figure.
+- An empty list or section offers the next step (`shared/_empty_state`).
 
 ## Text and numbers
 - No string in a view or component: everything goes through `t()` (ERB) or the

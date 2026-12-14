@@ -7,6 +7,8 @@
 <% dentist = local_assigns.fetch(:dentist) %>
 <% clinic = local_assigns.fetch(:clinic) %>
 <% time = local_assigns.fetch(:time) %>
+<%# The visit price at this clinic, not the dentist's cheapest anywhere. %>
+<% price = dentist.clinic_memberships.find { |membership| membership.clinic_id == clinic.id }&.consultation_price %>
 <a href="<%= dentist_path(id: dentist, at: time.iso8601, clinic_id: clinic.id) %>"
    <%= 'hidden data-slot-extra' if local_assigns[:extra] %>
    <%= 'data-slot-phone-extra' if local_assigns[:phone_extra] %>
@@ -15,7 +17,7 @@
    data-slot-dentist-name="<%= dentist.user.full_name %>"
    data-slot-clinic-id="<%= clinic.id %>"
    data-slot-clinic-name="<%= clinic.name %>"
-   data-slot-price="<%= dentist.consultation_price_from %>"
-   class="<%= local_assigns[:classes] || 'block rounded-md border border-line bg-surface py-1.5 text-center text-sm text-ink transition hover:border-pine hover:bg-pine-tint hover:text-pine-strong' %> <%= 'max-sm:hidden' if local_assigns[:phone_extra] %>">
+   data-slot-price="<%= price %>"
+   class="<%= local_assigns[:classes] || 'block rounded-lg border border-line bg-surface py-1.5 text-center text-sm text-ink transition hover:border-pine hover:bg-pine-tint hover:text-pine-strong' %> <%= 'max-sm:hidden' if local_assigns[:phone_extra] %>">
   <%= l(time, format: :hour) %>
 </a>

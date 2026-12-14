@@ -1,93 +1,134 @@
+<%# One dentist in a list: a person first, then the proof, then the price and
+    the nearest times. Three columns on a wide screen (photo · who and their
+    work · rating, price, times); on a phone the photo and the name share a
+    row and the rest follows at full width.
+
+    Three times at most, from the first day with any: a card that was a grid of
+    sixteen buttons read as a timetable, not as a doctor. «ещё» opens the full
+    strip in place (shared/lib/slot-strip.ts) and is a link to the profile
+    without script. %>
 <% dentist = local_assigns.fetch(:dentist) %>
 <% membership = local_assigns[:membership] %>
-<% board = local_assigns[:board] %>
 <% clinic = membership&.clinic %>
 <%# On a procedure page the card prices that procedure, not the visit. %>
 <% procedure = local_assigns[:procedure] %>
 <% offer = local_assigns[:offer] %>
+<% price_from = procedure ? offer&.dig(:from) : membership&.consultation_price %>
+<% price_to = procedure ? offer&.dig(:to) : nil %>
 <% distance_km = local_assigns[:distance_km] %>
+<% case_count = local_assigns[:case_count].to_i %>
+<% thumbs = local_assigns[:thumbs] || [] %>
+<% slots = local_assigns[:slots] || [] %>
+<% first_day, first_times = slots.first %>
+<% kids = dentist.specializations.any? { |specialization| specialization.slug == Dentists::Services::QuickFilters::KIDS_SPECIALIZATION } %>
 
-<article data-dentist-card class="overflow-hidden rounded-xl border border-line bg-surface">
-  <div class="grid lg:grid-cols-[1fr_20rem]">
-    <div class="p-5 sm:p-6">
-      <div class="flex items-start gap-4">
-        <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-sand text-sm font-medium text-ink-soft">
-          <%= dentist.user.full_name.split.first(2).filter_map { |part| part[0] }.join.upcase %>
-        </span>
+<article data-dentist-card
+         class="card-lift grid grid-cols-[5.5rem_1fr] gap-x-4 gap-y-4 rounded-3xl border border-line bg-surface p-4 sm:grid-cols-[8.5rem_1fr] sm:p-5 lg:grid-cols-[8.5rem_1fr_15rem] lg:gap-x-6">
+  <a href="<%= dentist_path(id: dentist) %>" class="relative block self-start" tabindex="-1" aria-hidden="true">
+    <%= render 'shared/dentist_photo', dentist:, size: :medium,
+                                       classes: 'h-28 w-[5.5rem] rounded-2xl sm:h-40 sm:w-[8.5rem]', initials_class: 'text-2xl sm:text-3xl' %>
+    <% if distance_km %>
+      <span class="absolute bottom-2 left-2 rounded-full bg-ink/85 px-2 py-0.5 text-[11px] font-semibold text-white">
+        <%= distance_short(distance_km) %>
+      </span>
+    <% end %>
+  </a>
 
-        <div class="min-w-0">
-          <h3 class="text-lg font-semibold leading-snug text-ink">
-            <a href="<%= dentist_path(id: dentist) %>" class="transition hover:text-pine"><%= dentist.user.full_name %></a>
-          </h3>
-          <% if dentist.documents_verified? %>
-            <p class="mt-1"><%= render 'shared/documents_badge' %></p>
-          <% end %>
-
-          <p class="mt-1 text-sm text-ink-soft">
-            <% parts = [] %>
-            <% parts << dentist.specializations.map(&:name).join(', ') if dentist.specializations.any? %>
-            <% parts << t('dentists.card.experience', count: dentist.years_of_experience) if dentist.years_of_experience %>
-            <%= parts.any? ? parts.join(' · ') : t('dentists.card.no_specialization') %>
-          </p>
-
-          <p class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
-            <%= render 'shared/rating', rating: dentist.rating_average, count: dentist.reviews_count %>
-            <% if local_assigns[:case_count].to_i.positive? %>
-              <a href="<%= dentist_path(id: dentist) %>#cases" class="text-sm text-pine transition hover:text-pine-strong">
-                <%= t('dentist_cases.count', count: local_assigns[:case_count]) %>
-              </a>
-            <% end %>
-          </p>
-        </div>
-      </div>
-
-      <div class="mt-5 flex flex-wrap items-baseline gap-x-6 gap-y-2">
-        <% if procedure %>
-          <% if offer && (offer[:from] || offer[:to]) %>
-            <p class="text-lg font-semibold text-ink">
-              <span class="block text-sm font-normal text-ink-soft"><%= procedure.name %></span>
-              <%= offer[:from] ? t('dentists.card.price_from', price: money(offer[:from])) : t('prices.up_to', price: money(offer[:to])) %>
-            </p>
-          <% end %>
-        <% else %>
-          <p class="text-lg font-semibold text-ink">
-            <%= dentist.consultation_price_from ? t('dentists.card.price_from', price: money(dentist.consultation_price_from)) : t('dentists.card.price_unknown') %>
-          </p>
+  <div class="min-w-0">
+    <h3 class="text-xl leading-snug text-ink sm:text-[1.35rem]">
+      <a href="<%= dentist_path(id: dentist) %>" class="transition hover:text-pine"><%= dentist.user.full_name %></a>
+    </h3>
+    <p class="mt-1 text-sm leading-6 text-ink-soft">
+      <% parts = [] %>
+      <% parts << dentist.specializations.map(&:name).join(', ') if dentist.specializations.any? %>
+      <% parts << t('dentists.card.experience', count: dentist.years_of_experience) if dentist.years_of_experience %>
+      <%= parts.any? ? parts.join(' · ') : t('dentists.card.no_specialization') %>
+    </p>
+    <% if clinic %>
+      <p class="mt-0.5 text-sm leading-6 text-ink-faint">
+        <a href="<%= clinic_path(id: clinic) %>" class="font-medium text-ink-soft transition hover:text-pine"><%= clinic.name %></a><%= ", #{clinic.district}" if clinic.district.present? %>
+        <% if distance_km %>
+          <span class="sr-only">· <%= distance_from_you(distance_km) %></span>
         <% end %>
-      </div>
+        · <a href="<%= clinic_map_url(clinic) %>" target="_blank" rel="noopener"
+             class="underline decoration-line underline-offset-2 transition hover:text-pine"><%= t('slots.on_map') %></a>
+      </p>
+    <% end %>
 
-      <% if clinic %>
-        <div class="mt-4 border-t border-line pt-4">
-          <a href="<%= clinic_path(id: clinic) %>" class="text-sm font-medium text-ink transition hover:text-pine">
-            <%= clinic.name %>
-          </a>
-          <p class="mt-1 text-sm text-ink-faint">
-            <%= [clinic.address, clinic.district].compact_blank.join(', ') %>
-          </p>
-          <p class="mt-1 flex flex-wrap items-center gap-x-3 text-sm">
-            <% if distance_km %>
-              <span class="font-medium text-ink"><%= distance_from_you(distance_km) %></span>
-            <% end %>
-            <a href="<%= clinic_map_url(clinic) %>" target="_blank" rel="noopener"
-               class="text-ink-faint underline decoration-line underline-offset-2 transition hover:text-pine">
-              <%= t('slots.on_map') %>
-            </a>
-          </p>
-        </div>
-      <% end %>
-    </div>
+    <% if dentist.documents_verified? || kids || case_count.positive? %>
+      <ul class="mt-3 flex flex-wrap gap-1.5 text-xs font-semibold">
+        <% if dentist.documents_verified? %>
+          <li><%= render 'shared/documents_badge' %></li>
+        <% end %>
+        <% if case_count.positive? %>
+          <li class="rounded-full bg-sand px-2.5 py-1 text-ink"><%= t('dentist_cases.count', count: case_count) %></li>
+        <% end %>
+        <% if kids %>
+          <li class="rounded-full bg-sand px-2.5 py-1 text-ink"><%= t('dentists.card.kids') %></li>
+        <% end %>
+      </ul>
+    <% end %>
 
-    <div class="border-t border-line bg-canvas lg:border-l lg:border-t-0">
-      <% if membership && board %>
-        <%= render 'shared/slot_strip', membership: membership, board: board %>
-      <% else %>
-        <div class="flex h-full flex-col items-start justify-center gap-3 p-5 text-sm">
-          <p class="text-ink-faint"><%= t('slots.no_clinic') %></p>
-          <a href="<%= dentist_path(id: dentist) %>" class="font-medium text-pine transition hover:text-pine-strong">
-            <%= t('slots.open_profile') %> →
-          </a>
-        </div>
-      <% end %>
-    </div>
+    <% if thumbs.any? %>
+      <a href="<%= dentist_path(id: dentist) %>#cases" class="group mt-3 flex items-center gap-1.5"
+         aria-label="<%= t('dentists.card.see_cases', name: dentist.user.full_name) %>">
+        <% thumbs.each do |photo| %>
+          <span class="relative">
+            <%= image_tag case_photo_url(photo, :thumb), alt: '', loading: 'lazy', decoding: 'async',
+                          class: 'photo-frame h-11 w-14 rounded-lg object-cover transition group-hover:opacity-90 sm:h-12 sm:w-16' %>
+            <span class="absolute bottom-0.5 left-0.5 rounded bg-surface/90 px-1 text-[9px] font-semibold text-ink"><%= t("case_photos.stage.#{photo.stage}") %></span>
+          </span>
+        <% end %>
+        <% if case_count > 1 %>
+          <span class="ml-1 text-sm font-semibold text-ink-soft group-hover:text-pine"><%= t('dentists.card.all_cases', count: case_count) %></span>
+        <% end %>
+      </a>
+    <% end %>
   </div>
+
+  <div class="col-span-2 flex flex-col gap-3 border-t border-line pt-4 lg:col-span-1 lg:border-t-0 lg:pt-0 lg:text-right">
+    <div class="flex items-start justify-between gap-4 lg:flex-col lg:items-end lg:gap-2">
+      <% if dentist.rating_average.present? && dentist.reviews_count.to_i.positive? %>
+        <p class="text-lg font-bold text-ink">
+          <span class="text-gold" aria-hidden="true">★</span> <%= format('%.1f', dentist.rating_average) %>
+          <span class="block text-xs font-medium text-ink-faint"><%= review_count(dentist.reviews_count) %></span>
+        </p>
+      <% end %>
+      <p class="text-lg font-bold text-ink lg:mt-1">
+        <% if price_from || price_to %>
+          <%= price_from ? t('dentists.card.price_from', price: money(price_from)) : t('prices.up_to', price: money(price_to)) %>
+          <span class="block text-xs font-medium text-ink-faint"><%= procedure ? procedure.name.downcase : t('dentists.card.visit') %></span>
+        <% else %>
+          <span class="block text-sm font-medium text-ink-faint"><%= t('dentists.card.price_unknown') %></span>
+        <% end %>
+      </p>
+    </div>
+
+    <% if membership && first_day %>
+      <div data-slot-card>
+        <p class="text-xs font-medium text-ink-faint"><%= slot_day_label(first_day) %></p>
+        <div class="mt-1.5 grid grid-cols-4 gap-1.5">
+          <% first_times.first(3).each do |time| %>
+            <%= render 'shared/slot_link', dentist:, clinic:, time:,
+                                           classes: 'block rounded-xl bg-pine-tint py-2 text-center text-sm font-semibold text-pine-strong transition hover:bg-pine hover:text-white' %>
+          <% end %>
+          <a href="<%= dentist_path(id: dentist) %>" data-slot-expand="<%= membership_slots_path(membership_id: membership.id) %>"
+             class="block rounded-xl border border-line py-2 text-center text-sm font-semibold text-ink transition hover:border-pine hover:text-pine">
+            <%= t('dentists.card.more_times') %>
+          </a>
+        </div>
+      </div>
+    <% elsif membership&.work_schedules&.any? %>
+      <p class="text-sm text-ink-faint"><%= t('slots.none') %></p>
+      <a href="<%= dentist_path(id: dentist) %>" class="text-sm font-semibold text-pine transition hover:text-pine-strong"><%= t('slots.open_profile') %> →</a>
+    <% else %>
+      <a href="<%= dentist_path(id: dentist) %>"
+         class="inline-flex h-10 items-center justify-center rounded-full bg-pine px-5 text-sm font-semibold text-white transition hover:bg-pine-strong">
+        <%= t('dentists.card.request') %>
+      </a>
+    <% end %>
+  </div>
+
+  <%# The full strip lands here when «ещё» is pressed. %>
+  <div data-slot-expanded hidden class="col-span-2 rounded-2xl border border-line bg-canvas lg:col-span-3"></div>
 </article>

@@ -1,47 +1,63 @@
 <%= json_ld dentist_structured_data(@dentist, clinics: @clinics, reviews: @reviews) %>
 <%= json_ld breadcrumbs_structured_data([[t('breadcrumbs.home'), root_url], [t('dentists.index.crumb', city: current_city_name), city_dentists_url(city_slug: current_city_slug)], [@dentist.user.full_name, dentist_url(id: @dentist)]]) %>
 
-<main class="max-w-5xl mx-auto px-4 py-12">
-  <div class="flex items-start justify-between gap-6 flex-wrap mb-8">
-    <div>
-      <p class="text-sm uppercase tracking-[0.2em] text-pine font-semibold"><%= t('dentists.show.eyebrow') %></p>
-      <h1 class="mt-2 text-4xl font-bold text-ink"><%= @dentist.user.full_name %></h1>
-      <% if @dentist.documents_verified? %>
-        <p class="mt-3 flex flex-wrap items-center gap-2 text-sm text-ink-faint">
-          <%= render 'shared/documents_badge' %>
-          <span><%= t('dentists.documents.explained') %></span>
+<main class="mx-auto max-w-6xl px-4 py-8 lg:px-6 lg:py-10">
+  <nav aria-label="<%= t('breadcrumbs.label') %>" class="text-sm text-ink-faint">
+    <a href="<%= root_path %>" class="transition hover:text-ink"><%= t('breadcrumbs.home') %></a>
+    <span aria-hidden="true" class="px-1.5">/</span>
+    <a href="<%= city_dentists_path(city_slug: current_city_slug) %>" class="transition hover:text-ink"><%= t('dentists.index.crumb', city: current_city_name) %></a>
+    <span aria-hidden="true" class="px-1.5">/</span>
+    <span class="text-ink"><%= @dentist.user.full_name %></span>
+  </nav>
+
+  <%# The person first: a face, a name in the serif, what they do and the
+      proof — documents, work, reviews — before anything else. %>
+  <div class="mt-5 mb-8 flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
+    <div class="flex items-start gap-5 sm:gap-7">
+      <%= render 'shared/dentist_photo', dentist: @dentist, size: :large, loading: 'eager',
+                                         classes: 'h-28 w-28 rounded-3xl sm:h-40 sm:w-40', initials_class: 'text-4xl sm:text-5xl' %>
+      <div class="min-w-0">
+        <p class="text-sm font-semibold text-pine"><%= @dentist.specializations.map(&:name).join(', ').presence || t('dentists.show.eyebrow') %></p>
+        <h1 class="mt-1 text-3xl text-ink sm:text-5xl"><%= @dentist.user.full_name %></h1>
+        <p class="mt-3 flex flex-wrap items-center gap-2 text-sm">
+          <% if @dentist.documents_verified? %>
+            <%= render 'shared/documents_badge' %>
+          <% end %>
+          <% if @all_cases.any? %>
+            <a href="#cases" class="rounded-full bg-sand px-2.5 py-0.5 text-xs font-semibold text-ink transition hover:bg-line"><%= t('dentist_cases.count', count: @all_cases.size) %></a>
+          <% end %>
+          <% if @dentist.years_of_experience %>
+            <span class="text-ink-soft"><%= t('dentists.show.experience_years', count: @dentist.years_of_experience) %></span>
+          <% end %>
         </p>
-      <% end %>
-      <% if @dentist.years_of_experience %>
-        <p class="mt-3 text-lg text-ink-soft"><%= t('dentists.show.experience_years', count: @dentist.years_of_experience) %></p>
-      <% end %>
-      <p class="mt-3"><%= render 'shared/rating', rating: @dentist.rating_average, count: @dentist.reviews_count %></p>
+        <p class="mt-3"><%= render 'shared/rating', rating: @dentist.rating_average, count: @dentist.reviews_count %></p>
+      </div>
     </div>
 
-    <div class="flex gap-3 flex-wrap items-center">
+    <div class="flex flex-wrap items-center gap-3">
       <% if @managed_clinics.any? %>
         <div data-island="dentist-invite"
              data-props="<%= { dentistProfileId: @dentist.id,
                                clinics: @managed_clinics.map { |clinic| { id: clinic.id, name: clinic.name } } }.to_json %>"></div>
       <% end %>
-      <a href="<%= dentists_path %>" class="rounded-md border border-line px-4 py-2 text-sm font-medium text-ink-soft hover:bg-sand">
+      <a href="<%= city_dentists_path(city_slug: current_city_slug) %>" class="rounded-full border border-line px-4 py-2 text-sm font-medium text-ink-soft transition hover:border-line-strong hover:bg-sand">
         <%= t('dentists.show.back_to_list') %>
       </a>
     </div>
   </div>
 
-  <section class="rounded-xl border border-line bg-surface p-6 sm:p-8">
+  <section class="rounded-[2rem] border border-line bg-surface p-5 sm:p-8">
     <%# Booking is what a patient came for, so on a wide screen it has the
         right column beside the facts that decide it; on a phone it follows
         them (who, where, at what price). Not sticky: the form is taller than
         a screen, and a sticky one hides its own submit button. %>
     <div class="grid gap-8 lg:grid-cols-[1fr_26rem]">
       <div>
-        <h2 class="text-xl font-semibold text-ink mb-3"><%= t('dentists.show.about') %></h2>
+        <h2 class="mb-3 text-2xl text-ink"><%= t('dentists.show.about') %></h2>
         <p class="text-ink-soft leading-7"><%= @dentist.bio.presence || t('dentists.show.no_bio') %></p>
 
         <div class="mt-8">
-          <h2 class="text-xl font-semibold text-ink mb-3"><%= t('dentists.show.specializations') %></h2>
+          <h2 class="mb-3 text-2xl text-ink"><%= t('dentists.show.specializations') %></h2>
           <div class="flex flex-wrap gap-2">
             <% if @dentist.specializations.any? %>
               <% @dentist.specializations.each do |specialization| %>
@@ -57,11 +73,13 @@
         </div>
 
         <div class="mt-8">
-          <h2 class="text-xl font-semibold text-ink mb-3"><%= t('dentists.show.where') %></h2>
+          <h2 class="mb-3 text-2xl text-ink"><%= t('dentists.show.where') %></h2>
           <% if @clinics.any? %>
             <ul class="space-y-4">
               <% @memberships.each do |membership| %>
-                <li class="rounded-xl border border-line p-4">
+                <li class="flex gap-4 rounded-2xl border border-line p-4">
+                  <%= render 'shared/clinic_logo', clinic: membership.clinic, classes: 'h-12 w-12 rounded-xl' %>
+                  <div class="min-w-0">
                   <a href="<%= clinic_path(id: membership.clinic) %>" class="font-semibold text-ink hover:text-pine">
                     <%= membership.clinic.name %>
                   </a>
@@ -76,6 +94,7 @@
                       <%= week_hours_line(schedules.group_by(&:weekday)) %>
                     </p>
                   <% end %>
+                  </div>
                 </li>
               <% end %>
             </ul>
@@ -86,12 +105,17 @@
       </div>
 
       <aside>
-        <div class="rounded-xl border border-line bg-canvas p-5 sm:p-6">
-          <h2 class="mb-4 text-xl font-semibold text-ink"><%= t('dentists.show.request') %></h2>
+        <div id="book" class="scroll-mt-6 rounded-3xl border border-line bg-canvas p-5 sm:p-6">
+          <h2 class="mb-4 text-2xl text-ink"><%= t('dentists.show.request') %></h2>
           <div data-island="booking-form"
                data-props="<%= { dentistProfileId: @dentist.id,
                                  signedIn: current_user.present?,
                                  clinics: @clinics.map { |clinic| { id: clinic.id, name: clinic.name, city: clinic.city } } }.compact.to_json %>">
+            <div class="space-y-3" aria-hidden="true">
+              <div class="skeleton h-4 w-24"></div>
+              <div class="flex gap-2"><div class="skeleton h-10 w-24"></div><div class="skeleton h-10 w-24"></div><div class="skeleton h-10 w-24"></div></div>
+              <div class="skeleton h-10 w-full"></div>
+            </div>
             <noscript>
               <p class="text-sm text-ink-faint">
                 <%= t('dentists.show.needs_javascript') %>
@@ -105,7 +129,7 @@
     <% if @all_cases.any? %>
       <section id="cases" aria-labelledby="cases-heading" class="mt-12">
         <div class="flex flex-wrap items-baseline justify-between gap-4 border-b border-line pb-3">
-          <h2 id="cases-heading" class="text-2xl font-semibold text-ink">
+          <h2 id="cases-heading" class="text-2xl text-ink">
             <%= t('dentists.show.portfolio') %>
             <span class="text-ink-faint"><%= @all_cases.size %></span>
           </h2>
@@ -136,6 +160,6 @@
       </section>
     <% end %>
 
-    <%= render 'shared/reviews', subject: @dentist, reviews: @reviews %>
+    <%= render 'shared/reviews', subject: @dentist, reviews: @reviews, book_url: (@clinics.any? ? '#book' : nil) %>
   </section>
 </main>

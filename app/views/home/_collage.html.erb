@@ -1,0 +1,49 @@
+<%# The right half of the first screen, made only of what is real: up to two
+    dentists' photos from this city, the newest before/after, and the next
+    free time. Each piece is there only when the data is. %>
+<% faces = local_assigns.fetch(:faces) %>
+<% dentist_case = local_assigns[:dentist_case] %>
+<% free_card = local_assigns[:free_card] %>
+<% free_day = local_assigns[:free_day] %>
+<div class="relative mx-auto hidden h-[29rem] w-full max-w-[32rem] sm:block" aria-hidden="true">
+  <% faces.each_with_index do |dentist, index| %>
+    <a href="<%= dentist_path(id: dentist) %>" tabindex="-1"
+       class="absolute overflow-hidden rounded-[1.75rem] shadow-[var(--shadow-lift)] transition hover:-translate-y-1 <%= index.zero? ? 'left-0 top-8 h-[22rem] w-[16.5rem]' : 'right-0 top-0 h-[17rem] w-[14rem]' %>">
+      <%= render 'shared/dentist_photo', dentist:, size: :large, loading: 'eager', classes: 'h-full w-full' %>
+      <span class="absolute inset-x-3 bottom-3 rounded-2xl bg-surface/90 px-3 py-2 text-sm">
+        <span class="block font-display font-medium text-ink"><%= dentist.user.full_name %></span>
+        <% if dentist.specializations.any? %>
+          <span class="block text-xs text-ink-soft"><%= dentist.specializations.first.name %></span>
+        <% end %>
+      </span>
+    </a>
+  <% end %>
+
+  <% if free_card && free_day == Date.current %>
+    <% time = free_card.slots.first&.last&.first %>
+    <% if time %>
+      <span class="absolute left-1/2 top-2 z-10 -translate-x-1/4 rounded-2xl bg-surface px-3.5 py-2 text-sm text-ink shadow-[var(--shadow-float)]">
+        <span class="mr-1 inline-block h-2 w-2 rounded-full bg-pine"></span>
+        <b class="font-semibold text-pine"><%= t('home.free_now.today') %></b> <%= l(time, format: :hour) %>
+      </span>
+    <% end %>
+  <% end %>
+
+  <% if dentist_case %>
+    <% _view, before, after = dentist_case.photo_layout.comparisons.first %>
+    <a href="<%= dentist_path(id: dentist_case.dentist_profile) %>#cases" tabindex="-1"
+       class="absolute bottom-0 right-2 z-10 w-[18rem] rounded-[1.25rem] bg-surface p-3 shadow-[var(--shadow-lift)] transition hover:-translate-y-1 <%= 'left-1/2 -translate-x-1/2 right-auto' if faces.empty? %>">
+      <span class="grid grid-cols-2 gap-1.5">
+        <% [[before, 'before'], [after, 'after']].each do |photo, stage| %>
+          <span class="relative block overflow-hidden rounded-xl">
+            <%= image_tag case_photo_url(photo, :thumb), alt: '', class: 'photo-frame aspect-[4/3] w-full object-cover' %>
+            <span class="absolute left-1.5 top-1.5 rounded-full bg-surface/90 px-2 py-0.5 text-[11px] font-semibold text-ink"><%= t("case_photos.stage.#{stage}") %></span>
+          </span>
+        <% end %>
+      </span>
+      <span class="mt-2 block text-[13px] text-ink-soft">
+        <b class="font-semibold text-ink"><%= dentist_case.title %></b> · <%= dentist_case.dentist_profile.user.full_name %>
+      </span>
+    </a>
+  <% end %>
+</div>

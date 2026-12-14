@@ -1,8 +1,27 @@
-<section class="mt-8">
+<%# `book_url`: where "Записаться" leads from the empty state. %>
+<section class="mt-10" id="reviews">
   <div class="flex items-center justify-between gap-4 flex-wrap border-b border-line pb-4">
-    <h2 class="text-xl font-semibold text-ink"><%= t('reviews.heading') %></h2>
+    <h2 class="text-2xl text-ink"><%= t('reviews.heading') %></h2>
     <%= render 'shared/rating', rating: subject.rating_average, count: subject.reviews_count %>
   </div>
+
+  <% if reviews.none? %>
+    <%# No reviews yet is the normal state of a new profile, not a mark
+        against it: say how the first one appears, and offer the way there. %>
+    <div class="mt-6 flex flex-col gap-4 rounded-3xl border border-dashed border-line-strong bg-canvas p-6 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex gap-4">
+        <span aria-hidden="true" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-sand text-pine"><%= line_icon(:chat, classes: 'h-6 w-6') %></span>
+        <div>
+          <p class="font-display text-lg text-ink"><%= t('reviews.first.title') %></p>
+          <p class="mt-1 max-w-xl text-sm leading-6 text-ink-soft"><%= t('reviews.first.body') %></p>
+        </div>
+      </div>
+      <% if local_assigns[:book_url] %>
+        <a href="<%= local_assigns[:book_url] %>"
+           class="inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-pine px-6 text-sm font-semibold text-white transition hover:bg-pine-strong"><%= t('reviews.first.action') %></a>
+      <% end %>
+    </div>
+  <% else %>
 
   <%# What makes these different from stars anywhere else, said where the
       reader is deciding whether to believe them. No script: <details>. %>
@@ -34,10 +53,10 @@
   <% if reviews.any? %>
     <div class="mt-6 space-y-4">
       <% reviews.each do |review| %>
-        <article class="rounded-xl border border-line p-4">
+        <article class="rounded-2xl border border-line bg-surface p-5">
           <div class="flex items-center justify-between gap-4 flex-wrap">
             <div class="flex items-center gap-3">
-              <span class="text-warn"><%= review_stars(review.rating) %></span>
+              <span class="text-gold"><%= review_stars(review.rating) %></span>
               <span class="font-medium text-ink"><%= review.author.first_name %></span>
             </div>
             <div class="flex items-center gap-3">
@@ -60,9 +79,6 @@
         </article>
       <% end %>
     </div>
-  <% else %>
-    <p class="mt-6 text-ink-faint">
-      <%= t('reviews.empty') %>
-    </p>
+  <% end %>
   <% end %>
 </section>

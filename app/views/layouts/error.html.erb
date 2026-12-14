@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="<%= I18n.locale %>">
+  <head>
+    <meta charset="utf-8">
+    <title><%= t('error_pages.internal.title') %> · <%= t('app.name') %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <%= vite_stylesheet_tag 'application' %>
+  </head>
+  <%# No database, session or script here: this is the page for when something
+      on the server has just failed. %>
+  <body class="min-h-screen bg-canvas text-ink antialiased">
+    <header class="border-b border-line/70">
+      <div class="mx-auto flex max-w-6xl items-center px-4 py-3.5 lg:px-6">
+        <a href="<%= root_path %>" class="font-display text-2xl font-semibold tracking-tight text-ink">
+          <%= t('header.logo_first') %><span class="text-pine"><%= t('header.logo_second') %></span>
+        </a>
+      </div>
+    </header>
+    <%= yield %>
+  </body>
+</html>

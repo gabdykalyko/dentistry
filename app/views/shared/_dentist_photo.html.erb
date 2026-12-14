@@ -1,0 +1,15 @@
+<%# A dentist's face, or their initials on warm sand until they add a photo.
+    `classes` sets the box (size and shape); `size` picks the stored variant. %>
+<% dentist = local_assigns.fetch(:dentist) %>
+<% classes = local_assigns.fetch(:classes, 'h-12 w-12 rounded-full') %>
+<% url = dentist_photo_url(dentist, local_assigns.fetch(:size, :small)) %>
+<% if url %>
+  <img src="<%= url %>" alt="<%= t('dentists.photo_alt', name: dentist.user.full_name) %>"
+       loading="<%= local_assigns.fetch(:loading, 'lazy') %>" decoding="async"
+       class="photo-frame shrink-0 object-cover <%= classes %>">
+<% else %>
+  <span aria-hidden="true"
+        class="photo-frame flex shrink-0 items-center justify-center font-display font-medium text-ink-soft <%= classes %> <%= local_assigns.fetch(:initials_class, 'text-base') %>">
+    <%= initials(dentist.user.full_name) %>
+  </span>
+<% end %>

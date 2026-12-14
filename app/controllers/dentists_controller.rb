@@ -17,10 +17,10 @@ class DentistsController < ApplicationController
     @district = params[:district].presence if @districts.key?(params[:district])
     @clinic_id = params[:clinic_id].presence
     @date = resolve_date
-    # What the "Filters" button counts on its badge: only the values that
-    # survived validation, so an unknown district never inflates it.
-    # "Рядом" has its own chip, so its distance sort is not counted twice.
-    @applied_filters = [(@sort unless @sort == 'distance'), @district, @clinic_id, @date].compact_blank
+    @quick = Dentists::Services::QuickFilters.from_params(params)
+    # What "Сбросить" clears: only the values that survived validation, so an
+    # unknown district never counts. "Рядом" has its own chip.
+    @applied_filters = [(@sort unless @sort == 'distance'), @district, @clinic_id, @date, *@quick.values].compact_blank
 
     load_listing
     track_event(:search, **@listing.search_summary)
@@ -59,7 +59,7 @@ class DentistsController < ApplicationController
   def load_listing
     @listing = Dentists::Services::Listing.new(
       city_slug: current_city_slug, query: @query, specialization_slug: @specialization&.slug, sort: @sort,
-      district_slug: @district, clinic_id: @clinic_id, date: @date, page: params[:page], near: current_near
+      district_slug: @district, clinic_id: @clinic_id, date: @date, page: params[:page], near: current_near, quick: @quick
     )
     @cards = @listing.cards
     @board = @listing.board
@@ -103,10 +103,9 @@ class DentistsController < ApplicationController
   end
 
   def resolve_date
-    raw = params[:date].presence
-    return nil if raw.blank?
+    return nil if params[:date].blank?
 
-    date = Date.parse(raw)
+    date = Date.parse(params[:date])
     date.between?(Date.current, Date.current + DATE_FILTER_HORIZON) ? date : nil
   rescue Date::Error
     nil

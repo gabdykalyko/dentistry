@@ -3,7 +3,7 @@
 <% crumbs << [@specialization.name, city_specialization_dentists_url(city_slug: current_city_slug, specialization_slug: params[:specialization_slug])] if @specialization %>
 <%= json_ld breadcrumbs_structured_data(crumbs) %>
 
-<main class="mx-auto max-w-6xl px-4 py-10 lg:px-6">
+<main class="mx-auto max-w-6xl px-4 py-8 lg:px-6 lg:py-10">
   <nav aria-label="<%= t('breadcrumbs.label') %>" class="text-sm text-ink-faint">
     <a href="<%= root_path %>" class="transition hover:text-ink"><%= t('breadcrumbs.home') %></a>
     <span aria-hidden="true" class="px-1.5">/</span>
@@ -16,22 +16,24 @@
     <% end %>
   </nav>
 
-  <header class="mt-4">
-    <h1 class="text-3xl font-semibold text-ink sm:text-4xl">
-      <%= @specialization ? @specialization.name : t('dentists.index.title') %>
-      <span class="text-ink-faint"><%= t('dentists.index.count', count: @total_count) %></span>
-    </h1>
+  <header class="mt-4 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+    <div>
+      <h1 class="text-3xl text-ink sm:text-4xl">
+        <%= @specialization ? t('dentists.index.heading_specialization', specialization: @specialization.name, city: current_city_name) : t('dentists.index.heading', city: current_city_name) %>
+      </h1>
+      <p class="mt-2 text-ink-soft" data-listing-summary><%= listing_summary(@total_count, @listing.price_summary) %></p>
+    </div>
 
-    <%= form_with url: dentists_filter_path(query: nil), method: :get, data: { turbo: false }, class: 'mt-6 flex max-w-xl gap-2' do %>
-      <% [:sort, :district, :clinic_id, :date].each do |carried| %>
-        <% value = instance_variable_get("@#{carried == :clinic_id ? 'clinic_id' : carried}") %>
-        <% next if value.blank? %>
-        <input type="hidden" name="<%= carried %>" value="<%= value.is_a?(Date) ? value.to_fs(:iso8601) : value %>">
+    <%= form_with url: dentists_filter_path(query: nil), method: :get, data: { turbo: false },
+                  class: 'flex w-full items-center rounded-full border border-line bg-surface p-1.5 shadow-[var(--shadow-float)] transition focus-within:border-pine lg:max-w-md' do %>
+      <% DentistFiltersHelper::CARRIED.excluding(:query).each do |carried| %>
+        <% next if params[carried].blank? %>
+        <input type="hidden" name="<%= carried %>" value="<%= params[carried] %>">
       <% end %>
       <label class="sr-only" for="list-query"><%= t('search.placeholder') %></label>
       <input type="search" name="query" id="list-query" value="<%= @query %>" placeholder="<%= t('search.placeholder') %>"
-             class="h-12 flex-1 rounded-lg border border-line bg-surface px-4 text-ink outline-hidden transition placeholder:text-ink-faint focus:border-pine focus:ring-4 focus:ring-pine-tint">
-      <button type="submit" class="h-12 rounded-lg bg-pine px-6 text-sm font-medium text-white transition hover:bg-pine-strong">
+             class="h-10 min-w-0 flex-1 bg-transparent px-4 text-ink outline-hidden placeholder:text-ink-faint">
+      <button type="submit" class="h-10 shrink-0 rounded-full bg-pine px-5 text-sm font-semibold text-white transition hover:bg-pine-strong">
         <%= t('search.submit') %>
       </button>
     <% end %>
@@ -40,25 +42,24 @@
   <div class="mt-6"><%= render 'dentists/filters' %></div>
 
   <% if @cards.any? %>
-    <div class="mt-6 space-y-4">
+    <div class="mt-5 space-y-4">
+      <% thumbs = @listing.case_thumbs %>
       <% @cards.each do |card| %>
-        <%= render 'dentists/card', dentist: card.dentist, membership: card.membership, board: @board,
-                                    case_count: card.case_count, distance_km: card.distance_km %>
+        <%= render 'dentists/card', dentist: card.dentist, membership: card.membership, slots: card.slots,
+                                    case_count: card.case_count, distance_km: card.distance_km,
+                                    thumbs: thumbs[card.dentist.id] %>
       <% end %>
     </div>
 
     <%= render 'shared/pagination' %>
   <% else %>
-    <div class="mt-6 rounded-xl border border-line bg-surface p-10 text-center">
-      <h2 class="text-lg font-semibold text-ink"><%= t('dentists.index.empty_title') %></h2>
-      <p class="mt-2 text-ink-soft"><%= t('dentists.index.empty_body') %></p>
-      <% if @applied_filters.any? || @query.present? %>
-        <a href="<%= city_dentists_path(city_slug: current_city_slug) %>"
-           class="mt-5 inline-block rounded-lg border border-line px-5 py-2.5 text-sm font-medium text-ink transition hover:border-line-strong">
-          <%= t('filters.reset_all') %>
-        </a>
-      <% end %>
-    </div>
+    <%= render 'shared/empty_state',
+               title: t('dentists.index.empty_title'),
+               body: @applied_filters.any? || @query.present? ? t('dentists.index.empty_body') : t('dentists.index.empty_city_body'),
+               actions: [
+                 (@applied_filters.any? || @query.present? ? [t('filters.reset_all'), city_dentists_path(city_slug: current_city_slug), :secondary] : nil),
+                 [t('empty.suggest_dentist'), new_suggestion_path, :primary]
+               ].compact %>
   <% end %>
 </main>
 

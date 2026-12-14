@@ -1,0 +1,13 @@
+<%# A clinic's logo, or its first letter on sand until it has one. %>
+<% clinic = local_assigns.fetch(:clinic) %>
+<% classes = local_assigns.fetch(:classes, 'h-12 w-12 rounded-xl') %>
+<% url = clinic_image_url(clinic, local_assigns.fetch(:size, :small)) %>
+<% if url %>
+  <img src="<%= url %>" alt="<%= t('clinics.logo_alt', name: clinic.name) %>" loading="lazy" decoding="async"
+       class="shrink-0 border border-line bg-surface object-contain p-1 <%= classes %>">
+<% else %>
+  <span aria-hidden="true"
+        class="photo-frame flex shrink-0 items-center justify-center font-display text-lg font-medium text-pine <%= classes %>">
+    <%= clinic.name.to_s.gsub(/[^[:alnum:]]/, '').first.to_s.upcase %>
+  </span>
+<% end %>

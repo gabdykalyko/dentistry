@@ -27,7 +27,7 @@
       </h2>
       <div class="mt-6 space-y-4">
         <% @related.each do |card| %>
-          <%= render 'dentists/card', dentist: card.dentist, membership: card.membership, board: @board,
+          <%= render 'dentists/card', dentist: card.dentist, membership: card.membership, slots: card.slots,
                                       case_count: card.case_count %>
         <% end %>
       </div>

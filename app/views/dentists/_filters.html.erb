@@ -1,112 +1,115 @@
-<%# Filters behind one button, the way a patient meets them: the page shows
-    dentists, not a control panel. The city is gone from here entirely — it is
-    chosen once in the header and is not a filter any more.
+<%# The filters as one row of chips, the way a patient narrows a list: each is a
+    plain link that switches itself on or off, so all of it works without
+    JavaScript. On a phone the row scrolls sideways instead of wrapping into
+    three lines. District, sort and the rest (date, clinic) open small
+    <details> menus anchored under their chip — a menu that needs no script
+    to close. %>
+<% kids_available = @specialization&.slug != Dentists::Services::QuickFilters::KIDS_SPECIALIZATION &&
+                    Specialization.exists?(slug: Dentists::Services::QuickFilters::KIDS_SPECIALIZATION) %>
+<% menu_classes = 'absolute z-30 mt-2 rounded-2xl border border-line bg-surface p-2 shadow-[var(--shadow-float)]' %>
+<div class="chip-row -mx-4 flex items-start gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+  <%= render 'shared/near_chip', classes: filter_chip_classes(active: false),
+                                 active_classes: filter_chip_classes(active: true),
+                                 clear_url: dentists_filter_path(near: nil, sort: (@sort unless @sort == 'distance')) %>
 
-    The panel is a <details> disclosure holding a plain GET form, so all of this
-    works with JavaScript switched off. It is anchored under its button rather
-    than thrown over the page as a modal: a modal needs script to close, and a
-    filter nobody can close is worse than a filter that never looked modal. %>
-<div class="flex flex-wrap items-center gap-2">
-  <details class="relative" name="dentist-filters">
-    <summary class="<%= filter_chip_classes(active: @applied_filters.any?) %> cursor-pointer list-none">
-      <span aria-hidden="true">⚙</span>
-      <%= t('filters.title') %>
-      <% if @applied_filters.any? %>
-        <span class="ml-0.5 rounded-full bg-pine px-1.5 text-xs font-medium text-white"><%= @applied_filters.size %></span>
-      <% end %>
-    </summary>
+  <% today = @date == Date.current %>
+  <a href="<%= dentists_filter_path(date: today ? nil : Date.current.iso8601) %>"
+     class="<%= filter_chip_classes(active: today) %>" <%= tag.attributes(aria: { pressed: today.to_s }) %>>
+    <span aria-hidden="true" class="h-2 w-2 rounded-full <%= today ? 'bg-white' : 'bg-pine' %>"></span>
+    <%= t('filters.today_free') %>
+  </a>
 
-    <div class="absolute left-0 z-30 mt-2 w-[calc(100vw-2rem)] max-w-sm rounded-xl border border-line bg-surface p-5 shadow-xl shadow-black/5">
-      <%= form_with url: dentists_filter_path, method: :get, data: { turbo: false } do %>
-        <input type="hidden" name="query" value="<%= @query %>">
+  <% capped = @quick[:price_max].present? %>
+  <a href="<%= dentists_filter_path(price_max: capped ? nil : Dentists::Services::QuickFilters::PRICE_CAPS.first) %>"
+     class="<%= filter_chip_classes(active: capped) %>" <%= tag.attributes(aria: { pressed: capped.to_s }) %>>
+    <%= t('filters.price_max', price: money(Dentists::Services::QuickFilters::PRICE_CAPS.first)) %>
+  </a>
 
-        <fieldset>
-          <legend class="text-xs font-medium uppercase tracking-wider text-ink-faint"><%= t('filters.sort') %></legend>
-          <div class="mt-3 space-y-2">
-            <% sorts = [['', t('filters.sort_default')], ['rating', t('filters.sort_rating')],
-                        ['price', t('filters.sort_price')], ['experience', t('filters.sort_experience')]] %>
-            <% sorts.unshift(['distance', t('filters.sort_distance')]) if current_near %>
-            <% sorts.each do |value, label| %>
-              <label class="flex items-center gap-2.5 text-sm text-ink">
-                <input type="radio" name="sort" value="<%= value %>" <%= 'checked' if value == @sort.to_s %>
-                       class="h-4 w-4 accent-pine">
-                <%= label %>
-              </label>
-            <% end %>
-          </div>
-        </fieldset>
+  <% rated = @quick[:rating_min].present? %>
+  <a href="<%= dentists_filter_path(rating_min: rated ? nil : Dentists::Services::QuickFilters::RATINGS.first) %>"
+     class="<%= filter_chip_classes(active: rated) %>" <%= tag.attributes(aria: { pressed: rated.to_s }) %>>
+    <%= t('filters.rating_min', rating: Dentists::Services::QuickFilters::RATINGS.first) %>
+  </a>
 
-        <div class="mt-5 border-t border-line pt-5">
-          <label class="block text-xs font-medium uppercase tracking-wider text-ink-faint" for="filter-date">
-            <%= t('filters.date') %>
-          </label>
-          <input type="date" name="date" id="filter-date" value="<%= @date&.to_fs(:iso8601) %>"
-                 min="<%= Date.current.to_fs(:iso8601) %>"
-                 max="<%= (Date.current + DentistsController::DATE_FILTER_HORIZON).to_fs(:iso8601) %>"
-                 class="mt-2 h-11 w-full rounded-lg border border-line bg-surface px-3 text-sm text-ink outline-hidden focus:border-pine focus:ring-4 focus:ring-pine-tint">
-        </div>
+  <% cased = @quick[:with_cases].present? %>
+  <a href="<%= dentists_filter_path(with_cases: cased ? nil : 1) %>"
+     class="<%= filter_chip_classes(active: cased) %>" <%= tag.attributes(aria: { pressed: cased.to_s }) %>>
+    <%= t('filters.with_cases') %>
+  </a>
 
-        <% if @districts.any? %>
-          <div class="mt-5 border-t border-line pt-5">
-            <label class="block text-xs font-medium uppercase tracking-wider text-ink-faint" for="filter-district">
-              <%= t('filters.district') %>
-            </label>
-            <select name="district" id="filter-district"
-                    class="mt-2 h-11 w-full rounded-lg border border-line bg-surface px-3 text-sm text-ink outline-hidden focus:border-pine focus:ring-4 focus:ring-pine-tint">
-              <option value=""><%= t('filters.district_any') %></option>
-              <% @districts.each do |slug, name| %>
-                <option value="<%= slug %>" <%= 'selected' if slug == @district %>><%= name %></option>
-              <% end %>
-            </select>
-          </div>
+  <% if kids_available %>
+    <% kids = @quick[:kids].present? %>
+    <a href="<%= dentists_filter_path(kids: kids ? nil : 1) %>"
+       class="<%= filter_chip_classes(active: kids) %>" <%= tag.attributes(aria: { pressed: kids.to_s }) %>>
+      <%= t('filters.kids') %>
+    </a>
+  <% end %>
+
+  <% if @districts.any? %>
+    <details class="relative shrink-0" name="dentist-filters">
+      <summary class="<%= filter_chip_classes(active: @district.present?) %> cursor-pointer list-none">
+        <%= @district ? @districts[@district] : t('filters.district') %> <span aria-hidden="true" class="text-xs">▾</span>
+      </summary>
+      <div class="<%= menu_classes %> left-0 w-64 max-sm:fixed max-sm:inset-x-4 max-sm:w-auto">
+        <a href="<%= dentists_filter_path(district: nil) %>"
+           class="block rounded-xl px-3 py-2 text-sm transition hover:bg-sand <%= @district ? 'text-ink' : 'font-semibold text-pine' %>"><%= t('filters.district_any') %></a>
+        <% @districts.each do |slug, name| %>
+          <a href="<%= dentists_filter_path(district: slug) %>"
+             class="block rounded-xl px-3 py-2 text-sm transition hover:bg-sand <%= slug == @district ? 'font-semibold text-pine' : 'text-ink' %>"><%= name %></a>
         <% end %>
+      </div>
+    </details>
+  <% end %>
 
-        <div class="mt-5 border-t border-line pt-5">
-          <label class="block text-xs font-medium uppercase tracking-wider text-ink-faint" for="filter-clinic">
-            <%= t('filters.clinic') %>
-          </label>
+  <details class="relative shrink-0" name="dentist-filters">
+    <% sorts = [['', 'sort_default'], ['rating', 'sort_rating'], ['price', 'sort_price'], ['experience', 'sort_experience']] %>
+    <% sorts.unshift(['distance', 'sort_distance']) if current_near %>
+    <summary class="<%= filter_chip_classes(active: false) %> cursor-pointer list-none">
+      <%= t('filters.sort_label', sort: t("filters.#{sorts.to_h.fetch(@sort.to_s, 'sort_default')}").downcase_first) %>
+      <span aria-hidden="true" class="text-xs">▾</span>
+    </summary>
+    <div class="<%= menu_classes %> right-0 w-56 max-sm:fixed max-sm:inset-x-4 max-sm:w-auto sm:left-0 sm:right-auto">
+      <% sorts.each do |value, key| %>
+        <a href="<%= dentists_filter_path(sort: value.presence) %>"
+           class="block rounded-xl px-3 py-2 text-sm transition hover:bg-sand <%= value == @sort.to_s ? 'font-semibold text-pine' : 'text-ink' %>"><%= t("filters.#{key}") %></a>
+      <% end %>
+    </div>
+  </details>
+
+  <%# The rarer ones: a particular day (our own calendar, in the page's
+      language) and a particular clinic. %>
+  <details class="relative shrink-0" name="dentist-filters">
+    <% more_active = (@date.present? && !today) || @clinic_id.present? %>
+    <summary class="<%= filter_chip_classes(active: more_active) %> cursor-pointer list-none">
+      <%= more_active && @date && !today ? l(@date, format: :short_day) : t('filters.more') %>
+      <span aria-hidden="true" class="text-xs">▾</span>
+    </summary>
+    <div class="<%= menu_classes %> right-0 w-80 p-4 max-sm:fixed max-sm:inset-x-4 max-sm:w-auto sm:left-0 sm:right-auto">
+      <p class="text-xs font-semibold uppercase tracking-wider text-ink-faint"><%= t('filters.date') %></p>
+      <div class="mt-2">
+        <%= render 'shared/calendar', selected: @date, horizon: DentistsController::DATE_FILTER_HORIZON,
+                                      url: ->(day) { dentists_filter_path(date: day == @date ? nil : day.iso8601) } %>
+      </div>
+
+      <%= form_with url: dentists_filter_path(clinic_id: nil), method: :get, data: { turbo: false }, class: 'mt-4 border-t border-line pt-4' do %>
+        <% DentistFiltersHelper::CARRIED.excluding(:clinic_id).each do |carried| %>
+          <% next if params[carried].blank? %>
+          <input type="hidden" name="<%= carried %>" value="<%= params[carried] %>">
+        <% end %>
+        <label class="block text-xs font-semibold uppercase tracking-wider text-ink-faint" for="filter-clinic"><%= t('filters.clinic') %></label>
+        <div class="mt-2 flex gap-2">
           <select name="clinic_id" id="filter-clinic"
-                  class="mt-2 h-11 w-full rounded-lg border border-line bg-surface px-3 text-sm text-ink outline-hidden focus:border-pine focus:ring-4 focus:ring-pine-tint">
+                  class="h-10 min-w-0 flex-1 rounded-xl border border-line bg-surface px-3 text-sm text-ink outline-hidden focus:border-pine">
             <option value=""><%= t('filters.clinic_any') %></option>
             <% @clinics.each do |clinic| %>
               <option value="<%= clinic.id %>" <%= 'selected' if clinic.id == @clinic_id %>><%= clinic.name %></option>
             <% end %>
           </select>
-        </div>
-
-        <div class="mt-6 flex items-center gap-3">
-          <button type="submit" class="h-11 flex-1 rounded-lg bg-pine px-5 text-sm font-medium text-white transition hover:bg-pine-strong">
-            <%= t('filters.apply', count: @total_count) %>
-          </button>
-          <% if @applied_filters.any? %>
-            <a href="<%= dentists_filter_path(sort: nil, district: nil, clinic_id: nil, date: nil) %>"
-               class="text-sm text-ink-faint transition hover:text-ink">
-              <%= t('filters.reset') %>
-            </a>
-          <% end %>
+          <button type="submit" class="h-10 rounded-full bg-pine px-4 text-sm font-semibold text-white transition hover:bg-pine-strong"><%= t('filters.ok') %></button>
         </div>
       <% end %>
     </div>
   </details>
-
-  <%# The ones that get used often enough to deserve a click of their own. %>
-  <%= render 'shared/near_chip', classes: filter_chip_classes(active: false),
-                                 active_classes: filter_chip_classes(active: true),
-                                 clear_url: dentists_filter_path(near: nil, sort: (@sort unless @sort == 'distance')) %>
-  <a href="<%= dentists_filter_path(date: @date == Date.current ? nil : Date.current.to_fs(:iso8601)) %>"
-     class="<%= filter_chip_classes(active: @date == Date.current) %>">
-    <%= t('filters.today') %>
-  </a>
-  <a href="<%= dentists_filter_path(date: @date == Date.current + 1 ? nil : (Date.current + 1).to_fs(:iso8601)) %>"
-     class="<%= filter_chip_classes(active: @date == Date.current + 1) %>">
-    <%= t('filters.tomorrow') %>
-  </a>
-
-  <% if @sort.present? && @sort != 'distance' %>
-    <span class="<%= filter_chip_classes(active: true) %>">
-      <%= t("filters.sort_#{@sort}") %>
-    </span>
-  <% end %>
 
   <%# The map's button joins this row (display: contents) and the map opens
       under it at full width. Script-only, like the map itself. %>
@@ -114,5 +117,12 @@
   <% if points.any? %>
     <div class="contents" data-island="clinic-map"
          data-props="<%= { points:, near: map_near(current_near), collapsed: true }.to_json %>"></div>
+  <% end %>
+
+  <% if @applied_filters.any? %>
+    <a href="<%= dentists_filter_path(sort: nil, district: nil, clinic_id: nil, date: nil, price_max: nil, rating_min: nil, with_cases: nil, kids: nil) %>"
+       class="inline-flex shrink-0 items-center px-2 py-2 text-sm font-medium text-ink-faint underline-offset-2 transition hover:text-ink hover:underline">
+      <%= t('filters.reset') %>
+    </a>
   <% end %>
 </div>

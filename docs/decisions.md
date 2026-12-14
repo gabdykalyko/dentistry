@@ -71,10 +71,21 @@ deleting it.
 
 ### Design: the reference's patterns, not its look
 - **Picked**: warm minimalism — off-white paper ground, warm greys, one pine
-  accent, borders instead of shadows, small radii, type carrying the page.
+  accent, type carrying the page.
 - **Why**: doq.kz is a blue portal. Copying its interaction patterns (slots on
   the card, filters behind one button, a booking dialog) is what this kind of
   product is. Copying its look made the site read as a clone.
+- **Revised 2026-12-14 («Тёплая клиника», stage 1)**: the first version was so
+  bare it read as unfinished, and initials where faces should be read as
+  empty. Kept: the paper ground, pine, no gradients. Changed: Lora for
+  headings and names, Manrope for the interface (both self-hosted with
+  Cyrillic, so Kazakh letters render); a gold for ratings and a clay accent;
+  larger radii; one soft shadow, for what floats or lifts on hover; real
+  photos of dentists and clinics. The list takes its layout from the audit's
+  direction C — quick chips over the list, a compact card with the proof
+  (badges, before/after thumbnails) and three nearest times — without the
+  map for now. Numbers on the home page come from the database and hide when
+  they are zero: no invented figures.
 - Colours are named tokens in `app/javascript/app/index.css`. The shadcn HSL
   variables are tuned to the same palette so an island cannot drift from its
   page. `bin/check-design-tokens` enforces it.

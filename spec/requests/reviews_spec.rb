@@ -190,7 +190,7 @@ RSpec.describe 'Reviews', type: :request do
       Review.create!(author: patient, appointment:, reviewable: dentist, rating: 5, body: 'Аккуратно и без боли')
 
       get '/dentists/almaty'
-      expect(response.body).to include('★ 5.0', '1 отзыв')
+      expect(response.parsed_body.at_css('[data-dentist-card]').text.squish).to include('★ 5.0', '1 отзыв')
 
       get "/dentist/#{dentist.id}"
       expect(response.body).to include('Аккуратно и без боли', 'Дана', 'После приёма')
@@ -199,8 +199,7 @@ RSpec.describe 'Reviews', type: :request do
     it 'says so plainly when there are no reviews' do
       get "/dentist/#{dentist.id}"
 
-      expect(response.body).to include('Пока без отзывов')
-      expect(response.body).to include('только пациенты после состоявшегося приёма')
+      expect(response.body).to include(I18n.t('reviews.first.title'), I18n.t('reviews.first.body'))
     end
   end
 end

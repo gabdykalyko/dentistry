@@ -6,20 +6,20 @@
   </nav>
 
   <header class="mt-4">
-    <h1 class="text-3xl font-semibold text-ink sm:text-4xl">
+    <h1 class="text-3xl text-ink sm:text-4xl">
       <%= t('clinics.index.heading', city: current_city_name) %>
       <span class="text-ink-faint"><%= t('clinics.index.count', count: @total_count) %></span>
     </h1>
 
     <%= form_with url: city_clinics_path(city_slug: current_city_slug), method: :get, data: { turbo: false },
-                  class: 'mt-6 flex max-w-xl gap-2' do %>
+                  class: 'mt-6 flex max-w-xl items-center rounded-full border border-line bg-surface p-1.5 shadow-[var(--shadow-float)] transition focus-within:border-pine' do %>
       <% if @district.present? %><input type="hidden" name="district" value="<%= @district %>"><% end %>
       <% if @open_now %><input type="hidden" name="open_now" value="1"><% end %>
       <label class="sr-only" for="clinics-query"><%= t('clinics.index.search_placeholder') %></label>
       <input type="search" name="query" id="clinics-query" value="<%= @query %>"
              placeholder="<%= t('clinics.index.search_placeholder') %>"
-             class="h-12 flex-1 rounded-lg border border-line bg-surface px-4 text-ink outline-hidden transition placeholder:text-ink-faint focus:border-pine focus:ring-4 focus:ring-pine-tint">
-      <button type="submit" class="h-12 rounded-lg bg-pine px-6 text-sm font-medium text-white transition hover:bg-pine-strong">
+             class="h-10 min-w-0 flex-1 bg-transparent px-4 text-ink outline-hidden placeholder:text-ink-faint">
+      <button type="submit" class="h-10 shrink-0 rounded-full bg-pine px-5 text-sm font-semibold text-white transition hover:bg-pine-strong">
         <%= t('search.submit') %>
       </button>
     <% end %>
@@ -39,7 +39,7 @@
           <%= @district.present? ? @districts[@district] : t('filters.district') %>
           <span aria-hidden="true" class="text-xs">▾</span>
         </summary>
-        <div class="absolute left-0 z-30 mt-2 w-64 rounded-xl border border-line bg-surface p-1 shadow-xl shadow-black/5">
+        <div class="absolute left-0 z-30 mt-2 w-64 rounded-2xl border border-line bg-surface p-2 shadow-[var(--shadow-float)]">
           <a href="<%= url_for(request.query_parameters.merge(district: nil, page: nil).compact) %>"
              class="block rounded-md px-3 py-2 text-sm transition hover:bg-sand <%= @district.blank? ? 'font-medium text-pine' : 'text-ink' %>">
             <%= t('filters.district_any') %>
@@ -58,10 +58,13 @@
   <% if @clinics.any? %>
     <div class="mt-6 grid gap-4 lg:grid-cols-2">
       <% @clinics.each do |clinic| %>
-        <article data-clinic-card class="rounded-xl border border-line bg-surface p-5 sm:p-6">
-          <h3 class="text-lg font-semibold text-ink">
-            <a href="<%= clinic_path(id: clinic) %>" class="transition hover:text-pine"><%= clinic.name %></a>
-          </h3>
+        <article data-clinic-card class="card-lift rounded-3xl border border-line bg-surface p-5 sm:p-6">
+          <div class="flex items-start gap-4">
+            <%= render 'shared/clinic_logo', clinic:, classes: 'h-14 w-14 rounded-2xl' %>
+            <h3 class="min-w-0 pt-1 text-xl text-ink">
+              <a href="<%= clinic_path(id: clinic) %>" class="transition hover:text-pine"><%= clinic.name %></a>
+            </h3>
+          </div>
 
           <p class="mt-2 flex flex-wrap items-center gap-3">
             <%= render 'shared/rating', rating: clinic.rating_average, count: clinic.reviews_count %>
@@ -85,9 +88,7 @@
     </div>
     <%= render 'shared/pagination' %>
   <% else %>
-    <div class="mt-6 rounded-xl border border-line bg-surface p-10 text-center">
-      <h2 class="text-lg font-semibold text-ink"><%= t('clinics.index.empty_title') %></h2>
-      <p class="mt-2 text-ink-soft"><%= t('clinics.index.empty_body') %></p>
-    </div>
+    <%= render 'shared/empty_state', title: t('clinics.index.empty_title'), body: t('clinics.index.empty_body'),
+                                     actions: [[t('empty.suggest_clinic'), new_suggestion_path, :primary]] %>
   <% end %>
 </main>

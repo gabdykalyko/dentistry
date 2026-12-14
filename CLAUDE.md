@@ -60,6 +60,9 @@ libvips must be installed for case photos (see README).
 | Appointment notifications | `AppointmentNotificationJob` → `TelegramMessageJob` (the bot), `PushNotificationJob` (push, via `Auth::Services::PushSender`) |
 | Clinical cases (dentist side) | `Account::CasesController`, `/account/cases`, rules at `/cases/rules` |
 | Case photo cleaning | `Dentists::Services::CasePhoto` (libvips) |
+| Dentist portrait | `DentistProfile#photo`, `/account/photo`, cleaning in `Dentists::Services::DentistPhoto`; shown via `shared/_dentist_photo` |
+| List chips and price line | `Dentists::Services::QuickFilters`, `PriceSummary`, `CaseThumbs` (used by `Listing`) |
+| Error pages | `ErrorsController` through `config.exceptions_app` (404 in the site layout, 500 in `layouts/error`) |
 | Journal (articles, notes, facts) | `Post` (Action Text body), `JournalController`, `/journal` |
 | Onboarding a clinic's people from the panel | `Avo::Actions::AddClinicStaff` → `Clinics::Services::StaffOnboarding` (answers with a Telegram invite link) |
 | Admin and moderation | Avo at `/admin`: home queue `Avo::ToolsController`, sidebar groups `Avo::SidebarComponent::SECTIONS` (a new resource goes there), labels `config/locales/avo.ru.yml` |
@@ -151,8 +154,12 @@ Each is one line; the reasoning is in `docs/decisions.md`.
 
 **Design**
 - Colours only from the tokens (`canvas`, `surface`, `sand`, `line`, `ink*`,
-  `pine`). Never Tailwind's palette; `bin/check-design-tokens` enforces it.
-  Warm minimalism, the opposite of the reference's blue portal.
+  `pine*`, `gold*`, `clay`). Never Tailwind's palette; `bin/check-design-tokens`
+  enforces it. Lora (`font-display`) for headings and names, Manrope for the
+  rest, self-hosted. Warm minimalism, the opposite of the reference's blue
+  portal.
+- A dentist's portrait goes through `Dentists::Services::DentistPhoto`
+  (cleaned like a case photo, cropped square) before it is stored.
 
 ## Boundaries
 
