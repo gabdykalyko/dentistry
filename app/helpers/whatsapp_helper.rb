@@ -12,6 +12,13 @@ module WhatsappHelper
     "https://wa.me/#{number.delete('+')}?text=#{ERB::Util.url_encode(message)}"
   end
 
+  # +77011234567 → "+7 701 123 45 67": a stored number read the way people
+  # write it. Anything not in the stored shape is shown as it is.
+  def whatsapp_display(number)
+    digits = number.to_s.match(/\A\+7(\d{3})(\d{3})(\d{2})(\d{2})\z/)
+    digits ? "+7 #{digits.captures.join(' ')}" : number
+  end
+
   def clinic_whatsapp_url(clinic)
     whatsapp_url(clinic.whatsapp, t('whatsapp.message.clinic', clinic: clinic.name))
   end

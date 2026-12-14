@@ -59,6 +59,14 @@ RSpec.describe 'WhatsApp', type: :request do
       expect(CGI.unescape(wa_links.first)).to include('StomDoc', '«Дент Люкс»')
     end
 
+    it 'prints the number the way people write it, not the stored +7XXXXXXXXXX' do
+      clinic.update!(whatsapp: '87011234567')
+
+      get "/clinic/#{clinic.id}"
+
+      expect(response.body).to include('+7 701 123 45 67')
+    end
+
     it 'is in Kazakh on the Kazakh page' do
       clinic.update!(whatsapp: '+77011234567')
 
