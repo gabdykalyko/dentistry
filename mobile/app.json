@@ -36,6 +36,16 @@
               "scheme": "https",
               "host": "stomdoc.kz",
               "pathPrefix": "/kk/dentist/"
+            },
+            {
+              "scheme": "https",
+              "host": "stomdoc.kz",
+              "path": "/app"
+            },
+            {
+              "scheme": "https",
+              "host": "stomdoc.kz",
+              "pathPrefix": "/app/"
             }
           ],
           "category": [

@@ -11,7 +11,7 @@ RSpec.describe 'App links' do
   end
 
   describe 'apple-app-site-association' do
-    it 'claims the dentist profile in both languages for the app' do
+    it 'claims the dentist profile in both languages and the web build\'s screens for the app' do
       ENV['APPLE_TEAM_ID'] = 'ABCDE12345'
 
       get '/.well-known/apple-app-site-association'
@@ -20,7 +20,18 @@ RSpec.describe 'App links' do
       expect(response.media_type).to eq('application/json')
       details = response.parsed_body.dig('applinks', 'details', 0)
       expect(details['appIDs']).to eq(['ABCDE12345.kz.dentistry.app'])
-      expect(details['components'].pluck('/')).to eq(['/dentist/*', '/kk/dentist/*'])
+      expect(details['components'].reject { |component| component['exclude'] }.pluck('/'))
+        .to eq(['/dentist/*', '/kk/dentist/*', '/app', '/app/*'])
+    end
+
+    it 'leaves the web build\'s files to the browser, before anything is claimed' do
+      ENV['APPLE_TEAM_ID'] = 'ABCDE12345'
+
+      get '/.well-known/apple-app-site-association'
+
+      components = response.parsed_body.dig('applinks', 'details', 0, 'components')
+      excluded = components.take_while { |component| component['exclude'] }.pluck('/')
+      expect(excluded).to eq(['/app/_expo/*', '/app/assets/*'])
     end
 
     it 'is not there before the Apple account exists' do
