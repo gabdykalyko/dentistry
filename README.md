@@ -66,9 +66,9 @@ Implemented:
 - the whole interface in Russian and Kazakh, Kazakh under /kk, with hreflang
 - portfolio cases on dentist profiles, moderated
 - every public page rendered by Rails as HTML, with real addresses,
-  server-computed metadata, a sitemap and pagination; React is left with the
-  account area and five islands, and the API client is loaded only when someone
-  opens something that talks to it
+  server-computed metadata, a sitemap and pagination; React is left with five
+  islands, and the API client is loaded only when someone opens something
+  that talks to it; behind a login is the Expo app's web build at `/app`
 - error tracking wired behind `SENTRY_DSN`, silent without one
 
 Planned next:

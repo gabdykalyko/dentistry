@@ -53,7 +53,7 @@ libvips must be installed for case photos (see README).
 | Root query and mutation types | `app/graphql/types/{query,mutation}_type.rb` |
 | Auth helpers for resolvers | `app/graphql/graphql_authentication.rb` |
 | Public pages (server-rendered) | `app/controllers/*_controller.rb`, `app/views/` |
-| Islands and account area (React) | `app/javascript/{widgets,pages}` |
+| Islands (React) | `app/javascript/widgets`; behind a login it is the Expo app at `/app` (`/account` redirects there, `AccountController`) |
 | GraphQL documents / generated types | `app/javascript/shared/api/*.graphql`, `…/generated/types.ts` |
 | Design tokens | `design/tokens.json` → `node scripts/build-tokens.mjs` → `app/javascript/app/tokens.css`, `mobile/src/lib/tokens.ts` (both generated) |
 | Translations | `config/locales/{ru,kk}.yml`, islands: `app/javascript/shared/lib/i18n` |

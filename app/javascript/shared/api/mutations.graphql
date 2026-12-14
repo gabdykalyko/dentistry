@@ -22,74 +22,6 @@ mutation PollTelegramLogin($input: PollTelegramLoginInput!) {
   }
 }
 
-mutation LogoutUser {
-  logoutUser(input: {}) {
-    success
-  }
-}
-
-mutation UpsertDentistProfile($input: UpsertDentistProfileInput!) {
-  upsertDentistProfile(input: $input) {
-    dentistProfile {
-      id
-      bio
-      status
-      yearsOfExperience
-      specializations {
-        id
-        name
-      }
-    }
-    errors {
-      code
-      field
-      message
-    }
-  }
-}
-
-mutation CreateClinic($input: CreateClinicInput!) {
-  createClinic(input: $input) {
-    clinic {
-      id
-      name
-      description
-      city
-      address
-      phone
-      email
-      whatsapp
-      status
-    }
-    errors {
-      code
-      field
-      message
-    }
-  }
-}
-
-mutation UpdateClinic($input: UpdateClinicInput!) {
-  updateClinic(input: $input) {
-    clinic {
-      id
-      name
-      description
-      city
-      address
-      phone
-      email
-      whatsapp
-      status
-    }
-    errors {
-      code
-      field
-      message
-    }
-  }
-}
-
 mutation CreateAppointmentRequest($input: CreateAppointmentRequestInput!) {
   createAppointmentRequest(input: $input) {
     appointment {
@@ -107,69 +39,6 @@ mutation CreateAppointmentRequest($input: CreateAppointmentRequestInput!) {
         fullName
       }
     }
-    errors {
-      code
-      field
-      message
-    }
-  }
-}
-
-mutation UpdateAppointmentStatus($input: UpdateAppointmentStatusInput!) {
-  updateAppointmentStatus(input: $input) {
-    appointment {
-      id
-      status
-      requestedAt
-      comment
-      patientName
-      patientPhone
-      patientTelegramUrl
-      clinic {
-        id
-        name
-        city
-      }
-      dentistProfile {
-        id
-        fullName
-      }
-    }
-    errors {
-      code
-      field
-      message
-    }
-  }
-}
-
-mutation UpsertClinicService($input: UpsertClinicServiceInput!) {
-  upsertClinicService(input: $input) {
-    clinicService {
-      id
-      priceFrom
-      priceTo
-      notes
-      service {
-        id
-        name
-      }
-      serviceVariant {
-        id
-        name
-      }
-    }
-    errors {
-      code
-      field
-      message
-    }
-  }
-}
-
-mutation RemoveClinicService($input: RemoveClinicServiceInput!) {
-  removeClinicService(input: $input) {
-    success
     errors {
       code
       field
@@ -205,29 +74,3 @@ mutation InviteDentistToClinic($input: InviteDentistToClinicInput!) {
     }
   }
 }
-
-mutation RespondClinicMembership($input: RespondClinicMembershipInput!) {
-  respondClinicMembership(input: $input) {
-    clinicMembership {
-      id
-      status
-    }
-    errors {
-      code
-      field
-      message
-    }
-  }
-}
-
-mutation RemoveClinicMembership($input: RemoveClinicMembershipInput!) {
-  removeClinicMembership(input: $input) {
-    success
-    errors {
-      code
-      field
-      message
-    }
-  }
-}
-

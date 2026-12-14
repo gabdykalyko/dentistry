@@ -8,10 +8,10 @@ paths:
 # Views, islands and the design
 
 ## Where a page renders
-- Public discovery pages are ERB from Rails. React is left with the account
-  area (`pages/AccountPage`) and the islands: booking form and dialog, auth
-  dialogs, invite a dentist, ask to join a clinic. Do not move a public page
-  into React.
+- Public discovery pages are ERB from Rails. React is left with the islands:
+  booking form and dialog, auth dialogs, invite a dentist, ask to join a
+  clinic. Do not move a public page into React. Behind a login is the Expo
+  app (`mobile/`, served at `/app`); link to it with `app_screen_path`.
 - Islands load the API client on demand. Keep it off the critical path of a
   public page.
 - A slot is a plain link to the profile with the time in the address; the
@@ -45,9 +45,9 @@ paths:
   `dentist_path(x)`.
 
 ## Structure
-- FSD layers in use: `app`, `pages`, `widgets`, `shared`. Add `features` or
+- FSD layers in use: `app`, `widgets`, `shared`. Add `features` or
   `entities` only when there is enough code to need them.
 - GraphQL documents live in `shared/api/*.graphql`; types are generated into
   `shared/api/generated/types.ts`.
-- Do not polish the account area before the public pages. Public discovery is
+- Do not polish the cabinet before the public pages. Public discovery is
   the product.

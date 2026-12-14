@@ -12,12 +12,6 @@ RSpec.describe 'Stylesheet delivery', type: :request do
     expect(response.body).to match(/<link rel="stylesheet"[^>]*application[-.\w]*\.css/)
   end
 
-  it 'links the stylesheet on the account shell too' do
-    get '/account'
-
-    expect(response.body).to match(/<link rel="stylesheet"[^>]*application[-.\w]*\.css/)
-  end
-
   it 'puts the stylesheet before the scripts' do
     get '/'
 

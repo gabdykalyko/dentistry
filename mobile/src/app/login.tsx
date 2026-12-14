@@ -1,4 +1,4 @@
-import { Stack, router } from 'expo-router'
+import { Stack, router, useLocalSearchParams } from 'expo-router'
 import { useEffect, useState } from 'react'
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native'
 
@@ -15,12 +15,19 @@ export default function Login() {
   const [waiting, setWaiting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  // Signed in: back to wherever sign-in was asked for, or to the start.
+  // Where to go once signed in: the screen that sent the person here
+  // (SignInFirst), only ever a path inside the app.
+  const { next } = useLocalSearchParams<{ next?: string }>()
+  const destination = next && next.startsWith('/') && !next.startsWith('//') ? next : null
+
+  // Signed in: to that screen, else back to wherever sign-in was asked for,
+  // or to the start.
   useEffect(() => {
     if (!signedIn) return
-    if (router.canGoBack()) router.back()
+    if (destination) router.replace(destination as never)
+    else if (router.canGoBack()) router.back()
     else router.replace('/')
-  }, [signedIn])
+  }, [signedIn, destination])
 
   // Leaving the screen stops the waiting.
   useEffect(() => cancelTelegram, [cancelTelegram])

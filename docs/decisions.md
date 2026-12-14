@@ -96,7 +96,8 @@ deleting it.
 ### Server-rendered discovery, client-rendered account
 - **Picked** (settled): a page a stranger has to find through search is HTML
   from Rails; a page behind a login is rendered by the client. React is left
-  with the account area and four islands.
+  with the islands; since ADR 0001 the client behind the login is the Expo
+  app's web build at `/app`, and `/account` redirects there.
 - **Rejected**: Next.js. Its one extra benefit — a data layer shared with a
   future Expo app — is available without it, because the Radix and Tailwind UI
   cannot be shared with React Native anyway.
@@ -193,6 +194,13 @@ deleting it.
   the same screen on the phone, and `+native-intent.tsx` drops the `/app` and
   `/kk` prefixes the web needs. The web build's files (`/app/_expo`,
   `/app/assets`) are excluded.
+- The React account area (`AccountPage`, react-router) is gone: its screens
+  were compared one by one with the app's first (PR #51). `/account?tab=…`
+  redirects to the same screen at `/app`, keeping Kazakh. RTK Query stays,
+  against the migration plan's wording: the public islands (booking,
+  sign-in, a dentist and a clinic finding each other) use it, and the public
+  layer stays as it is. Only their operations are left in
+  `shared/api/*.graphql`.
 - **Rejected**: an SSR or a Node server for the app (the public pages already
   are server-rendered); JWT in the browser.
 

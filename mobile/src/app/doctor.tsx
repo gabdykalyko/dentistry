@@ -1,4 +1,4 @@
-import { Redirect, Stack } from 'expo-router'
+import { Stack } from 'expo-router'
 import { useEffect, useState } from 'react'
 import { ScrollView, Text, View } from 'react-native'
 
@@ -12,6 +12,7 @@ import type {
   UpsertDentistProfileMutationVariables,
 } from '@/api/generated/types'
 import { Badge, Button, Chip, Field, Section, formStyles, moderationTone } from '@/components/cabinet/Form'
+import { SignInFirst } from '@/components/SignInFirst'
 import { CABINET_STALE, describeErrors, useCabinet } from '@/lib/cabinet'
 import { useSession } from '@/lib/session'
 import { openSitePage } from '@/lib/site'
@@ -54,7 +55,7 @@ export default function DoctorScreen() {
     setChosen(profile.specializations.map((item) => item.id))
   }, [profileId])
 
-  if (!signedIn) return <Redirect href="/login" />
+  if (!signedIn) return <SignInFirst />
   // Not the empty "create" form for a profile that has not loaded yet.
   if (cabinet.isPending) return <Stack.Screen options={{ title: text.doctorProfile }} />
 

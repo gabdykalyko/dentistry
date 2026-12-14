@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react'
 import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
 
 import { StatusBadge } from '@/components/StatusBadge'
+import { SignInFirst } from '@/components/SignInFirst'
 import { formatWhen } from '@/lib/format'
 import { useIncomingRequests } from '@/lib/requests'
 import { useSession } from '@/lib/session'
@@ -21,7 +22,7 @@ export default function Inbox() {
   }, [requests])
   const shown = dentistId ? requests.filter((request) => request.dentistProfile.id === dentistId) : requests
 
-  if (!signedIn) return <Redirect href="/login" />
+  if (!signedIn) return <SignInFirst />
   if (!isProfessional) return <Redirect href="/" />
 
   return (

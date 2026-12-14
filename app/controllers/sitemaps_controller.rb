@@ -11,7 +11,7 @@
 class SitemapsController < ApplicationController
   # Signed-in and machine surfaces, in both languages. Each page there also
   # says noindex; this saves the crawl.
-  PRIVATE_PATHS = %w[/account /visits /appointments /slots /suggest /cases/*/report /city /admin /graphql
+  PRIVATE_PATHS = %w[/account /app /visits /appointments /slots /suggest /cases/*/report /city /admin /graphql
                      /graphiql /telegram /api /events /users].freeze
 
   def show
@@ -32,7 +32,7 @@ class SitemapsController < ApplicationController
 
   def open_robots
     disallowed = PRIVATE_PATHS.flat_map do |path|
-      localized = %w[/admin /graphql /graphiql /telegram /api /events /users].include?(path) ? [] : ["/kk#{path}"]
+      localized = %w[/app /admin /graphql /graphiql /telegram /api /events /users].include?(path) ? [] : ["/kk#{path}"]
       [path, *localized]
     end
 

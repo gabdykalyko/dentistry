@@ -7,9 +7,6 @@ import { store } from '@app/store'
 // that nobody interacts with never downloads RTK Query, graphql-request or the
 // generated API client — about 150 kB gzipped that every public page used to
 // pay for so that two buttons in the header could open a dialog.
-//
-// The account app is different and imports the store directly: it is behind a
-// login, it is nothing but API calls, and it has no first paint to protect.
 const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <Provider store={store}>{children}</Provider>
 )

@@ -17,7 +17,6 @@
     /* Path aliases (relative: baseUrl was removed in TypeScript 7) */
     "paths": {
       "@app/*": ["./app/javascript/app/*"],
-      "@pages/*": ["./app/javascript/pages/*"],
       "@widgets/*": ["./app/javascript/widgets/*"],
       "@shared/*": ["./app/javascript/shared/*"]
     },
