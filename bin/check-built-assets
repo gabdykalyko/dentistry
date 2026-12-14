@@ -1,0 +1,46 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Every url() in the built CSS must point at a file the build wrote. Vite leaves
+# a url() it cannot resolve as it is, with only a warning, so a broken path
+# ships quietly: the browser gets a 404 and falls back to a system font. That
+# is how the self-hosted Lora and Manrope went missing in production.
+#
+# Run after `RAILS_ENV=production bin/vite build`. Reads the CSS that the
+# manifest in public/vite (the production output directory) names, so a stale
+# file left by an earlier build does not count; another directory can be given.
+
+require 'json'
+
+ROOT = File.expand_path('..', __dir__)
+OUTPUT = File.expand_path(ARGV[0] || 'public/vite', ROOT)
+PUBLIC = File.join(ROOT, 'public')
+# What the browser fetches with no file behind it on our side.
+EXTERNAL = %r{\A(?:data:|https?:|//|#)}
+
+manifest = File.join(OUTPUT, '.vite/manifest.json')
+abort "No #{manifest}: run the production assets build first." unless File.file?(manifest)
+
+css_files = JSON.parse(File.read(manifest)).values
+                .flat_map { |chunk| [chunk['file'], *chunk['css']] }
+                .select { |file| file&.end_with?('.css') }.uniq
+                .map { |file| File.join(OUTPUT, file) }
+abort "The manifest in #{OUTPUT} names no CSS." if css_files.empty?
+
+missing = css_files.flat_map do |css|
+  File.read(css).scan(/url\(\s*(['"]?)([^'")]+)\1\s*\)/).filter_map do |_quote, url|
+    next if url.match?(EXTERNAL)
+
+    path = url.sub(/[?#].*\z/, '')
+    file = path.start_with?('/') ? File.join(PUBLIC, path) : File.expand_path(path, File.dirname(css))
+    "#{css.delete_prefix("#{ROOT}/")}: url(#{url})" unless File.file?(file)
+  end
+end
+
+if missing.any?
+  warn "url() in the built CSS with no file in the build output (#{missing.size}):"
+  missing.uniq.each { |line| warn "  #{line}" }
+  exit 1
+end
+
+puts "Built CSS: every url() resolves (#{css_files.size} file#{'s' unless css_files.one?})."

@@ -36,6 +36,7 @@ bin/vite dev                    # assets, port 3036
 bundle exec rspec spec/path     # one spec
 npm run codegen                 # after a schema or .graphql change
 bin/check-design-tokens         # also part of bin/ci
+bin/check-built-assets          # after a production vite build: every url() in the CSS exists (in bin/ci)
 ```
 
 Development Postgres is the system cluster on port 5433 (`PGPORT` in `.env`).
