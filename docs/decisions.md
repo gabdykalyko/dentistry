@@ -188,6 +188,11 @@ deleting it.
   (`/account/cases/new`): `POST /api/cases` takes a Bearer token only, and
   opening it to the cookie would mean CSRF on a multipart upload for one
   screen.
+- The installed app claims `/app/*` as well as the dentist profile
+  (`AppLinksController`, `app.json`): a link to a request or the cabinet opens
+  the same screen on the phone, and `+native-intent.tsx` drops the `/app` and
+  `/kk` prefixes the web needs. The web build's files (`/app/_expo`,
+  `/app/assets`) are excluded.
 - **Rejected**: an SSR or a Node server for the app (the public pages already
   are server-rendered); JWT in the browser.
 

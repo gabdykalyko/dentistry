@@ -6,11 +6,17 @@
 # exist only once the store accounts do. Without them the files 404 and links
 # simply open the site.
 #
-# Only the dentist profile is claimed: it is the one page the app has a screen
-# for, and a link the app cannot show must stay in the browser.
+# Claimed: the dentist profile (the one public page the app has a screen for)
+# and everything under /app, the app's own web build, so a link to a request
+# or the cabinet opens the same screen in the installed app. The web build's
+# bundle is not a page and stays out. A link the app cannot show must stay in
+# the browser, so nothing else is claimed.
 class AppLinksController < ActionController::Base # rubocop:disable Rails/ApplicationController
   BUNDLE_ID = 'kz.dentistry.app'
-  PATHS = ['/dentist/*', '/kk/dentist/*'].freeze
+  PATHS = ['/dentist/*', '/kk/dentist/*', '/app', '/app/*'].freeze
+  # Files of the web build, never a screen. Apple reads the list in order, so
+  # these come first.
+  EXCLUDED = ['/app/_expo/*', '/app/assets/*'].freeze
 
   def apple
     team_id = ENV.fetch('APPLE_TEAM_ID', nil).presence
@@ -18,7 +24,7 @@ class AppLinksController < ActionController::Base # rubocop:disable Rails/Applic
 
     render json: {
       applinks: {
-        details: [{ appIDs: ["#{team_id}.#{BUNDLE_ID}"], components: PATHS.map { |path| { '/': path } } }]
+        details: [{ appIDs: ["#{team_id}.#{BUNDLE_ID}"], components: apple_components }]
       }
     }
   end
@@ -31,5 +37,11 @@ class AppLinksController < ActionController::Base # rubocop:disable Rails/Applic
       relation: ['delegate_permission/common.handle_all_urls'],
       target: { namespace: 'android_app', package_name: BUNDLE_ID, sha256_cert_fingerprints: fingerprints }
     }]
+  end
+
+  private
+
+  def apple_components
+    EXCLUDED.map { |path| { '/': path, exclude: true } } + PATHS.map { |path| { '/': path } }
   end
 end
