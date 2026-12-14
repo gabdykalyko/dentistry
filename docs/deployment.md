@@ -40,12 +40,19 @@ build stage only, because `assets:precompile` invokes `vite:build` through
 vite_rails; `node_modules` is removed after the bundle is built. The entrypoint
 runs `db:prepare` before booting the server, so migrations apply on deploy.
 
+The production image is built by GitHub Actions, not on the server: after a
+green CI run on `main`, `.github/workflows/image.yml` pushes
+`ghcr.io/gabdykalyko/dentistry:<sha>` and `:main` and calls the Coolify deploy
+API. `docker-compose.yaml` names `:main` and has no `build:`, so Coolify only
+pulls it. Rollback: Actions → Image → Run workflow with the `sha` of an earlier
+commit (it points `:main` back at that image and deploys).
+
 The first stage (`app-web`, `node:24-slim`) builds the Expo app for the web
 (`npx expo export --platform web` in `mobile/`); the build stage installs it
 with `bin/build-app-web`: the bundle into `public/app`, the page into
-`lib/app_shell/index.html`, served at `/app`. Metro needs memory while it
-bundles; when Coolify builds on the shared 3.7 GB server, watch that stage
-first if a build is killed. Without that stage `/app` answers 503.
+`lib/app_shell/index.html`, served at `/app`. Metro's bundling needs memory,
+which is one more reason the image is built in Actions rather than on the
+shared server. Without that stage `/app` answers 503.
 
 ## One process
 
@@ -96,7 +103,7 @@ Optional:
 | `MOBILE_LATEST_VERSION`, `MOBILE_IOS_STORE_URL`, `MOBILE_ANDROID_STORE_URL` | Optional. A newer version is suggested, not forced, and "Обновить" opens the store. |
 | `APPLE_TEAM_ID`, `ANDROID_CERT_SHA256` | Optional. Turn on `/.well-known/apple-app-site-association` and `/.well-known/assetlinks.json`, so a link to a dentist's profile or to anything under `/app` (a request, the cabinet) opens the installed app. The certificate is the Play App Signing SHA-256 from the Play Console (comma-separated if there are several). Without them both files 404 and links open the site. |
 | `HEARTBEAT_URL` | Optional. A push-style check (healthchecks.io, Uptime Kuma's push monitor, Better Stack heartbeats) the job runner GETs every five minutes; the checker alarms when the pings stop. Jobs can be stuck while `/up` is green, and then no code goes out. Without it nothing is sent. |
-| `SOURCE_COMMIT` | Build argument, not a runtime variable: Coolify passes the commit, the Dockerfile bakes it in, and Sentry uses it as the release. `SENTRY_RELEASE` overrides it. |
+| `SOURCE_COMMIT` | Build argument, not a runtime variable: the Image workflow passes the commit, the Dockerfile bakes it in, and Sentry uses it as the release. `SENTRY_RELEASE` overrides it. |
 | `SENTRY_DSN` | Turns error tracking on. Without it the Sentry initializer returns immediately and the app makes no network calls, so this can be filled in after the first deploy. |
 | `SEO_INDEXING` | `on` opens the site to search engines: pages lose `noindex`, `robots.txt` allows crawling (private paths excepted) and names the sitemap, and `/sitemap.xml` exists. Anything else, unset included, keeps the whole deployment closed: `robots.txt` disallows everything, every page says `noindex, nofollow`, the sitemap is a 404. Set it at the public launch on `stomdoc.kz`, never on the beta. (Replaces the old `NOINDEX`, which is now ignored and can be removed from Coolify.) |
 | `SOLID_QUEUE_IN_PUMA` | Set by docker-compose: Puma runs Solid Queue inside itself. Unset, jobs need a separate `./bin/jobs`. |
