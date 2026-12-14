@@ -114,10 +114,6 @@ kk:
     all_procedures:
       one: "Барлық %{count} процедура"
       other: "Барлық %{count} процедура"
-    meta:
-      country: Қазақстан
-      heading: "%{city} стоматологтары: онлайн жазылу"
-      description: Стоматолог табыңыз, бос уақытты қараңыз және онлайн жазылыңыз.
 
   slots:
     short_m: "%{distance} м"
@@ -270,7 +266,7 @@ kk:
       no_services: Қызметтер әзірге қосылмаған.
       dentists: Клиника дәрігерлері
       no_dentists: Дәрігерлер әзірге қосылмаған.
-      meta_heading: "%{clinic} — %{city} қаласындағы стоматология"
+      meta_heading: "%{clinic} — %{city} қаласындағы стоматология: дәрігерлер, бағалар, пікірлер"
       meta: "%{summary}. Қабылдауға онлайн жазылу."
       meta_services: "қызметтер: %{services}"
       meta_dentists:
@@ -950,3 +946,43 @@ kk:
       dentist: "Сәлеметсіз бе! StomDoc сайтынан жазып отырмын: %{dentist} дәрігерге қабылдауға жазылғым келеді."
       dentist_at: "Сәлеметсіз бе! StomDoc сайтынан жазып отырмын: «%{clinic}» клиникасында %{dentist} дәрігерге қабылдауға жазылғым келеді."
       for_clinics: "Сәлеметсіз бе! Клиникамызды StomDoc сайтына қосқымыз келеді."
+
+  # Titles, descriptions and share cards, written for what people in Almaty
+  # type into a search box. "— StomDoc" is appended to every title.
+  seo:
+    og_locale: kk_KZ
+    share_image_alt: StomDoc — Алматы стоматологтары
+    dentists_count:
+      one: "%{count} дәрігер"
+      other: "%{count} дәрігер"
+    clinics_count:
+      one: "%{count} клиника"
+      other: "%{count} клиника"
+    clinics_in:
+      one: "%{count} клиникада"
+      other: "%{count} клиникада"
+    reviews_count:
+      one: "%{count} пікір"
+      other: "%{count} пікір"
+    home:
+      title: "%{city} стоматологтары — пікірлер, бағалар және онлайн жазылу"
+      description: "%{city} қаласында стоматолог табыңыз: тексерілген дәрігерлер, клиникалардың нақты бағалары, қабылдаудан кейінгі пікірлер және «дейін/кейін» жұмыстары. Бос уақыт және онлайн жазылу."
+    dentists:
+      title: "%{city} қаласындағы стоматологтар — %{dentists}, пікірлер және онлайн жазылу"
+      title_specialization: "%{city} қаласындағы %{specialization} — %{dentists}, бағалар мен пікірлер"
+      description: "%{city} қаласындағы стоматологтар: бағалары, пациенттер пікірлері және бос уақыты бар %{dentists}. Дәрігерді таңдап, қабылдауға онлайн жазылыңыз."
+      description_specialization: "%{city} қаласындағы %{specialization}: бағалары, пікірлері және «дейін/кейін» жұмыстары бар %{dentists}. Бос уақыт және онлайн жазылу."
+    dentist:
+      title: "%{name} — %{city} қаласындағы %{specialization}: пікірлер, бағалар, жазылу"
+      title_plain: "%{name} — %{city} қаласындағы стоматолог: пікірлер, бағалар, жазылу"
+      rating: "рейтингі %{rating} (%{reviews})"
+      price: "қабылдау %{price} бастап"
+      description: "%{summary}. Бос уақыт және онлайн жазылу."
+    clinic:
+      rating: "рейтингі %{rating} (%{reviews})"
+    clinics:
+      title: "%{city} қаласындағы стоматологиялық клиникалар — %{clinics}, мекенжайлар мен бағалар"
+    procedure:
+      title_prices: "%{city} қаласындағы %{service} — бағасы %{price} бастап, %{dentists}"
+      title_dentists: "%{city} қаласындағы %{service} — %{dentists}, бағалар және жазылу"
+      description_prices: "%{city} қаласындағы %{service}: бағасы %{from} бастап %{to} дейін, %{clinics}. Дәрігерлерді пікірлер мен «дейін/кейін» жұмыстары бойынша салыстырып, онлайн жазылыңыз."

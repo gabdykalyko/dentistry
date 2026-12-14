@@ -59,7 +59,7 @@ RSpec.describe 'Journal', type: :request do
     expect(response.body).to include('Пульпит', I18n.t('journal.in_russian', locale: :kk))
   end
 
-  it 'puts articles in the sitemap, and gives a fact no page' do
+  it 'puts articles in the sitemap, and gives a fact no page', :indexing do
     article('Кариес: что это')
     fact = Post.create!(kind: :fact, title: 'Эмаль — самая твёрдая ткань', status: :published, reviewed_by_dentist: reviewer)
 

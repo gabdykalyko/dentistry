@@ -9,8 +9,8 @@ missing. What to do when something breaks is in
 
 Since 2026-12-14, before there are real clinics or strangers, the app runs on
 the developer's Hetzner server in Finland with Coolify (Docker Compose: web,
-worker, Postgres, a volume for uploads). `NOINDEX=1` keeps it out of search
-engines, and the privacy policy says the data is in Finland for the beta. The
+worker, Postgres, a volume for uploads). It stays out of search engines because
+`SEO_INDEXING` is not set (see the table below), and the privacy policy says the data is in Finland for the beta. The
 first real clinic, an ИП, or traffic from strangers moves it to the setup below
 (docs/decisions.md, "Beta first").
 
@@ -86,7 +86,7 @@ Optional:
 | `HEARTBEAT_URL` | Optional. A push-style check (healthchecks.io, Uptime Kuma's push monitor, Better Stack heartbeats) the worker GETs every five minutes; the checker alarms when the pings stop. The worker can be dead while `/up` is green, and then no code goes out. Without it nothing is sent. |
 | `SOURCE_COMMIT` | Build argument, not a runtime variable: Coolify passes the commit, the Dockerfile bakes it in, and Sentry uses it as the release. `SENTRY_RELEASE` overrides it. |
 | `SENTRY_DSN` | Turns error tracking on. Without it the Sentry initializer returns immediately and the app makes no network calls, so this can be filled in after the first deploy. |
-| `NOINDEX` | Any value keeps the whole deployment out of search engines (the beta). |
+| `SEO_INDEXING` | `on` opens the site to search engines: pages lose `noindex`, `robots.txt` allows crawling (private paths excepted) and names the sitemap, and `/sitemap.xml` exists. Anything else, unset included, keeps the whole deployment closed: `robots.txt` disallows everything, every page says `noindex, nofollow`, the sitemap is a 404. Set it at the public launch on `stomdoc.kz`, never on the beta. (Replaces the old `NOINDEX`, which is now ignored and can be removed from Coolify.) |
 | `JOB_CONCURRENCY` | Worker processes per container, default 1. One is plenty for the traffic this will see. |
 
 Once an S3-compatible bucket exists (uploads are lost on redeploy without it):

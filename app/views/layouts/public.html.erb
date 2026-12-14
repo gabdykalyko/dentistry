@@ -8,19 +8,36 @@
     <% if @page&.canonical %>
       <link rel="canonical" href="<%= @page.canonical %>">
     <% end %>
+    <%# Closed (the beta, SEO_INDEXING not "on") or private: out of the index. %>
     <% if @page&.noindex || Rails.configuration.x.noindex %>
       <meta name="robots" content="noindex, nofollow">
     <% end %>
 
     <%# The same page in the other language. Without this a crawler reads the
         Kazakh pages as duplicates of the Russian ones and drops them. %>
-    <% alternate_locale_urls.each do |locale, url| %>
+    <% alternates = @page&.alternates || alternate_locale_urls %>
+    <% alternates.each do |locale, url| %>
       <link rel="alternate" hreflang="<%= locale %>" href="<%= url %>">
     <% end %>
+    <% if alternates.size > 1 && alternates[I18n.default_locale] %>
+      <link rel="alternate" hreflang="x-default" href="<%= alternates[I18n.default_locale] %>">
+    <% end %>
 
+    <%# How a link unfurls in Telegram, WhatsApp and search previews. %>
+    <% share_image = @page&.image || default_share_image_url %>
+    <meta property="og:site_name" content="<%= PageMetadata::SITE_NAME %>">
     <meta property="og:title" content="<%= @page&.title || t('app.name') %>">
     <meta property="og:description" content="<%= @page&.description %>">
-    <meta property="og:type" content="website">
+    <meta property="og:type" content="<%= @page&.og_type || 'website' %>">
+    <meta property="og:locale" content="<%= t('seo.og_locale') %>">
+    <% if @page&.canonical %>
+      <meta property="og:url" content="<%= @page.canonical %>">
+    <% end %>
+    <meta property="og:image" content="<%= share_image %>">
+    <meta name="twitter:card" content="<%= @page&.image ? 'summary' : 'summary_large_image' %>">
+    <meta name="twitter:title" content="<%= @page&.title || t('app.name') %>">
+    <meta name="twitter:description" content="<%= @page&.description %>">
+    <meta name="twitter:image" content="<%= share_image %>">
     <%= csrf_meta_tags %>
     <%# Where one-time codes arrive, so the islands promise the right channel. %>
     <%# The bot for "Войти через Telegram": the link opens inside the click, before any request. %>

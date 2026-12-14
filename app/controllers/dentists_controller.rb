@@ -4,6 +4,7 @@
 # marketplace has to be found by.
 class DentistsController < ApplicationController
   include CanonicalCityPath
+  include DentistPageMetadata
 
   # How far ahead the "coming in on" chips reach. Past that a patient is
   # planning, not booking, and the calendar on the profile serves them better.
@@ -45,7 +46,8 @@ class DentistsController < ApplicationController
     @board = Appointments::Services::SlotBoard.new(@memberships)
     @prices = Dentists::Services::PriceList.for(@memberships)
 
-    @page = PageMetadata.build(heading: show_heading, description: show_description, canonical: canonical_url)
+    @page = PageMetadata.build(heading: show_heading, description: show_description, canonical: canonical_url,
+                               image: helpers.dentist_share_image_url(@dentist), og_type: 'profile')
   end
 
   private
@@ -114,32 +116,5 @@ class DentistsController < ApplicationController
     return nil if params[:specialization_slug].blank?
 
     Specialization.by_slug(params[:specialization_slug]).sole
-  end
-
-  def index_heading
-    city = current_city_name
-    return t('dentists.index.heading_specialization', specialization: @specialization.name, city:) if @specialization
-
-    t('dentists.index.heading', city:)
-  end
-
-  def index_description
-    city = current_city_name
-    return t('dentists.index.meta_specialization', specialization: @specialization.name, city:) if @specialization
-
-    t('dentists.index.meta', city:)
-  end
-
-  def show_heading
-    [@dentist.user.full_name, @dentist.specializations.first&.name].compact.join(', ')
-  end
-
-  def show_description
-    parts = [@dentist.user.full_name]
-    parts << @dentist.specializations.map(&:name).join(', ') if @dentist.specializations.any?
-    parts << t('dentists.show.experience_years', count: @dentist.years_of_experience) if @dentist.years_of_experience
-    parts << @clinics.map(&:name).join(', ') if @clinics.any?
-
-    t('dentists.show.meta', summary: parts.join(' · '))
   end
 end

@@ -23,20 +23,37 @@ class ProceduresController < ApplicationController
     # The guide above the list: what the procedure is, how it goes, what it
     # costs across the city. Only the first page carries it; the next pages
     # are the list.
-    if @page_number == 1
-      @guide = @service.guide
-      @city_range = Dentists::Services::ProcedureOffers.new(service: @service, city_slug: current_city_slug).city_range
-    end
+    @guide = @service.guide if @page_number == 1
+    # The city's price range also goes into the title, on every page.
+    @city_range = Dentists::Services::ProcedureOffers.new(service: @service, city_slug: current_city_slug).city_range
     track_event(:search, **@listing.search_summary)
 
-    @page = PageMetadata.build(
-      heading: t('procedures.show.meta_heading', service: @service.name, city: current_city_name),
-      description: t('procedures.show.meta', service: @service.name.downcase, city: current_city_name),
-      canonical: canonical_url
-    )
+    @page = PageMetadata.build(heading: show_heading, description: show_description, canonical: canonical_url)
   end
 
   private
+
+  # «Лечение кариеса в Алматы — цены от 15 000 ₸, 12 врачей»: what a patient
+  # types, answered in the title. Each part appears only when it is true.
+  def show_heading
+    service = @service.name
+    city = current_city_name
+    return t('procedures.show.meta_heading', service:, city:) unless @total_count.positive?
+
+    dentists = t('seo.dentists_count', count: @total_count)
+    return t('seo.procedure.title_dentists', service:, city:, dentists:) unless @city_range
+
+    t('seo.procedure.title_prices', service:, city:, dentists:, price: helpers.money(@city_range[:from]))
+  end
+
+  def show_description
+    city = current_city_name
+    return t('procedures.show.meta', service: @service.name.downcase, city:) unless @city_range
+
+    t('seo.procedure.description_prices', service: @service.name, city:,
+                                          from: helpers.money(@city_range[:from]), to: helpers.money(@city_range[:to]),
+                                          clinics: t('seo.clinics_in', count: @city_range[:clinics]))
+  end
 
   # One list of dentists, the way a patient asks the question: who does this,
   # where, for how much, and when. The same Listing as the dentist list and the

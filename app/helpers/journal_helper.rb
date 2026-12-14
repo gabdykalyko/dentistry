@@ -25,6 +25,14 @@ module JournalHelper
     COVER_PALETTES[Zlib.crc32(post.slug.to_s) % COVER_PALETTES.size]
   end
 
+  # The cover as a share card and in the article's JSON-LD: 1200×630, the
+  # size Open Graph asks for. Nil without an uploaded cover.
+  def journal_cover_url(post)
+    return unless post.cover.attached? && post.cover.blob.image?
+
+    polymorphic_url(post.cover.variant(resize_to_fill: [1200, 630], saver: { strip: true, quality: 82 }))
+  end
+
   # One fact for the home page, in the page's language when there is one.
   def fact_of_the_day
     facts = Post.live.fact

@@ -36,8 +36,8 @@ class HomeController < ApplicationController
     @hero_case = hero_case
 
     @page = PageMetadata.build(
-      heading: t('home.meta.heading', city: current_city_name || t('home.meta.country')),
-      description: t('home.meta.description'),
+      heading: t('seo.home.title', city: current_city_name),
+      description: t('seo.home.description', city: current_city_name),
       canonical: canonical_url
     )
   end

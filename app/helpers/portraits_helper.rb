@@ -23,6 +23,28 @@ module PortraitsHelper
     url_for(image.variant(**transform, saver: { strip: true, quality: 82 }))
   end
 
+  # Absolute URLs for a share card (Open Graph, Twitter) and for JSON-LD, which
+  # a crawler reads without the page's host to resolve a path against.
+  def dentist_share_image_url(dentist)
+    return unless dentist.photo.attached?
+
+    edge = PORTRAIT_SIZES.fetch(:large)
+    polymorphic_url(dentist.photo.variant(resize_to_fill: [edge, edge], saver: { strip: true, quality: 82 }))
+  end
+
+  def clinic_share_image_url(clinic)
+    image = clinic.logo.attached? ? clinic.logo : clinic.photos.first
+    return unless image&.attached?
+
+    edge = PORTRAIT_SIZES.fetch(:large)
+    polymorphic_url(image.variant(resize_to_limit: [edge, edge], saver: { strip: true, quality: 82 }))
+  end
+
+  # The site's own picture, for pages that have none of their own.
+  def default_share_image_url
+    "#{request.base_url}/og-image.png"
+  end
+
   # "АС" for Алия Серик: what stands in for a face until there is one.
   def initials(name)
     name.to_s.split.first(2).filter_map { |part| part[0] }.join.upcase

@@ -127,6 +127,8 @@ Each is one line; the reasoning is in `docs/decisions.md`.
 **Pages and URLs**
 - A page a stranger finds through search is server-rendered HTML; a page behind
   a login is client-rendered.
+- Indexing is opt-in: `SEO_INDEXING=on` opens page `noindex`, `robots.txt` and
+  the sitemap together (`config.x.indexing`); without it the site is closed.
 - Every listing lives at a city address (`/dentists/almaty`). No city redirects
   to the current one; an unknown city is a 404, never a fallback.
 - Russian at the bare path, Kazakh under `/kk`. **Path helpers take named
@@ -211,7 +213,8 @@ device, and the platform that could not be checked is named.
 
 Priorities and their order live in `docs/implementation_plan.md`. In short:
 - the procedure page and clinical cases with photos, built locally;
-- the beta runs on stomdoc.hokage.dev (Finland, NOINDEX, Telegram-only sign-in);
+- the beta runs on stomdoc.hokage.dev (Finland, closed to search engines until
+  `SEO_INDEXING=on`, Telegram-only sign-in);
   the public launch moves to PS Cloud and `stomdoc.kz` (data must live in KZ);
 - supply: where dentists and clinics come from;
 - the Expo app, professional side first.

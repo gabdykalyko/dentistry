@@ -2,6 +2,7 @@
              [t('procedures.index.crumb'), city_procedures_url(city_slug: current_city_slug)],
              [@service.name, city_service_procedures_url(city_slug: current_city_slug, service_slug: params[:service_slug])]] %>
 <%= json_ld breadcrumbs_structured_data(crumbs) %>
+<%= json_ld procedure_structured_data(@service, guide: @guide, url: @page.canonical, description: @page.description) %>
 <% if @guide&.faq.present? %>
   <%= json_ld faq_structured_data(@guide.faq) %>
 <% end %>
@@ -25,7 +26,7 @@
     <% end %>
   </header>
 
-  <% if @guide&.present? || @city_range %>
+  <% if @page_number == 1 && (@guide&.present? || @city_range) %>
     <%= render 'procedures/guide', guide: @guide, range: @city_range %>
   <% end %>
 
