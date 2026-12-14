@@ -1,15 +1,18 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useMemo } from 'react'
 
-import { graphql, GraphQLError, NetworkError } from '@/api/client'
-import { INCOMING_REQUESTS, UPDATE_REQUEST_STATUS } from '@/api/documents'
+import { INCOMING_REQUESTS, MY_REQUESTS, UPDATE_REQUEST_STATUS } from '@/api/documents'
 import type {
   IncomingRequestsQuery,
+  MyRequestsQuery,
   UpdateRequestStatusMutation,
   UpdateRequestStatusMutationVariables,
 } from '@/api/generated/types'
+import { NetworkError } from '@/api/client'
+import { keys, useGraphQL, useGraphQLMutation } from '@/api/query'
 import { useSession } from '@/lib/session'
 
 export type IncomingRequest = IncomingRequestsQuery['incomingAppointmentRequests'][number]
+export type Visit = MyRequestsQuery['myAppointmentRequests'][number]
 
 // Pending first, because those are the ones waiting on this person; then by
 // time, soonest first.
@@ -22,44 +25,46 @@ const sorted = (requests: IncomingRequest[]) =>
 // The inbox for whoever is signed in: their own requests as a dentist and every
 // request at the clinics they manage, as the server decides.
 export function useIncomingRequests() {
-  const { token, copy, signOut } = useSession()
-  const [requests, setRequests] = useState<IncomingRequest[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const { signedIn, copy } = useSession()
+  const query = useGraphQL<IncomingRequestsQuery>(keys.incomingRequests, INCOMING_REQUESTS, undefined, {
+    enabled: signedIn,
+  })
+  const requests = useMemo(() => sorted(query.data?.incomingAppointmentRequests ?? []), [query.data])
+  const error = query.isError ? (query.error instanceof NetworkError ? copy.errors.network : copy.loadFailed) : null
 
-  const load = useCallback(async () => {
-    setLoading(true)
-    try {
-      const data = await graphql<IncomingRequestsQuery>(INCOMING_REQUESTS, undefined, token)
-      setRequests(sorted(data.incomingAppointmentRequests))
-      setError(null)
-    } catch (failure) {
-      // A token the server no longer accepts means signing in again.
-      if (failure instanceof GraphQLError && failure.code === 'UNAUTHENTICATED') await signOut()
-      setError(failure instanceof NetworkError ? copy.errors.network : copy.loadFailed)
-    } finally {
-      setLoading(false)
-    }
-  }, [token, copy, signOut])
-
-  useEffect(() => {
-    load()
-  }, [load])
-
-  return { requests, loading, error, reload: load }
+  const { refetch } = query
+  const reload = useCallback(() => void refetch(), [refetch])
+  return { requests, loading: query.isFetching, error, reload }
 }
 
-// Returns an error message, or null when the server accepted the change.
-export async function updateStatus(token: string | null, id: string, status: string, failed: string) {
-  try {
-    const data = await graphql<UpdateRequestStatusMutation, UpdateRequestStatusMutationVariables>(
-      UPDATE_REQUEST_STATUS,
-      { input: { id, status } },
-      token,
-    )
-    const errors = data.updateAppointmentStatus?.errors ?? []
-    return errors.length ? errors[0].message ?? failed : null
-  } catch {
-    return failed
+// The patient's own requests and visits, latest first.
+export function useMyVisits() {
+  const { signedIn } = useSession()
+  const query = useGraphQL<MyRequestsQuery>(keys.myRequests, MY_REQUESTS, undefined, { enabled: signedIn })
+  const visits = useMemo(
+    () => [...(query.data?.myAppointmentRequests ?? [])].sort((a, b) => b.requestedAt.localeCompare(a.requestedAt)),
+    [query.data],
+  )
+  const { refetch } = query
+  const reload = useCallback(() => void refetch(), [refetch])
+  return { visits, loading: query.isFetching, reload }
+}
+
+// Confirm, reject, complete or cancel. `change` answers an error message, or
+// null when the server accepted the change; both request lists refetch.
+export function useUpdateStatus(failed: string) {
+  const mutation = useGraphQLMutation<UpdateRequestStatusMutation, UpdateRequestStatusMutationVariables>(
+    UPDATE_REQUEST_STATUS,
+    [keys.incomingRequests, keys.myRequests],
+  )
+  const change = async (id: string, status: string): Promise<string | null> => {
+    try {
+      const data = await mutation.mutateAsync({ input: { id, status } })
+      const errors = data.updateAppointmentStatus?.errors ?? []
+      return errors.length ? (errors[0].message ?? failed) : null
+    } catch {
+      return failed
+    }
   }
+  return { change, busy: mutation.isPending }
 }

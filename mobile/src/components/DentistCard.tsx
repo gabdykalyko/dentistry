@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { ActivityIndicator, Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 
 import { graphql } from '@/api/client'
+import { keys, queryClient } from '@/api/query'
 import { AVAILABLE_SLOTS } from '@/api/documents'
 import type { AvailableSlotsQuery, AvailableSlotsQueryVariables, DentistCardsQuery } from '@/api/generated/types'
 import { formatDay, formatMoney, formatTime } from '@/lib/format'
@@ -54,11 +55,10 @@ export function DentistCard({
     if (!card.clinic) return
     setLoading(true)
     try {
-      const data = await graphql<AvailableSlotsQuery, AvailableSlotsQueryVariables>(AVAILABLE_SLOTS, {
-        dentistProfileId: card.id,
-        clinicId: card.clinic.id,
-        days: DAYS_SHOWN,
-        from: from ?? undefined,
+      const variables = { dentistProfileId: card.id, clinicId: card.clinic.id, days: DAYS_SHOWN, from: from ?? undefined }
+      const data = await queryClient.fetchQuery({
+        queryKey: [...keys.slots(card.id, card.clinic.id), variables],
+        queryFn: () => graphql<AvailableSlotsQuery, AvailableSlotsQueryVariables>(AVAILABLE_SLOTS, variables),
       })
       setHistory((stack) => (back ? stack.slice(0, -1) : [...stack, current]))
       setCurrent(from)

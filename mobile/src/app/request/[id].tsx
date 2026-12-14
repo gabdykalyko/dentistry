@@ -5,14 +5,15 @@ import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-na
 import { StatusBadge } from '@/components/StatusBadge'
 import { NEXT_STATUSES } from '@/lib/copy'
 import { formatWhen } from '@/lib/format'
-import { updateStatus, useIncomingRequests } from '@/lib/requests'
+import { useIncomingRequests, useUpdateStatus } from '@/lib/requests'
 import { useSession } from '@/lib/session'
 import { colors, radius, space } from '@/lib/theme'
 
 export default function RequestScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
-  const { token, copy, locale } = useSession()
-  const { requests, reload } = useIncomingRequests()
+  const { copy, locale } = useSession()
+  const { requests } = useIncomingRequests()
+  const { change: update } = useUpdateStatus(copy.updateFailed)
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const request = requests.find((candidate) => candidate.id === id)
@@ -21,8 +22,7 @@ export default function RequestScreen() {
 
   const change = async (status: string) => {
     setBusy(status)
-    setError(await updateStatus(token, request.id, status, copy.updateFailed))
-    await reload()
+    setError(await update(request.id, status))
     setBusy(null)
   }
 

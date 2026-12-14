@@ -19,31 +19,44 @@ export class GraphQLError extends Error {
   }
 }
 
-// One POST to /graphql with the Bearer token. GraphQL-level errors (the
-// `errors` array, not a mutation's typed errors) are thrown: they mean the
-// request itself was wrong or unauthorised.
+// The phone apps' credential: the JWT from the Telegram sign-in, kept in the
+// keychain by lib/session and handed here, so no screen carries it around.
+// The web build has its own client.web.ts, which rides the cookie session.
+let bearer: string | null = null
+
+export function setBearer(token: string | null) {
+  bearer = token
+}
+
+// Headers for any request to the API: the Bearer token, and the header that
+// marks the app as an API client, so signing in (before there is a token) is
+// not refused for want of a CSRF token. See GraphqlController.
+export function authHeaders(): Record<string, string> {
+  return { 'X-Dentistry-Client': 'mobile', ...(bearer ? { Authorization: `Bearer ${bearer}` } : {}) }
+}
+
+// One POST to /graphql. GraphQL-level errors (the `errors` array, not a
+// mutation's typed errors) are thrown: they mean the request itself was wrong
+// or unauthorised.
 export async function graphql<TData, TVariables = Record<string, never>>(
   document: string,
   variables?: TVariables,
-  token?: string | null,
 ): Promise<TData> {
   let response: Response
   try {
     response = await fetch(`${API_URL}/graphql`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        // Marks the app as an API client, so signing in (before there is a
-        // token) is not refused for want of a CSRF token. See GraphqlController.
-        'X-Dentistry-Client': 'mobile',
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
+      headers: { 'Content-Type': 'application/json', ...authHeaders() },
       body: JSON.stringify({ query: document, variables: variables ?? {} }),
     })
   } catch {
     throw new NetworkError('network')
   }
 
+  return readGraphQL<TData>(response)
+}
+
+export async function readGraphQL<TData>(response: Response): Promise<TData> {
   const body = (await response.json()) as {
     data?: TData
     errors?: Array<{ message: string; extensions?: { code?: string } }>

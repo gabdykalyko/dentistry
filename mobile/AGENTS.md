@@ -18,7 +18,13 @@ displays what the GraphQL API answers and never re-implements a check.
 
 - One `POST /graphql` with `Authorization: Bearer <token>`. The token comes
   from the Telegram sign-in (`startTelegramLogin`, then `pollTelegramLogin`)
-  and lives in `expo-secure-store`, never AsyncStorage.
+  and lives in `expo-secure-store`, never AsyncStorage (`src/lib/credential.ts`).
+  The API client (`src/api/client.ts`) holds it; screens never pass it around
+  and ask `useSession().signedIn` instead.
+- Server data only through TanStack Query (`src/api/query.ts`): `useGraphQL`
+  for a query under a key from `keys`, `useGraphQLMutation` with the keys it
+  makes stale. No server data in `useState`; no Redux or RTK Query here.
+  `UNAUTHENTICATED` anywhere drops the session once (`handleUnauthenticated`).
 - Documents live in `src/api/documents.ts`; their types are generated into
   `src/api/generated/types.ts` from `../app/graphql/schema.graphql`. After a
   schema change: `npm run codegen` at the root first, then here.

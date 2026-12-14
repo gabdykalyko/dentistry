@@ -1,8 +1,7 @@
-import * as SecureStore from 'expo-secure-store'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Linking, Platform } from 'react-native'
 
-import { graphql, GraphQLError, NetworkError } from '@/api/client'
+import { graphql, NetworkError } from '@/api/client'
 import { CURRENT_USER, DELETE_ACCOUNT, POLL_TELEGRAM_LOGIN, START_TELEGRAM_LOGIN } from '@/api/documents'
 import type {
   CurrentUserQuery,
@@ -12,14 +11,10 @@ import type {
   StartTelegramLoginMutation,
   StartTelegramLoginMutationVariables,
 } from '@/api/generated/types'
+import { handleUnauthenticated, keys, queryClient, useGraphQL } from '@/api/query'
 import { copyFor, deviceLocale, type Copy, type Locale } from '@/lib/copy'
-import { obtainPushToken, registerPushDevice, unregisterPushDevice } from '@/lib/push'
-
-// The token lives in the keychain / keystore, never in AsyncStorage: it is a
-// credential, and an app backup should not carry it.
-const TOKEN_KEY = 'dentistry.token'
-// The push token this phone registered, kept so sign-out can take it back.
-const PUSH_TOKEN_KEY = 'dentistry.pushToken'
+import { COOKIE_SESSION, DEVICE_LABEL, forgetCredential, keepCredential, restoreCredential } from '@/lib/credential'
+import { registerThisDevice, unregisterThisDevice } from '@/lib/push'
 
 export type CurrentUser = NonNullable<CurrentUserQuery['currentUser']>
 
@@ -32,7 +27,7 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 type Session = {
   ready: boolean
-  token: string | null
+  signedIn: boolean
   user: CurrentUser | null
   // A dentist or a clinic admin: sees the inbox, the schedule and the cases.
   isProfessional: boolean
@@ -52,56 +47,40 @@ type Session = {
 const SessionContext = createContext<Session | null>(null)
 
 export function SessionProvider({ children }: { children: ReactNode }) {
-  const [ready, setReady] = useState(false)
-  const [token, setToken] = useState<string | null>(null)
-  const [user, setUser] = useState<CurrentUser | null>(null)
+  const [restored, setRestored] = useState(false)
+  const [hasCredential, setHasCredential] = useState(false)
   const locale = deviceLocale()
   const copy = copyFor(locale)
 
   useEffect(() => {
-    SecureStore.getItemAsync(TOKEN_KEY)
-      .then(setToken)
-      .finally(() => setReady(true))
+    restoreCredential()
+      .then(setHasCredential)
+      .finally(() => setRestored(true))
   }, [])
 
-  // Who is signed in decides which tabs exist. A token the server no longer
-  // accepts is dropped here, once, rather than on every screen.
-  useEffect(() => {
-    if (!token) {
-      setUser(null)
-      return
-    }
-    graphql<CurrentUserQuery>(CURRENT_USER, undefined, token)
-      .then((data) => setUser(data.currentUser))
-      .catch(async (failure) => {
-        if (failure instanceof GraphQLError && failure.code === 'UNAUTHENTICATED') {
-          await SecureStore.deleteItemAsync(TOKEN_KEY)
-          setToken(null)
-        }
-      })
-  }, [token])
+  // Who is signed in decides which tabs exist. On a phone that is known once
+  // there is a token; on the web only the server knows (the cookie is httpOnly).
+  const asking = restored && (COOKIE_SESSION || hasCredential)
+  const current = useGraphQL<CurrentUserQuery>(keys.currentUser, CURRENT_USER, undefined, { enabled: asking })
+  const user = asking ? (current.data?.currentUser ?? null) : null
+  const signedIn = COOKIE_SESSION ? Boolean(user) : hasCredential
+  const ready = restored && (!COOKIE_SESSION || !current.isPending)
 
-  // Whenever someone is signed in, make sure this phone is registered for push.
-  // Repeated on every launch: it refreshes the token's owner and last-seen
-  // time, and picks up a permission granted later in the system settings.
-  useEffect(() => {
-    if (!token) return
-
-    obtainPushToken(copy.inbox).then(async (pushToken) => {
-      if (!pushToken) return
-      try {
-        await registerPushDevice(token, pushToken, locale)
-        await SecureStore.setItemAsync(PUSH_TOKEN_KEY, pushToken)
-      } catch {
-        // Push is a convenience; the inbox works without it.
-      }
-    })
-  }, [token, locale, copy])
-
-  const keep = useCallback(async (newToken: string) => {
-    await SecureStore.setItemAsync(TOKEN_KEY, newToken)
-    setToken(newToken)
+  // Forget the session here and everything cached for it.
+  const drop = useCallback(async () => {
+    await forgetCredential()
+    setHasCredential(false)
+    queryClient.clear()
+    if (COOKIE_SESSION) queryClient.setQueryData(keys.currentUser, { currentUser: null })
   }, [])
+
+  // A credential the server no longer accepts is dropped here, once, rather
+  // than on every screen.
+  useEffect(() => handleUnauthenticated(() => void drop()), [drop])
+
+  useEffect(() => {
+    if (signedIn) registerThisDevice(copy.inbox, locale)
+  }, [signedIn, locale, copy])
 
   // Bumped to stop a waiting sign-in (cancel, or a new one).
   const attempt = useRef(0)
@@ -115,7 +94,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     try {
       const started = (
         await graphql<StartTelegramLoginMutation, StartTelegramLoginMutationVariables>(START_TELEGRAM_LOGIN, {
-          input: { device: `${copy.appName}, ${Platform.OS === 'ios' ? 'iPhone' : 'Android'}` },
+          input: { device: DEVICE_LABEL(copy.appName, Platform.OS) },
         })
       ).startTelegramLogin
       if (!started?.url || !started.token || !started.secret || started.errors.length) return 'unavailable'
@@ -133,8 +112,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           .then((data) => data.pollTelegramLogin)
           // Coming back from Telegram can drop a request: ask again next time.
           .catch(() => null)
-        if (answer?.status === 'CONFIRMED' && answer.token) {
-          await keep(answer.token)
+        if (answer?.status === 'CONFIRMED') {
+          if (!(await keepCredential(answer))) return 'unavailable'
+          setHasCredential(true)
+          await queryClient.invalidateQueries()
           return 'signedIn'
         }
         if (answer?.status === 'REJECTED') return 'rejected'
@@ -144,34 +125,29 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     } catch (failure) {
       return failure instanceof NetworkError ? 'network' : 'unavailable'
     }
-  }, [copy, keep])
+  }, [copy])
 
   // The phone stops receiving this account's requests before the token goes.
   const signOut = useCallback(async () => {
-    const pushToken = await SecureStore.getItemAsync(PUSH_TOKEN_KEY)
-    if (token && pushToken) await unregisterPushDevice(token, pushToken).catch(() => undefined)
-
-    await SecureStore.deleteItemAsync(PUSH_TOKEN_KEY)
-    await SecureStore.deleteItemAsync(TOKEN_KEY)
-    setToken(null)
-  }, [token])
+    await unregisterThisDevice()
+    await drop()
+  }, [drop])
 
   const deleteAccount = useCallback(async () => {
-    if (!token) return null
-    const data = await graphql<DeleteAccountMutation>(DELETE_ACCOUNT, undefined, token).catch(() => null)
+    if (!signedIn) return null
+    const data = await graphql<DeleteAccountMutation>(DELETE_ACCOUNT).catch(() => null)
     const outcome = data?.deleteAccount?.outcome ?? null
     if (outcome === 'deleted') {
-      await SecureStore.deleteItemAsync(PUSH_TOKEN_KEY)
-      await SecureStore.deleteItemAsync(TOKEN_KEY)
-      setToken(null)
+      await unregisterThisDevice()
+      await drop()
     }
     return outcome
-  }, [token])
+  }, [signedIn, drop])
 
   const value = useMemo(
     () => ({
       ready,
-      token,
+      signedIn,
       user,
       isProfessional: Boolean(user?.dentistProfile || user?.managedClinics.length),
       locale,
@@ -181,7 +157,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       signOut,
       deleteAccount,
     }),
-    [ready, token, user, locale, copy, signInWithTelegram, cancelTelegram, signOut, deleteAccount],
+    [ready, signedIn, user, locale, copy, signInWithTelegram, cancelTelegram, signOut, deleteAccount],
   )
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>

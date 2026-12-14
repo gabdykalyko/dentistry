@@ -1,6 +1,7 @@
 import Constants from 'expo-constants'
 import * as Device from 'expo-device'
 import * as Notifications from 'expo-notifications'
+import * as SecureStore from 'expo-secure-store'
 import { Platform } from 'react-native'
 
 import { graphql } from '@/api/client'
@@ -31,7 +32,7 @@ Notifications.setNotificationHandler({
 // there is none to be had: a simulator, a refusal, no network, or Expo Go on
 // Android, which stopped supporting push in SDK 53 and needs a development
 // build. None of those may stop the app from working; they only mean no push.
-export async function obtainPushToken(channelName: string): Promise<string | null> {
+async function obtainPushToken(channelName: string): Promise<string | null> {
   if (!Device.isDevice) return null
 
   try {
@@ -54,18 +55,33 @@ export async function obtainPushToken(channelName: string): Promise<string | nul
   }
 }
 
-export async function registerPushDevice(authToken: string, pushToken: string, locale: Locale) {
-  await graphql<RegisterPushDeviceMutation, RegisterPushDeviceMutationVariables>(
-    REGISTER_PUSH_DEVICE,
-    { input: { token: pushToken, platform: Platform.OS === 'ios' ? 'ios' : 'android', locale } },
-    authToken,
-  )
+// The push token this phone registered, kept so sign-out can take it back.
+const PUSH_TOKEN_KEY = 'dentistry.pushToken'
+
+// Whenever someone is signed in, make sure this phone is registered for push.
+// Repeated on every launch: it refreshes the token's owner and last-seen time,
+// and picks up a permission granted later in the system settings. Push is a
+// convenience; nothing fails without it.
+export async function registerThisDevice(channelName: string, locale: Locale) {
+  const pushToken = await obtainPushToken(channelName)
+  if (!pushToken) return
+  try {
+    await graphql<RegisterPushDeviceMutation, RegisterPushDeviceMutationVariables>(REGISTER_PUSH_DEVICE, {
+      input: { token: pushToken, platform: Platform.OS === 'ios' ? 'ios' : 'android', locale },
+    })
+    await SecureStore.setItemAsync(PUSH_TOKEN_KEY, pushToken)
+  } catch {
+    // The inbox works without push.
+  }
 }
 
-export async function unregisterPushDevice(authToken: string, pushToken: string) {
-  await graphql<UnregisterPushDeviceMutation, UnregisterPushDeviceMutationVariables>(
-    UNREGISTER_PUSH_DEVICE,
-    { input: { token: pushToken } },
-    authToken,
-  )
+// Before signing out: this phone stops receiving the account's requests.
+export async function unregisterThisDevice() {
+  const pushToken = await SecureStore.getItemAsync(PUSH_TOKEN_KEY).catch(() => null)
+  if (pushToken) {
+    await graphql<UnregisterPushDeviceMutation, UnregisterPushDeviceMutationVariables>(UNREGISTER_PUSH_DEVICE, {
+      input: { token: pushToken },
+    }).catch(() => undefined)
+  }
+  await SecureStore.deleteItemAsync(PUSH_TOKEN_KEY).catch(() => undefined)
 }
