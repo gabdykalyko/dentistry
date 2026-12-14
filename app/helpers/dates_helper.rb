@@ -27,4 +27,11 @@ module DatesHelper
             end
     [first, l(date, format: :short_day)]
   end
+
+  # The one line over a card's nearest times: "Сегодня, 14 дек." or
+  # "Ср, 16 дек.".
+  def slot_day_label(date)
+    first, second = slot_day_heading(date)
+    "#{first.upcase_first}, #{second}"
+  end
 end

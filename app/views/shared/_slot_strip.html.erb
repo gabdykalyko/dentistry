@@ -8,9 +8,10 @@
     page. A slot that only works as a button would be a dead end for anyone the
     script has not reached yet.
 
-    With script, the arrows page four days at a time and the date field jumps
-    straight to a day, up to SlotFinder's horizon: both fetch this same partial
-    from SlotsController and swap it in (shared/lib/slot-strip.ts). "Показать
+    With script, the arrows page four days at a time, up to SlotFinder's
+    horizon: they fetch this same partial from SlotsController and swap it in
+    (shared/lib/slot-strip.ts). A listing card shows only its three nearest
+    times and opens this strip under itself on «ещё». "Показать
     ещё" reveals the rest of a day's times. Those controls are hidden in the
     HTML and shown by the script, because without it they could do nothing. %>
 <% membership = local_assigns.fetch(:membership) %>
@@ -42,12 +43,12 @@
       <button type="button" data-slot-from="<%= earlier.iso8601 %>" <%= 'disabled' if window.first <= Date.current %>
               aria-label="<%= t('slots.earlier') %>"
               class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line text-ink-soft transition hover:border-pine hover:text-pine disabled:opacity-30 disabled:hover:border-line disabled:hover:text-ink-soft">‹</button>
-      <label class="min-w-0">
-        <span class="sr-only"><%= t('slots.pick_date') %></span>
-        <input type="date" data-slot-date value="<%= window.first.iso8601 %>"
-               min="<%= Date.current.iso8601 %>" max="<%= last_day.iso8601 %>"
-               class="h-8 w-full rounded-full border border-line bg-surface px-3 text-xs text-ink-soft outline-hidden focus:border-pine">
-      </label>
+      <%# The days on show, in the page's language. The browser's own date field
+          printed "14-Dec-2026" here; the arrows page and the profile's
+          calendar reaches any day. %>
+      <p class="min-w-0 truncate text-center text-xs font-medium text-ink-soft">
+        <%= l(window.first, format: :short_day) %> – <%= l(window.last, format: :short_day) %>
+      </p>
       <button type="button" data-slot-from="<%= later.iso8601 %>" <%= 'disabled' if later > last_day %>
               aria-label="<%= t('slots.later') %>"
               class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line text-ink-soft transition hover:border-pine hover:text-pine disabled:opacity-30 disabled:hover:border-line disabled:hover:text-ink-soft">›</button>

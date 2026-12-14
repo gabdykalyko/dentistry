@@ -1,0 +1,11 @@
+<main class="mx-auto flex max-w-3xl flex-col items-center px-4 py-20 text-center sm:py-28">
+  <p class="font-display text-7xl font-medium text-pine sm:text-8xl">404</p>
+  <h1 class="mt-6 text-3xl text-ink sm:text-4xl"><%= t('error_pages.not_found.title') %></h1>
+  <p class="mt-4 max-w-lg text-lg leading-8 text-ink-soft"><%= t('error_pages.not_found.body') %></p>
+  <div class="mt-8 flex flex-wrap justify-center gap-3">
+    <a href="<%= city_dentists_path(city_slug: current_city_slug) %>"
+       class="inline-flex h-11 items-center rounded-full bg-pine px-6 text-sm font-semibold text-white transition hover:bg-pine-strong"><%= t('error_pages.find_dentist') %></a>
+    <a href="<%= root_path %>"
+       class="inline-flex h-11 items-center rounded-full border border-line px-6 text-sm font-semibold text-ink transition hover:border-line-strong hover:bg-sand"><%= t('error_pages.home') %></a>
+  </div>
+</main>

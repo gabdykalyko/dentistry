@@ -32,6 +32,11 @@ module Dentistry
     # without this a 09:00 slot means 09:00 UTC, which is 14:00 in Almaty.
     config.time_zone = 'Asia/Almaty'
 
+    # 404 and 500 are rendered by ErrorsController, in the site's style and in
+    # the language of the address that failed; public/*.html stay as the
+    # fallback for when even that cannot run.
+    config.exceptions_app = routes
+
     # NOINDEX=1 keeps a deployment out of search engines (the beta on
     # dent.hokage.dev): robots.txt disallows everything and every page says noindex.
     config.x.noindex = ENV['NOINDEX'].present?

@@ -11,6 +11,14 @@ module MapsHelper
     t('slots.distance_km', distance:)
   end
 
+  # "1,2 км" or "350 м", for the badge on a card's photo.
+  def distance_short(kilometres)
+    return if kilometres.nil?
+    return t('slots.short_m', distance: ((kilometres * 1000) / 50.0).round * 50) if kilometres < 1
+
+    t('slots.short_km', distance: kilometres < 10 ? number_with_precision(kilometres, precision: 1, separator: ',') : kilometres.round)
+  end
+
   # The clinic in 2GIS, which is where people in Almaty already look things
   # up. A search by name and address finds the building with its card; the
   # coordinates, when we have them, centre the map on it (2GIS takes

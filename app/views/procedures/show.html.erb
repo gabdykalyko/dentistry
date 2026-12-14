@@ -56,18 +56,23 @@
     <% end %>
 
     <% if @cards.any? %>
-      <div class="mt-6 space-y-4">
+      <p class="mt-4 text-ink-soft"><%= listing_summary(@total_count, @listing.price_summary) %></p>
+      <div class="mt-4 space-y-4">
+        <% thumbs = @listing.case_thumbs %>
         <% @cards.each do |card| %>
-          <%= render 'dentists/card', dentist: card.dentist, membership: card.membership, board: @board,
+          <%= render 'dentists/card', dentist: card.dentist, membership: card.membership, slots: card.slots,
                                       procedure: @service, offer: { from: card.price_from, to: card.price_to },
-                                      case_count: card.case_count, distance_km: card.distance_km %>
+                                      case_count: card.case_count, distance_km: card.distance_km,
+                                      thumbs: thumbs[card.dentist.id] %>
         <% end %>
       </div>
       <%= render 'shared/pagination' %>
     <% else %>
-      <p class="mt-6 text-ink-faint">
-        <%= t('procedures.show.no_dentists', city: current_city_name) %>
-      </p>
+      <%= render 'shared/empty_state',
+                 title: t('procedures.show.no_dentists', city: current_city_name),
+                 body: t('empty.suggest_body'),
+                 actions: [[t('empty.suggest_dentist'), new_suggestion_path, :primary],
+                           [t('procedures.show.other_procedures'), city_procedures_path(city_slug: current_city_slug), :secondary]] %>
     <% end %>
   </section>
 </main>

@@ -1,43 +1,47 @@
 <main>
-  <%# One screen, one job: say where you are and let a patient type what hurts.
-      No city select — the city is already chosen in the header — and nothing
-      addressed to clinics, which is a different visitor with a different need
-      and belongs in the footer. %>
-  <section class="mx-auto grid max-w-6xl gap-12 px-4 pt-16 pb-14 sm:pt-24 sm:pb-20 lg:grid-cols-[1fr_22rem] lg:px-6">
+  <%# The first screen says who this is for and lets a patient type what hurts.
+      The right side shows real faces and a real before/after from this city
+      when there are any; on an empty catalogue it is simply not there, and
+      the search takes the width. Nothing here is a placeholder person. %>
+  <% collage = @hero_faces.any? || @hero_case %>
+  <section class="mx-auto grid max-w-6xl items-center gap-10 px-4 pt-10 pb-12 sm:pt-16 lg:px-6 lg:pb-16 <%= 'lg:grid-cols-[1.1fr_0.9fr] lg:gap-12' if collage %>">
     <div>
-      <h1 class="max-w-3xl text-4xl font-semibold leading-[1.1] text-ink sm:text-5xl lg:text-6xl">
-        <%= t('home.heading') %>
-        <% if current_city_name.present? %>
-          <span class="block text-ink-faint"><%= t('home.heading_city', city: current_city_name) %></span>
-        <% end %>
+      <h1 class="hero-heading max-w-3xl text-[2.5rem] leading-[1.06] text-ink sm:text-6xl lg:text-[3.6rem]">
+        <%= t('home.hero.heading_html') %>
       </h1>
 
-      <p class="mt-6 max-w-xl text-lg leading-8 text-ink-soft">
-        <%= t('home.subheading') %>
+      <p class="mt-5 max-w-xl text-lg leading-8 text-ink-soft">
+        <%= t('home.hero.lead') %>
       </p>
 
-      <%# A plain GET form: the search works with JavaScript switched off. %>
+      <%# A plain GET form: the search works with JavaScript switched off. The
+          city sits inside the pill as a fact, chosen in the header. %>
       <%= form_with url: city_dentists_path(city_slug: current_city_slug), method: :get, data: { turbo: false } do %>
-        <div class="mt-10 flex max-w-2xl flex-col gap-3 sm:flex-row">
+        <div class="mt-8 flex max-w-2xl flex-col gap-2 rounded-3xl border border-line bg-surface p-2 shadow-[var(--shadow-float)] transition focus-within:border-pine sm:flex-row sm:items-center sm:rounded-full sm:p-1.5">
           <label class="sr-only" for="home-query"><%= t('search.placeholder') %></label>
           <input type="search" name="query" id="home-query"
-                 placeholder="<%= t('search.placeholder') %>"
-                 class="h-14 w-full rounded-lg border border-line bg-surface px-5 sm:w-auto sm:flex-1 text-base text-ink outline-hidden transition placeholder:text-ink-faint focus:border-pine focus:ring-4 focus:ring-pine-tint">
+                 placeholder="<%= t('home.hero.search_placeholder') %>"
+                 class="h-12 min-w-0 flex-1 bg-transparent px-4 text-base text-ink outline-hidden placeholder:text-ink-faint sm:px-5">
+          <span aria-hidden="true" class="hidden h-7 w-px bg-line sm:block"></span>
+          <span class="hidden items-center gap-1.5 whitespace-nowrap px-3 text-[15px] font-medium text-ink-soft sm:flex">
+            <%= line_icon(:pin, classes: 'h-4 w-4 text-clay') %> <%= current_city_name %>
+          </span>
           <button type="submit"
-                  class="h-14 rounded-lg bg-pine px-8 text-base font-medium text-white transition hover:bg-pine-strong">
+                  class="h-12 shrink-0 rounded-full bg-pine px-7 text-base font-semibold text-white transition hover:bg-pine-strong">
             <%= t('search.submit') %>
           </button>
         </div>
       <% end %>
 
       <% if @problems.any? %>
-        <nav aria-labelledby="home-problems" class="mt-10 max-w-3xl">
-          <h2 id="home-problems" class="text-sm font-medium text-ink-soft"><%= t('home.problems.heading') %></h2>
-          <ul class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <nav aria-labelledby="home-problems" class="mt-5 max-w-2xl">
+          <h2 id="home-problems" class="sr-only"><%= t('home.problems.heading') %></h2>
+          <ul class="flex flex-wrap gap-2">
             <% @problems.each do |key, path| %>
               <li>
                 <a href="<%= path %>"
-                   class="flex h-full items-center rounded-lg border border-line bg-surface px-4 py-3 text-sm font-medium text-ink transition hover:border-pine hover:text-pine">
+                   class="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-2 text-sm font-medium text-ink transition hover:-translate-y-px hover:border-pine hover:text-pine">
+                  <%= line_icon(key, classes: 'h-[18px] w-[18px] text-pine') %>
                   <%= t("home.problems.#{key}") %>
                 </a>
               </li>
@@ -45,6 +49,87 @@
           </ul>
         </nav>
       <% end %>
+
+      <% stats = [[@stats[:dentists], 'dentists'], [@stats[:cases], 'cases']].select { |value, _| value.to_i.positive? } %>
+      <% if stats.any? || @stats[:rating] %>
+        <dl class="mt-8 flex flex-wrap gap-x-8 gap-y-3">
+          <% stats.each do |value, key| %>
+            <div class="flex flex-col-reverse">
+              <dt class="text-sm text-ink-soft"><%= t("home.stats.#{key}", count: value) %></dt>
+              <dd class="font-display text-3xl font-medium text-ink"><%= number_with_delimiter(value, delimiter: ' ') %></dd>
+            </div>
+          <% end %>
+          <% if @stats[:rating] %>
+            <div class="flex flex-col-reverse">
+              <dt class="text-sm text-ink-soft"><%= t('home.stats.rating') %></dt>
+              <dd class="font-display text-3xl font-medium text-ink"><%= number_with_precision(@stats[:rating], precision: 1, separator: ',') %></dd>
+            </div>
+          <% end %>
+        </dl>
+      <% end %>
+    </div>
+
+    <% if collage %>
+      <%= render 'home/collage', faces: @hero_faces, dentist_case: @hero_case, free_card: @free_cards.first, free_day: @free_day %>
+    <% end %>
+  </section>
+
+  <% if @free_cards.any? %>
+    <%= render 'home/free_now', day: @free_day, cards: @free_cards, total: @stats[:dentists] %>
+  <% end %>
+
+  <section class="mx-auto max-w-6xl px-4 pb-14 lg:px-6" aria-labelledby="home-trust">
+    <h2 id="home-trust" class="sr-only"><%= t('home.trust.heading') %></h2>
+    <div class="grid gap-8 rounded-[2rem] bg-sand p-7 sm:p-10 md:grid-cols-3">
+      <% [%w[camera cases], %w[chat reviews], %w[clock telegram]].each do |icon, key| %>
+        <div>
+          <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-surface text-pine"><%= line_icon(icon, classes: 'h-6 w-6') %></span>
+          <h3 class="mt-4 text-lg text-ink"><%= t("home.trust.#{key}.title") %></h3>
+          <p class="mt-1.5 leading-7 text-ink-soft"><%= t("home.trust.#{key}.body") %></p>
+        </div>
+      <% end %>
+    </div>
+  </section>
+
+  <% fact = fact_of_the_day %>
+  <% if fact %>
+    <section class="mx-auto max-w-6xl px-4 pb-14 lg:px-6" aria-labelledby="home-fact">
+      <div class="rounded-3xl border border-line bg-surface p-6 sm:p-8">
+        <h2 id="home-fact" class="font-sans text-xs font-semibold uppercase tracking-wider text-clay"><%= t('journal.facts.heading') %></h2>
+        <p class="mt-3 font-display text-2xl text-ink"><%= fact.title %></p>
+        <% if fact.summary.present? %>
+          <p class="mt-2 max-w-2xl leading-7 text-ink-soft"><%= fact.summary %></p>
+        <% end %>
+        <a href="<%= journal_path %>" class="mt-4 inline-block text-sm font-semibold text-pine transition hover:text-pine-strong">
+          <%= t('journal.more') %> →
+        </a>
+      </div>
+    </section>
+  <% end %>
+
+  <section class="border-t border-line">
+    <div class="mx-auto max-w-6xl px-4 py-14 sm:py-20 lg:px-6">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h2 class="text-3xl text-ink sm:text-4xl"><%= t('home.procedures_heading') %></h2>
+          <p class="mt-3 max-w-xl text-ink-soft"><%= t('home.procedures_subheading') %></p>
+        </div>
+        <a href="<%= city_procedures_path(city_slug: current_city_slug) %>"
+           class="inline-flex items-center gap-2 text-sm font-semibold text-pine transition hover:text-pine-strong">
+          <%= t('home.all_procedures', count: @services_count) %>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <div class="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <% @services.each do |service| %>
+          <a href="<%= city_service_procedures_path(city_slug: current_city_slug, service_slug: service.slug) %>"
+             class="card-lift group rounded-2xl border border-line bg-surface px-5 py-5">
+            <span class="block font-display text-lg text-ink group-hover:text-pine-strong"><%= service.name %></span>
+            <span class="mt-1 block text-sm text-ink-faint"><%= service.category %></span>
+          </a>
+        <% end %>
+      </div>
 
       <% if @specializations.any? %>
         <div class="mt-8 flex flex-wrap items-center gap-2">
@@ -57,47 +142,6 @@
           <% end %>
         </div>
       <% end %>
-    </div>
-
-    <%= render 'home/free_now', day: @free_day, cards: @free_cards if @free_cards.any? %>
-  </section>
-
-  <% fact = fact_of_the_day %>
-  <% if fact %>
-    <section class="mx-auto max-w-6xl px-4 pb-14 lg:px-6" aria-labelledby="home-fact">
-      <div class="rounded-xl border border-line bg-sand p-6 sm:p-8">
-        <h2 id="home-fact" class="text-sm font-medium uppercase tracking-wider text-ink-faint"><%= t('journal.facts.heading') %></h2>
-        <p class="mt-3 text-xl font-semibold text-ink"><%= fact.title %></p>
-        <% if fact.summary.present? %>
-          <p class="mt-2 max-w-2xl leading-7 text-ink-soft"><%= fact.summary %></p>
-        <% end %>
-        <a href="<%= journal_path %>" class="mt-4 inline-block text-sm font-medium text-pine transition hover:text-pine-strong">
-          <%= t('journal.more') %> →
-        </a>
-      </div>
-    </section>
-  <% end %>
-
-  <section class="border-t border-line bg-surface">
-    <div class="mx-auto max-w-6xl px-4 py-14 sm:py-20 lg:px-6">
-      <h2 class="text-2xl font-semibold text-ink sm:text-3xl"><%= t('home.procedures_heading') %></h2>
-      <p class="mt-3 max-w-xl text-ink-soft"><%= t('home.procedures_subheading') %></p>
-
-      <div class="mt-8 grid gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
-        <% @services.each do |service| %>
-          <a href="<%= city_service_procedures_path(city_slug: current_city_slug, service_slug: service.slug) %>"
-             class="group bg-surface px-5 py-5 transition hover:bg-pine-tint">
-            <span class="block font-medium text-ink group-hover:text-pine-strong"><%= service.name %></span>
-            <span class="mt-1 block text-sm text-ink-faint"><%= service.category %></span>
-          </a>
-        <% end %>
-      </div>
-
-      <a href="<%= city_procedures_path(city_slug: current_city_slug) %>"
-         class="mt-6 inline-flex items-center gap-2 text-sm font-medium text-pine transition hover:text-pine-strong">
-        <%= t('home.all_procedures', count: @services_count) %>
-        <span aria-hidden="true">→</span>
-      </a>
     </div>
   </section>
 </main>

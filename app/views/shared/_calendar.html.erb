@@ -1,0 +1,36 @@
+<%# A month grid of days, in the page's language, from today to the booking
+    horizon. Each open day is a plain link (`url` builds it), so picking a date
+    works without JavaScript — and reads "Пн 14", not the browser's
+    "14-Dec-2026". Months sit side by side and scroll sideways on a phone. %>
+<% selected = local_assigns[:selected] %>
+<% url = local_assigns.fetch(:url) %>
+<% first_day = Date.current %>
+<% last_day = Date.current + local_assigns.fetch(:horizon) %>
+<% months = (first_day.beginning_of_month..last_day).map(&:beginning_of_month).uniq %>
+<div class="chip-row -mx-1 flex snap-x snap-mandatory gap-4 overflow-x-auto px-1 pb-1">
+  <% months.each do |month| %>
+    <div class="w-full min-w-[16rem] shrink-0 snap-start">
+      <p class="font-display text-base font-medium text-ink">
+        <%= t('calendar.months')[month.month - 1] %> <span class="text-ink-faint"><%= month.year %></span>
+      </p>
+      <div class="mt-2 grid grid-cols-7 gap-1 text-center text-xs">
+        <% t('calendar.weekdays').each do |weekday| %>
+          <span class="py-1 font-medium text-ink-faint"><%= weekday %></span>
+        <% end %>
+        <% (month.cwday - 1).times do %><span></span><% end %>
+        <% (month..month.end_of_month).each do |day| %>
+          <% if day < first_day || day > last_day %>
+            <span class="py-1.5 text-line-strong" aria-hidden="true"><%= day.day %></span>
+          <% else %>
+            <% current = day == selected %>
+            <a href="<%= url.call(day) %>" <%= tag.attributes(aria: { current: ('date' if current) }) %>
+               aria-label="<%= l(day, format: :long_day) %>"
+               class="rounded-lg py-1.5 text-sm transition <%= current ? 'bg-pine font-semibold text-white' : (day == Date.current ? 'font-semibold text-pine hover:bg-pine-tint' : 'text-ink hover:bg-sand') %>">
+              <%= day.day %>
+            </a>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</div>

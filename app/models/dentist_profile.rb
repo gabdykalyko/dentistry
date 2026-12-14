@@ -1,7 +1,13 @@
 # frozen_string_literal: true
 
 class DentistProfile < ApplicationRecord
+  PHOTO_TYPES = CasePhoto::CONTENT_TYPES
+  PHOTO_MAX_SIZE = CasePhoto::MAX_SIZE
+
   has_many_attached :certificates
+  # The face on every card and on the profile. Always stored cleaned and
+  # cropped (Dentists::Services::DentistPhoto): see #photo= below.
+  has_one_attached :photo
 
   belongs_to :user
   belongs_to :reviewed_by, class_name: 'User', optional: true
@@ -21,6 +27,7 @@ class DentistProfile < ApplicationRecord
   enum :status, { pending: 'pending', approved: 'approved', rejected: 'rejected' }
 
   validates :user_id, uniqueness: true
+  validate :photo_is_a_photo
 
   scope :approved, -> { where(status: :approved) }
   scope :pending, -> { where(status: :pending) }
@@ -60,6 +67,14 @@ class DentistProfile < ApplicationRecord
     documents_verified_at.present?
   end
 
+  # Every way a portrait arrives — the dentist's own page, the staff panel —
+  # goes through here, so a raw upload with its GPS and file name is never
+  # what gets stored. Anything already prepared (a blob, a hash) passes.
+  def photo=(attachable)
+    attachable = Dentists::Services::DentistPhoto.prepare(attachable) if attachable.respond_to?(:tempfile)
+    super
+  end
+
   scope :search, lambda { |query|
     normalized_query = "%#{sanitize_sql_like(query.to_s.strip)}%"
 
@@ -76,4 +91,13 @@ class DentistProfile < ApplicationRecord
       )
       .distinct
   }
+
+  private
+
+  def photo_is_a_photo
+    return unless photo.attached?
+
+    errors.add(:photo, :invalid_type) unless PHOTO_TYPES.include?(photo.blob.content_type)
+    errors.add(:photo, :too_large) if photo.blob.byte_size > PHOTO_MAX_SIZE
+  end
 end

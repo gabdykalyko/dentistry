@@ -15,7 +15,7 @@ export const AuthMenu: React.FC = () => {
   const { openModal } = useModal()
 
   return (
-    <Button onClick={() => openModal(ModalType.Login)}>
+    <Button variant="outline" onClick={() => openModal(ModalType.Login)}>
       {COPY.signIn}
     </Button>
   )

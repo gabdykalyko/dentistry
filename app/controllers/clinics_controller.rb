@@ -42,14 +42,15 @@ class ClinicsController < ApplicationController
   # the clinic's page: one board for all of them, two queries.
   def load_dentists
     @memberships = @clinic.clinic_memberships.active
-                          .includes(:work_schedules, dentist_profile: %i[user specializations]).to_a
+                          .includes(:work_schedules, dentist_profile: [:user, :specializations, :clinic_memberships,
+                                                                       { photo_attachment: :blob }]).to_a
     @dentists = @memberships.map(&:dentist_profile)
     @board = Appointments::Services::SlotBoard.new(@memberships)
   end
 
   def filtered_clinics
     scope = Clinic.approved.in_city_slug(current_city_slug)
-                  .includes(:clinic_branches, :opening_hours).order(:name)
+                  .includes(:clinic_branches, :opening_hours, logo_attachment: :blob).order(:name)
     scope = scope.in_district_slug(@district) if @district
     scope = scope.open_at(Time.current) if @open_now
     return scope if @query.blank?

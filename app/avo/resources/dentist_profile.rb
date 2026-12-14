@@ -25,6 +25,8 @@ class Avo::Resources::DentistProfile < Avo::BaseResource
     field :user, as: :belongs_to, hide_on: :index
     field :years_of_experience, as: :number, hide_on: :index
     field :bio, as: :textarea, hide_on: :index
+    # Cleaned and cropped on assignment (DentistProfile#photo=), like any upload.
+    field :photo, as: :file, is_image: true, hide_on: :index
     field :certificates, as: :files, hide_on: :index
     field :documents_verified_by, as: :belongs_to, readonly: true, hide_on: :index
     field :reviewed_at, as: :date_time, format: 'dd.LL.yyyy HH:mm', hide_on: :index

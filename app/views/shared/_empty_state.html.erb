@@ -1,0 +1,20 @@
+<%# Nothing to show, and what to do about it: an empty list is a next step,
+    not a grey "пока нет". `actions`: [[label, url, :primary | :secondary]]. %>
+<div class="mt-6 rounded-3xl border border-dashed border-line-strong bg-surface px-6 py-12 text-center">
+  <span aria-hidden="true" class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-sand text-pine">
+    <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+  </span>
+  <h2 class="mt-4 text-xl text-ink"><%= local_assigns.fetch(:title) %></h2>
+  <p class="mx-auto mt-2 max-w-md leading-7 text-ink-soft"><%= local_assigns.fetch(:body) %></p>
+  <% actions = local_assigns.fetch(:actions, []) %>
+  <% if actions.any? %>
+    <div class="mt-6 flex flex-wrap justify-center gap-3">
+      <% actions.each do |label, url, kind| %>
+        <a href="<%= url %>"
+           class="inline-flex h-11 items-center rounded-full px-6 text-sm font-semibold transition <%= kind == :primary ? 'bg-pine text-white hover:bg-pine-strong' : 'border border-line text-ink hover:border-line-strong hover:bg-sand' %>">
+          <%= label %>
+        </a>
+      <% end %>
+    </div>
+  <% end %>
+</div>

@@ -1,12 +1,14 @@
-<%# Compact rating for a list card: the number first, because that is what the
-    eye looks for, then how many opinions are behind it. %>
+<%# Compact rating: the number first, because that is what the eye looks for,
+    then how many opinions are behind it. Nothing at all when there are none
+    yet — a grey "Пока без отзывов" read as a mark against a new dentist; the
+    reviews section explains how the first one appears. %>
 <% if rating.present? && count.to_i.positive? %>
   <span class="inline-flex items-center gap-2">
-    <span class="inline-flex items-center gap-1 rounded-full bg-warn-tint px-2.5 py-1 text-sm font-semibold text-warn">
-      ★ <%= format('%.1f', rating) %>
+    <span class="inline-flex items-center gap-1 rounded-full bg-gold-tint px-2.5 py-1 text-sm font-bold text-ink">
+      <span class="text-gold" aria-hidden="true">★</span> <%= format('%.1f', rating) %>
     </span>
     <span class="text-sm text-ink-faint"><%= review_count(count) %></span>
   </span>
-<% else %>
+<% elsif local_assigns[:show_empty] %>
   <span class="text-sm text-ink-faint"><%= t('reviews.none_yet') %></span>
 <% end %>

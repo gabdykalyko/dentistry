@@ -106,7 +106,7 @@ RSpec.describe 'Discovery', type: :request do
     it 'hides them behind one control instead of spreading them across the page' do
       get '/dentists/almaty'
 
-      expect(response.body).to include(I18n.t('filters.title'), I18n.t('filters.today'))
+      expect(response.body).to include(I18n.t('filters.today_free'), I18n.t('filters.more'))
     end
 
     # Pinned to the morning: run this at half past six in the evening and the
@@ -149,7 +149,7 @@ RSpec.describe 'Discovery', type: :request do
       get '/kk/dentists/almaty'
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include('<html lang="kk"', I18n.t('filters.title', locale: :kk))
+      expect(response.body).to include('<html lang="kk"', I18n.t('filters.today_free', locale: :kk))
       expect(response.body).not_to include('translation missing')
     end
 

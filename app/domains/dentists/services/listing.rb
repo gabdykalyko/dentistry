@@ -25,9 +25,10 @@ module Dentists
 
       # `date`: only dentists with a free time that day. `district_slug` and
       # `clinic_id` narrow by where they work. `near` (a GeoPoint) puts the
-      # nearest first and the distance on every card.
+      # nearest first and the distance on every card. `quick`: the chips over
+      # the list (QuickFilters).
       def initialize(city_slug:, query: nil, specialization_slug: nil, service_slug: nil, sort: nil, page: 1,
-        district_slug: nil, clinic_id: nil, date: nil, near: nil)
+        district_slug: nil, clinic_id: nil, date: nil, near: nil, quick: {})
         @city_slug = city_slug.to_s.downcase
         @query = query.presence
         @specialization_slug = specialization_slug.presence
@@ -39,6 +40,7 @@ module Dentists
         @district_slug = district_slug.presence
         @clinic_id = clinic_id.presence
         @date = date
+        @quick = QuickFilters.new(city_slug: @city_slug, service: @service, **quick)
       end
 
       def total_count
@@ -60,11 +62,14 @@ module Dentists
           with_query: query.present?, near: near.present?, sort:, page: }
       end
 
+      # Prices across the whole result, not just this page (PriceSummary).
+      def price_summary = @price_summary ||= PriceSummary.for(scope.select(:id), city_slug:, service:)
+
+      # Before/after photos for this page's cards (CaseThumbs).
+      def case_thumbs = @case_thumbs ||= CaseThumbs.for(cards.map { |card| card.dentist.id })
+
       # The board the cards' free times came from, for the site's slot strip.
-      def board
-        cards
-        @board
-      end
+      def board = cards && @board
 
       private
 
@@ -84,7 +89,7 @@ module Dentists
         ids = ids.with_specialization_slug(specialization_slug) if specialization_slug
         ids = ids.offering_service_slug(service.slug) if service
         ids = ids.search(query) if query
-        ids.select(:id)
+        @quick.apply(ids).select(:id)
       end
 
       # Exact, not "works on that weekday": a day whose every half hour is taken
@@ -116,13 +121,18 @@ module Dentists
       end
 
       def page_of_dentists
-        ordered.includes(:user, :specializations, clinic_memberships: %i[clinic work_schedules])
+        ordered.includes(:user, :specializations, { photo_attachment: :blob },
+                         clinic_memberships: [:work_schedules, { clinic: { logo_attachment: :blob } }])
                .limit(PER_PAGE).offset((page - 1) * PER_PAGE).to_a
       end
 
+      # The price on a card belongs to the clinic the card names. The cached
+      # `consultation_price_from` is the cheapest across every city, so a
+      # dentist who also works in Astana showed the Astana price on an Almaty
+      # card next to an Almaty clinic that charges more.
       def card_for(dentist, membership, offer, board, counts)
         Card.new(dentist:, membership:, case_count: counts.fetch(dentist.id, 0),
-                 price_from: service ? offer&.dig(:from) : dentist.consultation_price_from,
+                 price_from: service ? offer&.dig(:from) : membership&.consultation_price,
                  price_to: offer&.dig(:to),
                  slots: membership ? slots(board, membership) : [],
                  distance_km: membership && nearby&.distance_km(membership.clinic))

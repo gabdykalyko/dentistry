@@ -1,11 +1,118 @@
 @import 'tailwindcss';
 
 /*
-  Warm minimalism. The reference this product started from is a blue portal with
-  a coloured bar across the top, tinted cards and a saturated accent; everything
-  below is deliberately the opposite of that. An off-white paper ground, warm
-  greys rather than blue-greys, one restrained pine accent, borders instead of
-  shadows, and type doing the work that colour usually does.
+  Two faces, both self-hosted (no request to Google from a patient's browser,
+  and the files ship with the image): Lora, a book serif, for headings and
+  people's names; Manrope for everything a person reads to act. Latin and
+  Cyrillic subsets plus the extended Cyrillic, which carries the Kazakh letters
+  (ә, ғ, қ, ң, ө, ү, һ), and latin-ext for the tenge sign.
+*/
+@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('./fonts/lora-italic-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('./fonts/lora-italic-cyrillic.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('./fonts/lora-italic-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('./fonts/lora-italic-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('./fonts/lora-normal-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('./fonts/lora-normal-cyrillic.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('./fonts/lora-normal-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('./fonts/lora-normal-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('./fonts/manrope-normal-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('./fonts/manrope-normal-cyrillic.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('./fonts/manrope-normal-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('./fonts/manrope-normal-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/*
+  Warm minimalism ("Тёплая клиника"). The reference this product started from is
+  a blue portal with a coloured bar across the top, tinted cards and a saturated
+  accent; everything below is deliberately the opposite of that. A warm paper
+  ground, warm greys rather than blue-greys, one restrained pine accent, a gold
+  kept for stars and a clay for the rare warm highlight. Borders carry the
+  structure; a soft warm shadow is allowed only on what floats (the search
+  pill, a card under the pointer). A serif for people and headings, a clean
+  sans for the interface, and type doing the work that colour usually does.
 
   Two layers on purpose: named colours the server-rendered pages use directly
   (bg-canvas, text-ink, border-line), and the shadcn HSL variables the React
@@ -13,22 +120,35 @@
   drift away from the page it sits on.
 */
 @theme {
-  /* Surfaces */
-  --color-canvas: #fffdfb;
-  --color-surface: #ffffff;
-  --color-sand: #f6f1ea;
-  --color-line: #e7e1d8;
-  --color-line-strong: #d6cec1;
-
   /* Type */
-  --color-ink: #1c1b19;
-  --color-ink-soft: #5a554d;
-  --color-ink-faint: #746d62; /* AA (4.5:1) on canvas, surface and sand */
+  --font-sans: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Lora', ui-serif, Georgia, serif;
+
+  /* Surfaces */
+  --color-canvas: #fbf7f1;
+  --color-surface: #ffffff;
+  --color-sand: #f1e9dd;
+  --color-line: #e5dccd;
+  --color-line-strong: #d3c7b4;
+
+  /* Ink */
+  --color-ink: #1d1b17;
+  --color-ink-soft: #5d574c;
+  --color-ink-faint: #736a5d; /* AA (4.5:1) on canvas, surface and sand */
 
   /* The single accent */
   --color-pine: #1f6f5c;
   --color-pine-strong: #17594a;
-  --color-pine-tint: #e9f2ef;
+  --color-pine-tint: #e3efe9;
+
+  /* Warm highlights, used sparingly: stars, and the odd marker */
+  --color-gold: #9a7022; /* the star colour, AA on surface as text */
+  --color-gold-tint: #f7eedb;
+  --color-clay: #c8754a;
+
+  /* Soft warm shadows, only for what floats */
+  --shadow-float: 0 10px 30px -12px rgb(60 40 10 / 0.18);
+  --shadow-lift: 0 18px 40px -22px rgb(60 40 10 / 0.35);
 
   /* States */
   --color-warn: #8a5a12;
@@ -86,26 +206,26 @@
 
 @layer base {
   :root {
-    --background: 30 100% 99%;
+    --background: 36 60% 96%;
     --foreground: 40 6% 10%;
     --card: 0 0% 100%;
     --card-foreground: 40 6% 10%;
     --popover: 0 0% 100%;
     --popover-foreground: 40 6% 10%;
     --primary: 166 56% 28%;
-    --primary-foreground: 30 100% 99%;
-    --secondary: 35 40% 94%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 36 43% 91%;
     --secondary-foreground: 40 6% 10%;
-    --muted: 35 40% 94%;
+    --muted: 36 43% 91%;
     --muted-foreground: 37 8% 33%;
-    --accent: 35 40% 94%;
+    --accent: 36 43% 91%;
     --accent-foreground: 40 6% 10%;
     --destructive: 3 71% 41%;
-    --destructive-foreground: 30 100% 99%;
-    --border: 36 24% 88%;
-    --input: 36 24% 88%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 38 32% 85%;
+    --input: 38 32% 85%;
     --ring: 166 56% 28%;
-    --radius: 0.5rem;
+    --radius: 0.75rem;
   }
 }
 
@@ -126,7 +246,88 @@
   h1,
   h2,
   h3 {
-    letter-spacing: -0.02em;
+    font-family: var(--font-display);
+    font-weight: 500;
+    letter-spacing: -0.015em;
+  }
+
+  /* Links and buttons ease rather than snap. */
+  a,
+  button,
+  summary {
+    transition-duration: 160ms;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-pine);
+    outline-offset: 2px;
+  }
+}
+
+/*
+  Small pieces the server-rendered pages share. Kept here rather than as a
+  wall of utilities in every view, so a card looks the same on every page.
+*/
+@layer components {
+  /* A card that answers the pointer: a step up and a soft shadow. */
+  .card-lift {
+    transition:
+      transform 180ms ease,
+      box-shadow 180ms ease,
+      border-color 180ms ease;
+  }
+  .card-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lift);
+    border-color: var(--color-line-strong);
+  }
+
+  /* The home page's heading: one word in the accent, set in the serif italic. */
+  .hero-heading em {
+    font-style: italic;
+    color: var(--color-pine);
+  }
+
+  /* A placeholder while something loads: a warm shimmer, not a spinner. */
+  .skeleton {
+    border-radius: 0.5rem;
+    background: linear-gradient(90deg, var(--color-sand) 0%, var(--color-canvas) 50%, var(--color-sand) 100%);
+    background-size: 200% 100%;
+    animation: skeleton 1.2s ease-in-out infinite;
+  }
+
+  /* An image box that holds its place before the photo arrives. */
+  .photo-frame {
+    background-color: var(--color-sand);
+  }
+
+  /* A horizontal row of chips that scrolls on a phone instead of wrapping into
+     three lines. */
+  .chip-row {
+    scrollbar-width: none;
+  }
+  .chip-row::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes skeleton {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-lift,
+  .card-lift:hover {
+    transform: none;
+    transition: none;
+  }
+  .skeleton {
+    animation: none;
   }
 }
 

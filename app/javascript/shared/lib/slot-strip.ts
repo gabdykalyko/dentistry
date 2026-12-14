@@ -36,11 +36,49 @@ async function load(strip: HTMLElement, from: string) {
   }
 }
 
+async function expandCard(trigger: HTMLAnchorElement, holder: HTMLElement) {
+  if (!holder.hidden) {
+    holder.hidden = true
+    trigger.setAttribute('aria-expanded', 'false')
+    return
+  }
+  if (!holder.childElementCount) {
+    holder.innerHTML = '<div class="space-y-2 p-4"><div class="skeleton h-4 w-40"></div><div class="skeleton h-24"></div></div>'
+    holder.hidden = false
+    try {
+      const url = new URL(trigger.dataset.slotExpand ?? '', window.location.origin)
+      const response = await fetch(url, { headers: { Accept: 'text/html' } })
+      if (!response.ok) throw new Error(String(response.status))
+      holder.innerHTML = await response.text()
+      reveal(holder)
+    } catch {
+      // The link still leads to the profile, where every time is.
+      window.location.assign(trigger.href)
+      return
+    }
+  }
+  holder.hidden = false
+  trigger.setAttribute('aria-expanded', 'true')
+}
+
 export function enableSlotStrips() {
   reveal(document)
 
   document.addEventListener('click', (event) => {
     const target = event.target as HTMLElement | null
+
+    // «ещё» on a listing card: the full strip opens under the card. Without
+    // script the same element is a link to the profile.
+    const expand = target?.closest<HTMLAnchorElement>('[data-slot-expand]')
+    if (expand) {
+      const card = expand.closest<HTMLElement>('[data-dentist-card]')
+      const holder = card?.querySelector<HTMLElement>('[data-slot-expanded]')
+      if (!card || !holder) return
+      event.preventDefault()
+      void expandCard(expand, holder)
+      return
+    }
+
     const strip = target?.closest<HTMLElement>('[data-slot-strip]')
     if (!strip) return
 
@@ -60,12 +98,5 @@ export function enableSlotStrips() {
       })
       more.hidden = true
     }
-  })
-
-  document.addEventListener('change', (event) => {
-    const input = event.target as HTMLInputElement | null
-    if (!input?.matches('[data-slot-date]') || !input.value) return
-    const strip = input.closest<HTMLElement>('[data-slot-strip]')
-    if (strip) void load(strip, input.value)
   })
 }

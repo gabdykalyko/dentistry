@@ -45,7 +45,7 @@ RSpec.describe 'Pagination', type: :request do
 
     get '/dentists/almaty'
 
-    expect(response.body).to include(I18n.t('dentists.index.count', count: total))
+    expect(response.body).to include(I18n.t('dentists.index.summary.count', count: total))
   end
 
   it 'shows the rest on the second page' do

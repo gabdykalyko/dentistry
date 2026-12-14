@@ -16,6 +16,10 @@ Rails.application.routes.draw do
 
   get 'up' => 'rails/health#show', as: :rails_health_check
 
+  # Error pages in the site's own style and language (config.exceptions_app).
+  match '404' => 'errors#not_found', via: :all
+  match '500' => 'errors#internal_error', via: :all
+
   # The Telegram bot's updates (sign-in confirmations, staff invites).
   post 'telegram/webhook' => 'telegram_webhook#create', as: :telegram_webhook
 
@@ -79,6 +83,9 @@ Rails.application.routes.draw do
     get 'account/cases/new' => 'account/cases#new', as: :new_account_case
     post 'account/cases' => 'account/cases#create'
     delete 'account/cases/:id' => 'account/cases#destroy', as: :account_case
+    get 'account/photo' => 'account/photos#show', as: :account_photo
+    patch 'account/photo' => 'account/photos#update'
+    delete 'account/photo' => 'account/photos#destroy'
 
     # What may and may not be published as a case. Public: dentists read it
     # before uploading, and it tells patients why the photos can be trusted.

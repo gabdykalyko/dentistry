@@ -6,6 +6,9 @@ class HomeController < ApplicationController
   POPULAR_LIMIT = 8
   # Dentists shown with their free times on the first screen.
   FREE_NOW = 3
+  # A city's average rating is shown once this many reviews stand behind it;
+  # an average of two opinions is not a fact about the city's dentists.
+  RATING_AFTER_REVIEWS = 5
 
   # Patients think in problems, not in specialities: nobody searches for an
   # endodontist. Each problem leads to a procedure page when the catalogue has
@@ -28,6 +31,9 @@ class HomeController < ApplicationController
     @services = Service.order(:name).limit(POPULAR_LIMIT).select(&:slug)
     @services_count = Service.count
     @free_day, @free_cards = free_now
+    @stats = city_stats
+    @hero_faces = hero_faces
+    @hero_case = hero_case
 
     @page = PageMetadata.build(
       heading: t('home.meta.heading', city: current_city_name || t('home.meta.country')),
@@ -50,6 +56,34 @@ class HomeController < ApplicationController
       return [day, cards] if cards.any?
     end
     [nil, []]
+  end
+
+  # The numbers under the search, counted, never typed in: on an empty
+  # catalogue (the beta) each one that is zero simply is not there.
+  def city_stats
+    dentists = DentistProfile.approved.in_city_slug(current_city_slug)
+    ids = dentists.select(:id)
+    rated = DentistProfile.where(id: ids).where('reviews_count > 0')
+    reviews = rated.sum(:reviews_count)
+    rating = (rated.sum(Arel.sql('rating_average * reviews_count')) / reviews).round(1) if reviews >= RATING_AFTER_REVIEWS
+
+    { dentists: dentists.count, cases: DentistCase.approved.where(dentist_profile_id: ids).count, rating: }
+  end
+
+  # Real faces for the first screen: dentists in this city who added a photo.
+  def hero_faces
+    DentistProfile.approved.in_city_slug(current_city_slug).joins(:photo_attachment)
+                  .includes(:user, photo_attachment: :blob).order(rating_average: :desc, updated_at: :desc)
+                  .limit(2).to_a
+  end
+
+  # The newest published case in this city that has a before and an after of
+  # the same view: the product's second promise, on the first screen.
+  def hero_case
+    DentistCase.approved.where(dentist_profile_id: DentistProfile.approved.in_city_slug(current_city_slug).select(:id))
+               .includes(dentist_profile: :user, photos: { image_attachment: :blob })
+               .order(created_at: :desc).limit(10)
+               .find { |dentist_case| dentist_case.photo_layout.comparisons.any? }
   end
 
   def problem_links

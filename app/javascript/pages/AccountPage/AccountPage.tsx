@@ -1,4 +1,4 @@
-import { currentLocale } from '@shared/lib/i18n/copy'
+import { currentLocale, pickCopy } from '@shared/lib/i18n/copy'
 import React from 'react'
 import { useSearchParams } from 'react-router-dom'
 import {
@@ -28,6 +28,13 @@ import {
 
 // The home page and profiles are rendered by Rails, not by this React app: a
 // client-side navigate() there finds no route and leaves a blank page.
+const DENTIST_LINKS = pickCopy({
+  ru: { photo: 'Фото профиля', cases: 'Мои работы «до/после»' },
+  kk: { photo: 'Профиль суреті', cases: 'Менің жұмыстарым «дейін/кейін»' },
+})
+
+const localePath = (path: string): string => (currentLocale() === 'kk' ? `/kk${path}` : path)
+
 const openPublicPage = (path: string) => {
   const prefix = currentLocale() === 'kk' ? '/kk' : ''
   window.location.assign(path === '/' ? prefix || '/' : `${prefix}${path}`)
@@ -597,6 +604,16 @@ export const AccountPage: React.FC = () => {
                 {currentUser.dentistProfile.specializations.map((specialization) => specialization.name).join(', ')}
               </p>
             ) : null}
+
+            {/* Server-rendered pages: a file upload that works without this app. */}
+            <div className="mt-4 flex flex-wrap gap-3 text-sm font-semibold">
+              <a href={localePath('/account/photo')} className="rounded-full bg-surface px-4 py-2 text-pine transition hover:text-pine-strong">
+                {DENTIST_LINKS.photo}
+              </a>
+              <a href={localePath('/account/cases')} className="rounded-full bg-surface px-4 py-2 text-pine transition hover:text-pine-strong">
+                {DENTIST_LINKS.cases}
+              </a>
+            </div>
           </div>
         ) : null}
       </section>
