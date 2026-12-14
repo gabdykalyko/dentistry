@@ -2,6 +2,11 @@
 
 class Avo::Resources::Service < Avo::BaseResource
   self.icon = 'tabler/outline/tool'
+  # The model's to_param is its slug (Sluggable), so Avo's own URLs carry the
+  # slug; without this the record is looked up by id and every save is a 404.
+  self.find_record_method = lambda {
+    id.is_a?(Array) ? query.where(slug: id) : query.find_by(slug: id) || query.find(id)
+  }
 
   FAQ_HELP = 'Вопрос на отдельной строке, ответ под ним, пустая строка перед следующим вопросом.'
 

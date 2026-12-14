@@ -65,4 +65,15 @@ RSpec.describe 'Admin queue', type: :request do
     expect(rows).to include(['Нашли список врачей', '3', 'сайт 2', 'приложение 1'],
                             ['Получили код', '1', 'сайт —', 'приложение —'])
   end
+
+  it 'waits for a check on a procedure guide until its review date is set' do
+    Service.create!(name: 'Лечение кариеса', category: 'Терапия', guide_about_ru: 'Текст.')
+    Service.create!(name: 'Удаление зуба', category: 'Хирургия', guide_about_ru: 'Текст.', guide_reviewed_at: 1.day.ago)
+    Service.create!(name: 'Отбеливание', category: 'Эстетика')
+
+    get '/admin/queue'
+
+    expect(response.body).to include('Гиды процедур ждут проверки · 1', 'Лечение кариеса')
+    expect(response.body).not_to include('Удаление зуба', 'Отбеливание')
+  end
 end

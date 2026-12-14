@@ -4,6 +4,10 @@ class Avo::Resources::Post < Avo::BaseResource
   self.title = :title
   self.icon = 'tabler/outline/notebook'
   self.search = { query: -> { query.where('title ILIKE :q', q: "%#{q}%") } }
+  # to_param is the slug, so Avo's own URLs carry it; see Service.
+  self.find_record_method = lambda {
+    id.is_a?(Array) ? query.where(slug: id) : query.find_by(slug: id) || query.find(id)
+  }
 
   def fields
     field :title, as: :text
