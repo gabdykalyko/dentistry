@@ -448,6 +448,8 @@ ru:
     for_clinics: Клиникам — как попасть на сайт
     copyright: "© %{year} StomDoc"
 
+  app_shell:
+    not_built: "Приложение ещё не собрано: bin/build-app-web."
   account:
     details:
       heading: Образование, языки и контакты

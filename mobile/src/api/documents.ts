@@ -1,8 +1,10 @@
 // The app's GraphQL documents. Plain strings tagged for graphql-codegen, which
 // reads them from here and writes their types to ./generated/types.ts.
 
-// Everyone signs in through the Telegram bot (beta): start a login (the server
-// makes the token and the secret), open the t.me link, poll until confirmed.
+// Everyone signs in through the Telegram bot (beta): start a login (on a phone
+// the server makes the token and the secret; the web build makes its own, to
+// open the t.me link inside the click), open the link, poll until confirmed.
+// The phones get a token, the web build a cookie and a fresh CSRF token.
 export const START_TELEGRAM_LOGIN = /* GraphQL */ `
   mutation StartTelegramLogin($input: StartTelegramLoginInput!) {
     startTelegramLogin(input: $input) {
@@ -19,7 +21,15 @@ export const POLL_TELEGRAM_LOGIN = /* GraphQL */ `
     pollTelegramLogin(input: $input) {
       status
       token
+      csrfToken
     }
+  }
+`
+
+// The web build's «Выйти»: ends the cookie session.
+export const LOGOUT = /* GraphQL */ `
+  mutation Logout {
+    logoutUser(input: {}) { success }
   }
 `
 

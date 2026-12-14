@@ -40,6 +40,13 @@ build stage only, because `assets:precompile` invokes `vite:build` through
 vite_rails; `node_modules` is removed after the bundle is built. The entrypoint
 runs `db:prepare` before booting the server, so migrations apply on deploy.
 
+The first stage (`app-web`, `node:24-slim`) builds the Expo app for the web
+(`npx expo export --platform web` in `mobile/`); the build stage installs it
+with `bin/build-app-web`: the bundle into `public/app`, the page into
+`lib/app_shell/index.html`, served at `/app`. Metro needs memory while it
+bundles; when Coolify builds on the shared 3.7 GB server, watch that stage
+first if a build is killed. Without that stage `/app` answers 503.
+
 ## One process
 
 | Process | Command | Notes |

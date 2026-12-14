@@ -1,13 +1,14 @@
 import * as ImagePicker from 'expo-image-picker'
 import { Stack, router } from 'expo-router'
 import { useState } from 'react'
-import { Alert, Image, Linking, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native'
+import { Image, Linking, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native'
 
 import { API_URL, NetworkError } from '@/api/client'
 import { keys, queryClient, useGraphQL } from '@/api/query'
 import { SERVICES } from '@/api/documents'
 import type { ServicesQuery } from '@/api/generated/types'
 import { type CaseDraft, type DraftPhoto, STAGES, VIEWS, shrink, submitCase } from '@/lib/cases'
+import { notify } from '@/lib/dialog'
 import { useSession } from '@/lib/session'
 import { colors, radius, space } from '@/lib/theme'
 
@@ -34,7 +35,7 @@ export default function NewCase() {
   const addPhotos = async (source: 'camera' | 'library') => {
     if (source === 'camera') {
       const permission = await ImagePicker.requestCameraPermissionsAsync()
-      if (!permission.granted) return Alert.alert(copy.cases.noCamera)
+      if (!permission.granted) return notify(copy.cases.noCamera)
     }
     const options: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 1, allowsMultipleSelection: source === 'library' }
     const result = source === 'camera' ? await ImagePicker.launchCameraAsync(options) : await ImagePicker.launchImageLibraryAsync(options)
@@ -56,7 +57,7 @@ export default function NewCase() {
       const result = await submitCase(draft, locale)
       if ('status' in result) {
         await queryClient.invalidateQueries({ queryKey: keys.myOverview })
-        Alert.alert(result.status === 'approved' ? copy.cases.sentApproved : copy.cases.sentPending)
+        notify(result.status === 'approved' ? copy.cases.sentApproved : copy.cases.sentPending)
         router.back()
       } else {
         setErrors(result.errors.length ? result.errors : [copy.cases.failed])

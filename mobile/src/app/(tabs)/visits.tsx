@@ -1,9 +1,10 @@
 import { Link, router } from 'expo-router'
-import { Alert, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native'
+import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native'
 
 import { useRefetchOnFocus } from '@/api/query'
 import { useMyVisits, useUpdateStatus, type Visit } from '@/lib/requests'
 import { StatusBadge } from '@/components/StatusBadge'
+import { ask, notify } from '@/lib/dialog'
 import { formatWhen } from '@/lib/format'
 import { useSession } from '@/lib/session'
 import { colors, radius, space } from '@/lib/theme'
@@ -16,18 +17,11 @@ export default function VisitsScreen() {
   useRefetchOnFocus(reload)
 
   // The patient may call off a visit and nothing else (UpdateStatusMutation).
-  const cancel = (visit: Visit) =>
-    Alert.alert(copy.visits.cancelConfirm, undefined, [
-      { text: copy.visits.keep, style: 'cancel' },
-      {
-        text: copy.visits.cancel,
-        style: 'destructive',
-        onPress: async () => {
-          const failed = await change(visit.id, 'cancelled')
-          if (failed) Alert.alert(failed)
-        },
-      },
-    ])
+  const cancel = async (visit: Visit) => {
+    if (!(await ask(copy.visits.cancelConfirm, undefined, { keep: copy.visits.keep, confirm: copy.visits.cancel }))) return
+    const failed = await change(visit.id, 'cancelled')
+    if (failed) notify(failed)
+  }
 
   if (!signedIn) {
     return (

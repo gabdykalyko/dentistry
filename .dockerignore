@@ -36,5 +36,13 @@
 !/app/assets/builds/.keep
 /public/assets
 
-# The Expo app is built by EAS, not shipped in the Rails image.
-/mobile/
+# The Expo app: its web build is made in the Dockerfile (stage app-web), the
+# phone builds by EAS. Only its sources go in, never its dependencies or
+# native projects.
+/mobile/node_modules/
+/mobile/.expo/
+/mobile/dist/
+/mobile/ios/
+/mobile/android/
+/public/app/
+/lib/app_shell/

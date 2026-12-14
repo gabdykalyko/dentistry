@@ -96,6 +96,20 @@ jobs:
       - name: Expo doctor
         run: npx --yes expo-doctor
 
+      # The web build Rails serves under /app (ADR 0001): it must export.
+      - name: Web build
+        run: npx expo export --platform web --output-dir dist
+
+  # The production image, built but not pushed: the Dockerfile has a Node stage
+  # for the app's web build, and a broken image would otherwise first show up
+  # on the server after a merge.
+  image:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the image
+        run: docker build --tag dentistry:ci .
+
   # Separate job: it needs the whole history, and no database or Ruby.
   secrets:
     runs-on: ubuntu-24.04

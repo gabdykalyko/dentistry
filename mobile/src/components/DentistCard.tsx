@@ -1,8 +1,8 @@
-import DateTimePicker from '@react-native-community/datetimepicker'
 import { useState } from 'react'
-import { ActivityIndicator, Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
+import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from 'react-native'
 
 import { graphql } from '@/api/client'
+import { DatePrompt } from '@/components/DateInput'
 import { keys, queryClient } from '@/api/query'
 import { AVAILABLE_SLOTS } from '@/api/documents'
 import type { AvailableSlotsQuery, AvailableSlotsQueryVariables, DentistCardsQuery } from '@/api/generated/types'
@@ -152,14 +152,11 @@ export function DentistCard({
         </View>
       ) : null}
       {picking ? (
-        <DateTimePicker
-          value={new Date()}
-          mode="date"
-          display={Platform.OS === 'ios' ? 'inline' : 'default'}
-          minimumDate={new Date()}
-          maximumDate={new Date(Date.now() + HORIZON_DAYS * 86_400_000)}
-          locale={locale === 'kk' ? 'kk-KZ' : 'ru-RU'}
-          onChange={(event, date) => pick(event.type === 'set' ? date : undefined)}
+        <DatePrompt
+          minimum={new Date()}
+          maximum={new Date(Date.now() + HORIZON_DAYS * 86_400_000)}
+          locale={locale}
+          onPick={pick}
         />
       ) : null}
       {loading && !days.length ? <ActivityIndicator color={colors.pine} /> : null}

@@ -82,8 +82,9 @@ export default function Inbox() {
           )
         }
         renderItem={({ item }) => (
+          // A static style: Link's slot on the web drops a style function.
           <Link href={{ pathname: '/request/[id]', params: { id: item.id } }} asChild>
-            <Pressable style={({ pressed }) => [styles.card, pressed && styles.cardPressed]} accessibilityRole="button" testID="inbox-request">
+            <Pressable style={styles.card} accessibilityRole="button" testID="inbox-request">
               <View style={styles.cardTop}>
                 <Text style={styles.when}>{formatWhen(item.requestedAt, locale)}</Text>
                 <StatusBadge status={item.status} />
@@ -117,7 +118,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     gap: space(1.5),
   },
-  cardPressed: { borderColor: colors.lineStrong, backgroundColor: colors.sand },
   cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: space(2) },
   when: { flexShrink: 1, fontSize: 15, fontWeight: '600', color: colors.ink },
   patient: { fontSize: 17, color: colors.ink },

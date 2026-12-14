@@ -167,6 +167,30 @@ deleting it.
 - Light only: neither the site nor the app has a dark theme yet. When one
   comes, `color` splits into `light` and `dark` like duel's.
 
+### The app on the web: a static build under /app
+- **Picked**: `npx expo export --platform web` (`web.output: "single"`,
+  `experiments.baseUrl: "/app"`) is built into the image and served by Rails.
+  `bin/build-app-web` puts the bundle in `public/app` and the page in
+  `lib/app_shell/index.html`; `AppShellController` serves that page for `/app`
+  and every path under it, adding the CSRF meta, the bot's name and the
+  language (`?lang=`, then a link from `/kk/…`, then the `app_locale`
+  cookie). The page is `no-cache` and `noindex`; `_expo/` and `assets/` are
+  hashed and cached for a year (`AppWebCache`). No Node at runtime.
+- The web build signs in through the same Telegram bot as the site and lives
+  on the site's cookie session: `pollTelegramLogin` without the app header
+  calls `sign_in` and returns a CSRF token, every request carries
+  `X-CSRF-Token`, nothing goes to `localStorage`. Platform files
+  (`*.web.ts(x)`) hold the differences: credential, API client, Telegram
+  start (the `t.me` window opens inside the click, or the browser blocks it),
+  dialogs, date input, no push. Signing out reloads `/app`: Rails resets the
+  session, so the page's CSRF token is spent.
+- A clinical case from the web build opens the site's form
+  (`/account/cases/new`): `POST /api/cases` takes a Bearer token only, and
+  opening it to the cookie would mean CSRF on a multipart upload for one
+  screen.
+- **Rejected**: an SSR or a Node server for the app (the public pages already
+  are server-rendered); JWT in the browser.
+
 ### Models are flat in app/models
 - **Picked**: domain folders (`app/domains/*`) hold GraphQL types, resolvers,
   mutations and services; models stay flat.

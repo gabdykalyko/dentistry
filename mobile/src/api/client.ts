@@ -28,6 +28,10 @@ export function setBearer(token: string | null) {
   bearer = token
 }
 
+// The phones have no cookie session, so no CSRF token (the web build's
+// client.web.ts keeps one). Here for the same shape on every platform.
+export function setCsrfToken(_token: string | null | undefined) {}
+
 // Headers for any request to the API: the Bearer token, and the header that
 // marks the app as an API client, so signing in (before there is a token) is
 // not refused for want of a CSRF token. See GraphqlController.

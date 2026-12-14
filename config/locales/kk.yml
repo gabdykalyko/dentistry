@@ -422,6 +422,8 @@ kk:
     for_clinics: Клиникаларға — сайтқа қалай шығуға болады
     copyright: "© %{year} StomDoc"
 
+  app_shell:
+    not_built: "Қосымша әлі жиналмаған: bin/build-app-web."
   account:
     details:
       heading: Білімі, тілдер және байланыс
