@@ -2,10 +2,9 @@
 # Build with: docker build -t dentistry .
 # Run with:   docker run --rm -p 3000:3000 -e SECRET_KEY_BASE=... -e DATABASE_URL=... dentistry
 #
-# The Solid Queue worker is this same image with a different command:
-#   docker run --rm -e SECRET_KEY_BASE=... -e DATABASE_URL=... dentistry ./bin/jobs
-# It deliberately does not run db:prepare — see bin/docker-entrypoint. Only the
-# web process migrates, so two processes starting at once cannot race.
+# Solid Queue runs inside Puma when SOLID_QUEUE_IN_PUMA is set (config/puma.rb).
+# A separate worker is still this image with `./bin/jobs`; it does not run
+# db:prepare (bin/docker-entrypoint), only the web process migrates.
 
 ARG RUBY_VERSION=3.3.14
 FROM registry.docker.com/library/ruby:$RUBY_VERSION-slim AS base
@@ -53,8 +52,14 @@ RUN SECRET_KEY_BASE_DUMMY=1 ./bin/rails assets:precompile && \
 FROM base
 
 RUN apt-get update -qq && \
-    apt-get install --no-install-recommends -y curl libvips postgresql-client && \
-    rm -rf /var/lib/apt/lists /var/cache/apt/archives
+    apt-get install --no-install-recommends -y curl libjemalloc2 libvips postgresql-client && \
+    rm -rf /var/lib/apt/lists /var/cache/apt/archives && \
+    ln -s /usr/lib/$(uname -m)-linux-gnu/libjemalloc.so.2 /usr/local/lib/libjemalloc.so
+
+# jemalloc and two malloc arenas keep a threaded Ruby process from slowly
+# growing through fragmentation; the server's memory is shared by every app.
+ENV LD_PRELOAD="/usr/local/lib/libjemalloc.so" \
+    MALLOC_ARENA_MAX="2"
 
 COPY --from=build /usr/local/bundle /usr/local/bundle
 COPY --from=build /rails /rails

@@ -69,8 +69,8 @@ Rails.application.configure do
   # config.cache_store = :mem_cache_store
 
   # Solid Queue runs on the application's own database (no `connects_to`, so it
-  # uses the primary connection), which means it needs the worker process from
-  # the Dockerfile to be running. Nothing enqueued is lost on a restart.
+  # uses the primary connection) and inside Puma (config/puma.rb,
+  # SOLID_QUEUE_IN_PUMA). Nothing enqueued is lost on a restart.
   config.active_job.queue_adapter = :solid_queue
 
   config.action_mailer.perform_caching = false

@@ -79,6 +79,9 @@ test:
 #
 production:
   <<: *default
+  # Puma's threads plus Solid Queue's, which run in the same process: three job
+  # threads (config/queue.yml), the dispatcher, the scheduler and heartbeats.
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 }.to_i + 6 %>
   database: dentistry_production
   username: dentistry
   password: <%= ENV["DENTISTRY_DATABASE_PASSWORD"] %>

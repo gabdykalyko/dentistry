@@ -208,8 +208,10 @@ deleting it.
 
 ### Background jobs on Solid Queue, on the application's database
 - **Picked**: Solid Queue on the main Postgres, with its tables from an ordinary
-  migration in `db/schema.rb`. Production runs the worker (`bin/jobs`) next to
-  the web process.
+  migration in `db/schema.rb`. Production runs it inside Puma
+  (`SOLID_QUEUE_IN_PUMA`, async mode: threads, no fork). A separate `bin/jobs`
+  container cost ~330 MB on a shared 3.7 GB server for a few texts an hour;
+  the heartbeat still catches jobs that stop.
 - **Rejected**: a second database for a table that sees a few rows an hour.
 - **Development runs `:inline`.** A third process is friction, and a phone code
   sitting in a queue nobody drains would silently break local booking. Inline

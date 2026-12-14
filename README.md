@@ -137,7 +137,7 @@ bin/rails server
 Then open `http://localhost:3000`.
 
 Background jobs run inline in development, so there is no worker to start. In
-production they run on Solid Queue and need a third process, `bin/jobs` — see
+production they run on Solid Queue inside Puma (`SOLID_QUEUE_IN_PUMA`) — see
 `docs/deployment.md`.
 
 ### Hot Module Replacement (HMR)

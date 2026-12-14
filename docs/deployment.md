@@ -8,8 +8,9 @@ missing. What to do when something breaks is in
 ## The beta: stomdoc.hokage.dev
 
 Since 2026-12-14, before there are real clinics or strangers, the app runs on
-the developer's Hetzner server in Finland with Coolify (Docker Compose: web,
-worker, Postgres, a volume for uploads). It stays out of search engines because
+the developer's Hetzner server in Finland with Coolify (Docker Compose: web
+with Solid Queue inside it, Postgres, a volume for uploads; memory limits 512 MB
+and 256 MB, because the server's 3.7 GB is shared by every app on it). It stays out of search engines because
 `SEO_INDEXING` is not set (see the table below), and the privacy policy says the data is in Finland for the beta. The
 first real clinic, an ИП, or traffic from strangers moves it to the setup below
 (docs/decisions.md, "Beta first").
@@ -21,7 +22,7 @@ Decided 2026-10-13. The reasons, and the hosts that were turned down, are in
 
 | Piece | Where |
 | --- | --- |
-| web and worker | one PS Cloud server in Kazakhstan, deployed with Coolify, shared with `duel` |
+| web (jobs run inside it) | one PS Cloud server in Kazakhstan, deployed with Coolify, shared with `duel` |
 | Postgres | PS Cloud's managed PostgreSQL if it exists, otherwise in Coolify on the same server |
 | files | PS Cloud object storage (`ACTIVE_STORAGE_SERVICE=s3` plus `S3_ENDPOINT`) |
 | backups | Hoster.kz, a second provider, so one outage cannot take both |
@@ -39,25 +40,29 @@ build stage only, because `assets:precompile` invokes `vite:build` through
 vite_rails; `node_modules` is removed after the bundle is built. The entrypoint
 runs `db:prepare` before booting the server, so migrations apply on deploy.
 
-## The two processes
-
-The same image runs both, with different commands:
+## One process
 
 | Process | Command | Notes |
 | --- | --- | --- |
-| web | `./bin/rails server` (the default) | Runs `db:prepare` first, so this is what migrates. |
-| worker | `./bin/jobs` | Solid Queue. Deliberately does not migrate, so the two cannot race on a deploy. |
+| web | `./bin/rails server` (the default) | Runs `db:prepare` first, so this is what migrates. With `SOLID_QUEUE_IN_PUMA` set (docker-compose sets it) Puma also runs Solid Queue, as threads of the same process (`solid_queue_mode :async` in `config/puma.rb`). |
 
-The worker is not optional: every Telegram message (a new request for the
-clinic, the answer for the patient) goes out through `TelegramMessageJob`. It
-also runs the recurring
+Jobs are not optional: every Telegram message (a new request for the
+clinic, the answer for the patient) goes out through `TelegramMessageJob`. Solid
+Queue also runs the recurring
 tasks in `config/recurring.yml`: a heartbeat every five minutes
 (`WorkerHeartbeatJob`), a nightly delete of Telegram sign-in rows a day past
 their expiry (`TelegramLoginCleanupJob`), and every fifteen minutes the reminder
 the day before a confirmed visit (`AppointmentReminderJob`). Solid Queue runs on the
-application's own database, so there is no second database to provision. Started
-before the web process has migrated, the worker will crash-loop until the tables
-exist and then settle — harmless, but do not read it as a broken deploy.
+application's own database, so there is no second database to provision.
+
+A separate worker container (`./bin/jobs`, same image, without
+`SOLID_QUEUE_IN_PUMA` on web) is still possible if a job ever needs isolation,
+say heavy image processing. It used to be one, and cost ~330 MB for a few texts
+an hour. It does not migrate, so it crash-loops until web has migrated.
+
+The image preloads jemalloc (`LD_PRELOAD`) and sets `MALLOC_ARENA_MAX=2`, which
+keeps a threaded Ruby process from growing through fragmentation. Action Cable
+is unused and runs on the in-process `async` adapter: no Redis.
 
 ## Environment variables
 
@@ -83,11 +88,12 @@ Optional:
 | `MOBILE_MIN_VERSION` | The oldest app version the API still serves (default `1.0.0`). Raise it only with a breaking API change: older apps then block and send to the store. |
 | `MOBILE_LATEST_VERSION`, `MOBILE_IOS_STORE_URL`, `MOBILE_ANDROID_STORE_URL` | Optional. A newer version is suggested, not forced, and "Обновить" opens the store. |
 | `APPLE_TEAM_ID`, `ANDROID_CERT_SHA256` | Optional. Turn on `/.well-known/apple-app-site-association` and `/.well-known/assetlinks.json`, so a link to a dentist's profile opens the app. The certificate is the Play App Signing SHA-256 from the Play Console (comma-separated if there are several). Without them both files 404 and links open the site. |
-| `HEARTBEAT_URL` | Optional. A push-style check (healthchecks.io, Uptime Kuma's push monitor, Better Stack heartbeats) the worker GETs every five minutes; the checker alarms when the pings stop. The worker can be dead while `/up` is green, and then no code goes out. Without it nothing is sent. |
+| `HEARTBEAT_URL` | Optional. A push-style check (healthchecks.io, Uptime Kuma's push monitor, Better Stack heartbeats) the job runner GETs every five minutes; the checker alarms when the pings stop. Jobs can be stuck while `/up` is green, and then no code goes out. Without it nothing is sent. |
 | `SOURCE_COMMIT` | Build argument, not a runtime variable: Coolify passes the commit, the Dockerfile bakes it in, and Sentry uses it as the release. `SENTRY_RELEASE` overrides it. |
 | `SENTRY_DSN` | Turns error tracking on. Without it the Sentry initializer returns immediately and the app makes no network calls, so this can be filled in after the first deploy. |
 | `SEO_INDEXING` | `on` opens the site to search engines: pages lose `noindex`, `robots.txt` allows crawling (private paths excepted) and names the sitemap, and `/sitemap.xml` exists. Anything else, unset included, keeps the whole deployment closed: `robots.txt` disallows everything, every page says `noindex, nofollow`, the sitemap is a 404. Set it at the public launch on `stomdoc.kz`, never on the beta. (Replaces the old `NOINDEX`, which is now ignored and can be removed from Coolify.) |
-| `JOB_CONCURRENCY` | Worker processes per container, default 1. One is plenty for the traffic this will see. |
+| `SOLID_QUEUE_IN_PUMA` | Set by docker-compose: Puma runs Solid Queue inside itself. Unset, jobs need a separate `./bin/jobs`. |
+| `JOB_CONCURRENCY` | Worker processes for a separate `./bin/jobs`, default 1. Ignored inside Puma. |
 
 Once an S3-compatible bucket exists (uploads are lost on redeploy without it):
 
@@ -122,7 +128,7 @@ Once an S3-compatible bucket exists (uploads are lost on redeploy without it):
 
 - **Uptime monitoring.** Two checks, both outside the server so they still
   work when it is down: an HTTP check on `https://stomdoc.kz/up` (the web
-  process) and a heartbeat at `HEARTBEAT_URL` (the worker). Pick the service at
+  process) and a heartbeat at `HEARTBEAT_URL` (the jobs). Pick the service at
   deploy time; neither check sends any personal data.
 - **Backups.** Whatever the host offers, restore one once. A backup that has
   never been restored is not a backup.

@@ -1,9 +1,9 @@
-# Solid Queue's recurring tasks, run by the worker (bin/jobs). Production only:
+# Solid Queue's recurring tasks, run inside Puma (config/puma.rb). Production only:
 # in development jobs run inline and there is no scheduler.
 development: {}
 test: {}
 production:
-  # The worker says it is alive; HEARTBEAT_URL is the outside checker that
+  # The job runner says it is alive; HEARTBEAT_URL is the outside checker that
   # notices when it stops (docs/deployment.md, docs/runbooks.md).
   worker_heartbeat:
     class: WorkerHeartbeatJob
