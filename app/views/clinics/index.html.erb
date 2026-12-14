@@ -1,3 +1,4 @@
+<%= json_ld breadcrumbs_structured_data([[t('breadcrumbs.home'), root_url], [t('clinics.index.crumb', city: current_city_name), city_clinics_url(city_slug: current_city_slug)]]) %>
 <main class="mx-auto max-w-6xl px-4 py-10 lg:px-6">
   <nav aria-label="<%= t('breadcrumbs.label') %>" class="text-sm text-ink-faint">
     <a href="<%= root_path %>" class="transition hover:text-ink"><%= t('breadcrumbs.home') %></a>

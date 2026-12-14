@@ -563,6 +563,10 @@ Answering the outside audit (`docs/audit-2026-08-30.md`):
 - `factory_bot_rails` and `dotenv-rails` moved out of the default Gemfile group,
   where they were being installed into production
 - URL structure with landing pages, slugs, server-rendered metadata, sitemap
+- launch SEO, closed until `SEO_INDEXING=on`: sitemap in both languages with
+  hreflang, robots.txt, JSON-LD for dentists, clinics, procedures, articles
+  and the front page, Almaty-intent titles, Open Graph and Twitter cards
+  (2026-12-14)
 - react-router, then Rails rendering for every public page
 - CI on GitHub Actions for this project and for `duel`
 - moderation moved to Avo, along with an admin panel for every model

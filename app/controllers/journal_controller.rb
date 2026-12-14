@@ -21,10 +21,18 @@ class JournalController < ApplicationController
     @post = Post.live.where.not(kind: :fact).includes(reviewed_by_dentist: :user).find_by!(slug: params.expect(:slug))
     load_related_dentists
 
-    @page = PageMetadata.build(heading: @post.title, description: @post.summary.presence || @post.title, canonical: canonical_url)
+    @page = PageMetadata.build(heading: @post.title, description: @post.summary.presence || @post.title,
+                               canonical: post_url, alternates: { @post.locale.to_sym => post_url },
+                               image: helpers.journal_cover_url(@post), og_type: 'article')
   end
 
   private
+
+  # A post is written in one language and lives at that language's address;
+  # the same post under the other prefix points back here.
+  def post_url
+    journal_post_url(slug: @post.slug, locale: @post.locale == I18n.default_locale.to_s ? nil : @post.locale)
+  end
 
   # "Кто это лечит в Алматы": the first cards of the matching list, the same
   # Listing the dentist pages use, so the free times are real.

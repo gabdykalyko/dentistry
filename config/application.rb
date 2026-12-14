@@ -37,9 +37,13 @@ module Dentistry
     # fallback for when even that cannot run.
     config.exceptions_app = routes
 
-    # NOINDEX=1 keeps a deployment out of search engines (the beta on
-    # dent.hokage.dev): robots.txt disallows everything and every page says noindex.
-    config.x.noindex = ENV['NOINDEX'].present?
+    # The one switch between "closed to search engines" and "open": with
+    # SEO_INDEXING=on pages lose their noindex, robots.txt allows crawling and
+    # names the sitemap, and /sitemap.xml exists. Anything else (the default,
+    # and the beta) keeps the whole deployment out: robots.txt disallows
+    # everything, every page says noindex and the sitemap is a 404.
+    config.x.indexing = ENV['SEO_INDEXING'] == 'on'
+    config.x.noindex = !config.x.indexing
 
     # Wall-clock columns must not be shifted by the zone: a schedule's "09:00"
     # means nine in the morning where the clinic stands, not an instant. With

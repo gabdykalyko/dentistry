@@ -122,10 +122,6 @@ ru:
       few: Все %{count} процедуры
       many: Все %{count} процедур
       other: Все %{count} процедуры
-    meta:
-      country: Казахстан
-      heading: "Стоматологи %{city}: запись онлайн"
-      description: Найдите стоматолога, посмотрите свободное время и запишитесь на приём онлайн.
 
   slots:
     short_m: "%{distance} м"
@@ -292,7 +288,7 @@ ru:
       no_services: Услуги пока не добавлены.
       dentists: Врачи клиники
       no_dentists: Врачи пока не добавлены.
-      meta_heading: "%{clinic} — стоматология в %{city}"
+      meta_heading: "%{clinic} — стоматология в %{city}: врачи, цены, отзывы"
       meta: "%{summary}. Запись на приём онлайн."
       meta_services: "услуги: %{services}"
       meta_dentists:
@@ -980,3 +976,52 @@ ru:
       dentist: "Здравствуйте! Пишу с сайта StomDoc: хочу записаться на приём к врачу %{dentist}."
       dentist_at: "Здравствуйте! Пишу с сайта StomDoc: хочу записаться к врачу %{dentist} в клинике «%{clinic}»."
       for_clinics: "Здравствуйте! Хочу добавить нашу клинику на StomDoc."
+
+  # Titles, descriptions and share cards, written for what people in Almaty
+  # type into a search box: the procedure or the speciality, the city, the
+  # price and how many doctors. "— StomDoc" is appended to every title.
+  seo:
+    og_locale: ru_RU
+    share_image_alt: StomDoc — стоматологи Алматы
+    dentists_count:
+      one: "%{count} врач"
+      few: "%{count} врача"
+      many: "%{count} врачей"
+      other: "%{count} врача"
+    clinics_count:
+      one: "%{count} клиника"
+      few: "%{count} клиники"
+      many: "%{count} клиник"
+      other: "%{count} клиники"
+    clinics_in:
+      one: "в %{count} клинике"
+      few: "в %{count} клиниках"
+      many: "в %{count} клиниках"
+      other: "в %{count} клиниках"
+    reviews_count:
+      one: "%{count} отзыв"
+      few: "%{count} отзыва"
+      many: "%{count} отзывов"
+      other: "%{count} отзыва"
+    home:
+      title: "Стоматологи %{city} — отзывы, цены и запись онлайн"
+      description: "Найдите стоматолога в %{city}: проверенные врачи, реальные цены клиник, отзывы после приёма и работы «до/после». Свободное время и запись онлайн."
+    dentists:
+      title: "Стоматологи в %{city} — %{dentists}, отзывы и запись онлайн"
+      title_specialization: "%{specialization} в %{city} — %{dentists}, цены и отзывы"
+      description: "Стоматологи в %{city}: %{dentists} с ценами, отзывами пациентов и свободным временем. Выберите врача и запишитесь на приём онлайн."
+      description_specialization: "%{specialization} в %{city}: %{dentists} с ценами, отзывами и работами «до/после». Свободное время и запись онлайн."
+    dentist:
+      title: "%{name} — %{specialization} в %{city}: отзывы, цены, запись"
+      title_plain: "%{name} — стоматолог в %{city}: отзывы, цены, запись"
+      rating: "рейтинг %{rating} (%{reviews})"
+      price: "приём от %{price}"
+      description: "%{summary}. Свободное время и запись онлайн."
+    clinic:
+      rating: "рейтинг %{rating} (%{reviews})"
+    clinics:
+      title: "Стоматологические клиники в %{city} — %{clinics}, адреса и цены"
+    procedure:
+      title_prices: "%{service} в %{city} — цены от %{price}, %{dentists}"
+      title_dentists: "%{service} в %{city} — %{dentists}, цены и запись"
+      description_prices: "%{service} в %{city}: цены от %{from} до %{to} %{clinics}. Сравните врачей по отзывам и работам «до/после» и запишитесь онлайн."

@@ -377,11 +377,30 @@ deleting it.
   `stomdoc.kz`.
 - **Beta first, 2026-12-14**: until there is a first real clinic, an ИП, or
   traffic from strangers, the beta runs on the developer's Hetzner server in
-  Finland (stomdoc.hokage.dev, `NOINDEX=1`), and the privacy policy says so. Any of
+  Finland (stomdoc.hokage.dev, closed to search engines), and the privacy policy says so. Any of
   those three moves it to Kazakhstan.
 - The reasoning and the hosts turned down are in `docs/implementation_plan.md`
   under "1. Deploy". The layout is in `docs/deployment.md`.
 - Deploy waits until the product is ready to show.
+
+### Closed to search engines by default, one switch to open
+- **Decided 2026-12-14**: indexing is opt-in. `SEO_INDEXING=on` flips the
+  page `noindex`, `robots.txt` and the sitemap together; without it a
+  deployment is closed. The old `NOINDEX` worked the other way round, so a
+  forgotten variable published a beta or a staging copy; now forgetting keeps
+  it private, and the three signals cannot disagree.
+- The sitemap lists each address once per language with hreflang alternates
+  (`x-default` is Russian). A journal post is written in one language and is
+  listed, and canonical, only at that language's address.
+- JSON-LD: a dentist is `Dentist` + `Physician`, a clinic `Dentist` +
+  `MedicalClinic` with `geo`, both with `medicalSpecialty` Dentistry. Ratings
+  appear only with real reviews. Procedure pages carry `MedicalProcedure` and
+  `FAQPage`, articles `Article`, the front page `WebSite` with a search
+  action. `spec/requests/structured_data_spec.rb` checks every block against
+  the schema.org vocabulary offline (`spec/fixtures/schema_org_properties.yml`).
+- Titles answer the search in the title: «Лечение кариеса в Алматы — цены от
+  15 000 ₸, 12 врачей». A part appears only when it is true; an empty page
+  keeps the plain heading.
 
 ### One bin/ci, ratchets instead of exclusions
 - **Picked**: `config/ci.rb` holds every check; GitHub Actions runs `bin/ci`.

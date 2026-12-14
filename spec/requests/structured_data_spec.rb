@@ -37,6 +37,10 @@ RSpec.describe 'Structured data', type: :request do
     response.body.scan(%r{<script type="application/ld\+json">(.*?)</script>}m).flatten.map { |raw| JSON.parse(raw) }
   end
 
+  def typed(type)
+    blocks.find { |block| Array(block['@type']).include?(type) }
+  end
+
   def leave_review(rating:, body: nil, reviewable: dentist)
     appointment = Appointment.create!(patient:, dentist_profile: dentist, clinic:,
                                       requested_at: 3.days.ago, status: :completed)
@@ -47,10 +51,10 @@ RSpec.describe 'Structured data', type: :request do
     it 'describes the dentist, the address and the price' do
       get "/dentist/#{dentist.id}"
 
-      data = blocks.find { |block| block['@type'] == 'Dentist' }
-      expect(data['name']).to eq('Aruzhan Saparova')
-      expect(data['medicalSpecialty']).to eq(['Ортодонт'])
-      expect(data['priceRange']).to eq('от 12000 KZT')
+      data = typed('Dentist')
+      expect(data).to include('@type' => %w[Dentist Physician], 'name' => 'Aruzhan Saparova',
+                              'medicalSpecialty' => 'https://schema.org/Dentistry', 'knowsAbout' => ['Ортодонт'],
+                              'priceRange' => 'от 12 000 ₸')
       expect(data['address'].first).to include(
         'addressLocality' => 'Алматы',
         'addressRegion' => 'Бостандыкский район',
@@ -62,7 +66,7 @@ RSpec.describe 'Structured data', type: :request do
     it 'omits the rating entirely until somebody has reviewed' do
       get "/dentist/#{dentist.id}"
 
-      data = blocks.find { |block| block['@type'] == 'Dentist' }
+      data = typed('Dentist')
       expect(data).not_to have_key('aggregateRating')
       expect(data).not_to have_key('review')
     end
@@ -72,7 +76,7 @@ RSpec.describe 'Structured data', type: :request do
 
       get "/dentist/#{dentist.id}"
 
-      data = blocks.find { |block| block['@type'] == 'Dentist' }
+      data = typed('Dentist')
       expect(data['aggregateRating']).to include('ratingValue' => 5.0, 'reviewCount' => 1, 'bestRating' => 5)
       expect(data['review'].first).to include('reviewBody' => 'Аккуратно и без боли')
       expect(data['review'].first['author']).to include('name' => 'Дана')
@@ -83,7 +87,7 @@ RSpec.describe 'Structured data', type: :request do
 
       get "/dentist/#{dentist.id}"
 
-      data = blocks.find { |block| block['@type'] == 'Dentist' }
+      data = typed('Dentist')
       expect(data).not_to have_key('aggregateRating')
       expect(response.body).not_to include('Грубо')
     end
@@ -91,7 +95,7 @@ RSpec.describe 'Structured data', type: :request do
     it 'says where the page sits' do
       get "/dentist/#{dentist.id}"
 
-      crumbs = blocks.find { |block| block['@type'] == 'BreadcrumbList' }
+      crumbs = typed('BreadcrumbList')
       expect(crumbs['itemListElement'].pluck('name')).to eq(['Главная', 'Стоматологи, Алматы', 'Aruzhan Saparova'])
     end
   end
@@ -102,7 +106,7 @@ RSpec.describe 'Structured data', type: :request do
 
       get "/clinic/#{clinic.id}"
 
-      data = blocks.find { |block| block['@type'] == 'Dentist' }
+      data = typed('Dentist')
       expect(data['name']).to eq('Smile City')
       expect(data['telephone']).to eq('+77030000100')
       expect(data['openingHoursSpecification'].first).to include(
@@ -115,8 +119,98 @@ RSpec.describe 'Structured data', type: :request do
 
       get "/clinic/#{clinic.id}"
 
-      data = blocks.find { |block| block['@type'] == 'Dentist' }
+      data = typed('Dentist')
       expect(data['aggregateRating']).to include('ratingValue' => 4.0)
+    end
+
+    it 'is a medical clinic with a point on the map and a price' do
+      clinic.update!(latitude: 43.2389, longitude: 76.8897)
+      service = Service.create!(name: 'Лечение кариеса', category: 'Терапия')
+      ClinicService.create!(clinic:, service:, price_from: 15_000)
+
+      get "/clinic/#{clinic.id}"
+
+      data = typed('MedicalClinic')
+      expect(data['@type']).to eq(%w[Dentist MedicalClinic])
+      expect(data['geo']).to eq('@type' => 'GeoCoordinates', 'latitude' => 43.2389, 'longitude' => 76.8897)
+      expect(data['priceRange']).to eq('от 15 000 ₸')
+    end
+
+    it 'leaves geo out for a clinic not on the map' do
+      get "/clinic/#{clinic.id}"
+
+      expect(typed('MedicalClinic')).not_to have_key('geo')
+    end
+  end
+
+  describe 'a procedure page' do
+    let!(:service) do
+      Service.create!(name: 'Лечение кариеса', category: 'Терапия',
+                      guide_about_ru: 'Кариес — разрушение эмали.', guide_stages_ru: "1. Осмотр\n2. Пломба",
+                      guide_faq_ru: "Больно ли?\nНет, под анестезией.")
+    end
+
+    before { ClinicService.create!(clinic:, service:, price_from: 15_000) }
+
+    it 'describes the procedure, its questions and where it sits' do
+      get '/procedures/almaty/lechenie-kariesa'
+
+      procedure = typed('MedicalProcedure')
+      expect(procedure).to include('name' => 'Лечение кариеса', 'description' => 'Кариес — разрушение эмали.',
+                                   'howPerformed' => 'Осмотр Пломба',
+                                   'url' => 'http://www.example.com/procedures/almaty/lechenie-kariesa')
+      expect(typed('FAQPage')['mainEntity'].first).to include('name' => 'Больно ли?')
+      expect(typed('BreadcrumbList')['itemListElement'].pluck('name')).to eq(['Главная', 'Процедуры', 'Лечение кариеса'])
+    end
+  end
+
+  describe 'a journal article' do
+    it 'is an Article from the site, at the address in its own language' do
+      post = Post.create!(kind: :article, title: 'Кариес: что это', summary: 'Коротко о кариесе', status: :published,
+                          reviewed_by_dentist: dentist, body: '<p>Текст</p>')
+
+      get "/kk/journal/#{post.slug}"
+
+      article = typed('Article')
+      expect(article).to include('headline' => 'Кариес: что это', 'description' => 'Коротко о кариесе', 'inLanguage' => 'ru',
+                                 'mainEntityOfPage' => "http://www.example.com/journal/#{post.slug}")
+      expect(article['publisher']).to include('@type' => 'Organization', 'name' => 'StomDoc')
+      expect(article['datePublished']).to be_present
+      expect(response.body).to include(%(<link rel="canonical" href="http://www.example.com/journal/#{post.slug}">))
+      expect(response.body).not_to include('hreflang="kk"')
+    end
+  end
+
+  describe 'the front page' do
+    it 'describes the site and how to search it' do
+      get '/'
+
+      site = typed('WebSite')
+      expect(site['potentialAction']['target']['urlTemplate'])
+        .to eq('http://www.example.com/dentists/almaty?query={search_term_string}')
+    end
+  end
+
+  # Every block on every public page type: valid JSON, a context, a type, and
+  # no property schema.org does not know for that type (spec/support/schema_org.rb).
+  describe 'against the schema.org vocabulary' do
+    it 'uses only properties the types define' do
+      leave_review(rating: 5, body: 'Хорошо')
+      clinic.update!(latitude: 43.2, longitude: 76.9)
+      service = Service.create!(name: 'Лечение кариеса', category: 'Терапия', guide_about_ru: 'О кариесе',
+                                guide_faq_ru: "Вопрос?\nОтвет.")
+      ClinicService.create!(clinic:, service:, price_from: 15_000)
+      post = Post.create!(kind: :article, title: 'Кариес', status: :published, reviewed_by_dentist: dentist)
+
+      ['/', "/dentist/#{dentist.id}", "/clinic/#{clinic.id}", '/procedures/almaty/lechenie-kariesa',
+       '/dentists/almaty/ortodont', '/clinics/almaty', '/procedures/almaty', "/journal/#{post.slug}"].each do |path|
+        get path
+        expect(blocks).not_to be_empty, path
+        blocks.each do |block|
+          expect(block['@context']).to eq('https://schema.org')
+          expect(SchemaOrg.unknown_properties(block)).to be_empty, "#{path}: #{SchemaOrg.unknown_properties(block)}"
+        end
+      end
     end
   end
 
@@ -124,7 +218,7 @@ RSpec.describe 'Structured data', type: :request do
     it 'says where it sits, city and speciality included' do
       get '/dentists/almaty/ortodont'
 
-      crumbs = blocks.find { |block| block['@type'] == 'BreadcrumbList' }
+      crumbs = typed('BreadcrumbList')
       expect(crumbs['itemListElement'].pluck('name')).to eq(['Главная', 'Стоматологи, Алматы', 'Ортодонт'])
     end
   end

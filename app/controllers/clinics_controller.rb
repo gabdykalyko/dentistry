@@ -15,7 +15,7 @@ class ClinicsController < ApplicationController
     @clinics = paginate(filtered_clinics)
 
     @page = PageMetadata.build(
-      heading: t('clinics.index.meta_heading', city: current_city_name),
+      heading: index_heading,
       description: t('clinics.index.meta', city: current_city_name),
       canonical: canonical_url
     )
@@ -32,7 +32,8 @@ class ClinicsController < ApplicationController
     @page = PageMetadata.build(
       heading: t('clinics.show.meta_heading', clinic: @clinic.name, city: @clinic.city),
       description: show_description,
-      canonical: canonical_url
+      canonical: canonical_url,
+      image: helpers.clinic_share_image_url(@clinic)
     )
   end
 
@@ -59,9 +60,21 @@ class ClinicsController < ApplicationController
     scope.where('clinics.name ILIKE :q OR clinics.description ILIKE :q OR clinics.address ILIKE :q', q: pattern)
   end
 
+  def index_heading
+    return t('clinics.index.meta_heading', city: current_city_name) unless @total_count.to_i.positive?
+
+    t('seo.clinics.title', city: current_city_name, clinics: t('seo.clinics_count', count: @total_count))
+  end
+
+  def rating_summary
+    t('seo.clinic.rating', rating: @clinic.rating_average.to_f.round(1),
+                           reviews: t('seo.reviews_count', count: @clinic.reviews_count))
+  end
+
   def show_description
     services = @clinic.clinic_services.map { |clinic_service| clinic_service.service.name }.uniq.first(5)
     parts = ["#{@clinic.name}, #{@clinic.city}, #{@clinic.address}"]
+    parts << rating_summary if @clinic.reviews_count.to_i.positive?
     parts << t('clinics.show.meta_services', services: services.join(', ')) if services.any?
     parts << t('clinics.show.meta_dentists', count: @dentists.size) if @dentists.any?
 

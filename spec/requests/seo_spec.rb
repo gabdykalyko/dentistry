@@ -12,7 +12,11 @@ RSpec.describe 'SEO surface', type: :request do
   let!(:service) { Service.create!(name: 'Установка импланта', category: 'Имплантология') }
 
   def title
-    response.body[%r{<title>(.*?)</title>}, 1]
+    CGI.unescapeHTML(response.body[%r{<title>(.*?)</title>}, 1])
+  end
+
+  def meta(name, attribute: 'name')
+    CGI.unescapeHTML(response.body[/<meta #{attribute}="#{Regexp.escape(name)}" content="(.*?)">/, 1].to_s)
   end
 
   it 'slugifies Russian and Kazakh names for URLs' do
@@ -66,27 +70,59 @@ RSpec.describe 'SEO surface', type: :request do
     expect(response.body).to include('name="robots" content="noindex, nofollow"')
   end
 
-  it 'points robots.txt at the sitemap and away from private paths' do
-    get '/robots.txt'
+  describe 'the indexing switch (SEO_INDEXING)' do
+    it 'is closed by default: robots.txt turns crawlers away, no sitemap, every page says noindex' do
+      get '/robots.txt'
+      expect(response.body).to eq("User-agent: *\nDisallow: /\n")
 
-    expect(response.body).to include('Disallow: /account', 'Disallow: /admin', '/sitemap.xml')
+      get '/sitemap.xml'
+      expect(response).to have_http_status(:not_found)
+
+      get '/dentists/almaty'
+      expect(response.body).to include('name="robots" content="noindex, nofollow"')
+    end
+
+    it 'opens robots.txt, the sitemap and the pages together', :indexing do
+      get '/robots.txt'
+      expect(response.body).to include("Allow: /\n", 'Sitemap: http://www.example.com/sitemap.xml')
+      expect(response.body).not_to include("Disallow: /\n")
+
+      get '/sitemap.xml'
+      expect(response).to have_http_status(:ok)
+
+      get '/dentists/almaty'
+      expect(response.body).not_to include('name="robots"')
+    end
+
+    it 'keeps private pages out even when open', :indexing do
+      get '/account'
+      expect(response.body).to include('name="robots" content="noindex, nofollow"')
+
+      get '/robots.txt'
+      expect(response.body).to include('Disallow: /account', 'Disallow: /kk/account', 'Disallow: /visits',
+                                       'Disallow: /admin', 'Disallow: /graphql')
+    end
   end
 
-  it 'keeps a whole NOINDEX deployment (the beta) out of search engines' do
-    allow(Rails.configuration.x).to receive(:noindex).and_return(true)
-
-    get '/robots.txt'
-    expect(response.body).to eq("User-agent: *\nDisallow: /\n")
-
-    get '/dentists/almaty'
-    expect(response.body).to include('name="robots" content="noindex, nofollow"')
-  end
-
-  describe 'sitemap' do
-    it 'lists city landing pages' do
+  describe 'sitemap', :indexing do
+    it 'lists city landing pages in both languages, each naming the other' do
       get '/sitemap.xml'
 
-      expect(response.body).to include('/dentists/almaty', '/clinics/almaty', '/procedures/almaty')
+      expect(response.body).to include('<loc>http://www.example.com/dentists/almaty</loc>',
+                                       '<loc>http://www.example.com/kk/dentists/almaty</loc>',
+                                       '/clinics/almaty', '/procedures/almaty')
+      expect(response.body).to include(
+        '<xhtml:link rel="alternate" hreflang="kk" href="http://www.example.com/kk/dentists/almaty"/>',
+        '<xhtml:link rel="alternate" hreflang="x-default" href="http://www.example.com/dentists/almaty"/>'
+      )
+      expect(Nokogiri::XML(response.body).errors).to be_empty
+    end
+
+    it 'lists profiles' do
+      dentist = create_dentist_with(specialization:, clinic:)
+      get '/sitemap.xml'
+
+      expect(response.body).to include("/dentist/#{dentist.id}", "/kk/dentist/#{dentist.id}", "/clinic/#{clinic.id}")
     end
 
     it 'lists a specialization landing page only when a dentist backs it' do
@@ -104,7 +140,66 @@ RSpec.describe 'SEO surface', type: :request do
 
       ClinicService.create!(clinic:, service:, price_from: 100_000)
       get '/sitemap.xml'
-      expect(response.body).to include('/procedures/almaty/ustanovka-implanta')
+      expect(response.body).to include('/procedures/almaty/ustanovka-implanta', '/kk/procedures/almaty/ustanovka-implanta')
+    end
+  end
+
+  describe 'titles and descriptions for Almaty searches' do
+    it 'puts the price and the number of dentists into a procedure title' do
+      create_dentist_with(specialization:, clinic:)
+      ClinicService.create!(clinic:, service:, price_from: 150_000, price_to: 300_000)
+
+      get '/procedures/almaty/ustanovka-implanta'
+
+      expect(title).to eq('Установка импланта в Алматы — цены от 150 000 ₸, 1 врач — StomDoc')
+      expect(meta('description')).to start_with('Установка импланта в Алматы: цены от 150 000 ₸ до 300 000 ₸ в 1 клинике.')
+    end
+
+    it 'writes the same page in Kazakh under /kk' do
+      create_dentist_with(specialization:, clinic:)
+      ClinicService.create!(clinic:, service:, price_from: 150_000)
+
+      get '/kk/procedures/almaty/ustanovka-implanta'
+
+      expect(title).to eq('Алматы қаласындағы Установка импланта — бағасы 150 000 ₸ бастап, 1 дәрігер — StomDoc')
+      expect(response.body).to include('<meta property="og:locale" content="kk_KZ">')
+    end
+
+    it 'counts the dentists on a specialization page' do
+      create_dentist_with(specialization:, clinic:)
+
+      get '/dentists/almaty/ortodont'
+
+      expect(title).to eq('Ортодонт в Алматы — 1 врач, цены и отзывы — StomDoc')
+    end
+
+    it 'names a dentist with the speciality and the city' do
+      dentist = create_dentist_with(specialization:, clinic:)
+
+      get "/dentist/#{dentist.id}"
+
+      expect(title).to eq('Aruzhan Saparova — ортодонт в Алматы: отзывы, цены, запись — StomDoc')
+      expect(response.body).to include('<meta property="og:type" content="profile">')
+    end
+  end
+
+  describe 'share cards and language alternates' do
+    it 'gives every public page Open Graph and Twitter tags with the default picture' do
+      get '/dentists/almaty'
+
+      expect(response.body).to include(
+        '<meta property="og:url" content="http://www.example.com/dentists/almaty">',
+        '<meta property="og:locale" content="ru_RU">',
+        '<meta property="og:image" content="http://www.example.com/og-image.png">',
+        '<meta name="twitter:card" content="summary_large_image">',
+        '<link rel="alternate" hreflang="kk" href="http://www.example.com/kk/dentists/almaty">',
+        '<link rel="alternate" hreflang="x-default" href="http://www.example.com/dentists/almaty">'
+      )
+      expect(meta('twitter:title', attribute: 'name')).to eq(title)
+    end
+
+    it 'ships the default picture' do
+      expect(Rails.public_path.join('og-image.png')).to exist
     end
   end
 
