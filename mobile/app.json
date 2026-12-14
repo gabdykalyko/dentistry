@@ -81,7 +81,8 @@
     ],
     "scheme": "dentistry",
     "experiments": {
-      "typedRoutes": true
+      "typedRoutes": true,
+      "baseUrl": "/app"
     },
     "extra": {
       "router": {},
@@ -89,6 +90,11 @@
         "projectId": "06049411-62fd-4fd5-832b-ad2d309215b0"
       }
     },
-    "owner": "gabdykalyk"
+    "owner": "gabdykalyk",
+    "web": {
+      "output": "single",
+      "bundler": "metro",
+      "favicon": "./assets/favicon.png"
+    }
   }
 }

@@ -1,7 +1,6 @@
-import DateTimePicker from '@react-native-community/datetimepicker'
 import { Stack } from 'expo-router'
 import { useState } from 'react'
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 
 import { keys, useGraphQL, useGraphQLMutation } from '@/api/query'
 import { ADD_DAY_OFF, MY_SCHEDULE, REMOVE_DAY_OFF } from '@/api/documents'
@@ -12,7 +11,8 @@ import type {
   RemoveDayOffMutation,
   RemoveDayOffMutationVariables,
 } from '@/api/generated/types'
-import { formatDay, formatNumericDate } from '@/lib/format'
+import { DateInput } from '@/components/DateInput'
+import { formatDay } from '@/lib/format'
 import { useSession } from '@/lib/session'
 import { colors, radius, space } from '@/lib/theme'
 
@@ -114,7 +114,6 @@ export default function ScheduleScreen() {
   )
 }
 
-// iOS shows a compact picker inline; Android opens its dialog on demand.
 function DateField({
   label,
   value,
@@ -128,39 +127,10 @@ function DateField({
   minimum?: Date
   locale: string
 }) {
-  const [open, setOpen] = useState(false)
-  const minimumDate = minimum ?? new Date()
-
   return (
     <View style={styles.dateRow}>
       <Text style={styles.weekday}>{label}</Text>
-      {Platform.OS === 'ios' ? (
-        <DateTimePicker
-          value={value}
-          mode="date"
-          display="compact"
-          minimumDate={minimumDate}
-          locale={locale === 'kk' ? 'kk-KZ' : 'ru-RU'}
-          onChange={(_, date) => date && onChange(date)}
-        />
-      ) : (
-        <>
-          <Pressable onPress={() => setOpen(true)} style={styles.dateButton} accessibilityRole="button">
-            <Text style={styles.hours}>{formatNumericDate(value)}</Text>
-          </Pressable>
-          {open ? (
-            <DateTimePicker
-              value={value}
-              mode="date"
-              minimumDate={minimumDate}
-              onChange={(_, date) => {
-                setOpen(false)
-                if (date) onChange(date)
-              }}
-            />
-          ) : null}
-        </>
-      )}
+      <DateInput value={value} onChange={onChange} minimum={minimum ?? new Date()} locale={locale} />
     </View>
   )
 }
@@ -184,7 +154,6 @@ const styles = StyleSheet.create({
   },
   remove: { fontSize: 14, color: colors.danger },
   dateRow: { flexDirection: 'row', alignItems: 'center', gap: space(3), minHeight: 44 },
-  dateButton: { paddingHorizontal: space(3), paddingVertical: space(2), borderWidth: 1, borderColor: colors.lineStrong, borderRadius: radius.md },
   error: { color: colors.danger, fontSize: 14 },
   primary: { marginTop: space(2), height: 48, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.pine },
   primaryPressed: { backgroundColor: colors.pineStrong },

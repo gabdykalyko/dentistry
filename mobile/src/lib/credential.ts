@@ -32,4 +32,4 @@ export async function forgetCredential() {
 }
 
 // What the bot shows as the device asking to sign in.
-export const DEVICE_LABEL = (appName: string, os: string) => `${appName}, ${os === 'ios' ? 'iPhone' : 'Android'}`
+export const DEVICE_LABEL = (appName: string, os: string): string | undefined => `${appName}, ${os === 'ios' ? 'iPhone' : 'Android'}`

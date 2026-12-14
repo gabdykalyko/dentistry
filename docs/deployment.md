@@ -47,6 +47,13 @@ API. `docker-compose.yaml` names `:main` and has no `build:`, so Coolify only
 pulls it. Rollback: Actions → Image → Run workflow with the `sha` of an earlier
 commit (it points `:main` back at that image and deploys).
 
+The first stage (`app-web`, `node:24-slim`) builds the Expo app for the web
+(`npx expo export --platform web` in `mobile/`); the build stage installs it
+with `bin/build-app-web`: the bundle into `public/app`, the page into
+`lib/app_shell/index.html`, served at `/app`. Metro's bundling needs memory,
+which is one more reason the image is built in Actions rather than on the
+shared server. Without that stage `/app` answers 503.
+
 ## One process
 
 | Process | Command | Notes |

@@ -1,10 +1,11 @@
 import { Stack, router, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
-import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 
 import { keys, useGraphQLMutation } from '@/api/query'
 import { CREATE_REVIEW } from '@/api/documents'
 import type { CreateReviewMutation, CreateReviewMutationVariables } from '@/api/generated/types'
+import { notify } from '@/lib/dialog'
 import { useSession } from '@/lib/session'
 import { colors, radius, space } from '@/lib/theme'
 
@@ -41,7 +42,7 @@ export default function ReviewScreen() {
     const failure = data?.createReview?.errors[0]?.code
     if (!data?.createReview?.success) return setError((failure && text[failure]) || text.failed)
 
-    Alert.alert(text.thanks)
+    notify(text.thanks)
     router.back()
   }
 

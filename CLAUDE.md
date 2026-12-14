@@ -38,6 +38,7 @@ npm run codegen                 # after a schema or .graphql change
 bin/check-design-tokens         # also part of bin/ci
 node scripts/build-tokens.mjs   # after editing design/tokens.json (CI runs it with --check)
 bin/check-built-assets          # after a production vite build: every url() in the CSS exists (in bin/ci)
+bin/build-app-web               # build the Expo app for the web and serve it at /app
 ```
 
 Development Postgres is the system cluster on port 5433 (`PGPORT` in `.env`).
@@ -76,6 +77,7 @@ libvips must be installed for case photos (see README).
 | Booking horizon | `SlotFinder::HORIZON_DAYS` (60): slots, the date filter, card paging and the app all read it |
 | CI checks | `config/ci.rb` (Rails), `.github/workflows/ci.yml` job `mobile` |
 | Expo app | `mobile/` — its own `AGENTS.md` and `README.md` |
+| The app on the web (`/app`) | `bin/build-app-web` → `public/app` + `lib/app_shell/index.html`, served by `AppShellController`; platform files `mobile/src/**/*.web.ts(x)` |
 
 ## Invariants
 

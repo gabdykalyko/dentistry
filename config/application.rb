@@ -3,6 +3,7 @@
 require_relative 'boot'
 
 require 'rails/all'
+require_relative '../lib/middleware/app_web_cache'
 
 # Require the gems listed in Gemfile, including any gems
 # you've limited to :test, :development, or :production.
@@ -25,7 +26,11 @@ module Dentistry
     # Please, add to the `ignore` list any other `lib` subdirectories that do
     # not contain `.rb` files, or that should not be reloaded or eager loaded.
     # Common ones are `templates`, `generators`, or `middleware`, for example.
-    config.autoload_lib(ignore: %w[assets tasks])
+    # lib/middleware is required above: a middleware is built once at boot and
+    # must not be a reloadable constant. lib/app_shell holds the web build's
+    # page (bin/build-app-web), not code.
+    config.autoload_lib(ignore: %w[app_shell assets middleware tasks])
+    config.middleware.insert_before 0, AppWebCache
 
     # The product is Kazakh: every time a patient or a clinic sees is local
     # time. Timestamps stay UTC in the database, only interpretation changes —

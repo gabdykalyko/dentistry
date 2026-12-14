@@ -1,20 +1,19 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { Linking, Platform } from 'react-native'
+import { Platform } from 'react-native'
 
 import { graphql, NetworkError } from '@/api/client'
-import { CURRENT_USER, DELETE_ACCOUNT, POLL_TELEGRAM_LOGIN, START_TELEGRAM_LOGIN } from '@/api/documents'
+import { CURRENT_USER, DELETE_ACCOUNT, POLL_TELEGRAM_LOGIN } from '@/api/documents'
 import type {
   CurrentUserQuery,
   DeleteAccountMutation,
   PollTelegramLoginMutation,
   PollTelegramLoginMutationVariables,
-  StartTelegramLoginMutation,
-  StartTelegramLoginMutationVariables,
 } from '@/api/generated/types'
 import { handleUnauthenticated, keys, queryClient, useGraphQL } from '@/api/query'
 import { copyFor, deviceLocale, type Copy, type Locale } from '@/lib/copy'
 import { COOKIE_SESSION, DEVICE_LABEL, forgetCredential, keepCredential, restoreCredential } from '@/lib/credential'
 import { registerThisDevice, unregisterThisDevice } from '@/lib/push'
+import { startTelegramLogin } from '@/lib/telegram'
 
 export type CurrentUser = NonNullable<CurrentUserQuery['currentUser']>
 
@@ -92,15 +91,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const signInWithTelegram = useCallback(async (): Promise<TelegramOutcome> => {
     const mine = ++attempt.current
     try {
-      const started = (
-        await graphql<StartTelegramLoginMutation, StartTelegramLoginMutationVariables>(START_TELEGRAM_LOGIN, {
-          input: { device: DEVICE_LABEL(copy.appName, Platform.OS) },
-        })
-      ).startTelegramLogin
-      if (!started?.url || !started.token || !started.secret || started.errors.length) return 'unavailable'
-      await Linking.openURL(started.url)
+      // Nothing may be awaited before this call: on the web it opens the
+      // t.me link, which has to happen inside the click.
+      const started = await startTelegramLogin(DEVICE_LABEL(copy.appName, Platform.OS))
+      if (!started) return 'unavailable'
 
-      const input = { token: started.token, secret: started.secret }
+      const input = started
       const startedAt = Date.now()
       while (Date.now() - startedAt < TIMEOUT_MS) {
         await sleep(POLL_MS)
@@ -160,7 +156,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     [ready, signedIn, user, locale, copy, signInWithTelegram, cancelTelegram, signOut, deleteAccount],
   )
 
-  return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>
+  // Nothing renders before it is known who is signed in: a screen that sends
+  // a signed-out person to /login must not do so while the web build is still
+  // asking the server (a phone knows at once, from the keychain).
+  return <SessionContext.Provider value={value}>{ready ? children : null}</SessionContext.Provider>
 }
 
 export function useSession(): Session {

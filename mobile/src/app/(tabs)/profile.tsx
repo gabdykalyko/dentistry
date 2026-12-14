@@ -1,11 +1,12 @@
 import { Link } from 'expo-router'
 import { useCallback } from 'react'
-import { Alert, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
 
 import { API_URL } from '@/api/client'
 import { keys, useGraphQL, useRefetchOnFocus } from '@/api/query'
 import { MY_DENTIST_OVERVIEW } from '@/api/documents'
 import type { MyDentistOverviewQuery } from '@/api/generated/types'
+import { ask, notify } from '@/lib/dialog'
 import { formatDay } from '@/lib/format'
 import { useSession } from '@/lib/session'
 import { colors, radius, space } from '@/lib/theme'
@@ -18,23 +19,17 @@ export default function ProfileScreen() {
 
   // Both stores require deletion to start in the app. A patient's account
   // goes at once; a professional's becomes a request for staff.
-  const confirmDeletion = () =>
-    Alert.alert(
+  const confirmDeletion = async () => {
+    const sure = await ask(
       copy.deleteAccount.confirmTitle,
       isProfessional ? copy.deleteAccount.confirmProfessional : copy.deleteAccount.confirmPatient,
-      [
-        { text: copy.deleteAccount.keep, style: 'cancel' },
-        {
-          text: copy.deleteAccount.confirm,
-          style: 'destructive',
-          onPress: async () => {
-            const outcome = await deleteAccount()
-            if (outcome === 'requested') Alert.alert(copy.deleteAccount.requested)
-            else if (outcome !== 'deleted') Alert.alert(copy.deleteAccount.failed)
-          },
-        },
-      ],
+      { keep: copy.deleteAccount.keep, confirm: copy.deleteAccount.confirm },
     )
+    if (!sure) return
+    const outcome = await deleteAccount()
+    if (outcome === 'requested') notify(copy.deleteAccount.requested)
+    else if (outcome !== 'deleted') notify(copy.deleteAccount.failed)
+  }
   const overviewQuery = useGraphQL<MyDentistOverviewQuery>(keys.myOverview, MY_DENTIST_OVERVIEW, undefined, {
     enabled: signedIn && isProfessional,
   })

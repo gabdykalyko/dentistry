@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Builds the Expo app for the web (ADR 0001) and puts it where Rails serves it:
+#   public/app/            hashed scripts and assets, served as static files
+#   lib/app_shell/index.html  the page, served by AppShellController for every
+#                          /app address with the CSRF token and the language
+# Kept out of public/ so the static file server cannot hand out the page
+# without them.
+#
+#   bin/build-app-web            export from mobile/ (needs `npm ci` there)
+#   bin/build-app-web DIR        install an export made elsewhere (the Dockerfile)
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+source_dir="${1:-}"
+if [ -z "$source_dir" ]; then
+  (cd mobile && npx expo export --platform web --output-dir ../tmp/app-web)
+  source_dir=tmp/app-web
+fi
+
+rm -rf public/app lib/app_shell
+mkdir -p public/app lib/app_shell
+cp -R "$source_dir"/. public/app/
+mv public/app/index.html lib/app_shell/index.html
+echo "Web build installed: public/app, lib/app_shell/index.html"

@@ -17,7 +17,15 @@ export const plural = (locale: Locale, count: number, forms: [string, string, st
   return forms[2]
 }
 
-export const deviceLocale = (): Locale => (getLocales()[0]?.languageCode === 'kk' ? 'kk' : 'ru')
+// The phone's language. In the web build Rails sets <html lang> from the
+// address the person came from (/kk/… → kk), so the app speaks the language of
+// the site they were on; expo-localization reads that first on the web.
+export const deviceLocale = (): Locale => {
+  if (typeof document !== 'undefined' && document.documentElement.lang) {
+    return document.documentElement.lang === 'kk' ? 'kk' : 'ru'
+  }
+  return getLocales()[0]?.languageCode === 'kk' ? 'kk' : 'ru'
+}
 
 const COPY = {
   ru: {

@@ -65,3 +65,7 @@ node_modules
 
 # RSpec persistence file (--only-failures)
 /.rspec_status
+
+# The Expo app's web build (bin/build-app-web)
+/public/app
+/lib/app_shell
