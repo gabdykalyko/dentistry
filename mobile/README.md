@@ -59,22 +59,11 @@ lagged before; until then, use a development build.
    Expo Go asks you to be signed in to the same Expo account as the computer
    (`npx expo login` there, the profile tab in Expo Go).
 
-## On the web, under /app
+## Platforms
 
-The same app is built for the browser and served by Rails at `/app` (no Node
-server). From the repository root:
-
-```bash
-bin/build-app-web    # expo export --platform web, then installs it for Rails
-bin/rails server     # open http://localhost:3000/app
-```
-
-The web build talks to the same origin with the site's cookie session, so it
-needs no `EXPO_PUBLIC_API_URL`. What differs by platform sits in `*.web.ts`
-and `*.web.tsx` files next to the native ones: sign-in start, credential, API
-client, dialogs, the date input, push (none). A clinical case from the browser
-opens the site's form (`/account/cases/new`). Rebuild after changing the app:
-`/app` serves the last build, not the source.
+iOS and Android only (`platforms` in `app.json`). The website, the cabinet
+included, is the Rails site (ADR 0002); old `/app/*` links redirect there in
+a browser and still open the app on a phone (`+native-intent.tsx`).
 
 ## Push notifications
 

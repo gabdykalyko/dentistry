@@ -262,7 +262,8 @@ Needs, on top of the screens:
   sits behind a login, which does not hold for an app in the stores. Done in
   the app (2026-12-14): the doctor's profile, the clinics, their prices and
   team are app screens in Russian and Kazakh (`mobile/src/app/doctor.tsx`,
-  `mobile/src/app/clinics/`), on the phone and at `/app`
+  `mobile/src/app/clinics/`); on the web the same pages are the site's
+  cabinet (ADR 0002)
 - one Apple developer account ($99 a year) and one Google Play account ($25
   once), shared with `duel`
 

@@ -11,18 +11,15 @@
 # case), so a link to one opens the same screen in the installed app
 # (mobile/src/app/+native-intent.tsx maps them). Also everything under /app,
 # the old web build's addresses, so links already sent keep opening the app;
-# in a browser they redirect to the site (AppRedirectsController). The web
-# build's bundle is not a page and stays out. A link the app cannot show must
-# stay in the browser, so nothing else is claimed. mobile/app.json lists the
-# same paths for Android (spec/requests/app_links_spec.rb keeps them equal).
+# in a browser they redirect to the site (AppRedirectsController). A link the
+# app cannot show must stay in the browser, so nothing else is claimed.
+# mobile/app.json lists the same paths for Android
+# (spec/requests/app_links_spec.rb keeps them equal).
 class AppLinksController < ActionController::Base # rubocop:disable Rails/ApplicationController
   BUNDLE_ID = 'kz.dentistry.app'
   SITE_PATHS = ['/dentist/*', '/visits', '/account', '/account/inbox', '/account/inbox/*', '/account/doctor',
                 '/account/schedule', '/account/clinics', '/account/clinics/*', '/account/cases/new'].freeze
   PATHS = (SITE_PATHS + SITE_PATHS.map { |path| "/kk#{path}" } + ['/app', '/app/*']).freeze
-  # Files of the web build, never a screen. Apple reads the list in order, so
-  # these come first.
-  EXCLUDED = ['/app/_expo/*', '/app/assets/*'].freeze
 
   def apple
     team_id = ENV.fetch('APPLE_TEAM_ID', nil).presence
@@ -48,6 +45,6 @@ class AppLinksController < ActionController::Base # rubocop:disable Rails/Applic
   private
 
   def apple_components
-    EXCLUDED.map { |path| { '/': path, exclude: true } } + PATHS.map { |path| { '/': path } }
+    PATHS.map { |path| { '/': path } }
   end
 end

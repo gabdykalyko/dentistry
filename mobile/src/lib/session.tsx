@@ -11,7 +11,7 @@ import type {
 } from '@/api/generated/types'
 import { handleUnauthenticated, keys, queryClient, useGraphQL } from '@/api/query'
 import { copyFor, deviceLocale, type Copy, type Locale } from '@/lib/copy'
-import { COOKIE_SESSION, DEVICE_LABEL, forgetCredential, keepCredential, restoreCredential } from '@/lib/credential'
+import { DEVICE_LABEL, forgetCredential, keepCredential, restoreCredential } from '@/lib/credential'
 import { registerThisDevice, unregisterThisDevice } from '@/lib/push'
 import { startTelegramLogin } from '@/lib/telegram'
 
@@ -57,20 +57,19 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       .finally(() => setRestored(true))
   }, [])
 
-  // Who is signed in decides which tabs exist. On a phone that is known once
-  // there is a token; on the web only the server knows (the cookie is httpOnly).
-  const asking = restored && (COOKIE_SESSION || hasCredential)
+  // Who is signed in decides which tabs exist: known once the keychain has
+  // been read, so nothing waits for the server.
+  const asking = restored && hasCredential
   const current = useGraphQL<CurrentUserQuery>(keys.currentUser, CURRENT_USER, undefined, { enabled: asking })
   const user = asking ? (current.data?.currentUser ?? null) : null
-  const signedIn = COOKIE_SESSION ? Boolean(user) : hasCredential
-  const ready = restored && (!COOKIE_SESSION || !current.isPending)
+  const signedIn = hasCredential
+  const ready = restored
 
   // Forget the session here and everything cached for it.
   const drop = useCallback(async () => {
     await forgetCredential()
     setHasCredential(false)
     queryClient.clear()
-    if (COOKIE_SESSION) queryClient.setQueryData(keys.currentUser, { currentUser: null })
   }, [])
 
   // A credential the server no longer accepts is dropped here, once, rather
@@ -91,8 +90,6 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const signInWithTelegram = useCallback(async (): Promise<TelegramOutcome> => {
     const mine = ++attempt.current
     try {
-      // Nothing may be awaited before this call: on the web it opens the
-      // t.me link, which has to happen inside the click.
       const started = await startTelegramLogin(DEVICE_LABEL(copy.appName, Platform.OS))
       if (!started) return 'unavailable'
 
@@ -156,9 +153,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     [ready, signedIn, user, locale, copy, signInWithTelegram, cancelTelegram, signOut, deleteAccount],
   )
 
-  // Nothing renders before it is known who is signed in: a screen that sends
-  // a signed-out person to /login must not do so while the web build is still
-  // asking the server (a phone knows at once, from the keychain).
+  // Nothing renders before the keychain has been read: a screen that sends a
+  // signed-out person to /login must not do so for someone who is signed in.
   return <SessionContext.Provider value={value}>{ready ? children : null}</SessionContext.Provider>
 }
 

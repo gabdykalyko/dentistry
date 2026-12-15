@@ -2,6 +2,10 @@
   "expo": {
     "name": "StomDoc",
     "slug": "dentistry",
+    "platforms": [
+      "ios",
+      "android"
+    ],
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -181,8 +185,7 @@
     ],
     "scheme": "dentistry",
     "experiments": {
-      "typedRoutes": true,
-      "baseUrl": "/app"
+      "typedRoutes": true
     },
     "extra": {
       "router": {},
@@ -190,11 +193,6 @@
         "projectId": "06049411-62fd-4fd5-832b-ad2d309215b0"
       }
     },
-    "owner": "gabdykalyk",
-    "web": {
-      "output": "single",
-      "bundler": "metro",
-      "favicon": "./assets/favicon.png"
-    }
+    "owner": "gabdykalyk"
   }
 }
