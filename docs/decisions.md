@@ -187,6 +187,14 @@ deleting it.
   the finished Expo app thrown away); the Expo web build with a desktop layout
   (every screen twice in `*.web.tsx`, no real tables or links, and the
   patient's path still split between two web interfaces).
+- **Turbo on the whole site** (PR 2 of the move): Drive everywhere, so the
+  islands mount on `turbo:load` and unmount before Turbo caches a page; a
+  signed-in page says `turbo-cache-control: no-cache`, `Cache-Control:
+  private, no-store` and `noindex`. One layout for the signed-in pages
+  (`layouts/cabinet`): the public header and footer, a menu on a computer,
+  the app's tabs at the bottom on a phone. **Rejected**: Drive only on the
+  signed-in pages (two kinds of navigation on one site, and the standard
+  asks for Drive everywhere); Stimulus before there is a controller to write.
 - Unchanged from ADR 0001: the cookie session for the site, the JWT in
   `expo-secure-store` for the app, GraphQL with codegen (the recorded
   deviation), push through the bot and `expo-notifications`, and the

@@ -44,16 +44,25 @@
     <meta name="telegram-bot" content="<%= Auth::Services::TelegramBot.username %>">
     <%= csp_meta_tag %>
 
-    <%= vite_stylesheet_tag 'application' %>
+    <%# A signed-in page is somebody's own: Turbo must not show it from its
+        cache as a preview, to them later or to the next person on the device. %>
+    <% if content_for?(:cabinet) %>
+      <meta name="turbo-cache-control" content="no-cache">
+    <% end %>
+
+    <%# A new deploy changes these files' names: Turbo then loads the page in
+        full instead of swapping the body under old scripts. %>
+    <%= vite_stylesheet_tag 'application', 'data-turbo-track': 'reload' %>
 
     <%= vite_client_tag %>
     <%= vite_react_refresh_tag %>
-    <%= vite_typescript_tag 'islands.tsx' %>
+    <%= vite_typescript_tag 'islands.tsx', 'data-turbo-track': 'reload' %>
   </head>
 
-  <body class="min-h-screen bg-canvas text-ink antialiased">
+  <body class="min-h-screen bg-canvas text-ink antialiased <%= 'max-md:pb-16' if content_for?(:tab_bar) %>">
     <%= render 'shared/header' %>
-    <%= yield %>
+    <%= content_for?(:cabinet) ? yield(:cabinet) : yield %>
     <%= render 'shared/footer' %>
+    <%= yield :tab_bar %>
   </body>
 </html>

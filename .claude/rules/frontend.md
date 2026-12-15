@@ -10,8 +10,17 @@ paths:
 ## Where a page renders
 - Public discovery pages are ERB from Rails. React is left with the islands:
   booking form and dialog, auth dialogs, invite a dentist, ask to join a
-  clinic. Do not move a public page into React. Behind a login is the Expo
-  app (`mobile/`, served at `/app`); link to it with `app_screen_path`.
+  clinic. Do not move a public page into React.
+- Behind a login is the site too (ADR 0002): ERB pages in the cabinet
+  layout (`CabinetController`, `layouts/cabinet`): a menu on a computer, the
+  app's tabs at the bottom on a phone, one list in `CabinetHelper`. Check them
+  at 390 and 1280 px. `app_screen_path` (the old `/app` web build) is only for
+  a screen that is not a page here yet.
+- Turbo Drive is on for the whole site. A form answers with a redirect (303)
+  or with 422 and the form again; an in-place change answers with a Turbo
+  Stream. Islands mount on `turbo:load` and unmount before Turbo caches the
+  page (`entrypoints/islands.tsx`); a script that runs per page goes there
+  too, a listener on `document` is added once.
 - Islands load the API client on demand. Keep it off the critical path of a
   public page.
 - A slot is a plain link to the profile with the time in the address; the

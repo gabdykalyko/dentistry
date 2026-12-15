@@ -1,4 +1,4 @@
-<main class="mx-auto max-w-4xl px-4 py-12">
+<main class="max-w-4xl">
   <div class="flex flex-wrap items-end justify-between gap-4">
     <div>
       <h1 class="text-3xl font-semibold text-ink"><%= t('account.cases.index.heading') %></h1>
@@ -11,9 +11,6 @@
     </a>
   </div>
 
-  <% if flash[:notice] %>
-    <p class="mt-6 rounded-xl border border-line bg-pine-tint px-4 py-3 text-sm text-pine-strong" role="status"><%= flash[:notice] %></p>
-  <% end %>
 
   <% if @cases.any? %>
     <ul class="mt-8 divide-y divide-line rounded-xl border border-line bg-surface">

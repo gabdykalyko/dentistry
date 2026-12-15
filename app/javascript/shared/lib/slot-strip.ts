@@ -61,8 +61,13 @@ async function expandCard(trigger: HTMLAnchorElement, holder: HTMLElement) {
   trigger.setAttribute('aria-expanded', 'true')
 }
 
-export function enableSlotStrips() {
+// The script-only controls of the strips on the page in view: on every page
+// Turbo shows, not only the first.
+export function revealSlotStrips() {
   reveal(document)
+}
+
+export function enableSlotStrips() {
 
   document.addEventListener('click', (event) => {
     const target = event.target as HTMLElement | null

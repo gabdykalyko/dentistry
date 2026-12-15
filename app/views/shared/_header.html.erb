@@ -23,7 +23,7 @@
       <%= render 'shared/locale_switch' %>
 
       <% if current_user %>
-        <a href="<%= app_screen_path('/profile') %>" class="text-sm font-medium text-ink-soft transition hover:text-ink">
+        <a href="<%= account_path %>" class="text-sm font-medium text-ink-soft transition hover:text-ink">
           <%= t('header.account') %>
         </a>
         <% if current_user.moderator? || current_user.admin? %>

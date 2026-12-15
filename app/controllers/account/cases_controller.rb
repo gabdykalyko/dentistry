@@ -4,7 +4,7 @@ module Account
   # A dentist's own clinical cases: the list, the upload form, and removal. A
   # removed case is gone, which is also how a patient's withdrawn consent is
   # honoured: the dentist deletes it.
-  class CasesController < ApplicationController
+  class CasesController < CabinetController
     before_action :require_dentist
 
     # The upload form's rows, pre-filled in matching pairs so that the natural

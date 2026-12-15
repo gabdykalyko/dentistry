@@ -4,7 +4,7 @@
 # ones already answered or past, each with where its request stands (sent →
 # confirmed → completed, or cancelled). Behind the Telegram sign-in like the
 # rest of the account: the page asks for it when nobody is signed in.
-class VisitsController < ApplicationController
+class VisitsController < CabinetController
   HISTORY_LIMIT = 20
 
   def show
@@ -26,10 +26,21 @@ class VisitsController < ApplicationController
     return redirect_to visits_path, alert: t('visits.not_found') if visit.nil?
 
     visit.update!(status: :cancelled, responded_at: Time.current)
-    redirect_to visits_path, notice: t('visits.cancelled')
+    respond_to do |format|
+      # The card goes, the page stays where it was scrolled.
+      format.turbo_stream { render turbo_stream: cancel_streams(visit) }
+      format.html { redirect_to visits_path, notice: t('visits.cancelled') }
+    end
   end
 
   private
+
+  def cancel_streams(visit)
+    streams = [turbo_stream.remove(visit),
+               turbo_stream.replace('cabinet_flash', partial: 'cabinet/flash', locals: { notice: t('visits.cancelled'), alert: nil })]
+    streams << turbo_stream.replace('visits_empty', partial: 'visits/empty', locals: { hidden: false }) if upcoming_visits.none?
+    streams
+  end
 
   # Only what the patient could still call off: their own future visits that
   # nobody has closed yet.

@@ -3,7 +3,7 @@
 # Leaving a review is a plain server-rendered form. No GraphQL: nothing but the
 # browser needs it yet, and a form that works without JavaScript is one less
 # thing that can break between a patient and their opinion.
-class ReviewsController < ApplicationController
+class ReviewsController < CabinetController
   before_action :require_login
   before_action :load_appointment
 

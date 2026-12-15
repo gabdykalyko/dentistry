@@ -1,0 +1,16 @@
+<main class="max-w-2xl">
+  <a href="<%= account_path %>" class="text-sm text-ink-faint transition hover:text-ink lg:hidden">← <%= t('cabinet.items.profile') %></a>
+  <h1 class="mt-3 text-3xl text-ink sm:text-4xl lg:mt-0"><%= t('account.deletion.heading') %></h1>
+  <div class="mt-6 rounded-3xl border border-line bg-surface p-6">
+    <p class="leading-7 text-ink-soft">
+      <%= @by_staff ? t('account.deletion.professional') : t('account.deletion.patient') %>
+    </p>
+    <div class="mt-6 flex flex-wrap gap-3">
+      <%# A full page load, not Turbo: a deleted account's session ends here,
+          and the next page must start with a fresh one. %>
+      <%= button_to t('account.deletion.confirm'), account_path, method: :delete, data: { turbo: false },
+                    class: 'inline-flex min-h-11 items-center rounded-full bg-danger px-5 text-sm font-semibold text-white transition hover:opacity-90' %>
+      <a href="<%= account_path %>" class="inline-flex min-h-11 items-center rounded-full border border-line-strong px-5 text-sm font-medium text-ink transition hover:bg-sand"><%= t('account.deletion.keep') %></a>
+    </div>
+  </div>
+</main>

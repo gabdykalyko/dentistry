@@ -1,0 +1,79 @@
+<main class="max-w-3xl">
+  <% if current_user.nil? %>
+    <div class="mx-auto max-w-3xl px-4 py-10 sm:py-12">
+      <h1 class="text-3xl text-ink sm:text-4xl"><%= t('account.profile.heading') %></h1>
+      <p class="mt-3 text-ink-soft"><%= t('account.profile.signed_out') %></p>
+      <div class="mt-8" data-island="sign-in-button"></div>
+    </div>
+  <% else %>
+    <% user = current_user %>
+    <div class="flex items-center gap-4">
+      <span class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-pine-tint font-display text-2xl text-pine-strong" aria-hidden="true">
+        <%= user.full_name.split.map { |word| word[0] }.first(2).join %>
+      </span>
+      <div class="min-w-0">
+        <h1 class="text-3xl text-ink sm:text-4xl"><%= user.full_name %></h1>
+        <% if user.telegram_username.present? %>
+          <p class="mt-1 text-sm text-ink-faint"><%= t('account.profile.telegram', username: user.telegram_username) %></p>
+        <% end %>
+      </div>
+    </div>
+
+    <% if user.deletion_requested_at %>
+      <p class="mt-6 rounded-2xl border border-line bg-sand px-4 py-3 text-sm text-ink-soft"><%= t('account.deletion.requested') %></p>
+    <% end %>
+
+    <% upcoming = @next_visit %>
+    <section class="mt-8" aria-labelledby="profile-next">
+      <h2 id="profile-next" class="font-sans text-xs font-semibold uppercase tracking-wider text-ink-faint"><%= t('account.profile.next_visit') %></h2>
+      <a href="<%= visits_path %>" class="mt-3 flex items-center justify-between gap-4 rounded-3xl border border-line bg-surface p-5 transition hover:border-line-strong">
+        <% if upcoming %>
+          <div class="min-w-0">
+            <p class="font-display text-xl text-ink"><%= datetime_local(upcoming.requested_at) %></p>
+            <p class="mt-1 text-sm text-ink-soft"><%= upcoming.dentist_profile.user.full_name %> · <%= upcoming.clinic.name %></p>
+          </div>
+          <span class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold <%= visit_status_classes(upcoming) %>"><%= t("visits.status.#{upcoming.status}") %></span>
+        <% else %>
+          <p class="text-ink-soft"><%= t('account.profile.no_visits') %></p>
+          <span class="shrink-0 text-sm font-semibold text-pine"><%= t('visits.heading') %> →</span>
+        <% end %>
+      </a>
+    </section>
+
+    <%# A phone has no menu beside the page: its sections are here, as in the app. %>
+    <% cabinet_menu.each do |heading, items| %>
+      <% items = items.reject { |item| item.key.in?(%i[profile visits]) } %>
+      <% next if items.empty? %>
+      <section class="mt-8 lg:hidden">
+        <h2 class="font-sans text-xs font-semibold uppercase tracking-wider text-ink-faint"><%= t("cabinet.menu.#{heading}") %></h2>
+        <ul class="mt-3 divide-y divide-line rounded-3xl border border-line bg-surface">
+          <% items.each do |item| %>
+            <li>
+              <a href="<%= item.path %>" class="flex min-h-14 items-center gap-3 px-5 text-ink">
+                <%= line_icon(item.icon, classes: 'h-5 w-5 shrink-0 text-pine') %>
+                <span class="flex-1"><%= t("cabinet.items.#{item.key}") %></span>
+                <span class="text-ink-faint" aria-hidden="true">›</span>
+              </a>
+            </li>
+          <% end %>
+        </ul>
+      </section>
+    <% end %>
+
+    <section class="mt-8">
+      <h2 class="font-sans text-xs font-semibold uppercase tracking-wider text-ink-faint"><%= t('account.profile.documents') %></h2>
+      <ul class="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+        <li><a href="<%= privacy_path %>" class="text-ink-soft underline-offset-2 transition hover:text-pine hover:underline"><%= t('privacy.heading') %></a></li>
+        <li><a href="<%= terms_path %>" class="text-ink-soft underline-offset-2 transition hover:text-pine hover:underline"><%= t('terms.heading') %></a></li>
+      </ul>
+    </section>
+
+    <div class="mt-10 flex flex-wrap items-center gap-3 border-t border-line pt-6">
+      <%= button_to t('header.sign_out'), destroy_user_session_path, method: :delete,
+                    class: 'inline-flex min-h-11 items-center gap-2 rounded-full border border-line-strong px-5 text-sm font-medium text-ink transition hover:bg-sand' %>
+      <% unless user.deletion_requested_at %>
+        <a href="<%= account_deletion_path %>" class="px-2 py-2 text-sm text-ink-faint underline underline-offset-2 transition hover:text-danger"><%= t('account.deletion.button') %></a>
+      <% end %>
+    </div>
+  <% end %>
+</main>
