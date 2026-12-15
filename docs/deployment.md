@@ -77,9 +77,15 @@ an hour. It does not migrate, so it crash-loops until web has migrated.
 The image preloads jemalloc (`LD_PRELOAD`) and sets `MALLOC_ARENA_MAX=2`, which
 keeps a threaded Ruby process from growing through fragmentation. Action Cable
 (`/cable`) only tells open cabinet pages to refresh when an appointment
-changes, on the in-process `async` adapter: no Redis. That holds while jobs run
-inside Puma; a separate worker container needs `solid_cable` first, or its
-broadcasts reach nobody. The proxy in front must pass WebSocket upgrades on
+changes, on the in-process `async` adapter: no Redis. That holds while
+everything runs in one process: jobs as threads inside Puma
+(`solid_queue_mode :async`, checked locally: a job's refresh reaches the
+browser, a forked worker's does not) and Puma not clustered. A separate worker
+container, `solid_queue_mode :fork` or `WEB_CONCURRENCY` above 1 needs
+`solid_cable` first, or broadcasts from the other processes reach nobody
+(`spec/config/cable_spec.rb` fails on the first two in the repository). A
+change from a console or `bin/rails runner` refreshes nothing; pages show it on
+their next load. The proxy in front must pass WebSocket upgrades on
 `/cable`; without them the pages still work, they just do not refresh by
 themselves.
 
