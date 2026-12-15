@@ -22,18 +22,11 @@ module Clinics
         field :errors, [::Shared::Errors::Type], null: false
 
         def resolve(id:, **attributes)
-          user = require_current_user!
-          clinic = Clinic.find_by(id:)
-          return { clinic: nil, errors: [mutation_error(code: 'CLINIC_NOT_FOUND')] } if clinic.nil?
+          result = ::Clinics::Services::ClinicCard.new(require_current_user!).update(Clinic.find_by(id:), attributes)
+          return { clinic: result.clinic, errors: [] } if result.success?
+          return { clinic: nil, errors: [mutation_error(code: result.error_code)] } if result.error_code
 
-          unless user.can_manage_clinic?(clinic)
-            return { clinic: nil, errors: [mutation_error(code: 'CLINIC_ACCESS_DENIED')] }
-          end
-
-          clinic.assign_attributes(attributes)
-          return { clinic: nil, errors: validation_errors_for(clinic.errors, code_map: ERROR_CODES) } unless clinic.save
-
-          { clinic:, errors: [] }
+          { clinic: nil, errors: validation_errors_for(result.errors, code_map: ERROR_CODES) }
         end
       end
     end

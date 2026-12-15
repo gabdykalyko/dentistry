@@ -50,6 +50,15 @@ module Clinics
         success(nil)
       end
 
+      # Taking a doctor off the clinic's team, by one of its admins. The app
+      # (RemoveClinicMembership) and the site both call it.
+      def dismiss(user:, membership:)
+        return failure('CLINIC_MEMBERSHIP_NOT_FOUND') if membership.nil?
+        return failure('CLINIC_MEMBERSHIP_ACCESS_DENIED') unless user.can_manage_clinic?(membership.clinic)
+
+        remove(membership:)
+      end
+
       private
 
       def build_request_membership(clinic:, dentist_profile:)

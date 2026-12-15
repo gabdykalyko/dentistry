@@ -14,8 +14,8 @@ paths:
 - Behind a login is the site too (ADR 0002): ERB pages in the cabinet
   layout (`CabinetController`, `layouts/cabinet`): a menu on a computer, the
   app's tabs at the bottom on a phone, one list in `CabinetHelper`. Check them
-  at 390 and 1280 px. `app_screen_path` (the old `/app` web build) is only for
-  a screen that is not a page here yet.
+  at 390 and 1280 px. Every screen of the old `/app` web build has its page
+  here now; do not link to `/app` (`app_screen_path`) again.
 - Turbo Drive is on for the whole site. A form answers with a redirect (303)
   or with 422 and the form again; an in-place change answers with a Turbo
   Stream. Islands mount on `turbo:load` and unmount before Turbo caches the

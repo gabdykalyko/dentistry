@@ -13,11 +13,8 @@ module Clinics
 
         def resolve(id:)
           user = require_current_user!
-          membership = ClinicMembership.find_by(id: id)
-          return error_response('CLINIC_MEMBERSHIP_NOT_FOUND') unless membership
-          return error_response('CLINIC_MEMBERSHIP_ACCESS_DENIED') unless user.can_manage_clinic?(membership.clinic)
-
-          memberships_manager.remove(membership:)
+          result = memberships_manager.dismiss(user:, membership: ClinicMembership.find_by(id:))
+          return error_response(result.error_code) unless result.success?
 
           { success: true, errors: [] }
         end

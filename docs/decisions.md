@@ -214,6 +214,12 @@ deleting it.
   container comes back); Turbo Streams carrying the rows (a refresh re-reads
   the page with the viewer's own permissions, so nothing private travels in a
   broadcast).
+- **A clinic on the site** (PR 4): `/account/clinics` (the list, a new clinic,
+  one clinic's prices, team and card), the same way: `ClinicCard`,
+  `ClinicPrices` and `ClinicMembershipsManager#dismiss` serve the mutations
+  and the controllers. The procedure is a plain `<select>` grouped by service
+  (the app's search box exists because a phone app has no good select; a
+  browser has one, and it works without JavaScript).
 - Unchanged from ADR 0001: the cookie session for the site, the JWT in
   `expo-secure-store` for the app, GraphQL with codegen (the recorded
   deviation), push through the bot and `expo-notifications`, and the

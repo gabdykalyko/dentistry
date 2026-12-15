@@ -21,27 +21,10 @@ module Clinics
                                     description: 'WhatsApp number in any spelling; stored as +7XXXXXXXXXX. Empty removes it.'
 
         def resolve(**attributes)
-          user = require_current_user!
-          clinic = Clinic.new(attributes)
-          clinic.assign_attributes(status: :pending, submitted_at: Time.current, reviewed_at: nil, reviewed_by: nil)
-          return { clinic: nil, errors: validation_errors_for(clinic.errors, code_map: ERROR_CODES) } unless clinic.save
+          result = ::Clinics::Services::ClinicCard.new(require_current_user!).create(attributes)
+          return { clinic: result.clinic, errors: [] } if result.success?
 
-          create_admin_link!(clinic, user)
-
-          { clinic:, errors: [] }
-        end
-
-        private
-
-        def create_admin_link!(clinic, user)
-          ClinicAdmin.create!(
-            clinic:,
-            user:,
-            invited_by: user,
-            status: :active,
-            invited_at: Time.current,
-            accepted_at: Time.current
-          )
+          { clinic: nil, errors: validation_errors_for(result.errors, code_map: ERROR_CODES) }
         end
       end
     end
