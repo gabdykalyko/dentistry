@@ -107,8 +107,14 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
+      # Time and size in the run's summary, so a change to the Dockerfile shows
+      # what it costs.
       - name: Build the image
-        run: docker build --tag dentistry:ci .
+        run: |
+          start=$(date +%s)
+          docker build --tag dentistry:ci .
+          size=$(docker image inspect dentistry:ci --format '{{.Size}}' | numfmt --to=iec --suffix=B)
+          echo "Image: ${size}, built in $(( $(date +%s) - start )) s (no cache)" | tee -a "$GITHUB_STEP_SUMMARY"
 
   # Separate job: it needs the whole history, and no database or Ruby.
   secrets:
