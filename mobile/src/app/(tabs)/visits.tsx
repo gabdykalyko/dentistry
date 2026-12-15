@@ -1,11 +1,14 @@
 import { Link, router } from 'expo-router'
-import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native'
+import { FlatList, Linking, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native'
 
 import { useRefetchOnFocus } from '@/api/query'
 import { useMyVisits, useUpdateStatus, type Visit } from '@/lib/requests'
 import { StatusBadge } from '@/components/StatusBadge'
 import { ask, notify } from '@/lib/dialog'
 import { formatWhen } from '@/lib/format'
+import { clinicMapUrl } from '@/lib/maps'
+import { track } from '@/lib/track'
+import { whatsappUrl } from '@/lib/whatsapp'
 import { useSession } from '@/lib/session'
 import { colors, radius, space } from '@/lib/theme'
 
@@ -22,6 +25,14 @@ export default function VisitsScreen() {
     const failed = await change(visit.id, 'cancelled')
     if (failed) notify(failed)
   }
+
+  // The dentist's own WhatsApp, else the clinic's, as on the site's /visits
+  // (WhatsappHelper#booking_whatsapp_url).
+  const whatsappFor = (visit: Visit) =>
+    whatsappUrl(
+      visit.dentistProfile.whatsapp ?? visit.clinic.whatsapp,
+      copy.whatsappMessage.dentistAt(visit.dentistProfile.fullName, visit.clinic.name),
+    )
 
   if (!signedIn) {
     return (
@@ -50,7 +61,9 @@ export default function VisitsScreen() {
             <StatusBadge status={item.status} />
           </View>
           <Text style={styles.name}>{item.dentistProfile.fullName}</Text>
-          <Text style={styles.faint}>{item.clinic.name}</Text>
+          <Text style={styles.faint}>
+            {item.clinic.name}, {item.clinic.address}
+          </Text>
           {item.reviewable ? (
             <Pressable
               style={styles.action}
@@ -64,6 +77,26 @@ export default function VisitsScreen() {
             >
               <Text style={styles.actionText}>{copy.visits.review}</Text>
             </Pressable>
+          ) : null}
+          {item.cancellable ? (
+            <View style={styles.contacts}>
+              {whatsappFor(item) ? (
+                <Pressable
+                  style={styles.chip}
+                  onPress={() => {
+                    track('whatsapp_opened')
+                    void Linking.openURL(whatsappFor(item) as string)
+                  }}
+                  accessibilityRole="link"
+                  testID="visit-whatsapp"
+                >
+                  <Text style={styles.chipText}>{copy.visits.whatsapp}</Text>
+                </Pressable>
+              ) : null}
+              <Pressable style={styles.chip} onPress={() => Linking.openURL(clinicMapUrl(item.clinic))} accessibilityRole="link" testID="visit-route">
+                <Text style={styles.chipText}>{copy.visits.route}</Text>
+              </Pressable>
+            </View>
           ) : null}
           {item.cancellable ? (
             <Pressable style={styles.action} onPress={() => cancel(item)} accessibilityRole="button">
@@ -87,6 +120,9 @@ const styles = StyleSheet.create({
   faint: { fontSize: 14, color: colors.inkFaint },
   empty: { marginTop: space(10) },
   action: { marginTop: space(2), paddingVertical: space(2) },
+  contacts: { flexDirection: 'row', flexWrap: 'wrap', gap: space(2), marginTop: space(2) },
+  chip: { paddingHorizontal: space(3.5), paddingVertical: space(2), borderWidth: 1, borderColor: colors.line, borderRadius: radius.lg },
+  chipText: { fontSize: 14, fontWeight: '500', color: colors.inkSoft },
   actionText: { fontSize: 15, color: colors.pine, fontWeight: '500' },
   cancelText: { fontSize: 15, color: colors.danger },
   primary: { height: 48, paddingHorizontal: space(8), alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.pine },

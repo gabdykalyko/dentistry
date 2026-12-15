@@ -7,7 +7,7 @@
 # simply open the site.
 #
 # Claimed: the pages the app has a screen for, in both languages (the dentist
-# profile, visits, the cabinet's inbox, doctor, schedule, clinics, a new
+# and clinic profiles, visits, the cabinet's inbox, doctor, schedule, clinics, a new
 # case), so a link to one opens the same screen in the installed app
 # (mobile/src/app/+native-intent.tsx maps them). Also everything under /app,
 # the old web build's addresses, so links already sent keep opening the app;
@@ -17,7 +17,7 @@
 # (spec/requests/app_links_spec.rb keeps them equal).
 class AppLinksController < ActionController::Base # rubocop:disable Rails/ApplicationController
   BUNDLE_ID = 'kz.dentistry.app'
-  SITE_PATHS = ['/dentist/*', '/visits', '/account', '/account/inbox', '/account/inbox/*', '/account/doctor',
+  SITE_PATHS = ['/dentist/*', '/clinic/*', '/visits', '/account', '/account/inbox', '/account/inbox/*', '/account/doctor',
                 '/account/schedule', '/account/clinics', '/account/clinics/*', '/account/cases/new'].freeze
   PATHS = (SITE_PATHS + SITE_PATHS.map { |path| "/kk#{path}" } + ['/app', '/app/*']).freeze
 

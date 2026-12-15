@@ -39,6 +39,11 @@
             {
               "scheme": "https",
               "host": "stomdoc.kz",
+              "pathPrefix": "/clinic/"
+            },
+            {
+              "scheme": "https",
+              "host": "stomdoc.kz",
               "path": "/visits"
             },
             {
@@ -85,6 +90,11 @@
               "scheme": "https",
               "host": "stomdoc.kz",
               "pathPrefix": "/kk/dentist/"
+            },
+            {
+              "scheme": "https",
+              "host": "stomdoc.kz",
+              "pathPrefix": "/kk/clinic/"
             },
             {
               "scheme": "https",

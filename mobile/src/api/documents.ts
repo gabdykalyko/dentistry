@@ -155,6 +155,7 @@ export const DENTIST_CARDS = /* GraphQL */ `
       cards {
         id
         fullName
+        photoUrl
         specializations
         yearsOfExperience
         ratingAverage
@@ -179,8 +180,8 @@ export const MY_REQUESTS = /* GraphQL */ `
       requestedAt
       cancellable
       reviewable
-      clinic { id name }
-      dentistProfile { id fullName }
+      clinic { id name address citySlug latitude longitude whatsapp }
+      dentistProfile { id fullName whatsapp }
     }
   }
 `
@@ -190,6 +191,7 @@ export const DENTIST_DETAIL = /* GraphQL */ `
     dentistDetail(id: $id) {
       id
       fullName
+      photoUrl
       bio
       specializations
       yearsOfExperience
@@ -200,6 +202,24 @@ export const DENTIST_DETAIL = /* GraphQL */ `
       cases {
         id title description procedureName visitsCount priceFrom priceTo
         photos { stage view thumbUrl largeUrl }
+      }
+      tagCounts { tag count }
+      reviews { id rating body tags authorName createdAt }
+    }
+  }
+`
+
+// A clinic's page: what the site's /clinic/:id shows, in one request.
+export const CLINIC_DETAIL = /* GraphQL */ `
+  query ClinicDetail($id: ID!) {
+    clinicDetail(id: $id) {
+      id name description city citySlug district address latitude longitude phone whatsapp licenseNumber
+      ratingAverage reviewsCount logoUrl photoUrls branchNames
+      openingHours { weekday opensAt closesAt }
+      services { id priceFrom priceTo notes service { id name category } serviceVariant { id name } }
+      dentists {
+        id fullName photoUrl specializations yearsOfExperience ratingAverage reviewsCount
+        consultationPrice hasSchedule slots { date times }
       }
       tagCounts { tag count }
       reviews { id rating body tags authorName createdAt }
@@ -229,6 +249,15 @@ export const CREATE_REVIEW = /* GraphQL */ `
 export const REPORT_REVIEW = /* GraphQL */ `
   mutation ReportReview($input: ReportReviewInput!) {
     reportReview(input: $input) {
+      success
+      errors { code field }
+    }
+  }
+`
+
+export const REPORT_CASE = /* GraphQL */ `
+  mutation ReportCase($input: ReportCaseInput!) {
+    reportCase(input: $input) {
       success
       errors { code field }
     }

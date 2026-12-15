@@ -12,6 +12,7 @@ module Dentists
 
         field :id, ID, null: false
         field :full_name, String, null: false
+        field :photo_url, String, description: 'Square portrait (800 px), absolute; null until the dentist adds one.'
         field :bio, String
         field :specializations, [String], null: false
         field :years_of_experience, Integer
@@ -24,6 +25,7 @@ module Dentists
         field :reviews, [Overviews::ReviewType], null: false
 
         def full_name = object.user.full_name
+        def photo_url = ImageUrl.portrait(object, :large, context[:base_url])
         def specializations = object.specializations.map(&:name)
         def rating_average = object.rating_average&.to_f
         def reviews_count = object.reviews_count.to_i

@@ -1,3 +1,4 @@
+import { isRunningInExpoGo } from 'expo'
 import Constants from 'expo-constants'
 import * as Device from 'expo-device'
 import * as Notifications from 'expo-notifications'
@@ -34,6 +35,9 @@ Notifications.setNotificationHandler({
 // build. None of those may stop the app from working; they only mean no push.
 async function obtainPushToken(channelName: string): Promise<string | null> {
   if (!Device.isDevice) return null
+  // Expo Go on Android cannot receive push at all (getExpoPushTokenAsync
+  // throws there): skip it rather than ask for a permission that buys nothing.
+  if (isRunningInExpoGo() && Platform.OS === 'android') return null
 
   try {
     if (Platform.OS === 'android') {

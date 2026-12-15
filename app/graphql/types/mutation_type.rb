@@ -14,6 +14,9 @@ module Types
     # Public: anyone, signed in or not.
     field :report_review, mutation: Appointments::GQL::Reviews::ReportMutation
 
+    # Signed in: a privacy report hides the case, so it needs an account.
+    field :report_case, mutation: Dentists::GQL::CaseReports::ReportMutation
+
     # Ownership
     field :upsert_dentist_profile, mutation: Dentists::GQL::DentistProfiles::UpsertMutation
     field :add_day_off, mutation: Dentists::GQL::Schedules::AddDayOffMutation
