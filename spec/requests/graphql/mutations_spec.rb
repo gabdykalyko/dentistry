@@ -148,6 +148,15 @@ RSpec.describe 'GraphQL mutations', type: :request do
       expect(profile).to be_pending
       expect(profile.specializations).to contain_exactly(specialization)
     end
+
+    it 'refuses a negative experience with its code' do
+      user = create_user(phone: '+77010000013', email: 'years@example.com', first_name: 'Dentist')
+      specialization = Specialization.create!(name: 'Therapist')
+      result = upsert_dentist_profile_as(user, specialization:, years: -3)
+
+      expect(result.dig('data', 'upsertDentistProfile', 'errors')).to eq([{ 'code' => 'INVALID_YEARS_OF_EXPERIENCE' }])
+      expect(user.reload.dentist_profile).to be_nil
+    end
   end
 
   describe 'respondClinicMembership' do
@@ -336,14 +345,14 @@ RSpec.describe 'GraphQL mutations', type: :request do
     )
   end
 
-  def upsert_dentist_profile_as(user, specialization:)
+  def upsert_dentist_profile_as(user, specialization:, years: 7)
     login_as(user)
     graphql_request(
       query: upsert_dentist_profile_mutation,
       variables: {
         input: {
           bio: 'Experienced dentist',
-          yearsOfExperience: 7,
+          yearsOfExperience: years,
           specializationIds: [specialization.id]
         }
       }

@@ -76,7 +76,12 @@ an hour. It does not migrate, so it crash-loops until web has migrated.
 
 The image preloads jemalloc (`LD_PRELOAD`) and sets `MALLOC_ARENA_MAX=2`, which
 keeps a threaded Ruby process from growing through fragmentation. Action Cable
-is unused and runs on the in-process `async` adapter: no Redis.
+(`/cable`) only tells open cabinet pages to refresh when an appointment
+changes, on the in-process `async` adapter: no Redis. That holds while jobs run
+inside Puma; a separate worker container needs `solid_cable` first, or its
+broadcasts reach nobody. The proxy in front must pass WebSocket upgrades on
+`/cable`; without them the pages still work, they just do not refresh by
+themselves.
 
 ## Environment variables
 

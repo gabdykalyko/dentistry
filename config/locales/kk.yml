@@ -456,6 +456,102 @@ kk:
       visits: Жазбаларым
       inbox: Өтінімдер
       profile: Профиль
+    save: Сақтау
+    saved: Сақталды
+    failed: Сақтау мүмкін болмады. Қайталап көріңіз.
+    check_field: "«%{field}» өрісін тексеріңіз"
+    moderation:
+      pending: Тексеруде
+      approved: Мақұлданды
+      rejected: Қабылданбады
+    errors:
+      BIO_BLANK: Өзіңіз туралы бір-екі сөйлем жазыңыз.
+      INVALID_YEARS_OF_EXPERIENCE: Өтіл — жылдың бүтін саны, нөлден кем емес.
+      SPECIALIZATIONS_NOT_FOUND: Мамандық табылмады. Бетті жаңартып, қайта таңдаңыз.
+      INVALID_WHATSAPP: "WhatsApp нөмірі — қазақстандық: +7 және 10 цифр."
+      SERVICE_VARIANT_NOT_FOUND: Қызметті тізімнен таңдаңыз.
+    fields:
+      bio: Өзім туралы
+      years_of_experience: Өтіл
+      name: Атауы
+      city: Қала
+      address: Мекенжай
+      phone: Телефон
+      email: Email
+      whatsapp: WhatsApp
+      description: Сипаттама
+      price_from: Бағасы бастап
+      price_to: Бағасы дейін
+      notes: Ескертпе
+  doctor:
+    lead: Пациенттерге өзіңіз туралы айтыңыз. Профиль модератор тексергеннен кейін каталогта шығады.
+    public_page: Сайттағы бетіңіз
+    years: Өтіл, жыл
+    bio: Өзім туралы
+    bio_placeholder: Тәжірибе, тәсіл, жиі келетін мәселелер
+    specializations: Мамандықтар
+    create: Профиль ашу
+    clinics: Клиникалар
+    no_clinics: Сіз әзірге StomDoc-тағы бірде-бір клиникада жұмыс істемейсіз. Клиника дәрігерді шақыру сілтемесімен қосады.
+    invitation: Сізді командаға шақырады
+    accept: Қабылдау
+    decline: Бас тарту
+    membership:
+      pending_clinic: Клиника шешімін күтуде
+      pending_dentist: Сіздің жауабыңызды күтуде
+      active: Осында жұмыс істейсіз
+      rejected: Қабылданбады
+  schedule:
+    hours: Қабылдау уақыты
+    clinic: Клиника
+    hours_by_clinic: Қабылдау уақытын клиника белгілейді.
+    no_hours: Қабылдау уақыты әлі берілмеген. Оны клиника толтырады.
+    days_off: Қабылдамаймын
+    no_days_off: Белгіленген күн жоқ
+    hint: Бұл күндері пациенттер бос уақытты көрмейді. Жасалған өтінімдер қалады.
+    from: Бастап
+    to: Дейін
+    add: Белгілеу
+    remove: Алып тастау
+    errors:
+      IN_THE_PAST: Бұл күндер өтіп кетті.
+      VALIDATION_ERROR: Күндерді тексеріңіз. Қатарынан 90 күннен артық белгілеуге болмайды.
+      NOT_A_DENTIST: Алдымен дәрігер профилін ашыңыз.
+  inbox:
+    lead: Сізге және клиникаларыңызға түскен пациент өтінімдері. Жаңалары осында өздігінен шығады, жауап пациентке Telegram-ға кетеді.
+    filter: Дәрігер
+    all_dentists: Барлық дәрігерлер
+    empty: Жаңа өтінім жоқ
+    empty_body: Пациент жазылғанда олар осында пайда болады.
+    when: Қашан
+    patient: Пациент
+    dentist: Дәрігер
+    clinic: Клиника
+    comment: Пікір
+    status_heading: Мәртебесі
+    answer: Жауап
+    write_telegram: Telegram-да жазу
+    call: Қоңырау шалу %{phone}
+    update_failed: Мәртебені өзгерту мүмкін болмады. Бетті жаңартыңыз.
+    status:
+      pending: Жауап күтуде
+      confirmed: Расталды
+      rejected: Қабылданбады
+      cancelled: Болдырылмады
+      completed: Қабылдау өтті
+    actions:
+      confirmed: Растау
+      rejected: Қабылдамау
+      cancelled: Болдырмау
+      completed: Қабылдау өтті
+    confirm:
+      rejected: Өтінімді қабылдамайсыз ба? Пациентке хабар барады.
+      cancelled: Расталған жазбаны болдырмайсыз ба? Пациентке хабар барады.
+    done:
+      confirmed: Өтінім расталды. Пациентке хабар барады.
+      rejected: Өтінім қабылданбады.
+      cancelled: Жазба болдырылмады.
+      completed: Қабылдау өткені белгіленді.
   account:
     profile:
       heading: Профиль

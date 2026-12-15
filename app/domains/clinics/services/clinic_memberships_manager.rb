@@ -19,6 +19,18 @@ module Clinics
         persist(membership)
       end
 
+      # The answer to whichever side is waiting: an invited dentist answers the
+      # clinic, a clinic's admin answers a dentist who asked to join. Anyone
+      # else is refused. The app (RespondMutation) and the site both call it.
+      def respond(user:, membership:, approve:)
+        if membership.pending_dentist? && user.dentist_profile&.id == membership.dentist_profile_id
+          return respond_as_dentist(membership:, approve:)
+        end
+        return respond_as_clinic(membership:, approve:) if membership.pending_clinic? && user.can_manage_clinic?(membership.clinic)
+
+        failure('CLINIC_MEMBERSHIP_ACCESS_DENIED')
+      end
+
       def respond_as_dentist(membership:, approve:)
         return failure('CLINIC_MEMBERSHIP_DENTIST_RESPONSE_NOT_PENDING') unless membership.pending_dentist?
 

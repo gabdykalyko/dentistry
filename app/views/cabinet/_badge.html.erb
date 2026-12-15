@@ -1,0 +1,3 @@
+<%# A status pill. `tone`: :ok, :wait, :off or :bad. %>
+<% classes = { ok: 'bg-pine-tint text-pine-strong', wait: 'bg-warn-tint text-warn', off: 'border border-line text-ink-faint', bad: 'bg-danger-tint text-danger' } %>
+<span class="inline-flex whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold <%= classes.fetch(tone) %>"><%= label %></span>

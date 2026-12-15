@@ -23,11 +23,7 @@ module Appointments
         field :created_at, GraphQL::Types::ISO8601DateTime, null: false
         field :updated_at, GraphQL::Types::ISO8601DateTime, null: false
 
-        def patient_name
-          return object.guest_name if object.guest_name.present?
-
-          [object.patient&.first_name, object.patient&.last_name].compact.join(' ').presence
-        end
+        delegate :patient_name, :patient_phone, to: :object
 
         # Names match the GraphQL fields, which cannot end in a question mark.
         def cancellable # rubocop:disable Naming/PredicateMethod
@@ -36,10 +32,6 @@ module Appointments
 
         def reviewable # rubocop:disable Naming/PredicateMethod
           object.completed? && object.review.blank?
-        end
-
-        def patient_phone
-          object.guest_phone.presence || object.patient&.phone
         end
 
         def patient_telegram_url

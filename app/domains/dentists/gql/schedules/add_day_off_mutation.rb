@@ -16,14 +16,10 @@ module Dentists
         field :errors, [::Shared::Errors::Type], null: false
 
         def resolve(starts_on:, ends_on:)
-          dentist = require_current_user!.dentist_profile
-          return { day_off: nil, errors: [mutation_error(code: 'NOT_A_DENTIST')] } if dentist.nil?
-          return { day_off: nil, errors: [mutation_error(code: 'IN_THE_PAST', field: 'endsOn')] } if ends_on < Date.current
+          result = ::Dentists::Services::DaysOff.new(require_current_user!.dentist_profile).add(starts_on:, ends_on:)
+          return { day_off: result.day_off, errors: [] } if result.success?
 
-          day_off = dentist.days_off.create(starts_on:, ends_on:)
-          return { day_off:, errors: [] } if day_off.persisted?
-
-          { day_off: nil, errors: [mutation_error(code: 'VALIDATION_ERROR', field: 'endsOn')] }
+          { day_off: nil, errors: [mutation_error(code: result.error_code, field: result.field)] }
         end
       end
     end

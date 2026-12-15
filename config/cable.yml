@@ -4,7 +4,10 @@ development:
 test:
   adapter: test
 
-# Nothing uses Action Cable (no channels, no client): the in-process adapter
-# needs no Redis or tables. Pick solid_cable when something starts broadcasting.
+# Turbo refreshes open cabinet pages (the inbox, visits) when an appointment
+# changes. Broadcasts come from the web process and from jobs, and the jobs run
+# inside Puma (SOLID_QUEUE_IN_PUMA), so one process holds every subscriber and
+# the in-process adapter is enough: no Redis, no tables. Move to solid_cable the
+# day jobs or web run in a second process.
 production:
   adapter: async

@@ -22,6 +22,9 @@ class Appointment < ApplicationRecord
   # exists, and a rolled-back booking must not text anybody.
   after_create_commit :notify_clinic_of_request
   after_update_commit :notify_patient_of_answer, if: :saved_change_to_status?
+  # Open inboxes and visit pages on the site refresh themselves (Turbo Streams
+  # over Action Cable): a new request shows up at the clinic without a reload.
+  after_commit :refresh_open_pages, on: %i[create update]
 
   validates :requested_at, presence: true
   validates :guest_phone, format: { with: /\A\+7\d{10}\z/, message: :invalid_phone_format }, allow_blank: true
@@ -32,9 +35,28 @@ class Appointment < ApplicationRecord
 
   scope :recent_first, -> { order(requested_at: :desc, created_at: :desc) }
   scope :created_since, ->(time) { where(created_at: time..) }
+
+  # The inbox of whoever is signed in: their own requests as a dentist, and
+  # every request at the clinics they manage. The app and the site both read it.
+  def self.incoming_for(user)
+    by_clinic = where(clinic_id: user.managed_clinics.select(:id))
+    user.dentist_profile ? by_clinic.or(where(dentist_profile_id: user.dentist_profile.id)) : by_clinic
+  end
   # One account can still hammer a clinic's inbox. Generous for a real patient.
   PATIENT_REQUESTS_PER_WINDOW = 10
   REQUEST_WINDOW = 1.hour
+
+  # Who asked: the account's name, or the name a guest typed before the beta.
+  def patient_name
+    return guest_name if guest_name.present?
+
+    [patient&.first_name, patient&.last_name].compact.join(' ').presence
+  end
+
+  # Only on requests from before the Telegram-only beta.
+  def patient_phone
+    guest_phone.presence || patient&.phone
+  end
 
   def self.patient_limit_reached?(patient)
     return false if patient.blank?
@@ -43,6 +65,15 @@ class Appointment < ApplicationRecord
   end
 
   private
+
+  # A refresh carries no data: each open page asks the server again, with its
+  # own session, so nothing private travels through the stream.
+  def refresh_open_pages
+    streams = [[dentist_profile, :requests], [clinic, :requests]]
+    streams << [patient, :visits] if patient
+    # The request id lets the page that made the change skip its own echo.
+    streams.each { |stream| Turbo::StreamsChannel.broadcast_refresh_to(*stream, request_id: Turbo.current_request_id) }
+  end
 
   def notify_clinic_of_request
     AppointmentNotificationJob.perform_later(appointment_id: id, audience: 'clinic')

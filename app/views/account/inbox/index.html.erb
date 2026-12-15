@@ -1,0 +1,61 @@
+<%# New requests and changes arrive by themselves: the page refreshes in place. %>
+<% turbo_refreshes_with method: :morph, scroll: :preserve %>
+<% inbox_streams.each do |stream| %><%= turbo_stream_from(*stream) %><% end %>
+<main>
+  <h1 class="text-3xl text-ink sm:text-4xl"><%= t('cabinet.items.inbox') %></h1>
+  <p class="mt-3 max-w-2xl text-ink-soft"><%= t('inbox.lead') %></p>
+
+  <% if @dentists.size > 1 %>
+    <nav class="mt-6 flex flex-wrap gap-2" aria-label="<%= t('inbox.filter') %>">
+      <% [[nil, t('inbox.all_dentists')], *@dentists.map { |dentist| [dentist.id, dentist.user.full_name] }].each do |id, name| %>
+        <% on = @dentist_id == id %>
+        <a href="<%= account_inbox_path(dentist: id) %>" <%= tag.attributes(aria: { current: ('true' if on) }) %>
+           class="inline-flex min-h-10 items-center rounded-full border px-4 text-sm transition <%= on ? 'border-pine bg-pine-tint font-semibold text-pine-strong' : 'border-line bg-surface text-ink-soft hover:border-line-strong' %>"><%= name %></a>
+      <% end %>
+    </nav>
+  <% end %>
+
+  <% if @requests.empty? %>
+    <%= render 'shared/empty_state', title: t('inbox.empty'), body: t('inbox.empty_body'), actions: [] %>
+  <% else %>
+    <%# A computer: a table to answer from in a row. A phone: cards that open the request. %>
+    <div class="mt-6 hidden overflow-hidden rounded-3xl border border-line bg-surface md:block">
+      <table class="w-full text-left text-sm">
+        <thead class="bg-sand/60 text-xs text-ink-faint">
+          <tr>
+            <th scope="col" class="px-5 py-3 font-medium"><%= t('inbox.when') %></th>
+            <th scope="col" class="px-3 py-3 font-medium"><%= t('inbox.patient') %></th>
+            <th scope="col" class="px-3 py-3 font-medium"><%= t('inbox.dentist') %> · <%= t('inbox.clinic') %></th>
+            <th scope="col" class="px-3 py-3 font-medium"><%= t('inbox.status_heading') %></th>
+            <th scope="col" class="px-5 py-3"><span class="sr-only"><%= t('inbox.answer') %></span></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line">
+          <% @requests.each do |request| %>
+            <tr id="<%= dom_id(request, :row) %>" class="align-middle">
+              <td class="whitespace-nowrap px-5 py-3.5 font-semibold text-ink"><a href="<%= account_request_path(id: request) %>" class="hover:text-pine"><%= datetime_local(request.requested_at) %></a></td>
+              <td class="px-3 py-3.5 text-ink"><%= request.patient_name || '—' %></td>
+              <td class="px-3 py-3.5 text-ink-soft"><%= request.dentist_profile.user.full_name %><br><span class="text-ink-faint"><%= request.clinic.name %></span></td>
+              <td class="px-3 py-3.5"><%= request_status_badge(request) %></td>
+              <td class="px-5 py-3.5"><%= render 'account/inbox/actions', request:, classes: 'justify-end' %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+    <ul class="mt-6 space-y-3 md:hidden">
+      <% @requests.each do |request| %>
+        <li>
+          <a href="<%= account_request_path(id: request) %>" class="block rounded-3xl border border-line bg-surface p-5">
+            <span class="flex items-start justify-between gap-3">
+              <span class="font-semibold text-ink"><%= datetime_local(request.requested_at) %></span>
+              <%= request_status_badge(request) %>
+            </span>
+            <span class="mt-1 block text-lg text-ink"><%= request.patient_name || '—' %></span>
+            <span class="block text-sm text-ink-faint"><%= request.dentist_profile.user.full_name %> · <%= request.clinic.name %></span>
+          </a>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</main>

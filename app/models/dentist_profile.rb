@@ -37,6 +37,8 @@ class DentistProfile < ApplicationRecord
 
   validates :user_id, uniqueness: true
   validates :education, :qualifications, length: { maximum: DETAILS_MAX_LENGTH }
+  # The app and the site have a sentence for this one (INVALID_YEARS_OF_EXPERIENCE).
+  validates :years_of_experience, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, allow_nil: true
 
   # Unknown codes are dropped rather than refused: the forms only offer the
   # three, and the panel's free-form array should not be able to break a page.

@@ -195,6 +195,19 @@ deleting it.
   the app's tabs at the bottom on a phone. **Rejected**: Drive only on the
   signed-in pages (two kinds of navigation on one site, and the standard
   asks for Drive everywhere); Stimulus before there is a controller to write.
+- **The doctor's cabinet on the site** (PR 3): `/account/doctor`,
+  `/account/schedule`, `/account/inbox`. A rule the app and the site share is
+  one domain service both call (`Appointments::Services::StatusChange`,
+  `Dentists::Services::ProfileUpsert`, `DaysOff`,
+  `ClinicMembershipsManager#respond`); a mutation and a controller only
+  translate. An open inbox or visits page refreshes itself when an appointment
+  changes (`Appointment` broadcasts a Turbo refresh, the page morphs). Action
+  Cable stays on the `async` adapter: every broadcast and every subscriber is
+  in the one Puma process. **Rejected for now**: `solid_cable` as the standard
+  asks (a gem and a table to serve one process; it is the step when a worker
+  container comes back); Turbo Streams carrying the rows (a refresh re-reads
+  the page with the viewer's own permissions, so nothing private travels in a
+  broadcast).
 - Unchanged from ADR 0001: the cookie session for the site, the JWT in
   `expo-secure-store` for the app, GraphQL with codegen (the recorded
   deviation), push through the bot and `expo-notifications`, and the
