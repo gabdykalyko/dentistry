@@ -37,8 +37,11 @@ module Clinics
       attr_reader :clinic, :first_name, :last_name, :role, :by
 
       def make_admin(user)
-        ClinicAdmin.find_or_initialize_by(clinic:, user:).tap do |admin|
-          admin.update!(status: :active, invited_by: admin.invited_by || by, invited_at: admin.invited_at || Time.current,
+        # The clinic's first person becomes its owner; later ones are admins.
+        role = clinic.clinic_admins.owners.exists? ? :admin : :owner
+        ClinicAdmin.where.not(status: :removed).find_or_initialize_by(clinic:, user:).tap do |admin|
+          admin.update!(status: :active, role: admin.persisted? ? admin.role : role,
+                        invited_by: admin.invited_by || by, invited_at: admin.invited_at || Time.current,
                         accepted_at: admin.accepted_at || Time.current)
         end
       end

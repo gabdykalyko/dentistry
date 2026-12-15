@@ -97,6 +97,8 @@
     <% end %>
   </section>
 
+  <%= render 'account/clinics/admins', clinic: @clinic, admins: @admins, invitations: @invitations, policy: @policy %>
+
   <section class="mt-10" aria-labelledby="clinic-card">
     <h2 id="clinic-card" class="<%= heading %>"><%= t('my_clinics.card') %></h2>
     <div class="mt-3">

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_15_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_090200) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -111,6 +111,25 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_120000) do
     t.index ["status"], name: "index_case_reports_on_status"
   end
 
+  create_table "clinic_admin_invitations", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "clinic_id", null: false
+    t.uuid "created_by_id"
+    t.string "token_digest", null: false
+    t.string "telegram_username"
+    t.datetime "expires_at", null: false
+    t.datetime "accepted_at"
+    t.uuid "accepted_by_id"
+    t.datetime "revoked_at"
+    t.uuid "revoked_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["accepted_by_id"], name: "index_clinic_admin_invitations_on_accepted_by_id"
+    t.index ["clinic_id"], name: "index_clinic_admin_invitations_on_clinic_id"
+    t.index ["created_by_id"], name: "index_clinic_admin_invitations_on_created_by_id"
+    t.index ["revoked_by_id"], name: "index_clinic_admin_invitations_on_revoked_by_id"
+    t.index ["token_digest"], name: "index_clinic_admin_invitations_on_token_digest", unique: true
+  end
+
   create_table "clinic_admins", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.datetime "accepted_at"
     t.uuid "clinic_id", null: false
@@ -120,7 +139,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_120000) do
     t.string "status", default: "pending", null: false
     t.datetime "updated_at", null: false
     t.uuid "user_id", null: false
-    t.index ["clinic_id", "user_id"], name: "index_clinic_admins_on_clinic_id_and_user_id", unique: true
+    t.string "role", default: "admin", null: false
+    t.datetime "removed_at"
+    t.uuid "removed_by_id"
+    t.index ["clinic_id", "user_id"], name: "index_clinic_admins_live", unique: true, where: "((status)::text <> 'removed'::text)"
     t.index ["status"], name: "index_clinic_admins_on_status"
     t.index ["user_id"], name: "index_clinic_admins_on_user_id"
   end
@@ -623,9 +645,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_120000) do
   add_foreign_key "case_reports", "dentist_cases"
   add_foreign_key "case_reports", "users", column: "reporter_id"
   add_foreign_key "case_reports", "users", column: "resolved_by_id"
+  add_foreign_key "clinic_admin_invitations", "clinics"
+  add_foreign_key "clinic_admin_invitations", "users", column: "accepted_by_id", on_delete: :nullify
+  add_foreign_key "clinic_admin_invitations", "users", column: "created_by_id", on_delete: :nullify
+  add_foreign_key "clinic_admin_invitations", "users", column: "revoked_by_id", on_delete: :nullify
   add_foreign_key "clinic_admins", "clinics"
   add_foreign_key "clinic_admins", "users"
   add_foreign_key "clinic_admins", "users", column: "invited_by_id"
+  add_foreign_key "clinic_admins", "users", column: "removed_by_id", on_delete: :nullify
   add_foreign_key "clinic_branches", "clinics"
   add_foreign_key "clinic_memberships", "clinic_branches"
   add_foreign_key "clinic_memberships", "clinics"

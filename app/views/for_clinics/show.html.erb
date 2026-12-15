@@ -6,6 +6,31 @@
   <h1 class="mt-3 text-3xl font-semibold tracking-tight text-ink sm:text-5xl"><%= t('for_clinics.heading') %></h1>
   <p class="mt-5 max-w-2xl text-lg leading-8 text-ink-soft"><%= t('for_clinics.lead') %></p>
 
+  <%# The two ways in, for whoever is ready now. Signed out, each page asks
+      to sign in through Telegram and then shows its form. %>
+  <section class="mt-10" aria-labelledby="for-clinics-start">
+    <h2 id="for-clinics-start" class="sr-only"><%= t('for_clinics.start.heading') %></h2>
+    <div class="grid gap-4 sm:grid-cols-2">
+      <% doctor = current_user&.dentist? %>
+      <% clinic = current_user&.clinic_admin? %>
+      <div class="flex flex-col rounded-3xl border border-line bg-surface p-6">
+        <h3 class="font-display text-xl text-ink"><%= t('for_clinics.start.doctor.title') %></h3>
+        <p class="mt-2 flex-1 leading-7 text-ink-soft"><%= t('for_clinics.start.doctor.body') %></p>
+        <a href="<%= account_doctor_path %>" data-cta="doctor"
+           class="mt-5 inline-flex min-h-11 items-center self-start rounded-full bg-pine px-6 font-semibold text-white transition hover:bg-pine-strong"><%= doctor ? t('for_clinics.start.doctor.open') : t('for_clinics.start.doctor.action') %></a>
+      </div>
+      <div class="flex flex-col rounded-3xl border border-line bg-surface p-6">
+        <h3 class="font-display text-xl text-ink"><%= t('for_clinics.start.clinic.title') %></h3>
+        <p class="mt-2 flex-1 leading-7 text-ink-soft"><%= t('for_clinics.start.clinic.body') %></p>
+        <a href="<%= clinic ? account_clinics_path : new_account_clinic_path %>" data-cta="clinic"
+           class="mt-5 inline-flex min-h-11 items-center self-start rounded-full bg-pine px-6 font-semibold text-white transition hover:bg-pine-strong"><%= clinic ? t('for_clinics.start.clinic.open') : t('for_clinics.start.clinic.action') %></a>
+      </div>
+    </div>
+    <% unless current_user %>
+      <p class="mt-3 text-sm text-ink-faint"><%= t('for_clinics.start.sign_in_note') %></p>
+    <% end %>
+  </section>
+
   <section class="mt-14">
     <h2 class="text-2xl font-semibold text-ink"><%= t('for_clinics.benefits.heading') %></h2>
     <div class="mt-6 grid gap-4 sm:grid-cols-2">

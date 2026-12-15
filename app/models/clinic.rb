@@ -9,7 +9,10 @@ class Clinic < ApplicationRecord
   belongs_to :reviewed_by, class_name: 'User', optional: true
 
   has_many :clinic_admins, dependent: :destroy
-  has_many :admins, through: :clinic_admins, source: :user
+  # Only a live seat counts; clinic_admins above destroys the rows.
+  has_many :active_clinic_admins, -> { active }, class_name: 'ClinicAdmin', inverse_of: :clinic, dependent: nil
+  has_many :admins, through: :active_clinic_admins, source: :user
+  has_many :clinic_admin_invitations, dependent: :destroy
 
   has_many :clinic_branches, dependent: :destroy
   has_many :opening_hours, dependent: :destroy
@@ -93,6 +96,10 @@ class Clinic < ApplicationRecord
 
   def creator
     clinic_admins.order(:created_at).first&.user
+  end
+
+  def owners
+    User.where(id: clinic_admins.owners.select(:user_id))
   end
 
   private

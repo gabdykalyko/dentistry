@@ -69,6 +69,7 @@ export default function ProfileScreen() {
           <Text style={styles.deleteText}>{copy.deleteAccount.button}</Text>
         </Pressable>
         <PrivacyLink />
+        <ForProfessionalsLink />
       </View>
     )
   }
@@ -157,36 +158,55 @@ export default function ProfileScreen() {
         <Text style={styles.deleteText}>{copy.deleteAccount.button}</Text>
       </Pressable>
       <PrivacyLink />
+      <ForProfessionalsLink />
     </ScrollView>
   )
 }
 
-// Where a dentist or a clinic admin edits what patients see: the doctor's
-// profile and the clinics they run. Offered to everyone signed in, since this
-// is also how a doctor or a clinic joins.
+// Each role its own way in, as in the site's menu: a doctor their profile, a
+// clinic's admin their clinics, someone who is both, both. A patient sees
+// neither; becoming a doctor or registering a clinic is the small
+// «Врачам и клиникам» link at the bottom (the site's footer link).
 function CabinetLinks() {
   const { copy, user } = useSession()
   const text = copy.cabinet
   const hasProfile = Boolean(user?.dentistProfile)
   const hasClinics = Boolean(user?.managedClinics.length)
+  if (!hasProfile && !hasClinics) return null
   return (
     <>
-      <Text style={styles.heading}>{hasProfile || hasClinics ? text.title : text.forProfessionals}</Text>
+      <Text style={styles.heading}>{text.title}</Text>
       <View style={styles.links}>
-        <Link href="/doctor" asChild>
-          <Pressable style={styles.linkRow} accessibilityRole="button" testID="cabinet-doctor">
-            <Text style={styles.linkText}>{hasProfile ? text.doctorProfile : text.createDoctorProfile}</Text>
-            <Text style={styles.linkArrow}>›</Text>
-          </Pressable>
-        </Link>
-        <Link href={hasClinics ? '/clinics' : '/clinics/new'} asChild>
-          <Pressable style={styles.linkRowLast} accessibilityRole="button" testID="cabinet-clinics">
-            <Text style={styles.linkText}>{hasClinics ? text.myClinics : text.registerClinic}</Text>
-            <Text style={styles.linkArrow}>›</Text>
-          </Pressable>
-        </Link>
+        {hasProfile ? (
+          <Link href="/doctor" asChild>
+            <Pressable style={hasClinics ? styles.linkRow : styles.linkRowLast} accessibilityRole="button" testID="cabinet-doctor">
+              <Text style={styles.linkText}>{text.doctorProfile}</Text>
+              <Text style={styles.linkArrow}>›</Text>
+            </Pressable>
+          </Link>
+        ) : null}
+        {hasClinics ? (
+          <Link href="/clinics" asChild>
+            <Pressable style={styles.linkRowLast} accessibilityRole="button" testID="cabinet-clinics">
+              <Text style={styles.linkText}>{text.myClinics}</Text>
+              <Text style={styles.linkArrow}>›</Text>
+            </Pressable>
+          </Link>
+        ) : null}
       </View>
     </>
+  )
+}
+
+// The quiet way in for a doctor or a clinic, under everything else.
+function ForProfessionalsLink() {
+  const { copy } = useSession()
+  return (
+    <Link href="/for-professionals" asChild>
+      <Pressable style={styles.delete} accessibilityRole="link" testID="for-professionals">
+        <Text style={styles.deleteText}>{copy.cabinet.forProfessionals}</Text>
+      </Pressable>
+    </Link>
   )
 }
 

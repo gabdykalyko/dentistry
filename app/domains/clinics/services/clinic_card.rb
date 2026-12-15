@@ -23,7 +23,7 @@ module Clinics
         saved = Clinic.transaction do
           next false unless clinic.save
 
-          ClinicAdmin.create!(clinic:, user: @user, invited_by: @user, status: :active,
+          ClinicAdmin.create!(clinic:, user: @user, invited_by: @user, status: :active, role: :owner,
                               invited_at: Time.current, accepted_at: Time.current)
         end
         return failure(clinic:, errors: clinic.errors) unless saved

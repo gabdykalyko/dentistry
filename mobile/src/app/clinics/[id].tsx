@@ -54,6 +54,12 @@ export default function ClinicScreen() {
       <Services clinic={clinic} />
       <Team memberships={memberships.filter((item) => item.clinic.id === clinic.id)} />
 
+      <Section title={text.clinic.admins}>
+        <Text style={formStyles.link} onPress={() => openSitePage(`/account/clinics/${clinic.id}#admins`, locale)}>
+          {text.clinic.adminsOnSite} ›
+        </Text>
+      </Section>
+
       <Section title={text.clinic.card}>
         <ClinicForm
           key={clinic.id}

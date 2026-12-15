@@ -1,0 +1,33 @@
+<%# An invitation to run a clinic, opened by the person it was sent to. %>
+<main class="max-w-3xl">
+  <h1 class="text-3xl text-ink sm:text-4xl"><%= t('clinic_admins.invitation.heading') %></h1>
+  <% if @problem %>
+    <p class="mt-4 leading-7 text-ink-soft" data-problem="<%= @problem %>"><%= t("clinic_admins.errors.#{@problem}") %></p>
+    <a href="<%= @problem == 'ALREADY_ADMIN' ? account_clinic_path(id: @invitation.clinic) : account_path %>"
+       class="mt-6 inline-flex min-h-11 items-center rounded-full border border-line-strong px-6 font-medium text-ink transition hover:bg-sand">
+      <%= @problem == 'ALREADY_ADMIN' ? @invitation.clinic.name : t('cabinet.items.profile') %> →
+    </a>
+  <% else %>
+    <div class="mt-6 rounded-3xl border border-line bg-surface p-6 sm:p-8">
+      <div class="flex items-center gap-4">
+        <%= render 'shared/clinic_logo', clinic: @invitation.clinic %>
+        <div class="min-w-0">
+          <p class="font-display text-2xl text-ink"><%= @invitation.clinic.name %></p>
+          <p class="text-sm text-ink-faint"><%= [@invitation.clinic.city, @invitation.clinic.address].compact_blank.join(', ') %></p>
+        </div>
+      </div>
+      <p class="mt-5 leading-7 text-ink-soft">
+        <%= t('clinic_admins.invitation.body', name: @invitation.created_by&.full_name || t('clinic_admins.invitation.someone')) %>
+      </p>
+      <ul class="mt-4 list-disc space-y-1 pl-5 text-sm leading-6 text-ink-soft">
+        <% t('clinic_admins.invitation.rights').each do |item| %><li><%= item %></li><% end %>
+      </ul>
+      <div class="mt-6 flex flex-wrap gap-3">
+        <%= button_to t('clinic_admins.invitation.accept'), account_clinic_invitation_path(token: params[:token]), method: :post,
+                      class: 'inline-flex min-h-11 cursor-pointer items-center rounded-full bg-pine px-6 font-semibold text-white transition hover:bg-pine-strong' %>
+        <%= button_to t('clinic_admins.invitation.decline'), account_clinic_invitation_path(token: params[:token]), method: :delete,
+                      class: 'inline-flex min-h-11 cursor-pointer items-center rounded-full border border-line-strong px-6 font-medium text-ink transition hover:bg-sand' %>
+      </div>
+    </div>
+  <% end %>
+</main>

@@ -57,8 +57,9 @@ RSpec.describe 'Account', type: :request do
     expect(page.text).to include('@aliya', 'Врач Иванов', 'Smile City', 'Ожидает подтверждения')
     expect(page.at_css("form[action='/users/sign_out']")).to be_present
     expect(page.at_css("a[href='/account/delete']")).to be_present
-    # Not a doctor or a clinic yet: the way to become one.
-    expect(page.text).to include('Я врач — создать профиль', 'Зарегистрировать клинику')
+    # A patient's cabinet is about the patient: no offer to become a doctor
+    # or register a clinic (the footer has «Врачам и клиникам»).
+    expect(page.text).not_to include('Я врач', 'Зарегистрировать клинику')
   end
 
   it 'is in Kazakh under /kk' do

@@ -1,4 +1,4 @@
-import { Stack } from 'expo-router'
+import { Stack, router } from 'expo-router'
 import { useEffect, useState } from 'react'
 import { ScrollView, Text, View } from 'react-native'
 
@@ -22,9 +22,10 @@ import { openSitePage } from '@/lib/site'
 // clinics that invite them. The portrait, education and cases are still the
 // site's pages.
 export default function DoctorScreen() {
-  const { signedIn, copy, locale } = useSession()
+  const { signedIn, copy, locale, user } = useSession()
   const text = copy.cabinet
   const cabinet = useCabinet()
+  const runsClinic = Boolean(user?.managedClinics.length)
   const { profile, memberships } = cabinet
   const specializations = useGraphQL<SpecializationsQuery>(keys.specializations, SPECIALIZATIONS, undefined, {
     staleTime: Infinity,
@@ -155,6 +156,14 @@ export default function DoctorScreen() {
               ))
             ) : (
               <Text style={formStyles.muted}>{text.doctor.noClinics}</Text>
+            )}
+            {runsClinic ? null : (
+              <Text style={formStyles.muted}>
+                {text.doctor.ownClinic}{' '}
+                <Text style={formStyles.link} onPress={() => router.push('/clinics/new')} testID="doctor-own-clinic">
+                  {text.doctor.ownClinicAction}
+                </Text>
+              </Text>
             )}
           </Section>
         </>

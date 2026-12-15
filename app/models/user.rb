@@ -12,7 +12,9 @@ class User < ApplicationRecord
 
   has_one :dentist_profile, dependent: :destroy
   has_many :clinic_admins, dependent: :destroy
-  has_many :managed_clinics, through: :clinic_admins, source: :clinic
+  # Only a live seat counts: a removed or never-accepted admin runs nothing.
+  has_many :active_clinic_admins, -> { active }, class_name: 'ClinicAdmin', inverse_of: :user, dependent: nil # clinic_admins destroys them
+  has_many :managed_clinics, through: :active_clinic_admins, source: :clinic
   has_many :push_devices, dependent: :destroy
   has_many :appointments, foreign_key: :patient_id, dependent: :destroy, inverse_of: :patient
   has_many :reviews, foreign_key: :author_id, dependent: :destroy, inverse_of: :author
@@ -118,7 +120,7 @@ class User < ApplicationRecord
   end
 
   def can_manage_clinic?(clinic)
-    clinic_admins.active.exists?(clinic: clinic)
+    ClinicPolicy.new(self, clinic).manage?
   end
 
   private

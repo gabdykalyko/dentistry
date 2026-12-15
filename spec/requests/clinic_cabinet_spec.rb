@@ -153,7 +153,9 @@ RSpec.describe 'Clinic cabinet', type: :request do
     end
   end
 
-  it 'puts the clinic pages in the cabinet menu and on «Клиникам»' do
+  # The clinic's pages are for its admins; a patient's cabinet does not offer
+  # to register one (the footer's «Врачам и клиникам» does).
+  it 'puts the clinic pages in the cabinet menu of its admins only' do
     login_as(owner)
 
     get '/account'
@@ -161,6 +163,6 @@ RSpec.describe 'Clinic cabinet', type: :request do
 
     login_as(stranger)
     get '/kk/account'
-    expect(response.body).to include('href="/kk/account/clinics/new"')
+    expect(response.body).not_to include('href="/kk/account/clinics"', 'href="/kk/account/clinics/new"')
   end
 end

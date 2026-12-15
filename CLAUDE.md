@@ -71,9 +71,11 @@ libvips must be installed for case photos (see README).
 | List chips and price line | `Dentists::Services::QuickFilters`, `PriceSummary`, `CaseThumbs` (used by `Listing`) |
 | Error pages | `ErrorsController` through `config.exceptions_app` (404 in the site layout, 500 in `layouts/error`) |
 | Journal (articles, notes, facts) | `Post` (Action Text body, optional `cover`; without one `journal/_cover` draws an illustration), `JournalController`, `/journal` |
-| WhatsApp contact | `WhatsappContact` (`+7XXXXXXXXXX` on `Clinic` and `DentistProfile`), links and messages in `WhatsappHelper`, button `shared/_whatsapp_button`; «Клиникам» reads `SUPPORT_WHATSAPP` |
+| WhatsApp contact | `WhatsappContact` (`+7XXXXXXXXXX` on `Clinic` and `DentistProfile`), links and messages in `WhatsappHelper`, button `shared/_whatsapp_button`; «Врачам и клиникам» reads `SUPPORT_WHATSAPP` |
 | Doctor's education, languages, children | `DentistProfile` columns, edited at `/account/details` (`Account::DetailsController`) and in Avo; price table from clinic prices via `Dentists::Services::PriceList` |
 | Procedure guide | `Service#guide` (`guide_*_ru/kk` columns, edited in Avo), `procedures/_guide`, city range `ProcedureOffers#city_range`; seed texts `db/seeds/procedure_guides.rb`, `bin/rails procedures:guides` |
+| Who runs a clinic (owner, admins, invitations) | `ClinicPolicy` (every clinic action asks it), `Clinics::Services::AdminRights`, `ClinicAdminInvitation`, `Account::{ClinicAdmins,ClinicInvitations}Controller` |
+| Navigation by role | header `shared/_header`, menu `CabinetHelper#cabinet_menu`; a patient's cabinet has no doctor/clinic blocks, the way in is «Врачам и клиникам» (`/for-clinics`, footer, guest header) |
 | Onboarding a clinic's people from the panel | `Avo::Actions::AddClinicStaff` → `Clinics::Services::StaffOnboarding` (answers with a Telegram invite link) |
 | Admin and moderation | Avo at `/admin`: home queue `Avo::ToolsController`, sidebar groups `Avo::SidebarComponent::SECTIONS` (a new resource goes there), labels `config/locales/avo.ru.yml` |
 | Funnel analytics | `AnalyticsEvent` (closed vocabulary, no personal data), client steps via `EventsController`, last week on the admin home |
@@ -99,6 +101,9 @@ Each is one line; the reasoning is in `docs/decisions.md`.
   the client holding its secret.
 - Clinic staff are added from the panel with an invite link; opening it in
   Telegram makes them that person (or hands the roles to their account).
+- A clinic's rights come from `ClinicPolicy` only: an owner (who registered
+  it) cannot be removed by others and a clinic keeps one; admins come by an
+  invitation accepted while signed in. Doctor membership gives no rights.
 - A button that books or registers carries `LegalNote` (site and app), and the
   server records `accept_terms!` with it. Changing the legal texts in substance
   means bumping `Legal::VERSION`.
