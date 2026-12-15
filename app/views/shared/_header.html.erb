@@ -16,16 +16,29 @@
       <a href="<%= city_clinics_path(city_slug: current_city_slug) %>" class="transition hover:text-pine"><%= t('header.nav.clinics') %></a>
       <a href="<%= city_procedures_path(city_slug: current_city_slug) %>" class="transition hover:text-pine"><%= t('header.nav.prices') %></a>
       <a href="<%= journal_path %>" class="transition hover:text-pine"><%= t('header.nav.journal') %></a>
-      <a href="<%= for_clinics_path %>" class="transition hover:text-pine"><%= t('header.nav.for_clinics') %></a>
     </nav>
 
     <div class="flex shrink-0 items-center gap-3">
       <%= render 'shared/locale_switch' %>
 
       <% if current_user %>
+        <%# Each role its own way in: everyone has «Кабинет» (visits, profile),
+            a doctor also «Кабинет врача», a clinic's admin «Клиника», staff
+            «Админка». On a phone only «Кабинет»: the tab bar and the profile
+            page lead to the rest. %>
         <a href="<%= account_path %>" class="text-sm font-medium text-ink-soft transition hover:text-ink">
           <%= t('header.account') %>
         </a>
+        <% if current_user.dentist? %>
+          <a href="<%= account_doctor_path %>" class="hidden text-sm font-medium text-ink-soft transition hover:text-ink sm:block">
+            <%= t('header.doctor') %>
+          </a>
+        <% end %>
+        <% if current_user.clinic_admin? %>
+          <a href="<%= account_clinics_path %>" class="hidden text-sm font-medium text-ink-soft transition hover:text-ink sm:block">
+            <%= t('header.clinic') %>
+          </a>
+        <% end %>
         <% if current_user.moderator? || current_user.admin? %>
           <a href="/admin" class="hidden text-sm font-medium text-ink-soft transition hover:text-ink sm:block">
             <%= t('header.admin') %>
@@ -38,6 +51,10 @@
                       form_class: 'max-sm:hidden',
                       class: 'text-sm font-medium text-ink-soft transition hover:text-ink' %>
       <% else %>
+        <%# For a doctor or a clinic looking for the way in: small, beside
+            «Войти», out of the patient's catalogue. On a phone the footer
+            has it. %>
+        <a href="<%= for_clinics_path %>" class="hidden text-sm text-ink-faint transition hover:text-ink sm:block"><%= t('header.for_professionals') %></a>
         <%# Holds the button's place until the island mounts, so the header
             does not jump. %>
         <div data-island="auth-menu" class="min-h-10 min-w-[5.5rem]"></div>

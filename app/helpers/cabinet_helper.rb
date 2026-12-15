@@ -9,14 +9,17 @@ module CabinetHelper
     def initialize(key:, path:, icon:, exact: false) = super
   end
 
-  # Groups of the menu, each [heading key, items], for whoever is signed in.
+  # Groups of the menu, each [heading key, items], for whoever is signed in:
+  # a patient has their own things only; a doctor gets the doctor's pages, a
+  # clinic's admin the clinic's, someone who is both gets both. The way to
+  # become a doctor or register a clinic is not here but in the footer
+  # («Врачам и клиникам»), and in the doctor's page for a doctor.
   def cabinet_menu(user = current_user)
     groups = [[:mine, [Item.new(key: :visits, path: visits_path, icon: :list),
                        Item.new(key: :profile, path: account_path, icon: :person, exact: true)]]]
     groups << [:doctor, doctor_items] if user.dentist?
-    groups << [:clinics, clinic_items(user)] if user.clinic_admin? || user.dentist?
-    groups << [:join, join_items(user)] unless user.dentist? && user.clinic_admin?
-    groups.reject { |_heading, items| items.empty? }
+    groups << [:clinics, clinic_items(user)] if user.clinic_admin?
+    groups
   end
 
   def cabinet_tabs(user = current_user)
@@ -51,15 +54,7 @@ module CabinetHelper
   def clinic_items(user)
     items = []
     items << Item.new(key: :inbox, path: cabinet_inbox_path, icon: :inbox) unless user.dentist?
-    items << Item.new(key: :clinics, path: account_clinics_path, icon: :building) if user.clinic_admin?
-    items
-  end
-
-  # The way in for a doctor or a clinic that is not one yet.
-  def join_items(user)
-    items = []
-    items << Item.new(key: :become_doctor, path: account_doctor_path, icon: :person) unless user.dentist?
-    items << Item.new(key: :register_clinic, path: new_account_clinic_path, icon: :building) unless user.clinic_admin?
+    items << Item.new(key: :clinics, path: account_clinics_path, icon: :building)
     items
   end
 end

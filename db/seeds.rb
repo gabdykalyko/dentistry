@@ -282,6 +282,7 @@ def create_clinics(users, services)
     admin = users.fetch(attributes[:admin_email])
     ClinicAdmin.find_or_create_by!(clinic: clinic, user: admin) do |record|
       record.status = :active
+      record.role = :owner
       record.invited_by = admin
       record.invited_at = 3.days.ago
       record.accepted_at = 3.days.ago

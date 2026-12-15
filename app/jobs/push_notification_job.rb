@@ -11,7 +11,7 @@ class PushNotificationJob < ApplicationJob
     appointment = Appointment.includes(:clinic, dentist_profile: :user).find_by(id: appointment_id)
     return if appointment.nil?
 
-    recipients = [appointment.dentist_profile.user, *appointment.clinic.clinic_admins.map(&:user)].uniq
+    recipients = [appointment.dentist_profile.user, *appointment.clinic.admins].uniq
     Auth::Services::PushSender.new.deliver(recipients) { |locale| new_request_message(appointment, locale) }
   end
 

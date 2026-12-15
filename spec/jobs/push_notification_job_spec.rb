@@ -14,7 +14,7 @@ RSpec.describe PushNotificationJob do
   let!(:bystander) { person('+77030000813', 'Другой') }
   let!(:appointment) do
     dentist = DentistProfile.create!(user: dentist_user, status: :approved)
-    ClinicAdmin.create!(clinic:, user: admin_user)
+    ClinicAdmin.create!(clinic:, user: admin_user, status: :active)
     Appointment.new(dentist_profile: dentist, clinic:, requested_at: 2.days.from_now.change(hour: 11),
                     status: :pending, guest_name: 'Айгерим Секретова', guest_phone: '+77015550199',
                     comment: 'Болит зуб').tap { |record| record.save!(validate: false) }

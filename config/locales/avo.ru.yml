@@ -123,6 +123,8 @@ ru:
       requested_at: { one: Время приёма, few: Время приёма, many: Время приёма, other: Время приёма }
       resolved_at: { one: Закрыта, few: Закрыта, many: Закрыта, other: Закрыта }
       resolved_by: { one: Кто закрыл, few: Кто закрыл, many: Кто закрыл, other: Кто закрыл }
+      removed_at: { one: Убран, few: Убран, many: Убран, other: Убран }
+      removed_by: { one: Кто убрал, few: Кто убрал, many: Кто убрал, other: Кто убрал }
       review: { one: Отзыв, few: Отзыв, many: Отзыв, other: Отзыв }
       responded_at: { one: Ответили, few: Ответили, many: Ответили, other: Ответили }
       reviewable: { one: О ком, few: О ком, many: О ком, other: О ком }
@@ -164,7 +166,8 @@ ru:
       clinic:
         status: { pending: На проверке, approved: Одобрена, rejected: Отклонена }
       clinic_admin:
-        status: { pending: Приглашён, active: Активен }
+        status: { pending: Приглашён, active: Активен, removed: Убран }
+        role: { owner: Владелец, admin: Администратор }
       clinic_membership:
         status: { pending_clinic: Ждёт клинику, pending_dentist: Ждёт врача, active: Работает, rejected: Отклонено }
       dentist_case:

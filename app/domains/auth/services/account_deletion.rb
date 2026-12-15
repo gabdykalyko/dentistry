@@ -43,7 +43,7 @@ module Auth
 
       # A dentist's or a clinic admin's account: deleted by staff, on request.
       def by_staff?
-        @user.dentist_profile.present? || @user.clinic_admins.exists?
+        @user.dentist_profile.present? || @user.clinic_admins.active.exists?
       end
 
       private

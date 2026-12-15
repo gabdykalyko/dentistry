@@ -525,6 +525,35 @@ deleting it.
 - **Why**: a lazy key in a controller depends on the action that calls it, and a
   full key can be grepped and is what `spec/i18n_spec.rb` checks.
 
+### Права на клинику: owners, admins, invitations (Clinic admin rights)
+- **Decided 2026-12-16**. Everyone signs in as a patient; registering a
+  clinic makes that person its **owner** (`ClinicAdmin#role`). An owner or an
+  admin shares an **invitation link** (`ClinicAdminInvitation`, a week long,
+  one acceptance, only a SHA-256 digest of its secret stored, shown once);
+  the invitee must open it signed in and press «Принять». An invitation may
+  name a Telegram @username: then only that account can accept it, and the
+  bot sends them the link.
+- **Who may do what** lives in one place, `ClinicPolicy`, and every clinic
+  action (card, prices, team, inbox, admins; site and app) goes through it:
+  owners and admins run the clinic and invite; only an owner takes an admin
+  off or makes an admin an owner (that is the ownership transfer); an admin
+  may leave; an owner may leave only while another owner stays; nobody takes
+  an owner off. The clinic row is locked while removing, so two owners
+  leaving at once cannot leave it with none.
+- **Recorded**: who granted (`invited_by`, `accepted_at`), who removed and
+  when (`removed_by`, `removed_at`; the row stays with status `removed`), who
+  revoked an invitation. A live seat is unique per person and clinic (partial
+  index); a removed admin invited again gets a new row.
+- Doctors joining a clinic's team (`ClinicMembership`) give no rights over
+  the clinic; the two stay separate. Clinics and doctor profiles keep their
+  moderation before going public.
+- **Rejected**: letting any admin take off other admins (one rogue admin
+  could empty the clinic; the owner can always re-invite, so the narrower
+  rule costs little); inviting by @username alone, without a link (a person
+  who has never opened the bot cannot be reached, and usernames change); a
+  policy gem (one plain class is enough for one resource, and a gem needs
+  asking first).
+
 ## Operations
 
 ### The name: StomDoc

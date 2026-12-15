@@ -111,6 +111,16 @@ Rails.application.routes.draw do
     patch 'account/clinics/:id' => 'account/clinics#update'
     post 'account/clinics/:clinic_id/prices' => 'account/clinic_prices#create', as: :account_clinic_prices
     delete 'account/clinics/:clinic_id/prices/:id' => 'account/clinic_prices#destroy', as: :account_clinic_price
+    # Who runs a clinic (ClinicPolicy): invitations its owners and admins
+    # share, the invitee's page to accept one, taking an admin off or making
+    # one an owner.
+    post 'account/clinics/:clinic_id/admin_invitations' => 'account/clinic_admins#invite', as: :account_clinic_admin_invitations
+    delete 'account/clinics/:clinic_id/admin_invitations/:id' => 'account/clinic_admins#revoke', as: :account_clinic_admin_invitation
+    patch 'account/clinics/:clinic_id/admins/:id' => 'account/clinic_admins#make_owner', as: :account_clinic_admin
+    delete 'account/clinics/:clinic_id/admins/:id' => 'account/clinic_admins#destroy'
+    get 'account/clinic-invitations/:token' => 'account/clinic_invitations#show', as: :account_clinic_invitation
+    post 'account/clinic-invitations/:token' => 'account/clinic_invitations#accept'
+    delete 'account/clinic-invitations/:token' => 'account/clinic_invitations#decline'
     get 'account/schedule' => 'account/schedules#show', as: :account_schedule
     post 'account/days_off' => 'account/days_off#create', as: :account_days_off
     delete 'account/days_off/:id' => 'account/days_off#destroy', as: :account_day_off

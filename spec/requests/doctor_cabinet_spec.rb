@@ -25,9 +25,13 @@ RSpec.describe 'Doctor cabinet', type: :request do
   end
 
   describe 'the doctor profile' do
-    it 'sends a stranger to sign in' do
+    # From «Врачам и клиникам»: signing in reloads the page, so the doctor
+    # comes back to the form rather than to the profile.
+    it 'asks a stranger to sign in on the page itself' do
       get '/account/doctor'
-      expect(response).to redirect_to('/account')
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include('data-island="sign-in-button"')
     end
 
     it 'lets a patient become a doctor: the profile waits for moderation' do

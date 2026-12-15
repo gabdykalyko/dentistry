@@ -54,7 +54,7 @@ module Account
     private
 
     def managed_clinics
-      Clinic.where(id: current_user.clinic_admins.active.select(:clinic_id))
+      current_user.managed_clinics
     end
 
     def find_clinic
@@ -79,6 +79,9 @@ module Account
                        .references(:services, :service_variants)
       @services = Service.includes(:service_variants).order(:name)
       @team = @clinic.clinic_memberships.includes(dentist_profile: :user).where.not(status: :rejected).order(:created_at)
+      @policy = ClinicPolicy.new(current_user, @clinic)
+      @admins = @clinic.clinic_admins.active.includes(:user, :invited_by).in_order_of(:role, %w[owner admin]).order(:accepted_at)
+      @invitations = @clinic.clinic_admin_invitations.open.includes(:created_by).order(created_at: :desc)
       cabinet_page(@clinic.name)
     end
 
