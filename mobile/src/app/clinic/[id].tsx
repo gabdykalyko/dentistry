@@ -283,7 +283,7 @@ const styles = StyleSheet.create({
   slot: { overflow: 'hidden', paddingHorizontal: space(2.5), paddingVertical: space(1), borderWidth: 1, borderColor: colors.pine, borderRadius: radius.sm, fontSize: 14, color: colors.pineStrong },
   hours: { gap: space(1) },
   hoursRow: { flexDirection: 'row', gap: space(3) },
-  hoursDays: { width: 72, fontSize: 15, fontWeight: '500', color: colors.inkSoft },
+  hoursDays: { width: 104, fontSize: 15, fontWeight: '500', color: colors.inkSoft },
   service: { padding: space(3), gap: space(1), borderRadius: radius.md, backgroundColor: colors.sand },
   serviceName: { fontSize: 15, fontWeight: '500', color: colors.ink },
   price: { fontSize: 14, color: colors.pineStrong },
