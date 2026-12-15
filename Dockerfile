@@ -16,17 +16,6 @@ ENV RAILS_ENV="production" \
     BUNDLE_PATH="/usr/local/bundle" \
     BUNDLE_WITHOUT="development:test"
 
-# --- the app's web build ------------------------------------------------------
-# The Expo app (mobile/) exported for the browser, served by Rails under /app
-# (ADR 0001, bin/build-app-web). Static files only: no Node in the final image.
-FROM node:24-slim AS app-web
-
-WORKDIR /mobile
-COPY mobile/package.json mobile/package-lock.json ./
-RUN npm ci
-COPY mobile/ ./
-RUN npx expo export --platform web --output-dir /app-web
-
 # --- build stage -------------------------------------------------------------
 FROM base AS build
 
@@ -58,11 +47,6 @@ RUN bundle exec bootsnap precompile app/ lib/
 # Builds both the Vite bundle (via vite_rails) and the Propshaft assets Avo ships.
 RUN SECRET_KEY_BASE_DUMMY=1 ./bin/rails assets:precompile && \
     rm -rf node_modules
-
-# The app's web build: scripts and assets into public/app, its page where
-# AppShellController reads it. The app's sources stay out of the image.
-COPY --from=app-web /app-web /tmp/app-web
-RUN bin/build-app-web /tmp/app-web && rm -rf /tmp/app-web mobile
 
 # --- runtime stage -----------------------------------------------------------
 FROM base

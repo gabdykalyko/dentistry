@@ -83,7 +83,6 @@ export default function Inbox() {
           )
         }
         renderItem={({ item }) => (
-          // A static style: Link's slot on the web drops a style function.
           <Link href={{ pathname: '/request/[id]', params: { id: item.id } }} asChild>
             <Pressable style={styles.card} accessibilityRole="button" testID="inbox-request">
               <View style={styles.cardTop}>

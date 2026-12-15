@@ -3,9 +3,9 @@
 // app.json). It is rewritten to the app's own screen:
 // - /kk is dropped: the site puts Kazakh under it; the app has one set of
 //   screens and keeps the language in its own settings;
-// - /app is dropped: the old web build's addresses (https://stomdoc.kz/app/
-//   request/<id>) were the app's own paths, and links to them are still out
-//   there;
+// - /app is dropped: the addresses of the old web build, removed under
+//   ADR 0002 (https://stomdoc.kz/app/request/<id>), were the app's own paths,
+//   and links to them are still out there;
 // - a page of the site's cabinet becomes the screen that does the same
 //   (/account/inbox/<id> is the request screen, /account is the profile tab).
 // The host is kept as given. Any other address — the app's own scheme, Expo

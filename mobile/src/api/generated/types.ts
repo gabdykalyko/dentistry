@@ -197,12 +197,7 @@ export type PollTelegramLoginMutationVariables = Exact<{
 }>;
 
 
-export type PollTelegramLoginMutation = { pollTelegramLogin: { status: TelegramLoginStatus, token: string | null, csrfToken: string | null } | null };
-
-export type LogoutMutationVariables = Exact<{ [key: string]: never; }>;
-
-
-export type LogoutMutation = { logoutUser: { success: boolean } | null };
+export type PollTelegramLoginMutation = { pollTelegramLogin: { status: TelegramLoginStatus, token: string | null } | null };
 
 export type CurrentUserQueryVariables = Exact<{ [key: string]: never; }>;
 

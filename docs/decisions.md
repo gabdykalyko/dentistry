@@ -230,6 +230,15 @@ deleting it.
   page to its screen. **Rejected**: claiming all of `/account/*` (photo,
   details, the list of cases and deletion have no screen in the app, and a
   claimed link the app cannot show is a dead end on the phone).
+- **The web build is gone** (PR 7): `mobile/app.json` says `platforms:
+  ["ios", "android"]`, the `*.web.ts(x)` files, `react-native-web`,
+  `react-dom`, `bin/build-app-web`, the Dockerfile's `app-web` stage, the
+  `AppWebCache` middleware and CI's web export are removed, and with them the
+  app's cookie-session branch (`COOKIE_SESSION`, `LOGOUT`, the CSRF token).
+  Every screen the build had was checked against a page of the site first
+  (the table in the PR). The server keeps `pollTelegramLogin`'s cookie
+  answer: the site's sign-in island uses it. The image no longer installs
+  the app's dependencies; its size and build time are in CI's summary.
 - Unchanged from ADR 0001: the cookie session for the site, the JWT in
   `expo-secure-store` for the app, GraphQL with codegen (the recorded
   deviation), push through the bot and `expo-notifications`, and the
@@ -254,7 +263,8 @@ deleting it.
   sign-in becomes Rails pages, `/account` stops redirecting to `/app`, the
   web build goes, and `/app/*` redirects (301) to the site. Until those steps
   land, what is below is how it still works. See "Client architecture: ADR
-  0002".
+  0002". All of them have landed (PR 7 of the move removed the build); what
+  follows is history.
 - **Picked**: `npx expo export --platform web` (`web.output: "single"`,
   `experiments.baseUrl: "/app"`) is built into the image and served by Rails.
   `bin/build-app-web` puts the bundle in `public/app` and the page in

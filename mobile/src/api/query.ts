@@ -10,7 +10,7 @@ import {
 } from '@tanstack/react-query'
 import { useFocusEffect } from 'expo-router'
 import { useCallback, useEffect, useRef } from 'react'
-import { AppState, Platform, type AppStateStatus } from 'react-native'
+import { AppState, type AppStateStatus } from 'react-native'
 
 import { graphql, GraphQLError } from '@/api/client'
 
@@ -103,7 +103,6 @@ export function useRefetchOnFocus(refetch: () => unknown) {
 // so stale queries refetch, as they do in a browser tab.
 export function useAppStateFocus() {
   useEffect(() => {
-    if (Platform.OS === 'web') return
     const subscription = AppState.addEventListener('change', (state: AppStateStatus) =>
       focusManager.setFocused(state === 'active'),
     )

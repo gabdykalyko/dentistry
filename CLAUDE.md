@@ -39,7 +39,6 @@ npm run codegen                 # after a schema or .graphql change
 bin/check-design-tokens         # also part of bin/ci
 node scripts/build-tokens.mjs   # after editing design/tokens.json (CI runs it with --check)
 bin/check-built-assets          # after a production vite build: every url() in the CSS exists (in bin/ci)
-bin/build-app-web               # build the Expo app for the web (no longer served: /app redirects)
 ```
 
 Development Postgres is the system cluster on port 5433 (`PGPORT` in `.env`).
@@ -83,7 +82,7 @@ libvips must be installed for case photos (see README).
 | CI checks | `config/ci.rb` (Rails), `.github/workflows/ci.yml` job `mobile` |
 | Expo app | `mobile/` — its own `AGENTS.md` and `README.md` |
 | Cabinet in the app (doctor's profile, clinics, prices, team) | `mobile/src/app/doctor.tsx`, `mobile/src/app/clinics/`, `mobile/src/lib/cabinet.ts`; links from the profile tab |
-| Old `/app` addresses | `AppRedirectsController` (301 to the site's pages); the web build (`bin/build-app-web`, `mobile/src/**/*.web.ts(x)`) is still built into the image until it is removed |
+| Old `/app` addresses | `AppRedirectsController` (301 to the site's pages); the Expo web build that lived there is gone, the app is built for iOS and Android only (`platforms` in `mobile/app.json`) |
 | Links that open the app | `AppLinksController::PATHS` (iOS) = `mobile/app.json` intentFilters (Android), mapped to screens in `mobile/src/app/+native-intent.tsx` |
 
 ## Invariants
@@ -227,9 +226,10 @@ device, and the platform that could not be checked is named.
 ## Now
 
 Priorities and their order live in `docs/implementation_plan.md`. In short:
-- the move to ADR 0002: the cabinet is Rails pages and `/app/*` redirects;
-  next the Expo web build goes (`hokage-ops`,
-  `docs/research/migration-plan.md`, «v2 → dentistry»);
+- the move to ADR 0002: the cabinet is Rails pages, `/app/*` redirects and
+  the Expo web build is gone; next the app's missing screens from
+  `docs/surfaces.md` (`hokage-ops`, `docs/research/migration-plan.md`,
+  «v2 → dentistry»);
 - the procedure page and clinical cases with photos, built locally;
 - the beta runs on stomdoc.hokage.dev (Finland, closed to search engines until
   `SEO_INDEXING=on`, Telegram-only sign-in);

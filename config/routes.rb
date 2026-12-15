@@ -33,7 +33,7 @@ Rails.application.routes.draw do
   # /app was the Expo app's web build (ADR 0001); its screens are pages of the
   # site now, and each address moves to its page for good (AppRedirectsController).
   get 'app' => 'app_redirects#show'
-  get 'app/*path' => 'app_redirects#show', format: false, constraints: { path: %r{(?!_expo/|assets/).*} }
+  get 'app/*path' => 'app_redirects#show', format: false
 
   # Funnel steps a client sees and the server does not (EventsController).
   post 'events' => 'events#create', as: :events

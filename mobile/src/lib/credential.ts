@@ -4,12 +4,8 @@ import { setBearer } from '@/api/client'
 
 // iOS and Android: the JWT from the Telegram sign-in lives in the keychain /
 // keystore, never in AsyncStorage: it is a credential, and an app backup should
-// not carry it. The web build has credential.web.ts and a cookie instead.
+// not carry it.
 const TOKEN_KEY = 'dentistry.token'
-
-// False here: the session is the token. True on the web, where the session is
-// a cookie JavaScript cannot see, and only the server can say who is signed in.
-export const COOKIE_SESSION = false
 
 // Reads the stored token into the API client; answers whether there was one.
 export async function restoreCredential(): Promise<boolean> {

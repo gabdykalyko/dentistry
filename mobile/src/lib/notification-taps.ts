@@ -4,7 +4,6 @@ import { useEffect } from 'react'
 
 // A tap on a notification opens the request it is about. The last response
 // covers a tap that launched the app from closed, before any listener existed.
-// The web build has no push (notification-taps.web.ts).
 export function useNotificationTaps() {
   useEffect(() => {
     const open = (response: Notifications.NotificationResponse | null) => {

@@ -21,12 +21,11 @@ displays what the GraphQL API answers and never re-implements a check.
   and lives in `expo-secure-store`, never AsyncStorage (`src/lib/credential.ts`).
   The API client (`src/api/client.ts`) holds it; screens never pass it around
   and ask `useSession().signedIn` instead.
-- The web build (`/app`, see README) has no token: `src/api/client.web.ts`
-  sends the Rails cookie and `X-CSRF-Token`, `src/lib/credential.web.ts`
-  keeps nothing. A platform difference goes into a `*.web.ts(x)` file next to
-  the native one, with the same exports, never `Platform.OS` checks spread
-  through screens. Alerts go through `src/lib/dialog.ts` (`Alert` does nothing
-  on the web).
+- iOS and Android only (`platforms` in `app.json`, ADR 0002): the website is
+  Rails, so there is no web build and no `*.web.ts(x)`. A difference between
+  the two phones stays in one module (`src/components/DateInput.tsx`), not in
+  `Platform.OS` checks spread through screens. Alerts go through
+  `src/lib/dialog.ts`.
 - Server data only through TanStack Query (`src/api/query.ts`): `useGraphQL`
   for a query under a key from `keys`, `useGraphQLMutation` with the keys it
   makes stale. No server data in `useState`; no Redux or RTK Query here.

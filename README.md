@@ -68,7 +68,8 @@ Implemented:
 - every public page rendered by Rails as HTML, with real addresses,
   server-computed metadata, a sitemap and pagination; React is left with five
   islands, and the API client is loaded only when someone opens something
-  that talks to it; behind a login is the Expo app's web build at `/app`
+  that talks to it; behind a login the cabinet is Rails pages too (ADR 0002),
+  and the Expo app is for iOS and Android
 - error tracking wired behind `SENTRY_DSN`, silent without one
 
 Planned next:

@@ -38,16 +38,6 @@ RSpec.describe 'App links' do
       expect(android).to match_array(AppLinksController::PATHS)
     end
 
-    it 'leaves the web build\'s files to the browser, before anything is claimed' do
-      ENV['APPLE_TEAM_ID'] = 'ABCDE12345'
-
-      get '/.well-known/apple-app-site-association'
-
-      components = response.parsed_body.dig('applinks', 'details', 0, 'components')
-      excluded = components.take_while { |component| component['exclude'] }.pluck('/')
-      expect(excluded).to eq(['/app/_expo/*', '/app/assets/*'])
-    end
-
     it 'is not there before the Apple account exists' do
       ENV['APPLE_TEAM_ID'] = nil
 

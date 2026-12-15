@@ -6,7 +6,7 @@ import { formatNumericDate } from '@/lib/format'
 import { colors, radius, space } from '@/lib/theme'
 
 // A date field. iOS shows a compact picker inline; Android opens its dialog on
-// demand. The web build has DateInput.web.tsx, a plain <input type="date">.
+// demand.
 export function DateInput({
   value,
   onChange,

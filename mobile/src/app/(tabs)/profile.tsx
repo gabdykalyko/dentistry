@@ -173,8 +173,6 @@ function CabinetLinks() {
     <>
       <Text style={styles.heading}>{hasProfile || hasClinics ? text.title : text.forProfessionals}</Text>
       <View style={styles.links}>
-        {/* One style object, not an array: Link asChild on the web hands the
-            style to a DOM element, which cannot take an array. */}
         <Link href="/doctor" asChild>
           <Pressable style={styles.linkRow} accessibilityRole="button" testID="cabinet-doctor">
             <Text style={styles.linkText}>{hasProfile ? text.doctorProfile : text.createDoctorProfile}</Text>

@@ -1,7 +1,6 @@
 import { Alert } from 'react-native'
 
-// The system's dialogs. The web build has dialog.web.ts: react-native-web's
-// Alert does nothing in a browser.
+// The system's dialogs.
 
 export function notify(message: string) {
   Alert.alert(message)

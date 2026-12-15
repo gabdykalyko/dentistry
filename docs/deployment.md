@@ -47,12 +47,10 @@ API. `docker-compose.yaml` names `:main` and has no `build:`, so Coolify only
 pulls it. Rollback: Actions → Image → Run workflow with the `sha` of an earlier
 commit (it points `:main` back at that image and deploys).
 
-The first stage (`app-web`, `node:24-slim`) builds the Expo app for the web
-(`npx expo export --platform web` in `mobile/`); the build stage installs it
-with `bin/build-app-web`: the bundle into `public/app`, the page into
-`lib/app_shell/index.html`. Nothing serves the page any more: `/app/*`
-redirects to the site's pages (ADR 0002), and the stage goes with the web
-build in the next step of the move.
+The Expo app (`mobile/`) is not in the image: it is built by EAS for iOS and
+Android only (ADR 0002), and `.dockerignore` leaves the whole folder out.
+`/app/*` redirects to the site's pages (`AppRedirectsController`). CI's
+`image` job writes the image's size and build time into the run's summary.
 
 ## One process
 

@@ -21,16 +21,11 @@ export class GraphQLError extends Error {
 
 // The phone apps' credential: the JWT from the Telegram sign-in, kept in the
 // keychain by lib/session and handed here, so no screen carries it around.
-// The web build has its own client.web.ts, which rides the cookie session.
 let bearer: string | null = null
 
 export function setBearer(token: string | null) {
   bearer = token
 }
-
-// The phones have no cookie session, so no CSRF token (the web build's
-// client.web.ts keeps one). Here for the same shape on every platform.
-export function setCsrfToken(_token: string | null | undefined) {}
 
 // Headers for any request to the API: the Bearer token, and the header that
 // marks the app as an API client, so signing in (before there is a token) is
