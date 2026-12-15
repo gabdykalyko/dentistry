@@ -1,16 +1,35 @@
 // A link to the site that the system handed to the app (universal links on
-// iOS, app links on Android; the claimed paths are in AppLinksController).
-// Two prefixes exist only on the web and are dropped here:
-// - /kk: the site puts Kazakh under it; the app has one set of screens and
-//   keeps the language in its own settings, so /kk/dentist/<id> opens the
-//   same profile as /dentist/<id>;
-// - /app: the app's own web build is served there (experiments.baseUrl), so
-//   https://stomdoc.kz/app/request/<id> is the app's /request/<id>.
+// iOS, app links on Android; the claimed paths are in AppLinksController and
+// app.json). It is rewritten to the app's own screen:
+// - /kk is dropped: the site puts Kazakh under it; the app has one set of
+//   screens and keeps the language in its own settings;
+// - /app is dropped: the old web build's addresses (https://stomdoc.kz/app/
+//   request/<id>) were the app's own paths, and links to them are still out
+//   there;
+// - a page of the site's cabinet becomes the screen that does the same
+//   (/account/inbox/<id> is the request screen, /account is the profile tab).
 // The host is kept as given. Any other address — the app's own scheme, Expo
 // Go's — passes through untouched.
 const SITE_PREFIX = /^((?:https:\/\/[^/]+)?)\/(?:kk|app)(?=\/|$)/
+const ORIGIN = /^((?:https:\/\/[^/]+)?)(\/[^?#]*)?(.*)$/
+
+// Site page => app screen. Checked in order, the first match wins.
+const SITE_SCREENS: [RegExp, string][] = [
+  [/^\/account\/inbox\/([\w-]+)$/, '/request/$1'],
+  [/^\/account\/inbox$/, '/inbox'],
+  [/^\/account\/doctor$/, '/doctor'],
+  [/^\/account\/schedule$/, '/schedule'],
+  [/^\/account\/clinics(\/.*)?$/, '/clinics$1'],
+  [/^\/account\/cases\/new$/, '/cases/new'],
+  [/^\/account$/, '/profile'],
+]
 
 export function redirectSystemPath({ path }: { path: string; initial: boolean }) {
-  const rewritten = path.replace(SITE_PREFIX, '$1')
-  return rewritten === '' || /^https:\/\/[^/]+$/.test(rewritten) ? `${rewritten}/` : rewritten
+  if (!/^(https:\/\/|\/)/.test(path)) return path
+  const [, origin = '', page = '/', rest = ''] = path.replace(SITE_PREFIX, '$1').match(ORIGIN) ?? []
+  const screen = SITE_SCREENS.reduce<string | null>(
+    (found, [pattern, target]) => found ?? (pattern.test(page) ? page.replace(pattern, target) : null),
+    null,
+  )
+  return `${origin}${screen ?? page}${rest}`
 }

@@ -30,11 +30,10 @@ Rails.application.routes.draw do
   get '.well-known/apple-app-site-association' => 'app_links#apple', format: false
   get '.well-known/assetlinks.json' => 'app_links#android', format: false
 
-  # The product after sign-in in a browser: the Expo app's web build (ADR 0001).
-  # Its hashed scripts and assets are static files in public/app; every other
-  # address under /app is the app's one page, which routes on the client.
-  get 'app' => 'app_shell#show', as: :app_shell
-  get 'app/*path' => 'app_shell#show', format: false, constraints: { path: %r{(?!_expo/|assets/).*} }
+  # /app was the Expo app's web build (ADR 0001); its screens are pages of the
+  # site now, and each address moves to its page for good (AppRedirectsController).
+  get 'app' => 'app_redirects#show'
+  get 'app/*path' => 'app_redirects#show', format: false, constraints: { path: %r{(?!_expo/|assets/).*} }
 
   # Funnel steps a client sees and the server does not (EventsController).
   post 'events' => 'events#create', as: :events

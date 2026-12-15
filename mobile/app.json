@@ -35,7 +35,97 @@
             {
               "scheme": "https",
               "host": "stomdoc.kz",
+              "path": "/visits"
+            },
+            {
+              "scheme": "https",
+              "host": "stomdoc.kz",
+              "path": "/account"
+            },
+            {
+              "scheme": "https",
+              "host": "stomdoc.kz",
+              "path": "/account/inbox"
+            },
+            {
+              "scheme": "https",
+              "host": "stomdoc.kz",
+              "pathPrefix": "/account/inbox/"
+            },
+            {
+              "scheme": "https",
+              "host": "stomdoc.kz",
+              "path": "/account/doctor"
+            },
+            {
+              "scheme": "https",
+              "host": "stomdoc.kz",
+              "path": "/account/schedule"
+            },
+            {
+              "scheme": "https",
+              "host": "stomdoc.kz",
+              "path": "/account/clinics"
+            },
+            {
+              "scheme": "https",
+              "host": "stomdoc.kz",
+              "pathPrefix": "/account/clinics/"
+            },
+            {
+              "scheme": "https",
+              "host": "stomdoc.kz",
+              "path": "/account/cases/new"
+            },
+            {
+              "scheme": "https",
+              "host": "stomdoc.kz",
               "pathPrefix": "/kk/dentist/"
+            },
+            {
+              "scheme": "https",
+              "host": "stomdoc.kz",
+              "path": "/kk/visits"
+            },
+            {
+              "scheme": "https",
+              "host": "stomdoc.kz",
+              "path": "/kk/account"
+            },
+            {
+              "scheme": "https",
+              "host": "stomdoc.kz",
+              "path": "/kk/account/inbox"
+            },
+            {
+              "scheme": "https",
+              "host": "stomdoc.kz",
+              "pathPrefix": "/kk/account/inbox/"
+            },
+            {
+              "scheme": "https",
+              "host": "stomdoc.kz",
+              "path": "/kk/account/doctor"
+            },
+            {
+              "scheme": "https",
+              "host": "stomdoc.kz",
+              "path": "/kk/account/schedule"
+            },
+            {
+              "scheme": "https",
+              "host": "stomdoc.kz",
+              "path": "/kk/account/clinics"
+            },
+            {
+              "scheme": "https",
+              "host": "stomdoc.kz",
+              "pathPrefix": "/kk/account/clinics/"
+            },
+            {
+              "scheme": "https",
+              "host": "stomdoc.kz",
+              "path": "/kk/account/cases/new"
             },
             {
               "scheme": "https",

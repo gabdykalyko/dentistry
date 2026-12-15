@@ -50,9 +50,9 @@ commit (it points `:main` back at that image and deploys).
 The first stage (`app-web`, `node:24-slim`) builds the Expo app for the web
 (`npx expo export --platform web` in `mobile/`); the build stage installs it
 with `bin/build-app-web`: the bundle into `public/app`, the page into
-`lib/app_shell/index.html`, served at `/app`. Metro's bundling needs memory,
-which is one more reason the image is built in Actions rather than on the
-shared server. Without that stage `/app` answers 503.
+`lib/app_shell/index.html`. Nothing serves the page any more: `/app/*`
+redirects to the site's pages (ADR 0002), and the stage goes with the web
+build in the next step of the move.
 
 ## One process
 
@@ -106,7 +106,7 @@ Optional:
 | `SUPPORT_EMAIL` | Where the privacy policy tells people to write about their data. |
 | `MOBILE_MIN_VERSION` | The oldest app version the API still serves (default `1.0.0`). Raise it only with a breaking API change: older apps then block and send to the store. |
 | `MOBILE_LATEST_VERSION`, `MOBILE_IOS_STORE_URL`, `MOBILE_ANDROID_STORE_URL` | Optional. A newer version is suggested, not forced, and "Обновить" opens the store. |
-| `APPLE_TEAM_ID`, `ANDROID_CERT_SHA256` | Optional. Turn on `/.well-known/apple-app-site-association` and `/.well-known/assetlinks.json`, so a link to a dentist's profile or to anything under `/app` (a request, the cabinet) opens the installed app. The certificate is the Play App Signing SHA-256 from the Play Console (comma-separated if there are several). Without them both files 404 and links open the site. |
+| `APPLE_TEAM_ID`, `ANDROID_CERT_SHA256` | Optional. Turn on `/.well-known/apple-app-site-association` and `/.well-known/assetlinks.json`, so a link to a page the app has a screen for (`AppLinksController::PATHS`: a dentist's profile, visits, the cabinet's inbox, doctor, schedule, clinics; and the old `/app/*` addresses) opens the installed app. The certificate is the Play App Signing SHA-256 from the Play Console (comma-separated if there are several). Without them both files 404 and links open the site. |
 | `HEARTBEAT_URL` | Optional. A push-style check (healthchecks.io, Uptime Kuma's push monitor, Better Stack heartbeats) the job runner GETs every five minutes; the checker alarms when the pings stop. Jobs can be stuck while `/up` is green, and then no code goes out. Without it nothing is sent. |
 | `SOURCE_COMMIT` | Build argument, not a runtime variable: the Image workflow passes the commit, the Dockerfile bakes it in, and Sentry uses it as the release. `SENTRY_RELEASE` overrides it. |
 | `SENTRY_DSN` | Turns error tracking on. Without it the Sentry initializer returns immediately and the app makes no network calls, so this can be filled in after the first deploy. |
