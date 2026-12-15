@@ -12,19 +12,10 @@ module Clinics
         field :errors, [::Shared::Errors::Type], null: false
 
         def resolve(id:)
-          user = require_current_user!
-          clinic_service = ClinicService.includes(:clinic).find_by(id: id)
-          return error_response('CLINIC_SERVICE_NOT_FOUND') if clinic_service.nil?
-          return error_response('CLINIC_ACCESS_DENIED') unless user.can_manage_clinic?(clinic_service.clinic)
+          result = ::Clinics::Services::ClinicPrices.new(require_current_user!).remove(id)
+          return { success: true, errors: [] } if result.success?
 
-          clinic_service.destroy!
-          { success: true, errors: [] }
-        end
-
-        private
-
-        def error_response(code)
-          { success: false, errors: [mutation_error(code:)] }
+          { success: false, errors: [mutation_error(code: result.error_code)] }
         end
       end
     end

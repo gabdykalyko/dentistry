@@ -51,7 +51,7 @@ module CabinetHelper
   def clinic_items(user)
     items = []
     items << Item.new(key: :inbox, path: cabinet_inbox_path, icon: :inbox) unless user.dentist?
-    items << Item.new(key: :clinics, path: app_screen_path('/clinics'), icon: :building) if user.clinic_admin?
+    items << Item.new(key: :clinics, path: account_clinics_path, icon: :building) if user.clinic_admin?
     items
   end
 
@@ -59,7 +59,7 @@ module CabinetHelper
   def join_items(user)
     items = []
     items << Item.new(key: :become_doctor, path: account_doctor_path, icon: :person) unless user.dentist?
-    items << Item.new(key: :register_clinic, path: app_screen_path('/clinics/new'), icon: :building) unless user.clinic_admin?
+    items << Item.new(key: :register_clinic, path: new_account_clinic_path, icon: :building) unless user.clinic_admin?
     items
   end
 end

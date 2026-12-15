@@ -104,6 +104,14 @@ Rails.application.routes.draw do
     get 'account/doctor' => 'account/doctors#show', as: :account_doctor
     patch 'account/doctor' => 'account/doctors#update'
     patch 'account/memberships/:id' => 'account/memberships#update', as: :account_membership
+    delete 'account/memberships/:id' => 'account/memberships#destroy'
+    get 'account/clinics' => 'account/clinics#index', as: :account_clinics
+    get 'account/clinics/new' => 'account/clinics#new', as: :new_account_clinic
+    post 'account/clinics' => 'account/clinics#create'
+    get 'account/clinics/:id' => 'account/clinics#show', as: :account_clinic
+    patch 'account/clinics/:id' => 'account/clinics#update'
+    post 'account/clinics/:clinic_id/prices' => 'account/clinic_prices#create', as: :account_clinic_prices
+    delete 'account/clinics/:clinic_id/prices/:id' => 'account/clinic_prices#destroy', as: :account_clinic_price
     get 'account/schedule' => 'account/schedules#show', as: :account_schedule
     post 'account/days_off' => 'account/days_off#create', as: :account_days_off
     delete 'account/days_off/:id' => 'account/days_off#destroy', as: :account_day_off

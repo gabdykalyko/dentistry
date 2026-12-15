@@ -1,0 +1,31 @@
+<main class="max-w-3xl">
+  <a href="<%= account_path %>" class="text-sm text-ink-faint transition hover:text-ink lg:hidden">← <%= t('cabinet.items.profile') %></a>
+  <h1 class="mt-3 text-3xl text-ink sm:text-4xl lg:mt-0"><%= t('cabinet.items.clinics') %></h1>
+
+  <% if @clinics.any? %>
+    <ul class="mt-8 space-y-3">
+      <% @clinics.each do |clinic| %>
+        <li>
+          <a href="<%= account_clinic_path(id: clinic) %>" class="block rounded-3xl border border-line bg-surface p-5 transition hover:border-line-strong">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <p class="font-display text-xl text-ink"><%= clinic.name %></p>
+              <div class="flex flex-wrap gap-2">
+                <%= render 'cabinet/badge', label: t("cabinet.moderation.#{clinic.status}"),
+                                            tone: { 'approved' => :ok, 'rejected' => :bad }.fetch(clinic.status, :wait) %>
+                <% if @waiting[clinic.id].to_i.positive? %>
+                  <%= render 'cabinet/badge', label: t('my_clinics.waiting', count: @waiting[clinic.id]), tone: :wait %>
+                <% end %>
+              </div>
+            </div>
+            <p class="mt-1 text-sm text-ink-faint"><%= [clinic.city, clinic.address].compact_blank.join(', ') %></p>
+          </a>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="mt-4 leading-7 text-ink-soft"><%= t('my_clinics.none') %></p>
+  <% end %>
+
+  <a href="<%= new_account_clinic_path %>"
+     class="mt-8 inline-flex min-h-11 items-center rounded-full px-6 font-semibold transition <%= @clinics.any? ? 'border border-line-strong text-ink hover:bg-sand' : 'bg-pine text-white hover:bg-pine-strong' %>"><%= t('cabinet.items.register_clinic') %></a>
+</main>

@@ -70,9 +70,9 @@
         <a href="mailto:<%= @contact %>" class="rounded-full border border-line px-5 py-2.5 font-medium text-ink transition hover:border-line-strong"><%= @contact %></a>
       <% end %>
       <% if reachable %>
-        <a href="<%= app_screen_path('/clinics/new') %>" class="px-1 py-2.5 text-sm text-ink-soft underline underline-offset-2 transition hover:text-pine"><%= t('for_clinics.contact.self') %></a>
+        <a href="<%= new_account_clinic_path %>" class="px-1 py-2.5 text-sm text-ink-soft underline underline-offset-2 transition hover:text-pine"><%= t('for_clinics.contact.self') %></a>
       <% else %>
-        <a href="<%= app_screen_path('/clinics/new') %>" class="rounded-full bg-pine px-5 py-2.5 font-semibold text-white transition hover:bg-pine-strong"><%= t('for_clinics.contact.self') %></a>
+        <a href="<%= new_account_clinic_path %>" class="rounded-full bg-pine px-5 py-2.5 font-semibold text-white transition hover:bg-pine-strong"><%= t('for_clinics.contact.self') %></a>
       <% end %>
     </div>
   </section>
