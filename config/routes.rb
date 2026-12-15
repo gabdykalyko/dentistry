@@ -99,6 +99,17 @@ Rails.application.routes.draw do
     # patients compare dentists by.
     get 'account/details' => 'account/details#show', as: :account_details
     patch 'account/details' => 'account/details#update'
+    # The doctor's profile (years, about, specialisations) and their answers to
+    # clinics that invite them; the schedule and days off; the inbox.
+    get 'account/doctor' => 'account/doctors#show', as: :account_doctor
+    patch 'account/doctor' => 'account/doctors#update'
+    patch 'account/memberships/:id' => 'account/memberships#update', as: :account_membership
+    get 'account/schedule' => 'account/schedules#show', as: :account_schedule
+    post 'account/days_off' => 'account/days_off#create', as: :account_days_off
+    delete 'account/days_off/:id' => 'account/days_off#destroy', as: :account_day_off
+    get 'account/inbox' => 'account/inbox#index', as: :account_inbox
+    get 'account/inbox/:id' => 'account/inbox#show', as: :account_request
+    patch 'account/inbox/:id' => 'account/inbox#update'
 
     # What may and may not be published as a case. Public: dentists read it
     # before uploading, and it tells patients why the photos can be trusted.

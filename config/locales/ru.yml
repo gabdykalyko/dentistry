@@ -482,6 +482,102 @@ ru:
       visits: Мои записи
       inbox: Заявки
       profile: Профиль
+    save: Сохранить
+    saved: Сохранено
+    failed: Не удалось сохранить. Попробуйте ещё раз.
+    check_field: Проверьте поле «%{field}»
+    moderation:
+      pending: На проверке
+      approved: Одобрено
+      rejected: Отклонено
+    errors:
+      BIO_BLANK: Расскажите о себе хотя бы пару предложений.
+      INVALID_YEARS_OF_EXPERIENCE: Стаж — целое число лет, не меньше нуля.
+      SPECIALIZATIONS_NOT_FOUND: Специализация не найдена. Обновите страницу и выберите снова.
+      INVALID_WHATSAPP: "Номер WhatsApp — казахстанский: +7 и 10 цифр."
+      SERVICE_VARIANT_NOT_FOUND: Выберите услугу из списка.
+    fields:
+      bio: О себе
+      years_of_experience: Стаж
+      name: Название
+      city: Город
+      address: Адрес
+      phone: Телефон
+      email: Email
+      whatsapp: WhatsApp
+      description: Описание
+      price_from: Цена от
+      price_to: Цена до
+      notes: Примечание
+  doctor:
+    lead: Расскажите пациентам о себе. Профиль появится в каталоге после проверки модератором.
+    public_page: Ваша страница на сайте
+    years: Стаж, лет
+    bio: О себе
+    bio_placeholder: Опыт, подход, с чем приходят чаще всего
+    specializations: Специализации
+    create: Создать профиль
+    clinics: Клиники
+    no_clinics: Вы пока не работаете ни в одной клинике на StomDoc. Клиника добавляет врача ссылкой-приглашением.
+    invitation: Приглашает вас в команду
+    accept: Принять
+    decline: Отклонить
+    membership:
+      pending_clinic: Ждёт решения клиники
+      pending_dentist: Ждёт вашего ответа
+      active: Работаете здесь
+      rejected: Отклонено
+  schedule:
+    hours: Часы приёма
+    clinic: Клиника
+    hours_by_clinic: Часы приёма задаёт клиника.
+    no_hours: Часы приёма ещё не заданы. Их заполняет клиника.
+    days_off: Не принимаю
+    no_days_off: Отмеченных дней нет
+    hint: В эти дни пациенты не увидят свободного времени. Уже созданные заявки останутся.
+    from: С
+    to: По
+    add: Отметить
+    remove: Убрать
+    errors:
+      IN_THE_PAST: Эти даты уже прошли.
+      VALIDATION_ERROR: Проверьте даты. Отметить можно не больше 90 дней подряд.
+      NOT_A_DENTIST: Сначала создайте профиль врача.
+  inbox:
+    lead: Заявки пациентов к вам и в ваши клиники. Новые появляются здесь сами, ответ уходит пациенту в Telegram.
+    filter: Врач
+    all_dentists: Все врачи
+    empty: Новых заявок нет
+    empty_body: Они появятся здесь, как только пациент запишется.
+    when: Когда
+    patient: Пациент
+    dentist: Врач
+    clinic: Клиника
+    comment: Комментарий
+    status_heading: Статус
+    answer: Ответ
+    write_telegram: Написать в Telegram
+    call: Позвонить %{phone}
+    update_failed: Не удалось изменить статус. Обновите страницу.
+    status:
+      pending: Ждёт ответа
+      confirmed: Подтверждена
+      rejected: Отклонена
+      cancelled: Отменена
+      completed: Приём состоялся
+    actions:
+      confirmed: Подтвердить
+      rejected: Отклонить
+      cancelled: Отменить
+      completed: Приём состоялся
+    confirm:
+      rejected: Отклонить заявку? Пациент получит сообщение.
+      cancelled: Отменить подтверждённую запись? Пациент получит сообщение.
+    done:
+      confirmed: Заявка подтверждена. Пациент получит сообщение.
+      rejected: Заявка отклонена.
+      cancelled: Запись отменена.
+      completed: Отмечено, что приём состоялся.
   account:
     profile:
       heading: Профиль

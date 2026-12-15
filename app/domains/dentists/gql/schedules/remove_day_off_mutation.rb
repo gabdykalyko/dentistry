@@ -11,8 +11,7 @@ module Dentists
         field :success, Boolean, null: false
 
         def resolve(id:)
-          dentist = require_current_user!.dentist_profile
-          { success: dentist.present? && dentist.days_off.where(id:).delete_all.positive? }
+          { success: ::Dentists::Services::DaysOff.new(require_current_user!.dentist_profile).remove?(id) }
         end
       end
     end

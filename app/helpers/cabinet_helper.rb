@@ -35,15 +35,14 @@ module CabinetHelper
 
   private
 
-  # Requests to answer. A screen of the app until the inbox is a page here.
   def cabinet_inbox_path
-    app_screen_path('/inbox')
+    account_inbox_path
   end
 
   def doctor_items
     [Item.new(key: :inbox, path: cabinet_inbox_path, icon: :inbox),
-     Item.new(key: :doctor, path: app_screen_path('/doctor'), icon: :person),
-     Item.new(key: :schedule, path: app_screen_path('/schedule'), icon: :calendar),
+     Item.new(key: :doctor, path: account_doctor_path, icon: :person),
+     Item.new(key: :schedule, path: account_schedule_path, icon: :calendar),
      Item.new(key: :cases, path: account_cases_path, icon: :photo),
      Item.new(key: :photo, path: account_photo_path, icon: :camera),
      Item.new(key: :details, path: account_details_path, icon: :education)]
@@ -59,7 +58,7 @@ module CabinetHelper
   # The way in for a doctor or a clinic that is not one yet.
   def join_items(user)
     items = []
-    items << Item.new(key: :become_doctor, path: app_screen_path('/doctor'), icon: :person) unless user.dentist?
+    items << Item.new(key: :become_doctor, path: account_doctor_path, icon: :person) unless user.dentist?
     items << Item.new(key: :register_clinic, path: app_screen_path('/clinics/new'), icon: :building) unless user.clinic_admin?
     items
   end

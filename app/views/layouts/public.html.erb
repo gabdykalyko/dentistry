@@ -43,6 +43,7 @@
     <%# The bot for "Войти через Telegram": the link opens inside the click, before any request. %>
     <meta name="telegram-bot" content="<%= Auth::Services::TelegramBot.username %>">
     <%= csp_meta_tag %>
+    <%= yield :head %>
 
     <%# A signed-in page is somebody's own: Turbo must not show it from its
         cache as a preview, to them later or to the next person on the device. %>

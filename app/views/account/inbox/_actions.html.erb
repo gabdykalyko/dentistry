@@ -1,0 +1,12 @@
+<%# Confirm or reject a new request; complete or cancel a confirmed one. %>
+<% actions = request_actions(request) %>
+<% if actions.any? %>
+  <div class="flex flex-wrap gap-2 <%= local_assigns[:classes] %>">
+    <% actions.each_with_index do |status, index| %>
+      <%= button_to t("inbox.actions.#{status}"), account_request_path(id: request), method: :patch, params: { status: },
+                    form: (status.in?(%w[rejected cancelled]) ? { data: { turbo_confirm: t('inbox.confirm.' + status) } } : {}),
+                    class: index.zero? ? 'inline-flex min-h-10 items-center whitespace-nowrap rounded-full bg-pine px-4 text-sm font-semibold text-white transition hover:bg-pine-strong'
+                                       : 'inline-flex min-h-10 items-center whitespace-nowrap rounded-full border border-line-strong px-4 text-sm font-medium text-ink transition hover:bg-sand' %>
+    <% end %>
+  </div>
+<% end %>
