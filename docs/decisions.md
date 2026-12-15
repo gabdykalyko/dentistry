@@ -94,6 +94,9 @@ deleting it.
 ## Architecture
 
 ### Server-rendered discovery, client-rendered account
+- **Superseded on 2026-12-15 by ADR 0002 in `hokage-ops`**: every page of
+  the site, behind a login too, is HTML from Rails. See "Client architecture:
+  ADR 0002".
 - **Picked** (settled): a page a stranger has to find through search is HTML
   from Rails; a page behind a login is rendered by the client. React is left
   with the islands; since ADR 0001 the client behind the login is the Expo
@@ -133,6 +136,11 @@ deleting it.
   is the playbook (EAS, Sentry, push, release checklist), not code.
 
 ### Client architecture: ADR 0001
+- **Superseded on 2026-12-15 by ADR 0002 in `hokage-ops`**, in the part
+  about the product after sign-in being the Expo app and its web build at
+  `/app`. The cookie session for the web, the JWT in `expo-secure-store`,
+  GraphQL with codegen, one token file and the phone-number sign-in before the
+  App Store stay. See "Client architecture: ADR 0002".
 - **Decided 2026-12-14** by the owner, for every hokage product
   (`hokage-ops`, `docs/decisions/0001-client-architecture.md`; the steps for
   this repo are in `docs/research/migration-plan.md`, section «dentistry»).
@@ -155,6 +163,35 @@ deleting it.
   before the first App Store submission; until then TestFlight and internal
   testing only.
 
+### Client architecture: ADR 0002
+- **Decided 2026-12-15** by the owner, for every hokage product
+  (`hokage-ops`, `docs/decisions/0002-client-architecture.md`; the reasons
+  in `docs/research/client-architecture-v2.md`, the steps for this repo in
+  `docs/research/migration-plan.md`, section «v2 → dentistry»).
+- **Picked**:
+  - the site is the whole product on Rails: the public pages and everything
+    after sign-in (visits, the doctor's cabinet, clinics, the inbox), ERB with
+    Turbo (Drive, Frames, Streams), Tailwind on the tokens, React islands only
+    where nothing else will do. On a computer it is a site (header, wide
+    content, tables), on a phone the same templates with a bottom bar;
+  - the Expo app in `mobile/` is built for iOS and Android only
+    (`platforms: ["ios", "android"]`). Its web build and `/app` go; old
+    `/app/*` addresses redirect (301) to the matching pages of the site and
+    stay in the app-site association, so links already sent still open the
+    installed app;
+  - the main scenarios exist on both sides. What is only on the site, and
+    why, is in `docs/surfaces.md`, a copy of this product's section of
+    `hokage-ops/docs/surfaces.md`. A PR that changes a feature marked "both"
+    changes both sides or links the task for the other one.
+- **Rejected**: Hotwire Native (an app made of web pages, App Store 4.2 risk,
+  the finished Expo app thrown away); the Expo web build with a desktop layout
+  (every screen twice in `*.web.tsx`, no real tables or links, and the
+  patient's path still split between two web interfaces).
+- Unchanged from ADR 0001: the cookie session for the site, the JWT in
+  `expo-secure-store` for the app, GraphQL with codegen (the recorded
+  deviation), push through the bot and `expo-notifications`, and the
+  phone-number sign-in before the first App Store submission.
+
 ### One token file for the site and the app
 - **Picked**: `design/tokens.json` holds the colours, fonts, shadows and radii.
   `node scripts/build-tokens.mjs` writes `app/javascript/app/tokens.css`
@@ -169,6 +206,12 @@ deleting it.
   comes, `color` splits into `light` and `dark` like duel's.
 
 ### The app on the web: a static build under /app
+- **Superseded on 2026-12-15 by ADR 0002 in `hokage-ops`**, with PR #53
+  ("Remove the React account area: /account opens the app"): the site after
+  sign-in becomes Rails pages, `/account` stops redirecting to `/app`, the
+  web build goes, and `/app/*` redirects (301) to the site. Until those steps
+  land, what is below is how it still works. See "Client architecture: ADR
+  0002".
 - **Picked**: `npx expo export --platform web` (`web.output: "single"`,
   `experiments.baseUrl: "/app"`) is built into the image and served by Rails.
   `bin/build-app-web` puts the bundle in `public/app` and the page in

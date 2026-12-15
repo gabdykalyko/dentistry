@@ -19,6 +19,7 @@ each rule are in `docs/decisions.md`. Path-specific rules load from
 |---|---|
 | `docs/implementation_plan.md` | What is left and in what order (start here for "what next") |
 | `docs/decisions.md` | Why things are the way they are |
+| `docs/surfaces.md` | What is on the site, what is in the app, and what each still lacks (Russian) |
 | `docs/market_research.md` | What other platforms do and what to take (Russian) |
 | `docs/product_plan.md` | Product direction |
 | `docs/deployment.md` | How it will run: image, processes, env vars |
@@ -129,8 +130,10 @@ Each is one line; the reasoning is in `docs/decisions.md`.
   tables with integer ids.
 
 **Pages and URLs**
-- A page a stranger finds through search is server-rendered HTML; a page behind
-  a login is client-rendered.
+- Every page of the site is server-rendered HTML, behind a login too (ADR
+  0002); the Expo app is for iOS and Android only. A feature marked "both" in
+  `docs/surfaces.md` changes on both sides, or the PR links the task for the
+  other. Until the move is done, `/app` still serves the old web build.
 - Indexing is opt-in: `SEO_INDEXING=on` opens page `noindex`, `robots.txt` and
   the sitemap together (`config.x.indexing`); without it the site is closed.
 - Every listing lives at a city address (`/dentists/almaty`). No city redirects
@@ -217,6 +220,9 @@ device, and the platform that could not be checked is named.
 ## Now
 
 Priorities and their order live in `docs/implementation_plan.md`. In short:
+- the move to ADR 0002: the cabinet becomes Rails pages, then `/app/*`
+  redirects, then the Expo web build goes (`hokage-ops`,
+  `docs/research/migration-plan.md`, «v2 → dentistry»);
 - the procedure page and clinical cases with photos, built locally;
 - the beta runs on stomdoc.hokage.dev (Finland, closed to search engines until
   `SEO_INDEXING=on`, Telegram-only sign-in);
