@@ -5,9 +5,13 @@ test:
   adapter: test
 
 # Turbo refreshes open cabinet pages (the inbox, visits) when an appointment
-# changes. Broadcasts come from the web process and from jobs, and the jobs run
-# inside Puma (SOLID_QUEUE_IN_PUMA), so one process holds every subscriber and
-# the in-process adapter is enough: no Redis, no tables. Move to solid_cable the
-# day jobs or web run in a second process.
+# changes. Today every such change is a web request; a job's would come from a
+# thread of the same process, because Solid Queue runs inside Puma in async
+# mode (config/puma.rb), not forked. One process holds every subscriber, so the
+# in-process adapter is enough: no Redis, no tables. Move to solid_cable the
+# day jobs or web run in a second process (a forked or separate bin/jobs
+# worker, WEB_CONCURRENCY > 1); spec/config/cable_spec.rb trips on that. A
+# change made from a console or runner refreshes nothing; the page shows it on
+# its next load.
 production:
   adapter: async
