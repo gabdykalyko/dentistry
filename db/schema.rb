@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_15_090100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -316,6 +316,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_090100) do
     t.datetime "updated_at", null: false
     t.index ["token"], name: "index_push_devices_on_token", unique: true
     t.index ["user_id"], name: "index_push_devices_on_user_id"
+  end
+
+  create_table "review_reports", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "review_id", null: false
+    t.uuid "reporter_id"
+    t.string "reason", null: false
+    t.text "comment"
+    t.string "status", default: "open", null: false
+    t.datetime "resolved_at"
+    t.uuid "resolved_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["reporter_id"], name: "index_review_reports_on_reporter_id"
+    t.index ["resolved_by_id"], name: "index_review_reports_on_resolved_by_id"
+    t.index ["review_id"], name: "index_review_reports_on_review_id"
+    t.index ["status"], name: "index_review_reports_on_status"
   end
 
   create_table "reviews", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -632,6 +648,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_090100) do
   add_foreign_key "posts", "services"
   add_foreign_key "posts", "specializations"
   add_foreign_key "push_devices", "users"
+  add_foreign_key "review_reports", "reviews"
+  add_foreign_key "review_reports", "users", column: "reporter_id"
+  add_foreign_key "review_reports", "users", column: "resolved_by_id"
   add_foreign_key "reviews", "appointments"
   add_foreign_key "reviews", "users", column: "author_id"
   add_foreign_key "reviews", "users", column: "reviewed_by_id"

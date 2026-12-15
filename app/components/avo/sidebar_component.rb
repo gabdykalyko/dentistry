@@ -9,7 +9,8 @@ class Avo::SidebarComponent < Avo::BaseComponent
   # [heading, icon, resource route names]. A resource missing from here is not
   # in the sidebar at all, so a new one has to be placed deliberately.
   SECTIONS = [
-    ['Модерация', 'tabler/outline/shield-check', %w[dentist_profiles clinics dentist_cases case_reports reviews]],
+    ['Модерация', 'tabler/outline/shield-check', %w[dentist_profiles clinics dentist_cases case_reports reviews
+                                                    review_reports]],
     ['Сайт', 'tabler/outline/world', %w[appointments users posts suggestions]],
     ['Каталог', 'tabler/outline/list-details', %w[services specializations]],
     ['Прочее', 'tabler/outline/dots', %w[clinic_memberships clinic_admins clinic_services clinic_branches

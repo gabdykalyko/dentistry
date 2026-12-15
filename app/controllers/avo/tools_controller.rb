@@ -60,6 +60,13 @@ class Avo::ToolsController < Avo::ApplicationController
         item_path: ->(report) { avo.resources_case_report_path(report) }
       ),
       Queue.new(
+        title: 'Жалобы на отзывы', hint: 'Отзыв остаётся на сайте, пока вы не скроете его (Скрыть на отзыве). Потом закройте жалобу.',
+        scope: ReviewReport.where(status: :open).includes(review: :author).order(:created_at),
+        label: ->(report) { "#{Avo::Labels.labels(:review_report, :reason)[report.reason]} — #{report.review.author.first_name}" },
+        list_path: avo.resources_review_reports_path(encoded_filters: status_filter(:open)),
+        item_path: ->(report) { avo.resources_review_report_path(report) }
+      ),
+      Queue.new(
         title: 'Предложения врачей', hint: 'Пациенты подсказали, кого добавить. Свяжитесь и отметьте статус.',
         scope: Suggestion.where(status: :new).order(:created_at),
         label: ->(item) { [item.dentist_name, item.clinic_name].compact_blank.join(' · ') },

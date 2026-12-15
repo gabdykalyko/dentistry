@@ -129,6 +129,8 @@ Rails.application.routes.draw do
     get 'cases/consent-form' => 'legal#show', as: :case_consent_form, defaults: { document: 'case_consent' }
     get 'cases/:case_id/report/new' => 'case_reports#new', as: :new_case_report
     post 'cases/:case_id/report' => 'case_reports#create', as: :case_report
+    get 'reviews/:review_id/report/new' => 'review_reports#new', as: :new_review_report
+    post 'reviews/:review_id/report' => 'review_reports#create', as: :review_report
 
     # A patient's own visits, behind the Telegram sign-in.
     get 'visits' => 'visits#show', as: :visits

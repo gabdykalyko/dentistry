@@ -213,6 +213,15 @@ export default function DentistScreen() {
               <Text style={styles.faint}>{review.tags.map((tag) => copy.profile.tags[tag] ?? tag).join(' · ')}</Text>
             ) : null}
             {review.body ? <Text style={styles.body}>{review.body}</Text> : null}
+            <Pressable
+              onPress={() => router.push({ pathname: '/report-review', params: { reviewId: review.id, author: review.authorName } })}
+              accessibilityRole="button"
+              hitSlop={8}
+              style={styles.report}
+              testID="review-report"
+            >
+              <Text style={styles.reportText}>{copy.reportReview.link}</Text>
+            </Pressable>
           </View>
         ))
       ) : (
@@ -238,6 +247,8 @@ const styles = StyleSheet.create({
   cardTitle: { fontSize: 16, fontWeight: '600', color: colors.ink },
   slotDay: { gap: space(1) },
   mapLink: { fontSize: 13, color: colors.inkFaint, textDecorationLine: 'underline' },
+  report: { alignSelf: 'flex-end' },
+  reportText: { fontSize: 12, color: colors.inkFaint },
   moreDates: { fontSize: 14, fontWeight: '500', color: colors.pine, paddingTop: space(1) },
   slotDate: { fontSize: 12, color: colors.inkFaint, textTransform: 'capitalize' },
   slots: { flexDirection: 'row', flexWrap: 'wrap', gap: space(1.5) },

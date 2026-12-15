@@ -66,6 +66,7 @@ libvips must be installed for case photos (see README).
 | Telegram sign-in (beta: the only way in) | `StartTelegramLogin`/`PollTelegramLogin` mutations, `TelegramLogin`, the bot's webhook `TelegramWebhookController` → `Auth::Services::TelegramUpdate`, Bot API `Auth::Services::TelegramBot` |
 | Appointment notifications | `AppointmentNotificationJob` → `TelegramMessageJob` (the bot), `PushNotificationJob` (push, via `Auth::Services::PushSender`) |
 | Clinical cases (dentist side) | `Account::CasesController`, `/account/cases`, rules at `/cases/rules` |
+| Reports (a case, a review) | `CaseReport` (`/cases/:id/report/new`), `ReviewReport` (`/reviews/:id/report/new`, `reportReview` in the app); both in the admin queue |
 | Case photo cleaning | `Dentists::Services::CasePhoto` (libvips) |
 | Dentist portrait | `DentistProfile#photo`, `/account/photo`, cleaning in `Dentists::Services::DentistPhoto`; shown via `shared/_dentist_photo` |
 | List chips and price line | `Dentists::Services::QuickFilters`, `PriceSummary`, `CaseThumbs` (used by `Listing`) |
@@ -123,7 +124,8 @@ Each is one line; the reasoning is in `docs/decisions.md`.
   without the dentist who checked it (`Post#reviewed_by_dentist`), and its page
   carries the disclaimer.
 - Reviews only come from a completed appointment, one per visit. They publish
-  immediately; moderation removes abuse.
+  immediately; moderation removes abuse. Anyone can report one
+  (`ReviewReport`, site and app); a report hides nothing.
 - A clinical case needs a before, an after and the dentist's confirmation of
   the patient's consent. A dentist's first three cases are moderated
   (`DentistCase.initial_status_for`). Every photo goes through

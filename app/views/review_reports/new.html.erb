@@ -1,0 +1,44 @@
+<main class="mx-auto max-w-2xl px-4 py-12">
+  <a href="<%= subject_path %>#reviews" class="text-sm text-ink-faint transition hover:text-ink">← <%= subject_name %></a>
+  <h1 class="mt-3 text-3xl text-ink"><%= t('review_reports.new.heading') %></h1>
+  <p class="mt-2 text-ink-soft"><%= t('review_reports.new.about', author: @review.author.first_name, date: date_local(@review.created_at)) %></p>
+  <% if @review.body.present? %>
+    <blockquote class="mt-4 rounded-2xl border border-line bg-surface p-4 text-sm leading-6 text-ink-soft"><%= truncate(@review.body, length: 400) %></blockquote>
+  <% end %>
+
+  <% if @report.errors.any? %>
+    <div class="mt-6 rounded-2xl border border-danger/30 bg-danger-tint px-4 py-3 text-sm text-danger" role="alert">
+      <%= @report.errors.include?(:comment) ? t('review_reports.new.comment_needed') : t('review_reports.new.reason_needed') %>
+    </div>
+  <% end %>
+
+  <%= form_with model: @report, scope: :review_report, url: review_report_path(review_id: @review.id), method: :post,
+                data: { turbo: false }, class: 'mt-8 space-y-6' do |form| %>
+    <fieldset>
+      <legend class="text-sm font-medium text-ink-soft"><%= t('review_reports.new.reason') %></legend>
+      <div class="mt-3 space-y-2">
+        <% ReviewReport.reasons.each_key do |reason| %>
+          <label class="flex cursor-pointer gap-3 rounded-2xl border border-line bg-surface p-4 transition hover:border-line-strong has-[:checked]:border-pine">
+            <%= form.radio_button :reason, reason, required: true, class: 'mt-1 accent-pine' %>
+            <span>
+              <span class="block font-medium text-ink"><%= t("review_reports.reasons.#{reason}.title") %></span>
+              <span class="mt-0.5 block text-sm text-ink-faint"><%= t("review_reports.reasons.#{reason}.hint") %></span>
+            </span>
+          </label>
+        <% end %>
+      </div>
+    </fieldset>
+
+    <div>
+      <%= form.label :comment, t('review_reports.new.comment'), class: 'mb-2 block text-sm font-medium text-ink-soft' %>
+      <%= form.text_area :comment, rows: 4, maxlength: 2000, placeholder: t('review_reports.new.comment_placeholder'),
+                                   class: 'w-full rounded-2xl border border-line-strong bg-surface px-4 py-3' %>
+    </div>
+
+    <p class="text-sm text-ink-faint"><%= t('review_reports.new.note') %></p>
+
+    <button type="submit" class="inline-flex min-h-11 cursor-pointer items-center rounded-full bg-pine px-6 font-semibold text-white transition hover:bg-pine-strong">
+      <%= t('review_reports.new.submit') %>
+    </button>
+  <% end %>
+</main>
