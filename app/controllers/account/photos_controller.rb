@@ -4,7 +4,7 @@ module Account
   # A dentist's portrait: upload, replace, remove. A plain multipart form like
   # the cases page, so it works without the React account area. The cleaning
   # and the square crop happen in DentistProfile#photo=.
-  class PhotosController < ApplicationController
+  class PhotosController < CabinetController
     before_action :require_dentist
 
     def show

@@ -1,0 +1,24 @@
+<%# The cabinet's sections on a computer. On a phone the tab bar and the
+    profile page lead to the same places. %>
+<nav aria-label="<%= t('cabinet.menu.label') %>" class="hidden lg:block">
+  <div class="sticky top-6 space-y-7">
+    <% cabinet_menu.each do |heading, items| %>
+      <div>
+        <p class="px-3 text-xs font-semibold uppercase tracking-wider text-ink-faint"><%= t("cabinet.menu.#{heading}") %></p>
+        <ul class="mt-2 space-y-0.5">
+          <% items.each do |item| %>
+            <% active = cabinet_item_active?(item) %>
+            <li>
+              <a href="<%= item.path %>" <%= tag.attributes(aria: { current: ('page' if active) }) %>
+                 class="flex items-center gap-3 rounded-xl px-3 py-2 text-[15px] transition
+                        <%= active ? 'bg-pine-tint font-semibold text-pine-strong' : 'text-ink-soft hover:bg-sand hover:text-ink' %>">
+                <%= line_icon(item.icon, classes: 'h-[18px] w-[18px] shrink-0') %>
+                <span><%= t("cabinet.items.#{item.key}") %></span>
+              </a>
+            </li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+  </div>
+</nav>

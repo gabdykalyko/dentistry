@@ -7,7 +7,7 @@ module Account
   # plain form like the photo page; staff can edit the same fields in the
   # panel. Saving does not send the profile back to moderation, like the rest
   # of the profile's everyday edits.
-  class DetailsController < ApplicationController
+  class DetailsController < CabinetController
     before_action :require_dentist
 
     def show

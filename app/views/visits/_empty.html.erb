@@ -1,0 +1,8 @@
+<%# Nothing coming up. Hidden while there is, and shown by the Turbo Stream
+    that cancels the last one. %>
+<div id="visits_empty" class="<%= 'hidden' if hidden %>">
+  <%= render 'shared/empty_state',
+             title: t('visits.empty'),
+             body: t('visits.empty_body'),
+             actions: [[t('visits.find_dentist'), city_dentists_path(city_slug: current_city_slug), :primary]] %>
+</div>

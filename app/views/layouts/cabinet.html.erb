@@ -1,0 +1,18 @@
+<%# The signed-in part of the site: the public header and footer around a
+    menu on a computer and a tab bar on a phone (ADR 0002). Without a session
+    (a stranger opening /visits) the page is a plain public one. %>
+<% content_for :cabinet do %>
+  <% if current_user %>
+    <div class="mx-auto max-w-6xl px-4 pb-6 pt-6 lg:grid lg:grid-cols-[13.5rem_minmax(0,1fr)] lg:gap-10 lg:px-6 lg:pt-10">
+      <%= render 'cabinet/menu' %>
+      <div class="min-w-0">
+        <%= render 'cabinet/flash' %>
+        <%= yield %>
+      </div>
+    </div>
+    <% content_for :tab_bar, render('cabinet/tab_bar') %>
+  <% else %>
+    <%= yield %>
+  <% end %>
+<% end %>
+<%= render template: 'layouts/public' %>

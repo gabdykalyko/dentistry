@@ -513,6 +513,7 @@ DEPENDENCIES
   shoulda-matchers (~> 8.0)
   solid_queue (~> 1.7)
   strong_migrations (~> 2.8)
+  turbo-rails (~> 2.0)
   vite_rails (~> 3.11)
   web-console
 

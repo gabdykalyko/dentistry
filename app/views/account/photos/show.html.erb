@@ -1,14 +1,8 @@
-<main class="mx-auto max-w-2xl px-4 py-12">
-  <a href="<%= app_screen_path('/doctor') %>" class="text-sm text-ink-faint transition hover:text-ink">← <%= t('header.account') %></a>
-  <h1 class="mt-3 text-3xl text-ink sm:text-4xl"><%= t('account.photo.heading') %></h1>
+<main class="max-w-2xl">
+  <a href="<%= account_path %>" class="text-sm text-ink-faint transition hover:text-ink lg:hidden">← <%= t('cabinet.items.profile') %></a>
+  <h1 class="mt-3 lg:mt-0 text-3xl text-ink sm:text-4xl"><%= t('account.photo.heading') %></h1>
   <p class="mt-3 leading-7 text-ink-soft"><%= t('account.photo.lead') %></p>
 
-  <% if flash[:notice] %>
-    <p class="mt-6 rounded-xl border border-line bg-pine-tint px-4 py-3 text-sm text-pine-strong" role="status"><%= flash[:notice] %></p>
-  <% end %>
-  <% if flash[:alert] %>
-    <p class="mt-6 rounded-xl border border-danger/30 bg-danger-tint px-4 py-3 text-sm text-danger" role="alert"><%= flash[:alert] %></p>
-  <% end %>
 
   <section class="mt-8 grid gap-8 rounded-2xl border border-line bg-surface p-6 sm:grid-cols-[12rem_1fr] sm:p-8">
     <%= render 'shared/dentist_photo', dentist: @dentist, size: :medium,

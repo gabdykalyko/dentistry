@@ -112,6 +112,11 @@ class User < ApplicationRecord
     clinic_admins.active.any?
   end
 
+  # Has an inbox: a dentist's own requests, or a clinic's.
+  def professional?
+    dentist? || clinic_admin?
+  end
+
   def can_manage_clinic?(clinic)
     clinic_admins.active.exists?(clinic: clinic)
   end

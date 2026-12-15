@@ -81,7 +81,10 @@ Rails.application.routes.draw do
     post 'city' => 'cities#update', as: :city
 
     # Private surfaces: no search engine has any business here.
+    # The signed-in part of the site (ADR 0002): Rails pages like the rest.
     get 'account' => 'account#show', as: :account
+    get 'account/delete' => 'account#confirm_deletion', as: :account_deletion
+    delete 'account' => 'account#destroy'
 
     # A dentist's own clinical cases. Server-rendered forms: a file upload that
     # works without JavaScript, and nothing here needs the React account area.

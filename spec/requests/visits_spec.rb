@@ -40,10 +40,23 @@ RSpec.describe 'Visits', type: :request do
     expect(response.body).not_to include('Отменить')
   end
 
-  it 'keeps itself out of search results' do
+  it 'keeps itself out of search results and out of shared caches' do
     get '/visits'
 
     expect(response.body).to include('name="robots" content="noindex, nofollow"')
+    expect(response.headers['Cache-Control']).to include('private', 'no-store')
+  end
+
+  it 'is a page of the cabinet: its menu and the tab bar, in both languages' do
+    login_as(patient)
+
+    get '/visits'
+    page = response.parsed_body
+    expect(page.at_css('nav[aria-label="Кабинет"] a[aria-current="page"]').text).to include('Мои записи')
+    expect(page.css('nav[aria-label="Кабинет"]').size).to eq(2)
+
+    get '/kk/visits'
+    expect(response.parsed_body.at_css('nav[aria-label="Кабинет"] a[aria-current="page"]').text).to include('Менің жазбаларым')
   end
 
   it 'shows the signed-in patient their visits' do
@@ -64,6 +77,31 @@ RSpec.describe 'Visits', type: :request do
 
     expect(visit.reload).to be_cancelled
     expect(visit.responded_at).to be_present
+  end
+
+  it 'cancels in place for Turbo: the card goes, the notice comes, the page stays' do
+    visit = book
+    login_as(patient)
+
+    delete "/visits/#{visit.id}", headers: { 'Accept' => 'text/vnd.turbo-stream.html' }
+
+    expect(response.media_type).to eq('text/vnd.turbo-stream.html')
+    expect(response.body).to include(%(action="remove" target="appointment_#{visit.id}"))
+    expect(response.body).to include('target="cabinet_flash"', 'Запись отменена.')
+    # That was the last one coming: the empty state shows.
+    expect(response.body).to include('target="visits_empty"', 'Предстоящих записей нет')
+    expect(visit.reload).to be_cancelled
+  end
+
+  it 'asks before cancelling, and offers the route and WhatsApp next to it' do
+    book
+    login_as(patient)
+
+    get '/visits'
+
+    card = response.parsed_body.at_css('section[aria-labelledby="visits-upcoming"] article')
+    expect(card.at_css('form[data-turbo-confirm]')).to be_present
+    expect(card.at_css('a[href^="https://2gis.kz/"]').text).to include('Маршрут в 2GIS')
   end
 
   it 'refuses to cancel without signing in' do
@@ -93,7 +131,9 @@ RSpec.describe 'Visits', type: :request do
 
     expect(response.body).to include('Предстоящих записей нет', 'История')
     history = response.parsed_body.at_css('section[aria-labelledby="visits-history"]')
+    # Cards on a phone, a table on a computer: the same three visits.
     expect(history.css('article').size).to eq(3)
+    expect(history.css('table tbody tr').size).to eq(3)
     expect(history.text).not_to include('Отменить')
   end
 

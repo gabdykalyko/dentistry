@@ -1,7 +1,7 @@
 <%# One request with where it stands. `cancellable`: the coming visits offer
     to call it off; the past ones may offer a review instead. %>
 <% dentist = visit.dentist_profile %>
-<article class="rounded-3xl border border-line bg-surface p-5 sm:p-6">
+<article id="<%= dom_id(visit) %>" class="rounded-3xl border border-line bg-surface p-5 sm:p-6">
   <div class="flex flex-wrap items-start justify-between gap-4">
     <div class="flex min-w-0 items-start gap-4">
       <%= render 'shared/dentist_photo', dentist:, classes: 'h-14 w-14 rounded-2xl' %>
@@ -62,7 +62,12 @@
       <% end %>
       <% if local_assigns[:cancellable] %>
         <%= render 'shared/whatsapp_button', url: booking_whatsapp_url(dentist, visit.clinic), classes: 'px-4 py-2' %>
-        <%= button_to t('visits.cancel'), visit_path(id: visit), method: :delete, data: { turbo: false },
+        <a href="<%= clinic_map_url(visit.clinic) %>" target="_blank" rel="noopener"
+           class="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm font-medium text-ink-soft transition hover:border-line-strong hover:bg-sand">
+          <%= line_icon(:pin, classes: 'h-4 w-4') %><%= t('visits.route') %>
+        </a>
+        <%= button_to t('visits.cancel'), visit_path(id: visit), method: :delete,
+                      form: { data: { turbo_confirm: t('visits.cancel_confirm') } },
                       class: 'rounded-full border border-line px-4 py-2 text-sm font-medium text-ink-soft transition hover:border-line-strong hover:bg-sand' %>
       <% end %>
     </div>

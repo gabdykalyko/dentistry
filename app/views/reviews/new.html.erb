@@ -1,4 +1,4 @@
-<main class="mx-auto max-w-2xl px-4 py-12">
+<main class="max-w-2xl">
   <h1 class="text-3xl font-bold text-ink"><%= t('reviews.new.heading') %></h1>
   <p class="mt-2 text-ink-soft">
     <%= t('reviews.new.visit_at', at: datetime_local(@appointment.requested_at)) %>,
@@ -59,7 +59,7 @@
       <button type="submit" class="rounded-md bg-primary px-5 py-2 font-medium text-primary-foreground hover:bg-primary/90">
         <%= t('reviews.new.publish') %>
       </button>
-      <a href="<%= app_screen_path('/visits') %>" class="rounded-md border border-line px-5 py-2 font-medium text-ink-soft hover:bg-sand">
+      <a href="<%= visits_path %>" class="rounded-md border border-line px-5 py-2 font-medium text-ink-soft hover:bg-sand">
         <%= t('reviews.new.cancel') %>
       </a>
     </div>

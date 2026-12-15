@@ -1,0 +1,11 @@
+<%# Notices after a change. Turbo Streams replace it too (cabinet_flash). %>
+<div id="cabinet_flash">
+  <% notice = local_assigns.fetch(:notice) { flash[:notice] } %>
+  <% alert = local_assigns.fetch(:alert) { flash[:alert] } %>
+  <% if notice %>
+    <p class="mb-6 rounded-2xl border border-line bg-pine-tint px-4 py-3 text-sm text-pine-strong" role="status"><%= notice %></p>
+  <% end %>
+  <% if alert %>
+    <p class="mb-6 rounded-2xl border border-danger/30 bg-danger-tint px-4 py-3 text-sm text-danger" role="alert"><%= alert %></p>
+  <% end %>
+</div>

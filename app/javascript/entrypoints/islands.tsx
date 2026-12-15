@@ -1,10 +1,11 @@
+import '@hotwired/turbo-rails'
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { ModalProvider } from '@app/providers/ModalProvider'
 import { Modals } from '@app/components/Modals'
 import { AuthMenu, SignInButton } from '@widgets/AuthMenu'
 import { enableNearButtons } from '@shared/lib/near'
-import { enableSlotStrips } from '@shared/lib/slot-strip'
+import { enableSlotStrips, revealSlotStrips } from '@shared/lib/slot-strip'
 import { enablePrintButtons } from '@shared/lib/print'
 import { enableTrackedLinks } from '@shared/lib/track'
 
@@ -81,7 +82,14 @@ const render = (name: string, props: Record<string, unknown>): React.ReactNode |
   return null
 }
 
+// Turbo Drive swaps the body on every visit instead of loading a new page, so
+// islands mount on each `turbo:load` (the first page included) and unmount
+// before Turbo caches the page: a cached snapshot is plain HTML, and a root
+// left behind would point at nodes that are gone.
+const roots = new Map<HTMLElement, ReactDOM.Root>()
+
 const mount = (element: HTMLElement) => {
+  if (roots.has(element)) return
   const name = element.dataset.island
   const props = element.dataset.props ? JSON.parse(element.dataset.props) : {}
   const content = name ? render(name, props) : null
@@ -91,11 +99,24 @@ const mount = (element: HTMLElement) => {
     return
   }
 
-  ReactDOM.createRoot(element).render(<React.StrictMode>{content}</React.StrictMode>)
+  const root = ReactDOM.createRoot(element)
+  root.render(<React.StrictMode>{content}</React.StrictMode>)
+  roots.set(element, root)
 }
 
-document.querySelectorAll<HTMLElement>('[data-island]').forEach(mount)
-enableNearButtons()
+const unmountAll = () => {
+  roots.forEach((root) => root.unmount())
+  roots.clear()
+}
+
+// Listeners on the document: once for the whole visit, not once per page.
 enableSlotStrips()
-enablePrintButtons()
 enableTrackedLinks()
+
+document.addEventListener('turbo:load', () => {
+  document.querySelectorAll<HTMLElement>('[data-island]').forEach(mount)
+  enableNearButtons()
+  revealSlotStrips()
+  enablePrintButtons()
+})
+document.addEventListener('turbo:before-cache', unmountAll)

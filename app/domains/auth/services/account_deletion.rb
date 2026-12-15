@@ -28,7 +28,7 @@ module Auth
       end
 
       def call
-        return request_by_staff if professional?
+        return request_by_staff if by_staff?
 
         User.transaction do
           cancel_upcoming
@@ -40,11 +40,12 @@ module Auth
         Result.new(outcome: :deleted)
       end
 
-      private
-
-      def professional?
+      # A dentist's or a clinic admin's account: deleted by staff, on request.
+      def by_staff?
         @user.dentist_profile.present? || @user.clinic_admins.exists?
       end
+
+      private
 
       def request_by_staff
         @user.update!(deletion_requested_at: Time.current)

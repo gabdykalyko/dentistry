@@ -1,0 +1,17 @@
+<%# A phone: the app's tabs at the bottom, the same ones the app has. %>
+<nav aria-label="<%= t('cabinet.menu.label') %>"
+     class="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-canvas/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden print:hidden">
+  <% tabs = cabinet_tabs %>
+  <ul class="grid <%= tabs.size == 4 ? 'grid-cols-4' : 'grid-cols-3' %>">
+    <% tabs.each do |item| %>
+      <% active = cabinet_item_active?(item) %>
+      <li>
+        <a href="<%= item.path %>" <%= tag.attributes(aria: { current: ('page' if active) }) %>
+           class="flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs <%= active ? 'font-semibold text-pine' : 'text-ink-faint' %>">
+          <%= line_icon(item.icon, classes: 'h-5 w-5') %>
+          <span><%= t("cabinet.tabs.#{item.key}") %></span>
+        </a>
+      </li>
+    <% end %>
+  </ul>
+</nav>

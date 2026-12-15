@@ -33,6 +33,9 @@ gem 'solid_queue', '~> 1.7'
 # during a deploy (removing a column the old code still reads, an index built
 # without CONCURRENTLY) and says how to do it safely. See docs/runbooks.md.
 gem 'strong_migrations', '~> 2.8'
+# Turbo Drive, Frames and Streams for the site, public and signed in (ADR 0002).
+# Avo already brought it in; now the site uses it too.
+gem 'turbo-rails', '~> 2.0'
 gem 'vite_rails', '~> 3.11'
 
 group :development, :test do

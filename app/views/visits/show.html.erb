@@ -1,14 +1,6 @@
-<main class="mx-auto max-w-3xl px-4 py-10 sm:py-12">
-  <h1 class="text-3xl text-ink sm:text-4xl"><%= t('visits.heading') %></h1>
-
-  <% if flash[:notice] %>
-    <p class="mt-4 rounded-xl border border-line bg-pine-tint px-4 py-3 text-sm text-pine"><%= flash[:notice] %></p>
-  <% end %>
-  <% if flash[:alert] %>
-    <p class="mt-4 rounded-xl border border-danger/30 bg-danger-tint px-4 py-3 text-sm text-danger"><%= flash[:alert] %></p>
-  <% end %>
-
-  <% if current_user.nil? %>
+<% if current_user.nil? %>
+  <main class="mx-auto max-w-3xl px-4 py-10 sm:py-12">
+    <h1 class="text-3xl text-ink sm:text-4xl"><%= t('visits.heading') %></h1>
     <p class="mt-3 text-ink-soft"><%= t('visits.lead') %></p>
     <ul class="mt-6 space-y-3">
       <% t('visits.signed_out_points').each do |point| %>
@@ -19,34 +11,58 @@
       <% end %>
     </ul>
     <div class="mt-8" data-island="sign-in-button"></div>
-  <% else %>
-    <p class="mt-3 text-ink-soft"><%= t('visits.lead_signed_in') %></p>
+  </main>
+<% else %>
+  <main>
+    <h1 class="text-3xl text-ink sm:text-4xl"><%= t('visits.heading') %></h1>
+    <p class="mt-3 max-w-2xl text-ink-soft"><%= t('visits.lead_signed_in') %></p>
 
     <section class="mt-8" aria-labelledby="visits-upcoming">
       <h2 id="visits-upcoming" class="border-b border-line pb-3 font-sans text-xs font-semibold uppercase tracking-wider text-ink-faint"><%= t('visits.upcoming') %></h2>
-      <% if @visits.any? %>
-        <div class="mt-5 space-y-4">
-          <% @visits.each do |visit| %>
-            <%= render 'visits/visit', visit:, cancellable: true %>
-          <% end %>
-        </div>
-      <% else %>
-        <%= render 'shared/empty_state',
-                   title: t('visits.empty'),
-                   body: t('visits.empty_body'),
-                   actions: [[t('visits.find_dentist'), city_dentists_path(city_slug: current_city_slug), :primary]] %>
-      <% end %>
+      <div id="visits_upcoming" class="mt-5 space-y-4">
+        <% @visits.each do |visit| %>
+          <%= render 'visits/visit', visit:, cancellable: true %>
+        <% end %>
+      </div>
+      <%= render 'visits/empty', hidden: @visits.any? %>
     </section>
 
     <% if @history.any? %>
       <section class="mt-12" aria-labelledby="visits-history">
         <h2 id="visits-history" class="border-b border-line pb-3 font-sans text-xs font-semibold uppercase tracking-wider text-ink-faint"><%= t('visits.history') %></h2>
-        <div class="mt-5 space-y-4">
+        <%# A computer: one row a visit, to scan by date. A phone: cards. %>
+        <table class="mt-2 hidden w-full text-left text-sm md:table">
+          <thead class="text-xs text-ink-faint">
+            <tr>
+              <th scope="col" class="py-3 pr-4 font-medium"><%= t('visits.table.when') %></th>
+              <th scope="col" class="py-3 pr-4 font-medium"><%= t('visits.table.dentist') %></th>
+              <th scope="col" class="py-3 pr-4 font-medium"><%= t('visits.table.clinic') %></th>
+              <th scope="col" class="py-3 pr-4 font-medium"><%= t('visits.table.status') %></th>
+              <th scope="col" class="py-3"><span class="sr-only"><%= t('visits.table.actions') %></span></th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-line border-y border-line">
+            <% @history.each do |visit| %>
+              <tr class="align-middle">
+                <td class="whitespace-nowrap py-3.5 pr-4 text-ink"><%= datetime_local(visit.requested_at) %></td>
+                <td class="py-3.5 pr-4"><a href="<%= dentist_path(id: visit.dentist_profile) %>" class="font-medium text-ink transition hover:text-pine"><%= visit.dentist_profile.user.full_name %></a></td>
+                <td class="py-3.5 pr-4 text-ink-soft"><%= visit.clinic.name %></td>
+                <td class="py-3.5 pr-4"><span class="whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold <%= visit_status_classes(visit) %>"><%= t("visits.status.#{visit.status}") %></span></td>
+                <td class="py-3.5 text-right">
+                  <% if visit.completed? && visit.review.blank? %>
+                    <a href="<%= new_appointment_review_path(appointment_id: visit) %>" class="whitespace-nowrap font-semibold text-pine transition hover:text-pine-strong"><%= t('visits.review') %></a>
+                  <% end %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+        <div class="mt-5 space-y-4 md:hidden">
           <% @history.each do |visit| %>
             <%= render 'visits/visit', visit: %>
           <% end %>
         </div>
       </section>
     <% end %>
-  <% end %>
-</main>
+  </main>
+<% end %>
