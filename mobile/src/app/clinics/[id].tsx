@@ -22,7 +22,7 @@ import { ServicePicker, type Variant } from '@/components/cabinet/ServicePicker'
 import { SignInFirst } from '@/components/SignInFirst'
 import { CABINET_STALE, type ManagedClinic, type Membership, describeErrors, useCabinet } from '@/lib/cabinet'
 import { ask } from '@/lib/dialog'
-import { formatMoney } from '@/lib/format'
+import { priceLine } from '@/lib/format'
 import { useSession } from '@/lib/session'
 import { openSitePage } from '@/lib/site'
 import { colors, space } from '@/lib/theme'
@@ -86,12 +86,6 @@ export default function ClinicScreen() {
   )
 }
 
-const priceLine = (from: number | null, to: number | null, text: { priceOnRequest: string; upTo: string }) => {
-  if (from == null && to == null) return text.priceOnRequest
-  if (from != null && to != null && to !== from) return `${formatMoney(from)} — ${formatMoney(to)}`
-  if (from != null) return formatMoney(from)
-  return `${text.upTo} ${formatMoney(to ?? 0)}`
-}
 
 // The clinic's prices: what it does, from how much. Adding a procedure that is
 // already listed changes its price (the server keeps one per variant).

@@ -14,6 +14,7 @@ module Dentists
         field :consultation_price_from, Integer, null: true,
                                                  description: 'Cheapest visit price across the clinics where the dentist works.'
         field :years_of_experience, Integer
+        field :whatsapp, String, description: 'The dentist\'s own WhatsApp as +7XXXXXXXXXX, when they gave one.'
         field :status, String, null: false
         field :submitted_at, GraphQL::Types::ISO8601DateTime
         field :reviewed_at, GraphQL::Types::ISO8601DateTime

@@ -1,10 +1,14 @@
 import Constants from 'expo-constants'
 
-// The API this build talks to: EXPO_PUBLIC_API_URL when set (a phone on the
-// same network as the dev server needs the computer's LAN address, not
-// localhost), otherwise the dev server on the machine running Metro.
+// The API this build talks to: EXPO_PUBLIC_API_URL when set, otherwise the
+// beta site, so the app opened in Expo Go on a phone works with nothing else
+// running. `EXPO_PUBLIC_API_URL=local` points it at the Rails server on the
+// machine running Metro, port 3001 (a phone needs that machine's LAN address,
+// which is what Metro's host is).
+const BETA_URL = 'https://stomdoc.hokage.dev'
 const devHost = Constants.expoConfig?.hostUri?.split(':')[0] ?? 'localhost'
-export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? `http://${devHost}:3001`
+const configured = process.env.EXPO_PUBLIC_API_URL
+export const API_URL = configured === 'local' ? `http://${devHost}:3001` : configured || BETA_URL
 
 export class NetworkError extends Error {}
 

@@ -30,6 +30,7 @@ function RootLayout() {
             <Stack.Screen name="login" options={{ presentation: 'modal', headerShown: false }} />
             <Stack.Screen name="book" options={{ presentation: 'modal' }} />
             <Stack.Screen name="report-review" options={{ presentation: 'modal' }} />
+            <Stack.Screen name="report-case" options={{ presentation: 'modal' }} />
           </Stack>
         </VersionGate>
       </SessionProvider>

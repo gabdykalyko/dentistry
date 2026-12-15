@@ -84,3 +84,12 @@ export const formatWhen = (iso: string, locale: Locale) =>
 // "150 000 ₸", grouped with a no-break space so it never wraps mid-number.
 export const formatMoney = (amount: number) =>
   `${String(Math.round(amount)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} ₸`
+
+// A clinic's price for a service, as the site words it (PricesHelper#price_range):
+// "15 000 ₸", "15 000 ₸ — 20 000 ₸", "до 20 000 ₸", or «Цена по запросу».
+export const priceLine = (from: number | null | undefined, to: number | null | undefined, text: { priceOnRequest: string; upTo: string }) => {
+  if (from == null && to == null) return text.priceOnRequest
+  if (from != null && to != null && to !== from) return `${formatMoney(from)} — ${formatMoney(to)}`
+  if (from != null) return formatMoney(from)
+  return `${text.upTo} ${formatMoney(to ?? 0)}`
+}

@@ -1,8 +1,10 @@
+import { router } from 'expo-router'
 import { useState } from 'react'
 import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from 'react-native'
 
 import { graphql } from '@/api/client'
 import { DatePrompt } from '@/components/DateInput'
+import { Portrait } from '@/components/Portrait'
 import { keys, queryClient } from '@/api/query'
 import { AVAILABLE_SLOTS } from '@/api/documents'
 import type { AvailableSlotsQuery, AvailableSlotsQueryVariables, DentistCardsQuery } from '@/api/generated/types'
@@ -97,8 +99,13 @@ export function DentistCard({
 
   return (
     <View style={styles.card}>
-      <Text style={styles.name}>{card.fullName}</Text>
-      {facts ? <Text style={styles.soft}>{facts}</Text> : null}
+      <View style={styles.who}>
+        <Portrait url={card.photoUrl} name={card.fullName} size={56} />
+        <View style={styles.whoText}>
+          <Text style={styles.name}>{card.fullName}</Text>
+          {facts ? <Text style={styles.soft}>{facts}</Text> : null}
+        </View>
+      </View>
 
       <View style={styles.line}>
         {card.ratingAverage && card.reviewsCount ? (
@@ -121,7 +128,13 @@ export function DentistCard({
 
       {card.clinic ? (
         <View style={styles.clinic}>
-          <Text style={styles.clinicName}>{card.clinic.name}</Text>
+          <Pressable
+            onPress={() => card.clinic && router.push({ pathname: '/clinic/[id]', params: { id: card.clinic.id } })}
+            accessibilityRole="link"
+            hitSlop={4}
+          >
+            <Text style={styles.clinicName}>{card.clinic.name} ›</Text>
+          </Pressable>
           <Text style={styles.faint}>{[card.clinic.address, card.clinic.district].filter(Boolean).join(', ')}</Text>
           <View style={styles.line}>
             {card.distanceKm != null ? <Text style={styles.distance}>{text.distance(card.distanceKm)}</Text> : null}
@@ -189,6 +202,8 @@ const styles = StyleSheet.create({
   arrowOff: { color: colors.line },
   pickDate: { fontSize: 13, color: colors.inkSoft, textDecorationLine: 'underline' },
   card: { padding: space(4), gap: space(1.5), borderWidth: 1, borderColor: colors.line, borderRadius: radius.lg, backgroundColor: colors.surface },
+  who: { flexDirection: 'row', gap: space(3), alignItems: 'center' },
+  whoText: { flex: 1, gap: space(0.5) },
   name: { fontSize: 18, fontWeight: '600', color: colors.ink },
   soft: { fontSize: 14, color: colors.inkSoft },
   faint: { fontSize: 13, color: colors.inkFaint },

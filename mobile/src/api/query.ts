@@ -35,6 +35,7 @@ export const keys = {
   catalogue: ['catalogue'],
   dentistCards: ['dentistCards'],
   dentist: (id: string) => ['dentist', id],
+  clinic: (id: string) => ['clinic', id],
   slots: (dentistProfileId: string, clinicId: string, extra?: unknown) => ['slots', dentistProfileId, clinicId, extra],
 } as const
 

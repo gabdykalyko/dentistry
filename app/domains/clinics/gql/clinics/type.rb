@@ -12,6 +12,8 @@ module Clinics
         field :address, String, null: false
         field :city, String, null: false
         field :city_slug, String, null: false
+        field :latitude, Float
+        field :longitude, Float
         field :phone, String, null: false
         field :email, String, null: false
         field :whatsapp, String, description: 'WhatsApp number as +7XXXXXXXXXX, when the clinic gave one.'
@@ -22,6 +24,9 @@ module Clinics
 
         field :created_at, GraphQL::Types::ISO8601DateTime, null: false
         field :updated_at, GraphQL::Types::ISO8601DateTime, null: false
+
+        def latitude = object.latitude&.to_f
+        def longitude = object.longitude&.to_f
 
         def dentists
           object.clinic_memberships.active.includes(dentist_profile: :user).map(&:dentist_profile)

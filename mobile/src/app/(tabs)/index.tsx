@@ -2,13 +2,14 @@ import { Link, Tabs, router } from 'expo-router'
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 import * as Location from 'expo-location'
-import { ActivityIndicator, FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import { ActivityIndicator, FlatList, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 
 import { graphql } from '@/api/client'
 import { keys, useGraphQL } from '@/api/query'
-import { CATALOGUE, CITIES, DENTIST_CARDS } from '@/api/documents'
-import type { CatalogueQuery, CitiesQuery, DentistCardsQuery, DentistCardsQueryVariables } from '@/api/generated/types'
+import { CATALOGUE, DENTIST_CARDS } from '@/api/documents'
+import type { CatalogueQuery, DentistCardsQuery, DentistCardsQueryVariables } from '@/api/generated/types'
 import { type Card, DentistCard } from '@/components/DentistCard'
+import { useCity } from '@/lib/city'
 import { problemFilters, type SearchFilter } from '@/lib/problems'
 import { useSession } from '@/lib/session'
 import { track } from '@/lib/track'
@@ -35,12 +36,10 @@ export default function SearchScreen() {
   const [locating, setLocating] = useState(false)
   const [nearError, setNearError] = useState<string | null>(null)
 
-  const cities = useGraphQL<CitiesQuery>(keys.cities, CITIES, undefined, { staleTime: Infinity })
+  const [choosingCity, setChoosingCity] = useState(false)
+
+  const { citySlug, cityName, cities, choose } = useCity()
   const catalogue = useGraphQL<CatalogueQuery>(keys.catalogue, CATALOGUE, undefined, { staleTime: Infinity })
-  const citySlug = useMemo(() => {
-    const list = cities.data?.cities ?? []
-    return list.find((city) => city.slug === 'almaty')?.slug ?? list[0]?.slug ?? 'almaty'
-  }, [cities.data])
   const filters = useMemo<SearchFilter[]>(
     () =>
       catalogue.data
@@ -113,6 +112,16 @@ export default function SearchScreen() {
 
   const header = (
     <View style={styles.header}>
+      <Pressable
+        onPress={() => setChoosingCity(true)}
+        style={styles.city}
+        accessibilityRole="button"
+        accessibilityLabel={`${copy.city.label}: ${cityName ?? copy.cabinet.clinic.defaultCity}`}
+        testID="city-picker"
+      >
+        <Text style={styles.cityLabel}>{copy.city.label}</Text>
+        <Text style={styles.cityName}>{cityName ?? copy.cabinet.clinic.defaultCity} ▾</Text>
+      </Pressable>
       <TextInput
         style={styles.input}
         value={input}
@@ -210,6 +219,29 @@ export default function SearchScreen() {
         ListFooterComponent={loading ? <ActivityIndicator color={colors.pine} style={styles.spinner} /> : undefined}
         keyboardShouldPersistTaps="handled"
       />
+      <Modal visible={choosingCity} transparent animationType="fade" onRequestClose={() => setChoosingCity(false)}>
+        <View style={styles.backdrop}>
+          <Pressable style={styles.scrim} onPress={() => setChoosingCity(false)} accessibilityLabel={copy.telegramCancel} />
+          <View style={styles.sheet}>
+            <Text style={styles.sheetTitle}>{copy.city.title}</Text>
+            {cities.map((city) => (
+              <Pressable
+                key={city.slug}
+                onPress={() => {
+                  choose(city.slug)
+                  setChoosingCity(false)
+                }}
+                style={[styles.cityOption, city.slug === citySlug && styles.cityOptionOn]}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: city.slug === citySlug }}
+                testID={`city-${city.slug}`}
+              >
+                <Text style={[styles.cityOptionText, city.slug === citySlug && styles.sortTextActive]}>{city.name}</Text>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+      </Modal>
     </>
   )
 }
@@ -217,6 +249,16 @@ export default function SearchScreen() {
 const styles = StyleSheet.create({
   list: { padding: space(4), gap: space(3), paddingBottom: space(10) },
   header: { gap: space(3), marginBottom: space(1) },
+  city: { flexDirection: 'row', alignItems: 'baseline', gap: space(2), alignSelf: 'flex-start' },
+  cityLabel: { fontSize: 14, color: colors.inkFaint },
+  cityName: { fontSize: 16, fontWeight: '600', color: colors.pineStrong },
+  backdrop: { flex: 1, justifyContent: 'center', padding: space(6) },
+  scrim: { ...StyleSheet.absoluteFill, backgroundColor: colors.ink, opacity: 0.4 },
+  sheet: { padding: space(4), gap: space(2), borderRadius: radius.lg, backgroundColor: colors.surface },
+  sheetTitle: { fontSize: 18, fontWeight: '600', color: colors.ink, marginBottom: space(1) },
+  cityOption: { padding: space(3), borderWidth: 1, borderColor: colors.line, borderRadius: radius.md },
+  cityOptionOn: { borderColor: colors.pine, backgroundColor: colors.pineTint },
+  cityOptionText: { fontSize: 16, color: colors.ink },
   input: {
     height: 48,
     paddingHorizontal: space(4),

@@ -12,6 +12,7 @@ import type {
   DentistDetailQuery,
   DentistDetailQueryVariables,
 } from '@/api/generated/types'
+import { Portrait } from '@/components/Portrait'
 import { photoLayout } from '@/lib/photos'
 import { formatDay, formatMoney, formatTime } from '@/lib/format'
 import { clinicMapUrl } from '@/lib/maps'
@@ -71,8 +72,13 @@ export default function DentistScreen() {
     <ScrollView contentContainerStyle={styles.screen}>
       <Stack.Screen options={{ title: detail.fullName }} />
 
-      <Text style={styles.name}>{detail.fullName}</Text>
-      {facts ? <Text style={styles.soft}>{facts}</Text> : null}
+      <View style={styles.who}>
+        <Portrait url={detail.photoUrl} name={detail.fullName} size={96} rounded={20} />
+        <View style={styles.whoText}>
+          <Text style={styles.name}>{detail.fullName}</Text>
+          {facts ? <Text style={styles.soft}>{facts}</Text> : null}
+        </View>
+      </View>
       <View style={styles.row}>
         {detail.ratingAverage && detail.reviewsCount ? (
           <Text style={styles.rating}>
@@ -93,7 +99,13 @@ export default function DentistScreen() {
       <Text style={styles.heading}>{text.clinics}</Text>
       {detail.clinics.map((clinic) => (
         <View key={clinic.id} style={styles.card}>
-          <Text style={styles.cardTitle}>{clinic.name}</Text>
+          <Pressable
+            onPress={() => router.push({ pathname: '/clinic/[id]', params: { id: clinic.id } })}
+            accessibilityRole="link"
+            testID="clinic-link"
+          >
+            <Text style={styles.cardTitle}>{clinic.name} ›</Text>
+          </Pressable>
           <Text style={styles.faint}>{[clinic.address, clinic.district].filter(Boolean).join(', ')}</Text>
           <Pressable onPress={() => Linking.openURL(clinicMapUrl(clinic))} accessibilityRole="link" hitSlop={6}>
             <Text style={styles.mapLink}>{text.onMap}</Text>
@@ -184,6 +196,15 @@ export default function DentistScreen() {
             )}
             {item.description ? <Text style={styles.body}>{item.description}</Text> : null}
             {facts ? <Text style={styles.faint}>{facts}</Text> : null}
+            <Pressable
+              onPress={() => router.push({ pathname: '/report-case', params: { caseId: item.id, title: item.title } })}
+              accessibilityRole="button"
+              hitSlop={8}
+              style={styles.report}
+              testID="case-report"
+            >
+              <Text style={styles.reportText}>{copy.reportCase.link}</Text>
+            </Pressable>
           </View>
         )
       })}
@@ -234,6 +255,8 @@ export default function DentistScreen() {
 const styles = StyleSheet.create({
   spinner: { marginTop: space(16) },
   screen: { padding: space(5), gap: space(2.5), paddingBottom: space(12) },
+  who: { flexDirection: 'row', gap: space(4), alignItems: 'center' },
+  whoText: { flex: 1, gap: space(1) },
   name: { fontSize: 26, fontWeight: '600', color: colors.ink },
   soft: { fontSize: 15, color: colors.inkSoft },
   faint: { fontSize: 13, color: colors.inkFaint },

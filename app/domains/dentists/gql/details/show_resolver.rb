@@ -9,7 +9,7 @@ module Dentists
         argument :id, ID, required: true
 
         def resolve(id:)
-          DentistProfile.approved.includes(:user, :specializations).find_by(id:)
+          DentistProfile.approved.includes(:user, :specializations, photo_attachment: :blob).find_by(id:)
         end
       end
     end
