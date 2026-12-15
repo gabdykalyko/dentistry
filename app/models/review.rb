@@ -14,6 +14,7 @@ class Review < ApplicationRecord
   belongs_to :appointment
   belongs_to :reviewable, polymorphic: true
   belongs_to :reviewed_by, class_name: 'User', optional: true
+  has_many :reports, class_name: 'ReviewReport', dependent: :destroy
 
   enum :status, { approved: 'approved', rejected: 'rejected' }
 

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-# Closing a case report once the case itself has been dealt with: approved
-# back onto the site with the Review action on the case, or rejected.
+# Closing a report once what it is about has been dealt with: a case approved
+# back onto the site or rejected, a review hidden (Скрыть) or left up.
 module Avo
   module Actions
     class ResolveReport < Avo::BaseAction

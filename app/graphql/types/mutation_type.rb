@@ -11,6 +11,9 @@ module Types
     field :register_push_device, mutation: Auth::GQL::PushDevices::RegisterMutation
     field :unregister_push_device, mutation: Auth::GQL::PushDevices::UnregisterMutation
 
+    # Public: anyone, signed in or not.
+    field :report_review, mutation: Appointments::GQL::Reviews::ReportMutation
+
     # Ownership
     field :upsert_dentist_profile, mutation: Dentists::GQL::DentistProfiles::UpsertMutation
     field :add_day_off, mutation: Dentists::GQL::Schedules::AddDayOffMutation

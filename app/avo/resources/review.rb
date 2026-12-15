@@ -22,6 +22,7 @@ class Avo::Resources::Review < Avo::BaseResource
     field :reviewable, as: :belongs_to, polymorphic_as: :reviewable, types: [DentistProfile, Clinic], hide_on: :index
     field :reviewed_at, as: :date_time, format: 'dd.LL.yyyy HH:mm', hide_on: :index
     field :reviewed_by, as: :belongs_to, hide_on: :index
+    field :reports, as: :has_many
   end
 
   def filters

@@ -34,6 +34,7 @@ module Auth
           cancel_upcoming
           anonymise_past
           CaseReport.where(reporter: @user).update_all(reporter_id: nil) # rubocop:disable Rails/SkipsModelValidations
+          ReviewReport.where(reporter: @user).update_all(reporter_id: nil) # rubocop:disable Rails/SkipsModelValidations
           @user.reviews.destroy_all
           @user.destroy!
         end

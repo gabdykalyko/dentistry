@@ -76,6 +76,10 @@
           <% if review.body.present? %>
             <p class="mt-3 text-ink-soft"><%= simple_format(review.body) %></p>
           <% end %>
+          <p class="mt-3 text-right">
+            <a href="<%= new_review_report_path(review_id: review.id) %>" rel="nofollow"
+               class="text-xs text-ink-faint underline-offset-2 transition hover:text-ink hover:underline"><%= t('review_reports.link') %></a>
+          </p>
         </article>
       <% end %>
     </div>

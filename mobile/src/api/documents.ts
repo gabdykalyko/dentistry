@@ -235,6 +235,15 @@ export const CREATE_REVIEW = /* GraphQL */ `
   }
 `
 
+export const REPORT_REVIEW = /* GraphQL */ `
+  mutation ReportReview($input: ReportReviewInput!) {
+    reportReview(input: $input) {
+      success
+      errors { code field }
+    }
+  }
+`
+
 export const DELETE_ACCOUNT = /* GraphQL */ `
   mutation DeleteAccount {
     deleteAccount(input: {}) { outcome }

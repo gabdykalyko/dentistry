@@ -214,6 +214,13 @@ deleting it.
   and the controllers. The procedure is a plain `<select>` grouped by service
   (the app's search box exists because a phone app has no good select; a
   browser has one, and it works without JavaScript).
+- **Reporting a review** (PR 5, App Store 1.2): `ReviewReport`, from the
+  site and the app, signed in or not, like a case report. Unlike a case
+  report, no reason hides the review: a review is what a dentist most wants
+  gone, and a privacy reason cannot be checked without reading it. The
+  moderator hides it (Скрыть) and closes the report. One open report per
+  person and review; the site's form is rate-limited, the mutation is not (a
+  report only adds to the queue).
 - Unchanged from ADR 0001: the cookie session for the site, the JWT in
   `expo-secure-store` for the app, GraphQL with codegen (the recorded
   deviation), push through the bot and `expo-notifications`, and the
