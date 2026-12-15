@@ -81,7 +81,8 @@ everything runs in one process: jobs as threads inside Puma
 browser, a forked worker's does not) and Puma not clustered. A separate worker
 container, `solid_queue_mode :fork` or `WEB_CONCURRENCY` above 1 needs
 `solid_cable` first, or broadcasts from the other processes reach nobody
-(`spec/config/cable_spec.rb` fails on the first two in the repository). A
+(`spec/config/cable_spec.rb` fails when the repository's config moves to any
+of them). A
 change from a console or `bin/rails runner` refreshes nothing; pages show it on
 their next load. The proxy in front must pass WebSocket upgrades on
 `/cable`; without them the pages still work, they just do not refresh by
