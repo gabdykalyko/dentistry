@@ -17,6 +17,30 @@ RSpec.describe 'Account', type: :request do
     expect(response.body).to include('data-island="sign-in-button"', 'name="robots" content="noindex, nofollow"')
   end
 
+  # The app's profile tab shows a doctor how patients see them; so does this.
+  it 'shows a doctor their rating, reviews and published cases, in both languages' do
+    clinic = Clinic.create!(name: 'Smile City', city: 'Алматы', address: 'Абая 10', phone: '+77030000211',
+                            email: 'acc-doctor@example.com', status: :approved)
+    doctor = User.create!(first_name: 'Айгерим', last_name: 'Врачева', telegram_id: 880_103, password: 'password123')
+    dentist = DentistProfile.create!(user: doctor, status: :approved, documents_verified_at: 1.day.ago)
+    ClinicMembership.create!(clinic:, dentist_profile: dentist, status: :active)
+    visit = Appointment.create!(dentist_profile: dentist, clinic:, patient:, requested_at: 3.days.ago, status: :completed)
+    Review.create!(author: patient, appointment: visit, reviewable: dentist, rating: 5, body: 'Не больно', tags: %w[painless])
+    DentistCase.create!(dentist_profile: dentist, title: 'Виниры', status: :approved)
+    login_as(doctor)
+
+    get '/account'
+    overview = response.parsed_body.at_css('[aria-labelledby=profile-doctor]').text.squish
+    expect(overview).to include('Документы проверены', '5.0 Рейтинг', '1 Отзывы', '1 Работы на сайте', 'Безболезненно 1', 'Не больно')
+
+    get '/kk/account'
+    expect(response.body).to include('Пациенттер сізді қалай көреді')
+
+    login_as(patient)
+    get '/account'
+    expect(response.body).not_to include('Как вас видят пациенты')
+  end
+
   it 'shows a patient who they are, their next visit and the way out' do
     clinic = Clinic.create!(name: 'Smile City', city: 'Алматы', address: 'Абая 10', phone: '+77030000210',
                             email: 'acc@example.com', status: :approved)

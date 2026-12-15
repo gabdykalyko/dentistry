@@ -456,8 +456,6 @@ ru:
     for_clinics: Клиникам — как попасть на сайт
     copyright: "© %{year} StomDoc"
 
-  app_shell:
-    not_built: "Приложение ещё не собрано: bin/build-app-web."
   cabinet:
     menu:
       label: Кабинет
@@ -627,6 +625,15 @@ ru:
       next_visit: Ближайшая запись
       no_visits: Предстоящих записей нет.
       documents: Документы
+    overview:
+      heading: Как вас видят пациенты
+      verified: Документы проверены
+      not_verified: Документы ещё не проверены. Пришлите диплом и сертификат модератору.
+      rating: Рейтинг
+      reviews: Отзывы
+      cases: Работы на сайте
+      latest_reviews: Последние отзывы
+      no_reviews: Отзывов пока нет. Их оставляют пациенты после приёма.
     deletion:
       heading: Удалить аккаунт?
       button: Удалить аккаунт

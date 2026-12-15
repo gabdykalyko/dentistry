@@ -11,7 +11,7 @@ RSpec.describe 'App links' do
   end
 
   describe 'apple-app-site-association' do
-    it 'claims the dentist profile in both languages and the web build\'s screens for the app' do
+    it 'claims the pages the app has a screen for, in both languages, and the old /app addresses' do
       ENV['APPLE_TEAM_ID'] = 'ABCDE12345'
 
       get '/.well-known/apple-app-site-association'
@@ -20,8 +20,22 @@ RSpec.describe 'App links' do
       expect(response.media_type).to eq('application/json')
       details = response.parsed_body.dig('applinks', 'details', 0)
       expect(details['appIDs']).to eq(['ABCDE12345.kz.dentistry.app'])
-      expect(details['components'].reject { |component| component['exclude'] }.pluck('/'))
-        .to eq(['/dentist/*', '/kk/dentist/*', '/app', '/app/*'])
+      claimed = details['components'].reject { |component| component['exclude'] }.pluck('/')
+      expect(claimed).to include('/dentist/*', '/kk/dentist/*', '/visits', '/kk/account/inbox/*', '/app', '/app/*')
+      expect(claimed).not_to include('/account/photo', '/account/details', '/account/delete', '/account/cases')
+    end
+
+    # Android reads its list from the app (app.json, built into the app), iOS
+    # from the site: one list in two places, so a path claimed on one platform
+    # and not the other would open the app on one phone and the site on another.
+    it 'claims on iOS exactly what the app claims on Android' do
+      filters = JSON.parse(Rails.root.join('mobile/app.json').read).dig('expo', 'android', 'intentFilters')
+      android = filters.flat_map { |filter| filter['data'] }.map do |data|
+        expect(data).to include('scheme' => 'https', 'host' => 'stomdoc.kz')
+        data['path'] || "#{data.fetch('pathPrefix')}*"
+      end
+
+      expect(android).to match_array(AppLinksController::PATHS)
     end
 
     it 'leaves the web build\'s files to the browser, before anything is claimed' do

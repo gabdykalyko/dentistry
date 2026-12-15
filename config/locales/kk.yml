@@ -430,8 +430,6 @@ kk:
     for_clinics: Клиникаларға — сайтқа қалай шығуға болады
     copyright: "© %{year} StomDoc"
 
-  app_shell:
-    not_built: "Қосымша әлі жиналмаған: bin/build-app-web."
   cabinet:
     menu:
       label: Кабинет
@@ -599,6 +597,15 @@ kk:
       next_visit: Жақын жазба
       no_visits: Алдағы жазбалар жоқ.
       documents: Құжаттар
+    overview:
+      heading: Пациенттер сізді қалай көреді
+      verified: Құжаттар тексерілді
+      not_verified: Құжаттар әлі тексерілмеген. Дипломды және сертификатты модераторға жіберіңіз.
+      rating: Рейтинг
+      reviews: Пікірлер
+      cases: Сайттағы жұмыстар
+      latest_reviews: Соңғы пікірлер
+      no_reviews: Әзірге пікір жоқ. Оларды пациенттер қабылдаудан кейін қалдырады.
     deletion:
       heading: Аккаунтты жоясыз ба?
       button: Аккаунтты жою

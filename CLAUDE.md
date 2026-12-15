@@ -39,7 +39,7 @@ npm run codegen                 # after a schema or .graphql change
 bin/check-design-tokens         # also part of bin/ci
 node scripts/build-tokens.mjs   # after editing design/tokens.json (CI runs it with --check)
 bin/check-built-assets          # after a production vite build: every url() in the CSS exists (in bin/ci)
-bin/build-app-web               # build the Expo app for the web and serve it at /app
+bin/build-app-web               # build the Expo app for the web (no longer served: /app redirects)
 ```
 
 Development Postgres is the system cluster on port 5433 (`PGPORT` in `.env`).
@@ -83,7 +83,8 @@ libvips must be installed for case photos (see README).
 | CI checks | `config/ci.rb` (Rails), `.github/workflows/ci.yml` job `mobile` |
 | Expo app | `mobile/` — its own `AGENTS.md` and `README.md` |
 | Cabinet in the app (doctor's profile, clinics, prices, team) | `mobile/src/app/doctor.tsx`, `mobile/src/app/clinics/`, `mobile/src/lib/cabinet.ts`; links from the profile tab |
-| The app on the web (`/app`) | `bin/build-app-web` → `public/app` + `lib/app_shell/index.html`, served by `AppShellController`; platform files `mobile/src/**/*.web.ts(x)` |
+| Old `/app` addresses | `AppRedirectsController` (301 to the site's pages); the web build (`bin/build-app-web`, `mobile/src/**/*.web.ts(x)`) is still built into the image until it is removed |
+| Links that open the app | `AppLinksController::PATHS` (iOS) = `mobile/app.json` intentFilters (Android), mapped to screens in `mobile/src/app/+native-intent.tsx` |
 
 ## Invariants
 
@@ -138,7 +139,8 @@ Each is one line; the reasoning is in `docs/decisions.md`.
 - Every page of the site is server-rendered HTML, behind a login too (ADR
   0002); the Expo app is for iOS and Android only. A feature marked "both" in
   `docs/surfaces.md` changes on both sides, or the PR links the task for the
-  other. Until the move is done, `/app` still serves the old web build.
+  other. `/app/*` addresses redirect (301) to the site's pages
+  (`AppRedirectsController`, one row per old screen).
 - Indexing is opt-in: `SEO_INDEXING=on` opens page `noindex`, `robots.txt` and
   the sitemap together (`config.x.indexing`); without it the site is closed.
 - Every listing lives at a city address (`/dentists/almaty`). No city redirects
@@ -225,8 +227,8 @@ device, and the platform that could not be checked is named.
 ## Now
 
 Priorities and their order live in `docs/implementation_plan.md`. In short:
-- the move to ADR 0002: the cabinet becomes Rails pages, then `/app/*`
-  redirects, then the Expo web build goes (`hokage-ops`,
+- the move to ADR 0002: the cabinet is Rails pages and `/app/*` redirects;
+  next the Expo web build goes (`hokage-ops`,
   `docs/research/migration-plan.md`, «v2 → dentistry»);
 - the procedure page and clinical cases with photos, built locally;
 - the beta runs on stomdoc.hokage.dev (Finland, closed to search engines until

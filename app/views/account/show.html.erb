@@ -40,6 +40,10 @@
       </a>
     </section>
 
+    <% if user.dentist_profile %>
+      <%= render 'account/doctor_overview', dentist: user.dentist_profile %>
+    <% end %>
+
     <%# A phone has no menu beside the page: its sections are here, as in the app. %>
     <% cabinet_menu.each do |heading, items| %>
       <% items = items.reject { |item| item.key.in?(%i[profile visits]) } %>

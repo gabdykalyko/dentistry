@@ -1,0 +1,56 @@
+<%# How patients see this doctor, as on the app's profile tab: documents,
+    rating, reviews, published cases, what patients note, the latest reviews.
+    Local: dentist. %>
+<% reviews = dentist.reviews.visible.includes(:author).recent_first.limit(10) %>
+<% tag_counts = dentist.reviews.visible.tag_counts %>
+<% published = dentist.dentist_cases.approved.count %>
+<% heading = 'font-sans text-xs font-semibold uppercase tracking-wider text-ink-faint' %>
+<section class="mt-8" aria-labelledby="profile-doctor">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h2 id="profile-doctor" class="<%= heading %>"><%= t('account.overview.heading') %></h2>
+    <% if dentist.approved? %>
+      <a href="<%= dentist_path(id: dentist) %>" class="text-sm font-semibold text-pine hover:text-pine-strong"><%= t('doctor.public_page') %> →</a>
+    <% end %>
+  </div>
+  <div class="mt-3 rounded-3xl border border-line bg-surface p-5">
+    <p class="text-sm font-semibold <%= dentist.documents_verified? ? 'text-pine-strong' : 'text-ink-faint' %>">
+      <%= dentist.documents_verified? ? "✓ #{t('account.overview.verified')}" : t('account.overview.not_verified') %>
+    </p>
+    <dl class="mt-4 grid grid-cols-3 gap-3 text-center">
+      <% [[t('account.overview.rating'), dentist.rating_average ? format('%.1f', dentist.rating_average) : '—'],
+          [t('account.overview.reviews'), dentist.reviews_count.to_i],
+          [t('account.overview.cases'), published]].each do |label, value| %>
+        <div class="rounded-2xl bg-canvas px-2 py-3">
+          <dd class="font-display text-2xl text-ink"><%= value %></dd>
+          <dt class="mt-1 text-xs text-ink-faint"><%= label %></dt>
+        </div>
+      <% end %>
+    </dl>
+    <% if tag_counts.any? %>
+      <p class="mt-4 text-sm text-ink-faint"><%= t('reviews.patients_note') %></p>
+      <p class="mt-2 flex flex-wrap gap-2 text-sm">
+        <% tag_counts.each do |tag, count| %>
+          <span class="rounded-full border border-line px-3 py-1 text-ink"><%= t("reviews.tags.#{tag}") %> <span class="text-ink-faint"><%= count %></span></span>
+        <% end %>
+      </p>
+    <% end %>
+  </div>
+
+  <h3 class="mt-6 <%= heading %>"><%= t('account.overview.latest_reviews') %></h3>
+  <% if reviews.any? %>
+    <ul class="mt-3 space-y-3">
+      <% reviews.each do |review| %>
+        <li class="rounded-3xl border border-line bg-surface p-5">
+          <p class="text-sm"><span class="text-gold"><%= review_stars(review.rating) %></span>
+            <span class="ml-2 text-ink-faint"><%= review.author.first_name %> · <%= date_local(review.created_at) %></span></p>
+          <% if review.tags.any? %>
+            <p class="mt-2 text-xs text-ink-faint"><%= review.tags.map { |tag| t("reviews.tags.#{tag}") }.join(' · ') %></p>
+          <% end %>
+          <% if review.body.present? %><p class="mt-2 leading-6 text-ink-soft"><%= review.body %></p><% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="mt-3 text-sm leading-6 text-ink-soft"><%= t('account.overview.no_reviews') %></p>
+  <% end %>
+</section>

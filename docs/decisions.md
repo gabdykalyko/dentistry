@@ -227,6 +227,15 @@ deleting it.
   moderator hides it (Скрыть) and closes the report. One open report per
   person and review; the site's form is rate-limited, the mutation is not (a
   report only adds to the queue).
+- **`/app/*` redirects** (PR 6): one table, one row per old screen, 301 to
+  the site's page; an address it does not know opens `/account`; `?lang=kk`
+  (or the build's cookie) becomes `/kk`; the rest of the query is kept. The
+  app now claims the site's own pages it has a screen for (iOS in
+  `AppLinksController::PATHS`, Android in `app.json`, a spec keeps the two
+  equal) as well as the old `/app/*`, and `+native-intent.tsx` maps a cabinet
+  page to its screen. **Rejected**: claiming all of `/account/*` (photo,
+  details, the list of cases and deletion have no screen in the app, and a
+  claimed link the app cannot show is a dead end on the phone).
 - Unchanged from ADR 0001: the cookie session for the site, the JWT in
   `expo-secure-store` for the app, GraphQL with codegen (the recorded
   deviation), push through the bot and `expo-notifications`, and the
@@ -276,7 +285,8 @@ deleting it.
   (`AppLinksController`, `app.json`): a link to a request or the cabinet opens
   the same screen on the phone, and `+native-intent.tsx` drops the `/app` and
   `/kk` prefixes the web needs. The web build's files (`/app/_expo`,
-  `/app/assets`) are excluded.
+  `/app/assets`) are excluded. (Since ADR 0002 the site's own cabinet pages
+  are claimed too, and `/app/*` redirects in a browser.)
 - The React account area (`AccountPage`, react-router) is gone: its screens
   were compared one by one with the app's first (PR #51). `/account?tab=…`
   redirects to the same screen at `/app`, keeping Kazakh. RTK Query stays,
