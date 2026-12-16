@@ -453,6 +453,16 @@ taking anything: it has to pay for itself for one developer.
   that identifies a person. Server steps are tracked where they happen; the
   one client step comes through `POST /events`. The admin home shows the last
   week. An outside tool can come later; the vocabulary is what it would get.
+- **Security audit of auth and roles, fixed 2026-12-16.** Left open on
+  purpose:
+  - rate-limit counters are in a per-process `:memory_store`; a second Puma
+    process or container needs `solid_cache` first (docs/deployment.md);
+  - the JWT lives 30 days with no refresh token; the app's sign-out revokes
+    it, a shorter life needs refresh first;
+  - deleting an account is not confirmed in Telegram;
+  - an Expo push token moves to whoever registers it last: it is a device
+    secret the API never returns, and a phone that changes hands must be able
+    to move it.
 
 The old palette is gone from every public island (2026-10-14: the booking
 form and dialog, the sign-in, registration and reset dialogs, invite and
