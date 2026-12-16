@@ -14,7 +14,9 @@ class Avo::Resources::User < Avo::BaseResource
     field 'Имя', as: :text, only_on: :index do
       record.full_name
     end
-    field :telegram_username, as: :text, name: 'Telegram'
+    # Kept current from Telegram on every sign-in (User#sync_telegram_username!);
+    # invitations for a @username trust it, so only an admin may touch it.
+    field :telegram_username, as: :text, name: 'Telegram', disabled: -> { !current_user&.admin? }
     field :phone, as: :text, hide_on: :index
     field :email, as: :text
     # Who is staff is the admins' call: a moderator who could set this could

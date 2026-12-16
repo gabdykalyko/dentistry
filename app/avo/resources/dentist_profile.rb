@@ -22,7 +22,9 @@ class Avo::Resources::DentistProfile < Avo::BaseResource
     field :documents_verified_at, as: :date_time, format: 'dd.LL.yyyy HH:mm', readonly: true, sortable: true
     field :submitted_at, as: :date_time, format: 'dd.LL.yyyy HH:mm', sortable: true
 
-    field :user, as: :belongs_to, hide_on: :index
+    # Moving a profile, with its patients' requests, to another account is an
+    # admin's decision only.
+    field :user, as: :belongs_to, hide_on: :index, disabled: -> { !current_user&.admin? }
     field :years_of_experience, as: :number, hide_on: :index
     field :bio, as: :textarea, hide_on: :index
     field :education, as: :textarea, hide_on: :index,
