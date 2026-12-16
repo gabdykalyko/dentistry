@@ -60,4 +60,24 @@ RSpec.describe 'deleteAccount', type: :request do
     expect(outcome).to eq('requested')
     expect(dentist.user.reload.deletion_requested_at).to be_present
   end
+
+  it 'deletes a former clinic admin who invited people, keeping the seats they gave' do
+    invitee = User.create!(phone: '+77030001404', first_name: 'Админ', password: 'x' * 32)
+    ClinicAdmin.create!(clinic:, user: patient, role: :admin, status: :removed, removed_at: 1.day.ago)
+    kept = ClinicAdmin.create!(clinic:, user: invitee, invited_by: patient, role: :admin, status: :active)
+
+    outcome, = delete_account(patient)
+
+    expect(outcome).to eq('deleted')
+    expect(kept.reload).to have_attributes(status: 'active', invited_by_id: nil)
+  end
+
+  it 'records a staff member\'s request instead of deleting' do
+    moderator = User.create!(phone: '+77030001405', first_name: 'Модератор', role: :moderator, password: 'x' * 32)
+
+    outcome, = delete_account(moderator)
+
+    expect(outcome).to eq('requested')
+    expect(User.exists?(moderator.id)).to be(true)
+  end
 end
