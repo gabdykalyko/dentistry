@@ -25,12 +25,15 @@ module Avo
       def handle(query:, fields:, current_user:, **_args)
         return error('Выберите одну клинику.') unless query.one?
 
+        # Before anyone is made: without a bot there is no link to send, and a
+        # person with a clinic's roles and an invite nobody can see would stay.
+        bot = Auth::Services::TelegramBot.username
+        return error('Бот Telegram не настроен: приглашение не отправить.') if bot.nil?
+
         result = Clinics::Services::StaffOnboarding.new(
           clinic: query.first, first_name: fields[:person_first_name],
           last_name: fields[:person_last_name], role: fields[:role], by: current_user
         ).call
-        bot = Auth::Services::TelegramBot.username
-        return error('Бот Telegram не настроен: приглашение не отправить.') if bot.nil?
 
         succeed "Готово: #{result.user.full_name}. Отправьте ссылку (действует 7 дней): " \
                 "#{result.invite.deep_link(bot)}"
