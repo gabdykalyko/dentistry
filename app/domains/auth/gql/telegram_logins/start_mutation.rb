@@ -14,8 +14,9 @@ module Auth
         argument :token, String, required: false
         argument :secret, String, required: false
         argument :device, String, required: false,
-                                  description: 'How the app names itself in the confirmation ("Приложение, iPhone"). ' \
-                                               'The site leaves it out: it is read from the browser.'
+                                  description: 'Which phone the app runs on ("…, iPhone" or "…, Android"). Only the ' \
+                                               'platform is read: the bot names the app itself, so a caller cannot ' \
+                                               'put its own words into the confirmation. The site leaves it out.'
 
         field :url, String, null: true, description: 'The t.me link to open (the site has opened it already).'
         field :token, String, null: true, description: 'The login, to poll with: echoed, or made here.'
@@ -30,7 +31,7 @@ module Auth
           made_here = secret.nil?
           token ||= SecureRandom.alphanumeric(32)
           secret ||= SecureRandom.alphanumeric(43)
-          login = TelegramLogin.start_login!(token:, secret:, client_info: device.presence || device_summary)
+          login = TelegramLogin.start_login!(token:, secret:, client_info: app_summary(device) || device_summary)
           { url: login.deep_link(bot), token:, secret: (secret if made_here), errors: [] }
         rescue ActiveRecord::RecordInvalid, ArgumentError
           failure('VALIDATION_ERROR')
@@ -40,6 +41,17 @@ module Auth
 
         def failure(code)
           { url: nil, token: nil, secret: nil, errors: [mutation_error(code:)] }
+        end
+
+        # What the confirmation says about an app's request. Built here from a
+        # closed list: anyone can call this mutation, and free text from the
+        # caller ("Приложение StomDoc на вашем iPhone, подтвердите запись")
+        # would make a phishing link look like the person's own sign-in.
+        def app_summary(device)
+          return nil if device.blank?
+
+          os = device[/iPhone|iPad|Android/]
+          I18n.t(os ? 'telegram.bot.app_device' : 'telegram.bot.app_device_unknown', os:, locale: :ru)
         end
 
         # "Chrome на Windows": enough for the person to recognise their own

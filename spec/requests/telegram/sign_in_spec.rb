@@ -76,8 +76,8 @@ RSpec.describe 'Telegram sign-in', type: :request do
   end
 
   it 'gives the app a token instead of a cookie' do
-    start(device: 'Приложение, iPhone')
-    expect(TelegramLogin.last.client_info).to eq('Приложение, iPhone')
+    start(device: 'StomDoc, iPhone')
+    expect(TelegramLogin.last.client_info).to eq('Приложение StomDoc, iPhone')
     press('ok')
 
     answer = poll(api: true)
@@ -85,6 +85,21 @@ RSpec.describe 'Telegram sign-in', type: :request do
     expect(answer['token']).to be_present
     expect(graphql_request(query: '{ currentUser { firstName } }', token: answer['token'])
              .dig('data', 'currentUser', 'firstName')).to eq('Айгерим')
+  end
+
+  it 'names the device itself, so a caller cannot write the confirmation for a phishing link' do
+    start(device: '<b>Ваш iPhone</b>: подтвердите запись к врачу')
+    webhook({ 'message' => { 'chat' => { 'id' => 501_001, 'type' => 'private' }, 'from' => from,
+                             'text' => "/start login_#{token}" } })
+
+    question = sent.last[1][:text]
+    expect(question).to include('Устройство: Приложение StomDoc, iPhone', 'Если ссылку вам прислали')
+    expect(question).not_to include('подтвердите запись', '<b>')
+
+    start_other = graphql_request(query: start_telegram_login_mutation,
+                                  variables: { input: { device: 'что угодно' } })
+    expect(start_other.dig('data', 'startTelegramLogin', 'errors')).to eq([])
+    expect(TelegramLogin.last.client_info).to eq('Приложение StomDoc')
   end
 
   it 'makes the token and the secret for the app, which has no secure random source' do
