@@ -96,10 +96,10 @@ RSpec.describe 'Telegram sign-in', type: :request do
     expect(question).to include('Устройство: Приложение StomDoc, iPhone', 'Если ссылку вам прислали')
     expect(question).not_to include('подтвердите запись', '<b>')
 
-    start_other = graphql_request(query: start_telegram_login_mutation,
-                                  variables: { input: { device: 'что угодно' } })
-    expect(start_other.dig('data', 'startTelegramLogin', 'errors')).to eq([])
-    expect(TelegramLogin.last.client_info).to eq('Приложение StomDoc')
+    other_token = SecureRandom.alphanumeric(32)
+    graphql_request(query: start_telegram_login_mutation,
+                    variables: { input: { token: other_token, secret:, device: 'что угодно' } })
+    expect(TelegramLogin.find_by!(token: other_token).client_info).to eq('Приложение StomDoc')
   end
 
   it 'makes the token and the secret for the app, which has no secure random source' do
@@ -119,6 +119,19 @@ RSpec.describe 'Telegram sign-in', type: :request do
     start
     expect { press('ok') }.not_to change(User, :count)
     expect(poll.dig('user', 'id')).to eq(existing.id)
+  end
+
+  it 'keeps the @username as Telegram has it now, and takes it from an account that no longer holds it' do
+    existing = User.create!(first_name: 'Айгерим', telegram_id: 501_001, telegram_username: 'old_name', password: 'x' * 32)
+    stale = User.create!(first_name: 'Бывший', telegram_id: 501_002, telegram_username: 'Aigerim', password: 'x' * 32)
+
+    start
+    press('ok')
+
+    expect(existing.reload.telegram_username).to eq('aigerim')
+    expect(stale.reload.telegram_username).to be_nil
+    invitation = ClinicAdminInvitation.new(telegram_username: 'aigerim')
+    expect([invitation.meant_for?(existing), invitation.meant_for?(stale)]).to eq([true, false])
   end
 
   it 'gives nothing to someone holding the link but not the browser secret' do

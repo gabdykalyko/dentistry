@@ -100,6 +100,7 @@ module Auth
             return I18n.t('telegram.bot.invite_taken', locale: :ru)
           end
         end
+        owner&.sync_telegram_username!(from['username'])
         login.update!(status: :used)
         I18n.t('telegram.bot.invite_accepted', site: site_url, locale: :ru)
       end
