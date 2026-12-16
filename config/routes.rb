@@ -11,7 +11,7 @@ Rails.application.routes.draw do
   # (GraphQL), so its HTML sign-in, sign-up and password pages stay unrouted.
   devise_for :users, skip: %i[sessions registrations passwords]
   devise_scope :user do
-    delete 'users/sign_out' => 'devise/sessions#destroy', as: :destroy_user_session
+    delete 'users/sign_out' => 'users/sessions#destroy', as: :destroy_user_session
   end
 
   get 'up' => 'rails/health#show', as: :rails_health_check

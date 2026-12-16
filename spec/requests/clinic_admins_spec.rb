@@ -151,6 +151,48 @@ RSpec.describe 'Clinic admins', type: :request do
       expect(former_seat.reload).to have_attributes(status: 'removed', removed_by: owner)
     end
 
+    it 'takes away the links of an admin who is removed, so they cannot let themselves back in' do
+      invitation
+      login_as(owner)
+      delete "/account/clinics/#{clinic.id}/admins/#{admin_seat.id}"
+      expect(invitation.reload).to have_attributes(revoked_by: owner)
+
+      login_as(admin)
+      expect { post path }.not_to change(ClinicAdmin.active, :count)
+      expect(ClinicAdmin.active.exists?(clinic:, user: admin)).to be(false)
+    end
+
+    it 'takes away the links of an admin who leaves' do
+      invitation
+      login_as(admin)
+      delete "/account/clinics/#{clinic.id}/admins/#{admin_seat.id}"
+
+      login_as(stranger)
+      expect { post path }.not_to change(ClinicAdmin.active, :count)
+    end
+
+    it 'refuses a link whose author no longer runs the clinic, even if nobody revoked it' do
+      invitation
+      admin_seat.update!(status: :removed, removed_at: Time.current, removed_by: owner)
+      login_as(stranger)
+
+      expect { post path }.not_to change(ClinicAdmin.active, :count)
+      get path
+      expect(response.body).to include('уже использовано или отозвано')
+    end
+
+    it 'keeps the links of the admins who stay when another admin is removed' do
+      kept = ClinicAdminInvitation.issue!(clinic:, by: owner)
+      invitation
+      login_as(owner)
+      delete "/account/clinics/#{clinic.id}/admins/#{admin_seat.id}"
+
+      expect(kept.reload).to be_open
+      login_as(stranger)
+      post "/account/clinic-invitations/#{kept.token}"
+      expect(ClinicAdmin.active.exists?(clinic:, user: stranger)).to be(true)
+    end
+
     it 'lets only the named @username accept an invitation for them' do
       named = ClinicAdminInvitation.issue!(clinic:, by: owner, telegram_username: 'erlan_dent')
       login_as(former)

@@ -65,8 +65,14 @@ Rails.application.configure do
   # want to log everything, set the level to "debug".
   config.log_level = ENV.fetch('RAILS_LOG_LEVEL', 'info')
 
-  # Use a different cache store in production.
-  # config.cache_store = :mem_cache_store
+  # What the cache holds here is rate-limit counters (`rate_limit` in
+  # GraphqlController and the report forms). The beta runs one container with
+  # one Puma process (docker-compose.yaml, WEB_CONCURRENCY unset), so memory is
+  # shared by every request and needs no table, no Redis and no disk cleanup;
+  # counters reset on a deploy, which is harmless. With a second process or
+  # container this must become a shared store (solid_cache), or each process
+  # counts on its own and the limits multiply (docs/implementation_plan.md).
+  config.cache_store = :memory_store, { size: 16.megabytes }
 
   # Solid Queue runs on the application's own database (no `connects_to`, so it
   # uses the primary connection) and inside Puma (config/puma.rb,
@@ -82,9 +88,16 @@ Rails.application.configure do
     config.action_mailer.default_url_options = { host: ENV.fetch('APP_HOST'), protocol: 'https' }
   end
 
-  # Reject requests for hosts we do not serve, once we know what we serve.
+  # Reject requests for hosts we do not serve. An empty config.hosts means
+  # "answer to any Host", which would let a forged Host header into the
+  # absolute links the app builds (invitation links, photo URLs), so a server
+  # without APP_HOST refuses to start. The image build (assets:precompile with
+  # SECRET_KEY_BASE_DUMMY) serves nothing and is exempt; Render names its own.
   config.hosts << ENV.fetch('APP_HOST') if ENV['APP_HOST'].present?
   config.hosts << /.*\.onrender\.com/ if ENV['RENDER'].present?
+  if config.hosts.empty? && ENV['SECRET_KEY_BASE_DUMMY'].blank?
+    raise 'APP_HOST is not set: production needs the domain it serves (docs/deployment.md)'
+  end
 
   # Ignore bad email addresses and do not raise email delivery errors.
   # Set this to true and configure the email server for immediate delivery to raise delivery errors.

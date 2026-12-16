@@ -264,6 +264,12 @@ export const REPORT_CASE = /* GraphQL */ `
   }
 `
 
+export const LOGOUT_USER = /* GraphQL */ `
+  mutation LogoutUser {
+    logoutUser(input: {}) { success }
+  }
+`
+
 export const DELETE_ACCOUNT = /* GraphQL */ `
   mutation DeleteAccount {
     deleteAccount(input: {}) { outcome }

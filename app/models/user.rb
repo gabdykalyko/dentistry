@@ -40,6 +40,16 @@ class User < ApplicationRecord
     update_columns(terms_accepted_at: now, terms_version: Legal::VERSION) # rubocop:disable Rails/SkipsModelValidations
   end
 
+  # Every cookie session of this account stops working. Devise keeps the
+  # password's salt in the session and checks it on each request; nobody signs
+  # in with a password here (it is random and never shown), so a new random one
+  # is a change of salt and nothing else. Saved past validations: signing out
+  # must not fail on an old record's data.
+  def end_web_sessions!
+    self.password = Devise.friendly_token(32)
+    save!(validate: false)
+  end
+
   def email_required?
     false
   end
@@ -51,18 +61,36 @@ class User < ApplicationRecord
   # The account behind a Telegram sign-in: found by the Telegram id, or made
   # from what Telegram tells us (name, @username). No password anyone will type.
   def self.find_or_create_from_telegram!(from)
-    find_by(telegram_id: from['id']) || create!(
+    user = find_by(telegram_id: from['id']) || create!(
       telegram_id: from['id'],
-      telegram_username: from['username'],
       first_name: from['first_name'].presence || from['username'].presence || 'Telegram',
       last_name: from['last_name'].presence,
       password: Devise.friendly_token(32)
     )
+    user.sync_telegram_username!(from['username'])
+    user
   end
 
   # A staff invite (Clinics::Services::StaffOnboarding) accepted in the bot.
   def attach_telegram!(from)
-    update!(telegram_id: from['id'], telegram_username: from['username'])
+    update!(telegram_id: from['id'])
+    sync_telegram_username!(from['username'])
+  end
+
+  # The @username as Telegram has it now, on every confirmation from the bot.
+  # People change them, and a freed one can be taken by someone else; an
+  # invitation for a @username (ClinicAdminInvitation#meant_for?) must reach
+  # whoever holds it today. Telegram keeps a username unique at any moment, so
+  # an older account that still remembers this one forgets it.
+  def sync_telegram_username!(username)
+    username = username.presence
+    transaction do
+      if username
+        User.where.not(id:).where('lower(telegram_username) = ?', username.downcase)
+            .update_all(telegram_username: nil) # rubocop:disable Rails/SkipsModelValidations
+      end
+      update_column(:telegram_username, username) unless telegram_username == username # rubocop:disable Rails/SkipsModelValidations
+    end
   end
 
   # A staff invite opened by somebody who already has an account (they booked

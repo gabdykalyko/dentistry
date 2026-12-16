@@ -88,6 +88,16 @@ their next load. The proxy in front must pass WebSocket upgrades on
 `/cable`; without them the pages still work, they just do not refresh by
 themselves.
 
+The rate limits (`rate_limit` on `/graphql`: 300 requests a minute per
+address, 20 sign-in starts per ten minutes; the report and suggestion forms)
+count in `Rails.cache`, which is a `:memory_store` for the same reason: one
+process sees every request, no table or Redis is needed, and a deploy only
+resets the counters. A second process or container needs a shared store first
+(`solid_cache` on the application database), or each one counts on its own and
+every limit multiplies. The client address is `request.remote_ip`, which
+trusts the proxy's `X-Forwarded-For` only from private addresses; a CDN in
+front would need adding to `config.action_dispatch.trusted_proxies`.
+
 ## Environment variables
 
 Required:
@@ -96,7 +106,7 @@ Required:
 | --- | --- |
 | `SECRET_KEY_BASE` | `config/master.key` is not in the repository, so credentials cannot be decrypted. Rails reads this instead. |
 | `DATABASE_URL` | Managed Postgres. |
-| `APP_HOST` | The domain. Sets `config.hosts`, so without it the app answers to any Host header. |
+| `APP_HOST` | The domain. Sets `config.hosts`; without it (and outside Render) production refuses to boot, rather than answer to any Host header. |
 | `TELEGRAM_BOT_TOKEN` | The bot everyone signs in through (beta: the only way in), which also carries the notifications. The entrypoint points its webhook at `https://APP_HOST/telegram/webhook` on every boot. Without it nobody can sign in. |
 | `DEVISE_JWT_SECRET_KEY` | Signs API tokens. Falls back to `secret_key_base`, but a separate key means rotating one does not invalidate the other. |
 

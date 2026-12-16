@@ -12,6 +12,15 @@ class GraphqlController < ApplicationController
   # preflight, and this app grants none.
   skip_forgery_protection if: :api_request?
 
+  # /graphql is public and every client polls it while signing in (every two
+  # seconds), so the overall limit is generous: it is there to stop a script,
+  # not a person, and several people can share one mobile-network address.
+  # Starting a sign-in is limited on its own: each start is a row and a t.me
+  # link, and a stream of them is what a phishing run would look like.
+  rate_limit to: 300, within: 1.minute, name: 'all', with: :too_many_requests
+  rate_limit to: 20, within: 10.minutes, name: 'start-telegram-login', if: :starts_telegram_login?,
+             with: :too_many_requests
+
   def execute
     result = DentistrySchema.execute(params[:query], variables: prepare_variables(params[:variables]),
                                                      context: schema_context, operation_name: params[:operationName])
@@ -26,7 +35,7 @@ class GraphqlController < ApplicationController
 
   def schema_context
     {
-      current_user: current_user,
+      current_user: graphql_user,
       access_token: bearer_token,
       request_ip: request.remote_ip,
       user_agent: request.user_agent,
@@ -35,11 +44,29 @@ class GraphqlController < ApplicationController
       api_client: api_request?,
       # API clients get a token, never a cookie session: one way in per client.
       sign_in: (->(user) { sign_in(user) } unless api_request?),
-      sign_out: -> { sign_out(current_user) },
+      sign_out: (-> { sign_out(:user) } unless api_request?),
       # Signing in replaces the session's CSRF token (Devise), so a browser that
       # signs in without reloading needs the new one to send its next mutation.
       csrf_token: (-> { form_authenticity_token } unless api_request?)
     }
+  end
+
+  # Shaped like any GraphQL error, so clients branch on the code.
+  def too_many_requests
+    render json: { errors: [{ message: 'Too many requests', extensions: { code: 'TOO_MANY_REQUESTS' } }] },
+           status: :too_many_requests
+  end
+
+  # The field's name is in the document whatever the alias or operation name.
+  def starts_telegram_login?
+    params[:query].to_s.match?(/\bstartTelegramLogin\b/)
+  end
+
+  # An API client is whoever its token names, or nobody. Never the browser's
+  # cookie session: CSRF is skipped for these requests (a custom header is all
+  # that marks them), so a cookie must not be able to authorise one.
+  def graphql_user
+    api_request? ? Auth::Services::AccessTokens.user_for(bearer_token) : current_user
   end
 
   def bearer_token

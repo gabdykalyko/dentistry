@@ -76,8 +76,8 @@ RSpec.describe 'Telegram sign-in', type: :request do
   end
 
   it 'gives the app a token instead of a cookie' do
-    start(device: 'Приложение, iPhone')
-    expect(TelegramLogin.last.client_info).to eq('Приложение, iPhone')
+    start(device: 'StomDoc, iPhone')
+    expect(TelegramLogin.last.client_info).to eq('Приложение StomDoc, iPhone')
     press('ok')
 
     answer = poll(api: true)
@@ -85,6 +85,21 @@ RSpec.describe 'Telegram sign-in', type: :request do
     expect(answer['token']).to be_present
     expect(graphql_request(query: '{ currentUser { firstName } }', token: answer['token'])
              .dig('data', 'currentUser', 'firstName')).to eq('Айгерим')
+  end
+
+  it 'names the device itself, so a caller cannot write the confirmation for a phishing link' do
+    start(device: '<b>Ваш iPhone</b>: подтвердите запись к врачу')
+    webhook({ 'message' => { 'chat' => { 'id' => 501_001, 'type' => 'private' }, 'from' => from,
+                             'text' => "/start login_#{token}" } })
+
+    question = sent.last[1][:text]
+    expect(question).to include('Устройство: Приложение StomDoc, iPhone', 'Если ссылку вам прислали')
+    expect(question).not_to include('подтвердите запись', '<b>')
+
+    other_token = SecureRandom.alphanumeric(32)
+    graphql_request(query: start_telegram_login_mutation,
+                    variables: { input: { token: other_token, secret:, device: 'что угодно' } })
+    expect(TelegramLogin.find_by!(token: other_token).client_info).to eq('Приложение StomDoc')
   end
 
   it 'makes the token and the secret for the app, which has no secure random source' do
@@ -104,6 +119,19 @@ RSpec.describe 'Telegram sign-in', type: :request do
     start
     expect { press('ok') }.not_to change(User, :count)
     expect(poll.dig('user', 'id')).to eq(existing.id)
+  end
+
+  it 'keeps the @username as Telegram has it now, and takes it from an account that no longer holds it' do
+    existing = User.create!(first_name: 'Айгерим', telegram_id: 501_001, telegram_username: 'old_name', password: 'x' * 32)
+    stale = User.create!(first_name: 'Бывший', telegram_id: 501_002, telegram_username: 'Aigerim', password: 'x' * 32)
+
+    start
+    press('ok')
+
+    expect(existing.reload.telegram_username).to eq('aigerim')
+    expect(stale.reload.telegram_username).to be_nil
+    invitation = ClinicAdminInvitation.new(telegram_username: 'aigerim')
+    expect([invitation.meant_for?(existing), invitation.meant_for?(stale)]).to eq([true, false])
   end
 
   it 'gives nothing to someone holding the link but not the browser secret' do
@@ -159,6 +187,17 @@ RSpec.describe 'Telegram sign-in', type: :request do
   it 'signs out of the site' do
     login_as(User.create!(first_name: 'Айгерим', telegram_id: 501_001, password: 'x' * 32))
     delete '/users/sign_out'
+    expect(current_user_name).to be_nil
+  end
+
+  it 'makes a copy of the session cookie taken before signing out worthless' do
+    login_as(User.create!(first_name: 'Айгерим', telegram_id: 501_001, password: 'x' * 32))
+    copied = cookies['_dentistry_session']
+    expect(copied).to be_present
+
+    delete '/users/sign_out'
+    cookies['_dentistry_session'] = copied
+
     expect(current_user_name).to be_nil
   end
 

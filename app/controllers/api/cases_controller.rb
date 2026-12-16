@@ -29,7 +29,11 @@ module Api
     private
 
     def authenticate_dentist
-      user = request.env['warden'].authenticate(:jwt, scope: :user)
+      # The token only: Warden would hand back a cookie session first, and this
+      # controller has no CSRF protection to make that safe.
+      user = Auth::Services::AccessTokens.user_for(
+        Auth::Services::AccessTokens.from_authorization_header(request.headers['Authorization'])
+      )
       @dentist = user&.dentist_profile
       return if @dentist
 

@@ -32,6 +32,17 @@ module Auth
         false
       end
 
+      # The user a request's token names, or nil: malformed, expired, revoked
+      # (JwtDenylist) or for a user who is gone. Read from the token alone, so
+      # a session cookie riding along with an API request never counts.
+      def user_for(token)
+        return nil if token.blank?
+
+        Warden::JWTAuth::UserDecoder.new.call(token, :user, nil)
+      rescue JWT::DecodeError
+        nil
+      end
+
       def from_authorization_header(header)
         return nil if header.blank?
 

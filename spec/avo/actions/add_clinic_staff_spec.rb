@@ -30,10 +30,13 @@ RSpec.describe Avo::Actions::AddClinicStaff do
     expect(action.response[:messages].pick(:body)).to include("https://t.me/dentistry_bot?start=invite_#{invite.token}")
   end
 
-  it 'says so when there is no bot to send an invite through' do
+  it 'says so when there is no bot to send an invite through, and makes nobody' do
     allow(Auth::Services::TelegramBot).to receive(:username).and_return(nil)
-    action = run({ person_first_name: 'Айгуль', role: 'dentist' })
+    staff
+    action = nil
 
+    expect { action = run({ person_first_name: 'Айгуль', role: 'dentist' }) }.not_to change(User, :count)
     expect(action.response[:messages].pluck(:type)).to include(:error)
+    expect(TelegramLogin.invite).to be_empty
   end
 end

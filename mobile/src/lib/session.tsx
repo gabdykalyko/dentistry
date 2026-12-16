@@ -2,10 +2,11 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { Platform } from 'react-native'
 
 import { graphql, NetworkError } from '@/api/client'
-import { CURRENT_USER, DELETE_ACCOUNT, POLL_TELEGRAM_LOGIN } from '@/api/documents'
+import { CURRENT_USER, DELETE_ACCOUNT, LOGOUT_USER, POLL_TELEGRAM_LOGIN } from '@/api/documents'
 import type {
   CurrentUserQuery,
   DeleteAccountMutation,
+  LogoutUserMutation,
   PollTelegramLoginMutation,
   PollTelegramLoginMutationVariables,
 } from '@/api/generated/types'
@@ -120,9 +121,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     }
   }, [copy])
 
-  // The phone stops receiving this account's requests before the token goes.
+  // The phone stops receiving this account's requests before the token goes,
+  // and the server revokes the token (JwtDenylist): forgetting it here alone
+  // would leave a copy of it working for the rest of its 30 days. Offline,
+  // the phone still forgets it.
   const signOut = useCallback(async () => {
     await unregisterThisDevice()
+    await graphql<LogoutUserMutation>(LOGOUT_USER).catch(() => undefined)
     await drop()
   }, [drop])
 

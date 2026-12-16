@@ -362,7 +362,13 @@ deleting it.
   issues and revokes tokens.
 - **Rejected**: devise-jwt's path-based dispatch. It is meaningless when
   everything is one `POST /graphql`. `GraphqlController` skips CSRF only for
-  Bearer requests.
+  API requests (Bearer or `X-Dentistry-Client`), and authenticates those by
+  the token alone (`AccessTokens.user_for`), never by a cookie riding along.
+- **Signing out** of the site ends every web session of the account
+  (`User#end_web_sessions!`: the random password, whose salt Devise keeps in
+  the session, is replaced), so a copy of the cookie stops working. The app's
+  sign-out revokes its token (`logoutUser`, `JwtDenylist`). Added 2026-12-16
+  after the security audit.
 
 ### One-time codes over Telegram first, SMS later
 - **Decided 2026-10-13.**
@@ -544,6 +550,11 @@ deleting it.
   when (`removed_by`, `removed_at`; the row stays with status `removed`), who
   revoked an invitation. A live seat is unique per person and clinic (partial
   index); a removed admin invited again gets a new row.
+- **An invitation is only as good as its author's seat** (added 2026-12-16,
+  security audit): taking an admin off (or their leaving) revokes their open
+  invitations, and one whose author no longer runs the clinic cannot be
+  accepted (`ClinicAdminInvitation#closed?`). Otherwise a link made beforehand
+  let a removed admin straight back in.
 - Doctors joining a clinic's team (`ClinicMembership`) give no rights over
   the clinic; the two stay separate. Clinics and doctor profiles keep their
   moderation before going public.
@@ -576,8 +587,11 @@ deleting it.
   anchor for a beta than an unproved phone.
 - **How**: the client makes a token (in the t.me link) and a secret (kept);
   the app, with no secure random source, lets the server make both. The bot
-  asks to confirm, showing the device; the first poll with the right secret
-  gets the session (cookie) or a JWT (app), once. Booking requires an account.
+  asks to confirm, showing the device (the browser read from its User-Agent,
+  or «Приложение StomDoc, iPhone/Android»: never text the caller wrote, which
+  would let a phishing link write its own confirmation); the first poll with
+  the right secret gets the session (cookie) or a JWT (app), once. Booking
+  requires an account.
   Staff come in through a week-long invite link from the panel.
 - **Kept for later**: `users.phone` is optional, not dropped. At launch a phone
   can come back through the bot's "share contact" button without a migration.

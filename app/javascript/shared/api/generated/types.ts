@@ -54,7 +54,11 @@ export type RequestClinicMembershipInput = {
 export type StartTelegramLoginInput = {
   /** A unique identifier for the client performing the mutation. */
   clientMutationId?: string | null | undefined;
-  /** How the app names itself in the confirmation ("Приложение, iPhone"). The site leaves it out: it is read from the browser. */
+  /**
+   * Which phone the app runs on ("…, iPhone" or "…, Android"). Only the platform
+   * is read: the bot names the app itself, so a caller cannot put its own words
+   * into the confirmation. The site leaves it out.
+   */
   device?: string | null | undefined;
   secret?: string | null | undefined;
   token?: string | null | undefined;

@@ -17,6 +17,15 @@ class CasePhoto < ApplicationRecord
   enum :view, { front: 'front', right: 'right', left: 'left', upper: 'upper', lower: 'lower',
                 smile: 'smile', xray: 'xray', other: 'other' }, prefix: true, validate: true
 
+  # Every way a photo arrives — the dentist's form, the app, the staff panel —
+  # goes through here, so a raw upload with its GPS, phone and file name (often
+  # the patient's) is never what gets stored. Anything already prepared (a
+  # blob, a hash from CasePhoto.prepare) passes.
+  def image=(attachable)
+    attachable = Dentists::Services::CasePhoto.prepare(attachable) if attachable.respond_to?(:tempfile)
+    super
+  end
+
   validates :image, presence: true
   validate :image_is_a_photo
 
