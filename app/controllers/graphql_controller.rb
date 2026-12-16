@@ -35,7 +35,7 @@ class GraphqlController < ApplicationController
 
   def schema_context
     {
-      current_user: current_user,
+      current_user: graphql_user,
       access_token: bearer_token,
       request_ip: request.remote_ip,
       user_agent: request.user_agent,
@@ -44,7 +44,7 @@ class GraphqlController < ApplicationController
       api_client: api_request?,
       # API clients get a token, never a cookie session: one way in per client.
       sign_in: (->(user) { sign_in(user) } unless api_request?),
-      sign_out: -> { sign_out(current_user) },
+      sign_out: (-> { sign_out(:user) } unless api_request?),
       # Signing in replaces the session's CSRF token (Devise), so a browser that
       # signs in without reloading needs the new one to send its next mutation.
       csrf_token: (-> { form_authenticity_token } unless api_request?)
@@ -60,6 +60,13 @@ class GraphqlController < ApplicationController
   # The field's name is in the document whatever the alias or operation name.
   def starts_telegram_login?
     params[:query].to_s.match?(/\bstartTelegramLogin\b/)
+  end
+
+  # An API client is whoever its token names, or nobody. Never the browser's
+  # cookie session: CSRF is skipped for these requests (a custom header is all
+  # that marks them), so a cookie must not be able to authorise one.
+  def graphql_user
+    api_request? ? Auth::Services::AccessTokens.user_for(bearer_token) : current_user
   end
 
   def bearer_token

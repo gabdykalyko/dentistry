@@ -108,7 +108,8 @@ Each is one line; the reasoning is in `docs/decisions.md`.
   server records `accept_terms!` with it. Changing the legal texts in substance
   means bumping `Legal::VERSION`.
 - Web uses the cookie session; API clients send a Bearer JWT. CSRF is skipped
-  only for Bearer requests.
+  only for API requests (a Bearer token or `X-Dentistry-Client`), and those are
+  authenticated by the token alone, never by a cookie riding along.
 
 **Appointments**
 - Requests, not calendars: `pending → confirmed/rejected/cancelled →

@@ -93,6 +93,19 @@ RSpec.describe 'GraphQL API tokens', type: :request do
     end
   end
 
+  it 'never lets a cookie session stand in for a token on an API request, which skips CSRF' do
+    login_as(user)
+
+    host! 'localhost'
+    with_forgery_protection do
+      post '/graphql', params: { query: current_user_query }, headers: { GraphqlController::API_CLIENT_HEADER => 'x' }
+    end
+
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body.dig('data', 'currentUser')).to be_nil
+    expect(graphql_request(query: current_user_query).dig('data', 'currentUser', 'id')).to eq(user.id)
+  end
+
   it 'rejects a session-less request with no token' do
     result = graphql_request(query: current_user_query)
 

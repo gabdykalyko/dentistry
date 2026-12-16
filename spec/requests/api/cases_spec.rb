@@ -34,6 +34,22 @@ RSpec.describe 'Uploading a case from the app', type: :request do
     expect(response.parsed_body['errors'].join).to include('расталуы керек')
   end
 
+  it 'does not take a browser session for the token' do
+    login_as(user) # the dentist's cookie session, as a page on another site would ride on
+
+    expect { upload(bearer: nil) }.not_to change(DentistCase, :count)
+    expect(response).to have_http_status(:unauthorized)
+  end
+
+  it 'turns away a revoked token' do
+    bearer = token
+    graphql_request(query: 'mutation { logoutUser(input: {}) { success } }', token: bearer)
+    reset!
+
+    upload(bearer:)
+    expect(response).to have_http_status(:unauthorized)
+  end
+
   it 'turns away a request with no token, and a signed-in patient' do
     upload(bearer: nil)
     expect(response).to have_http_status(:unauthorized)
