@@ -17,7 +17,9 @@ class Avo::Resources::User < Avo::BaseResource
     field :telegram_username, as: :text, name: 'Telegram'
     field :phone, as: :text, hide_on: :index
     field :email, as: :text
-    field :role, as: :select, options: Avo::Labels.options(:user, :role)
+    # Who is staff is the admins' call: a moderator who could set this could
+    # make themselves an admin. A disabled field is not saved, whatever is posted.
+    field :role, as: :select, options: Avo::Labels.options(:user, :role), disabled: -> { !current_user&.admin? }
     field :deletion_requested_at, as: :date_time, format: 'dd.LL.yyyy HH:mm', sortable: true,
                                   help: 'Врач или админ клиники попросил удалить аккаунт. Удалите вручную, ' \
                                         'разобравшись с заявками и клиникой.'
