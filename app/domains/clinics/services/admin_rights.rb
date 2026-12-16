@@ -84,6 +84,7 @@ module Clinics
           next failure(removal_refusal(admin)) unless policy(admin.clinic).remove_admin?(admin)
 
           admin.update!(status: :removed, removed_at: Time.current, removed_by: user)
+          revoke_invitations_by(admin)
           Result.new(admin:)
         end
       end
@@ -107,8 +108,16 @@ module Clinics
         admin.role_owner? && admin.user_id == user.id && admin.active? ? 'LAST_OWNER' : 'CLINIC_ACCESS_DENIED'
       end
 
+      # Whoever is taken off (or leaves) takes their unused links with them:
+      # otherwise a link made beforehand would let them, or anyone they gave it
+      # to, straight back in.
+      def revoke_invitations_by(admin)
+        admin.clinic.clinic_admin_invitations.open.where(created_by_id: admin.user_id)
+             .update_all(revoked_at: Time.current, revoked_by_id: user.id) # rubocop:disable Rails/SkipsModelValidations
+      end
+
       def refusal(invitation)
-        return 'INVITATION_USED' if invitation.accepted? || invitation.revoked?
+        return 'INVITATION_USED' if invitation.closed?
         return 'INVITATION_EXPIRED' if invitation.expired?
 
         'INVITATION_NOT_FOR_YOU' unless invitation.meant_for?(user)

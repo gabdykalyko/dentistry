@@ -44,6 +44,14 @@ class ClinicAdminInvitation < ApplicationRecord
   def revoked? = revoked_at.present?
   def open? = !accepted? && !revoked? && !expired?
 
+  # An invitation speaks for the person who made it, so it is only as good as
+  # their seat: one made by an admin who has since been taken off (or whose
+  # account is gone) grants nothing, even if it was never revoked by hand.
+  def issuer_runs_clinic? = created_by.present? && ClinicPolicy.new(created_by, clinic).manage?
+
+  # Cannot be accepted any more, whatever the clock says.
+  def closed? = accepted? || revoked? || !issuer_runs_clinic?
+
   # Whether this person may accept it: anyone signed in, or only the named
   # @username (Telegram usernames are case-insensitive).
   def meant_for?(user)

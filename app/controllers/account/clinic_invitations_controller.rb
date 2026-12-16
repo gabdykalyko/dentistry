@@ -46,7 +46,7 @@ module Account
     def problem
       return 'INVITATION_NOT_FOUND' if @invitation.nil?
       return 'ALREADY_ADMIN' if current_user.can_manage_clinic?(@invitation.clinic)
-      return 'INVITATION_USED' if @invitation.accepted? || @invitation.revoked?
+      return 'INVITATION_USED' if @invitation.closed?
       return 'INVITATION_EXPIRED' if @invitation.expired?
 
       'INVITATION_NOT_FOR_YOU' unless @invitation.meant_for?(current_user)
