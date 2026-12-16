@@ -190,6 +190,17 @@ RSpec.describe 'Telegram sign-in', type: :request do
     expect(current_user_name).to be_nil
   end
 
+  it 'makes a copy of the session cookie taken before signing out worthless' do
+    login_as(User.create!(first_name: 'Айгерим', telegram_id: 501_001, password: 'x' * 32))
+    copied = cookies['_dentistry_session']
+    expect(copied).to be_present
+
+    delete '/users/sign_out'
+    cookies['_dentistry_session'] = copied
+
+    expect(current_user_name).to be_nil
+  end
+
   describe 'staff invites from the panel' do
     let(:clinic) do
       Clinic.create!(name: 'Тест', city: 'Алматы', address: 'ул. 1', phone: '+77010000000', email: 'c@example.com', status: :approved)

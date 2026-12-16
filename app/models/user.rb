@@ -40,6 +40,16 @@ class User < ApplicationRecord
     update_columns(terms_accepted_at: now, terms_version: Legal::VERSION) # rubocop:disable Rails/SkipsModelValidations
   end
 
+  # Every cookie session of this account stops working. Devise keeps the
+  # password's salt in the session and checks it on each request; nobody signs
+  # in with a password here (it is random and never shown), so a new random one
+  # is a change of salt and nothing else. Saved past validations: signing out
+  # must not fail on an old record's data.
+  def end_web_sessions!
+    self.password = Devise.friendly_token(32)
+    save!(validate: false)
+  end
+
   def email_required?
     false
   end
