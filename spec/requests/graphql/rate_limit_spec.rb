@@ -18,8 +18,7 @@ RSpec.describe 'GraphQL rate limits', type: :request do
     expect(response).to have_http_status(:ok)
 
     expect { start_login }.not_to change(TelegramLogin, :count)
-    expect(response).to have_http_status(:too_many_requests)
-    expect(response.parsed_body.dig('errors', 0, 'extensions', 'code')).to eq('TOO_MANY_REQUESTS')
+    expect([response.status, response.parsed_body.dig('errors', 0, 'extensions', 'code')]).to eq([429, 'TOO_MANY_REQUESTS'])
 
     expect { start_login(ip: '203.0.113.8') }.to change(TelegramLogin, :count).by(1)
   end

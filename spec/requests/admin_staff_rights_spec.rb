@@ -29,20 +29,20 @@ RSpec.describe 'Admin: what a moderator may not change', type: :request do
   end
 
   describe 'who runs a clinic, and whose a profile is' do
-    let(:clinic) do
-      Clinic.create!(name: 'Smile City', city: 'Алматы', address: 'Абая 10', phone: '+77030000760', email: 'staff@example.com',
-                     status: :approved)
-    end
     let(:owner) { User.create!(first_name: 'Владелец', telegram_id: 760_004, password: 'x' * 32) }
-    let!(:seat) { ClinicAdmin.create!(clinic:, user: owner, role: :owner, status: :active) }
-    let(:dentist) { DentistProfile.create!(user: User.create!(first_name: 'Врач', password: 'x' * 32), status: :approved) }
+    let!(:seat) do
+      clinic = Clinic.create!(name: 'Smile City', city: 'Алматы', address: 'Абая 10', phone: '+77030000760',
+                              email: 'staff@example.com', status: :approved)
+      ClinicAdmin.create!(clinic:, user: owner, role: :owner, status: :active)
+    end
 
     it 'refuses a moderator a seat at a clinic, a change to one, or a profile moved to their account' do
-      doctor = dentist.user
+      doctor = User.create!(first_name: 'Врач', password: 'x' * 32)
+      dentist = DentistProfile.create!(user: doctor, status: :approved)
       login_as(moderator)
 
       post '/admin/resources/clinic_admins',
-           params: { clinic_admin: { clinic_id: clinic.id, user_id: moderator.id, role: 'owner', status: 'active' } }
+           params: { clinic_admin: { clinic_id: seat.clinic_id, user_id: moderator.id, role: 'owner', status: 'active' } }
       put "/admin/resources/clinic_admins/#{seat.id}", params: { clinic_admin: { status: 'removed', user_id: moderator.id } }
       put "/admin/resources/dentist_profiles/#{dentist.id}", params: { dentist_profile: { user_id: moderator.id, bio: 'Новый' } }
 
