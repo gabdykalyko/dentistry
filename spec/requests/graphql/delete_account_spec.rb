@@ -21,7 +21,8 @@ RSpec.describe 'deleteAccount', type: :request do
   end
 
   def visit(status:, at:)
-    Appointment.new(patient:, dentist_profile: dentist, clinic:, requested_at: at, status:)
+    Appointment.new(patient:, dentist_profile: dentist, clinic:, requested_at: at, status:,
+                    comment: 'Болит зуб, Алия, +77010000000')
                .tap { |record| record.save!(validate: false) }
   end
 
@@ -40,7 +41,8 @@ RSpec.describe 'deleteAccount', type: :request do
     expect(outcome).to eq('deleted')
     expect(User.exists?(patient.id)).to be(false)
     expect(upcoming.reload).to have_attributes(status: 'cancelled', patient_id: nil, guest_phone: nil)
-    expect(past.reload.guest_name).to eq(Auth::Services::AccountDeletion::ANONYMOUS)
+    expect(past.reload).to have_attributes(guest_name: Auth::Services::AccountDeletion::ANONYMOUS, comment: nil)
+    expect(upcoming.comment).to be_nil
   end
 
   it 'takes the patient\'s reviews with them, and their token stops working' do

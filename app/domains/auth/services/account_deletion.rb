@@ -6,8 +6,9 @@ module Auth
     #
     # A patient's account goes at once:
     # - upcoming visits are cancelled, so the clinic stops expecting them;
-    # - past visits stay in the clinic's records with the name and phone
-    #   removed;
+    # - past visits stay in the clinic's records with the name, the phone and
+    #   the patient's comment removed (a comment is free text: symptoms, often
+    #   a name or a number);
     # - the patient's reviews go, and the ratings they fed are recomputed;
     # - reports they filed stay with the moderator, with no author.
     #
@@ -59,10 +60,11 @@ module Auth
         end
       end
 
-      # The clinic keeps that a visit happened; who it was goes. Written past
-      # validations, which insist on a name and a phone for a patientless row.
+      # The clinic keeps that a visit happened; who it was, and what they wrote,
+      # goes. Written past validations, which insist on a name and a phone for a
+      # patientless row.
       def anonymise_past
-        @user.appointments.update_all(patient_id: nil, guest_name: ANONYMOUS, guest_phone: nil) # rubocop:disable Rails/SkipsModelValidations
+        @user.appointments.update_all(patient_id: nil, guest_name: ANONYMOUS, guest_phone: nil, comment: nil) # rubocop:disable Rails/SkipsModelValidations
       end
     end
   end
