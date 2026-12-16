@@ -12,6 +12,15 @@ class GraphqlController < ApplicationController
   # preflight, and this app grants none.
   skip_forgery_protection if: :api_request?
 
+  # /graphql is public and every client polls it while signing in (every two
+  # seconds), so the overall limit is generous: it is there to stop a script,
+  # not a person, and several people can share one mobile-network address.
+  # Starting a sign-in is limited on its own: each start is a row and a t.me
+  # link, and a stream of them is what a phishing run would look like.
+  rate_limit to: 300, within: 1.minute, name: 'all', with: :too_many_requests
+  rate_limit to: 20, within: 10.minutes, name: 'start-telegram-login', if: :starts_telegram_login?,
+             with: :too_many_requests
+
   def execute
     result = DentistrySchema.execute(params[:query], variables: prepare_variables(params[:variables]),
                                                      context: schema_context, operation_name: params[:operationName])
@@ -40,6 +49,17 @@ class GraphqlController < ApplicationController
       # signs in without reloading needs the new one to send its next mutation.
       csrf_token: (-> { form_authenticity_token } unless api_request?)
     }
+  end
+
+  # Shaped like any GraphQL error, so clients branch on the code.
+  def too_many_requests
+    render json: { errors: [{ message: 'Too many requests', extensions: { code: 'TOO_MANY_REQUESTS' } }] },
+           status: :too_many_requests
+  end
+
+  # The field's name is in the document whatever the alias or operation name.
+  def starts_telegram_login?
+    params[:query].to_s.match?(/\bstartTelegramLogin\b/)
   end
 
   def bearer_token

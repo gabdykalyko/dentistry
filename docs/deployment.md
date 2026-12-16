@@ -88,6 +88,16 @@ their next load. The proxy in front must pass WebSocket upgrades on
 `/cable`; without them the pages still work, they just do not refresh by
 themselves.
 
+The rate limits (`rate_limit` on `/graphql`: 300 requests a minute per
+address, 20 sign-in starts per ten minutes; the report and suggestion forms)
+count in `Rails.cache`, which is a `:memory_store` for the same reason: one
+process sees every request, no table or Redis is needed, and a deploy only
+resets the counters. A second process or container needs a shared store first
+(`solid_cache` on the application database), or each one counts on its own and
+every limit multiplies. The client address is `request.remote_ip`, which
+trusts the proxy's `X-Forwarded-For` only from private addresses; a CDN in
+front would need adding to `config.action_dispatch.trusted_proxies`.
+
 ## Environment variables
 
 Required:
