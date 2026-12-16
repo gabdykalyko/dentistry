@@ -106,7 +106,7 @@ Required:
 | --- | --- |
 | `SECRET_KEY_BASE` | `config/master.key` is not in the repository, so credentials cannot be decrypted. Rails reads this instead. |
 | `DATABASE_URL` | Managed Postgres. |
-| `APP_HOST` | The domain. Sets `config.hosts`, so without it the app answers to any Host header. |
+| `APP_HOST` | The domain. Sets `config.hosts`; without it (and outside Render) production refuses to boot, rather than answer to any Host header. |
 | `TELEGRAM_BOT_TOKEN` | The bot everyone signs in through (beta: the only way in), which also carries the notifications. The entrypoint points its webhook at `https://APP_HOST/telegram/webhook` on every boot. Without it nobody can sign in. |
 | `DEVISE_JWT_SECRET_KEY` | Signs API tokens. Falls back to `secret_key_base`, but a separate key means rotating one does not invalidate the other. |
 

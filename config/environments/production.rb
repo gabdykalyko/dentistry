@@ -88,9 +88,16 @@ Rails.application.configure do
     config.action_mailer.default_url_options = { host: ENV.fetch('APP_HOST'), protocol: 'https' }
   end
 
-  # Reject requests for hosts we do not serve, once we know what we serve.
+  # Reject requests for hosts we do not serve. An empty config.hosts means
+  # "answer to any Host", which would let a forged Host header into the
+  # absolute links the app builds (invitation links, photo URLs), so a server
+  # without APP_HOST refuses to start. The image build (assets:precompile with
+  # SECRET_KEY_BASE_DUMMY) serves nothing and is exempt; Render names its own.
   config.hosts << ENV.fetch('APP_HOST') if ENV['APP_HOST'].present?
   config.hosts << /.*\.onrender\.com/ if ENV['RENDER'].present?
+  if config.hosts.empty? && ENV['SECRET_KEY_BASE_DUMMY'].blank?
+    raise 'APP_HOST is not set: production needs the domain it serves (docs/deployment.md)'
+  end
 
   # Ignore bad email addresses and do not raise email delivery errors.
   # Set this to true and configure the email server for immediate delivery to raise delivery errors.
