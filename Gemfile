@@ -9,7 +9,7 @@ ruby '3.3.14'
 # After adding a gem, run sort the gems in alphabetical order:
 # gem exec ordinare
 
-gem 'avo', '~> 4.3'
+gem 'avo', '~> 4.5'
 gem 'aws-sdk-s3', require: false # ActiveStorage on any S3-compatible bucket
 gem 'bootsnap', '>= 1.16.0', require: false # Reduces boot times through caching; required in config/boot.rb
 gem 'devise', '~> 5.0'
