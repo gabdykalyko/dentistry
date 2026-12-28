@@ -2,6 +2,8 @@
 
 require_relative 'people'
 require_relative 'bookings'
+require_relative 'images'
+require_relative 'pictures'
 
 module DemoData
   # Creates what is missing and leaves what is there, so it can be run again.
