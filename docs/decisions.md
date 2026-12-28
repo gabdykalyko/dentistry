@@ -674,3 +674,13 @@ deleting it.
   Пациенты и ещё не одобренные врачи меняют имя сразу.
 - **Фото и логотип клиники публикуются без проверки**, как и остальные правки
   карточки. Очищаются от метаданных.
+
+## Demo data lives behind `DEMO_DATA`, with computed ids (2026-12-28)
+
+The owner made stomdoc.hokage.dev the dev/demo environment; the real product
+will run elsewhere. Invented data is filled by a rake task, not by seeds, so a
+deploy never creates it. One variable both allows the task and puts the note on
+every page, so invented doctors cannot appear without saying they are invented.
+The ids of demo records are computed from their number (UUID v5) instead of
+marking rows with a column: no schema change for something the real product
+never has, and a removal that cannot match a row a person created.

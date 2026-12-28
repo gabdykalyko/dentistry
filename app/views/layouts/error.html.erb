@@ -10,6 +10,7 @@
   <%# No database, session or script here: this is the page for when something
       on the server has just failed. %>
   <body class="min-h-screen bg-canvas text-ink antialiased">
+    <%= render 'shared/demo_notice' %>
     <header class="border-b border-line/70">
       <div class="mx-auto flex max-w-6xl items-center px-4 py-3.5 lg:px-6">
         <a href="<%= root_path %>" class="font-display text-2xl font-semibold tracking-tight text-ink">
