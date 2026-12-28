@@ -10,8 +10,9 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_140000) do
   # These are extensions that must be enabled in order to support this database
+  enable_extension "btree_gist"
   enable_extension "pg_catalog.plpgsql"
 
   create_table "action_text_rich_texts", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -75,6 +76,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_130000) do
     t.string "status", default: "pending", null: false
     t.datetime "updated_at", null: false
     t.datetime "reminded_at"
+    t.boolean "overlap_allowed", default: false, null: false
     t.index ["clinic_branch_id"], name: "index_appointments_on_clinic_branch_id"
     t.index ["clinic_id"], name: "index_appointments_on_clinic_id"
     t.index ["dentist_profile_id", "clinic_id", "requested_at"], name: "index_appointments_on_active_slot", unique: true, where: "((status)::text = ANY (ARRAY[('pending'::character varying)::text, ('confirmed'::character varying)::text]))"
@@ -83,6 +85,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_130000) do
     t.index ["patient_id"], name: "index_appointments_on_patient_id"
     t.index ["requested_at"], name: "index_appointments_on_requested_at"
     t.index ["status"], name: "index_appointments_on_status"
+    t.exclusion_constraint "dentist_profile_id WITH =, tsrange(requested_at, (requested_at + 'PT30M'::interval)) WITH &&", where: "((status)::text = ANY ((ARRAY['pending'::character varying, 'confirmed'::character varying])::text[])) AND (NOT overlap_allowed)", using: :gist, name: "appointments_dentist_time_free"
   end
 
   create_table "case_photos", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|

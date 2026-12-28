@@ -35,11 +35,17 @@ module Account
 
       result = Appointments::Services::StatusChange.new(user: current_user, appointment: request,
                                                         status: params[:status], source: 'web').call
-      message = result.success? ? { notice: t("inbox.done.#{params[:status]}") } : { alert: t('inbox.update_failed') }
+      message = result.success? ? { notice: t("inbox.done.#{params[:status]}") } : { alert: failure_text(result) }
       redirect_back_or_to account_request_path(id: request), status: :see_other, **message
     end
 
     private
+
+    # The usual reason: a colleague, or the patient, answered first.
+    def failure_text(result)
+      taken = result.error_code == Appointments::Services::StatusChange::INVALID_TRANSITION
+      t(taken ? 'inbox.already_handled' : 'inbox.update_failed')
+    end
 
     def find_request
       Appointment.incoming_for(current_user).includes(:clinic, :patient, dentist_profile: :user).find_by(id: params[:id])

@@ -417,11 +417,21 @@ deleting it.
   00:00–23:30 day into 19:00–18:30. Do not put it back.
 
 ### Double booking is impossible in the database
-- **Picked**: a partial unique index allows one live appointment per dentist,
-  clinic and half hour. The availability check is only there for a friendly
-  error (`SLOT_UNAVAILABLE`).
-- **Why**: a check followed by an insert is a race. The model validates the time
-  too, because it can arrive from a stale page or straight from the API.
+- **Picked**: two live appointments (pending or confirmed) of one dentist cannot
+  overlap in time, at whatever clinic: an exclusion constraint on the dentist and
+  the half hour from `requested_at` (`appointments_dentist_time_free`,
+  `btree_gist`). The older partial unique index per clinic stays. The
+  availability check is only there for a friendly error (`SLOT_UNAVAILABLE`),
+  and SlotFinder and SlotBoard count the dentist's visits at every clinic.
+- **Why**: a check followed by an insert is a race, and a dentist is one person:
+  a guarantee per clinic let two patients be confirmed for the same morning in
+  two places (2026-12-28). The model validates the time too, because it can
+  arrive from a stale page or straight from the API.
+- **Overlaps made before the rule** are kept: the migration marks all but one of
+  each group `overlap_allowed` (the confirmed one, then the older one, stays
+  guarded) and deletes and cancels nothing. People answer them.
+- **One answer to a request**: a status change re-reads the row under a lock, so
+  two admins, or a patient and the clinic, cannot both act on `pending`.
 
 ### Request caps follow authentication, not row existence
 - **Picked**: signed in, the patient cap; otherwise the phone cap. The phone cap
@@ -529,8 +539,11 @@ deleting it.
 
 ### What a request may ask for
 - **Decided 2026-12-28.** A new request must be in the future and within
-  `SlotFinder::HORIZON_DAYS`; without a schedule it must be a half hour from
-  09:00 to 20:00 (what the form offers) on a day the dentist is not off.
+  `SlotFinder::HORIZON_DAYS`. A dentist is booked into their hours at the
+  clinic; until the clinic sets them, into the clinic's opening hours, closed
+  days included (`ClinicMembership#bookable_hours`). Only when neither is known
+  must it be a half hour from 09:00 to 20:00 (what the form offers) on a day the
+  dentist is not off and not already booked.
   «Приём состоялся» is refused before the time of the visit. The rule that the
   dentist works at the clinic is asked when a request is made or confirmed, not
   on every save: a dentist taken off the team has their coming visits closed,
@@ -670,6 +683,12 @@ deleting it.
 - **Смена часов не трогает записи.** Те, что не попадают в новые часы,
   перечисляются, и сохранить можно только подтвердив этот список. Отменять за
   клинику нельзя: приём мог быть согласован по телефону.
+- **Выходной поверх записей** ведёт себя так же: записи перечисляются, и
+  отметить дни можно, только подтвердив список. Сами записи не меняются.
+- **«До полуночи»** вводится как «до 00:00» и хранится как 23:59 (в колонке
+  времени нет 24:00); последняя получасовка предлагается.
+- **Две открытые формы часов**: сохранение из устаревшей формы не проходит;
+  введённое остаётся на экране рядом с тем, что сохранено сейчас.
 - **Новое имя врача из каталога проверяет модератор**, старое остаётся на сайте.
   Пациенты и ещё не одобренные врачи меняют имя сразу.
 - **Фото и логотип клиники публикуются без проверки**, как и остальные правки

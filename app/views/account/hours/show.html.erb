@@ -5,7 +5,12 @@
   <h1 class="mt-3 text-3xl text-ink sm:text-4xl"><%= @heading %></h1>
   <p class="mt-3 leading-7 text-ink-soft"><%= t(@membership ? 'hours.doctor_lead' : 'hours.clinic_lead') %></p>
   <% if @prefilled %>
-    <p class="mt-4 rounded-2xl border border-line bg-sand px-4 py-3 text-sm text-ink-soft"><%= t('hours.prefilled') %></p>
+    <p class="mt-4 rounded-2xl border border-line bg-sand px-4 py-3 text-sm text-ink-soft">
+      <%= t('hours.prefilled') %>
+      <% if @rounded_days.present? %>
+        <%= t('hours.rounded', days: @rounded_days.map { |day| t('date.day_names')[day].downcase }.join(', ')) %>
+      <% end %>
+    </p>
   <% end %>
 
   <% if @invalid_days.present? %>
@@ -14,7 +19,15 @@
     </p>
   <% end %>
 
+  <% if @saved %>
+    <div class="mt-6 rounded-2xl border border-danger/30 bg-danger-tint px-4 py-3 text-sm text-danger" role="alert">
+      <p><%= t('hours.stale') %></p>
+      <p class="mt-2 text-ink"><%= t('hours.stale_now', hours: week_hours_line(@saved).presence || t('hours.stale_empty')) %></p>
+    </div>
+  <% end %>
+
   <%= form_with url:, method: :patch, class: 'mt-6' do %>
+    <%= hidden_field_tag :version, @version, id: nil %>
     <% if @affected.present? %>
       <div class="mb-6 rounded-3xl border border-danger/30 bg-danger-tint p-5" role="alert">
         <p class="font-semibold text-danger"><%= t('hours.affected', count: @affected.size) %></p>
@@ -22,7 +35,7 @@
           <% @affected.each do |appointment| %>
             <li>
               <a href="<%= account_request_path(id: appointment) %>" class="underline underline-offset-2">
-                <%= datetime_local(appointment.scheduled_at || appointment.requested_at) %> · <%= appointment.patient.full_name %></a>
+                <%= datetime_local(appointment.scheduled_at || appointment.requested_at) %> · <%= appointment.patient_name %></a>
               <% unless @membership %> · <%= appointment.dentist_profile.user.full_name %><% end %>
               · <%= t("visits.status.#{appointment.status}") %>
             </li>
@@ -47,7 +60,7 @@
               <% { from: 0, to: 1 }.each do |key, position| %>
                 <label class="block text-sm text-ink-faint">
                   <%= t(index.zero? ? "hours.#{key}" : "hours.#{key}_again") %>
-                  <input type="time" name="week[<%= weekday %>][<%= index %>][<%= key %>]" value="<%= rows.dig(index, position) %>"
+                  <input type="time" name="week[<%= weekday %>][<%= index %>][<%= key %>]" value="<%= key == :to && rows.dig(index, position) == '23:59' ? '00:00' : rows.dig(index, position) %>"
                          <%= 'step=1800' if @membership %> class="<%= input %>">
                 </label>
               <% end %>
@@ -61,7 +74,7 @@
         <% end %>
       <% end %>
     </div>
-    <p class="mt-3 text-sm text-ink-faint"><%= t('hours.blank_hint') %></p>
+    <p class="mt-3 text-sm text-ink-faint"><%= t('hours.blank_hint') %> <%= t('hours.midnight_hint') %></p>
     <%= submit_tag t('cabinet.save'), name: nil, class: 'mt-5 inline-flex min-h-11 cursor-pointer items-center rounded-full bg-pine px-6 font-semibold text-white transition hover:bg-pine-strong' %>
   <% end %>
 </main>

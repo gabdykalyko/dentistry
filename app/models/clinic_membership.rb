@@ -27,6 +27,19 @@ class ClinicMembership < ApplicationRecord
   after_commit :tell_dentist_of_invitation, on: %i[create update],
                                             if: -> { saved_change_to_status? && pending_dentist? }
 
+  # A stretch of a weekday, whoever set it.
+  Hours = Data.define(:weekday, :starts_at, :ends_at)
+
+  # The hours a patient books into here: the doctor's own, and until the clinic
+  # sets them the clinic's opening hours, closed days included. Empty only when
+  # neither is known. A list preloads `:work_schedules, clinic: :opening_hours`.
+  def bookable_hours
+    own = work_schedules.to_a
+    return own if own.any?
+
+    clinic.opening_hours.to_a.map { |hours| Hours.new(hours.weekday, hours.opens_at, hours.closes_at) }
+  end
+
   def confirm_by_clinic!
     update!(confirmed_by_clinic_at: Time.current)
     activate_if_both_confirmed!

@@ -8,12 +8,16 @@ module Account
     before_action :require_dentist
 
     def show
-      @memberships = @dentist.clinic_memberships.active.includes(:clinic, :work_schedules).order('clinics.name')
-      @days_off = @dentist.days_off.upcoming
-      cabinet_page(t('cabinet.items.schedule'))
+      load_schedule
     end
 
     private
+
+    def load_schedule
+      @memberships = @dentist.clinic_memberships.active.includes(:work_schedules, clinic: :opening_hours).order('clinics.name')
+      @days_off = @dentist.days_off.upcoming
+      cabinet_page(t('cabinet.items.schedule'))
+    end
 
     def require_dentist
       @dentist = current_user&.dentist_profile

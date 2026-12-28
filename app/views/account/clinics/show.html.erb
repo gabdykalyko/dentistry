@@ -80,7 +80,11 @@
               <p class="text-sm text-ink-faint"><%= t("my_clinics.member_status.#{membership.status}") %></p>
               <% if membership.active? %>
                 <% line = week_hours_line(membership.work_schedules.in_order.group_by(&:weekday)) %>
-                <p class="mt-1 text-sm text-ink-soft"><%= line.presence || t('hours.doctor_none') %></p>
+                <% if line.present? %>
+                  <p class="mt-1 text-sm text-ink-soft"><%= line %></p>
+                <% else %>
+                  <p class="mt-1 rounded-2xl bg-sand px-3 py-2 text-sm text-ink"><%= t(@clinic.opening_hours.any? ? 'hours.doctor_by_clinic' : 'hours.doctor_none') %></p>
+                <% end %>
                 <a href="<%= account_clinic_doctor_hours_path(clinic_id: @clinic, id: membership) %>" class="inline-flex min-h-10 items-center text-sm font-semibold text-pine hover:text-pine-strong"><%= t('hours.doctor_change') %> →</a>
               <% end %>
             </div>

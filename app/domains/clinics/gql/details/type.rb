@@ -62,8 +62,8 @@ module Clinics
         # them (two queries), which each dentist's slots read.
         def dentists
           memberships = object.clinic_memberships.active.where(dentist_profile: DentistProfile.approved)
-                              .includes(:work_schedules, dentist_profile: [:user, :specializations,
-                                                                           { photo_attachment: :blob }]).to_a
+                              .includes(:work_schedules, clinic: :opening_hours, dentist_profile: [:user, :specializations,
+                                                                                                   { photo_attachment: :blob }]).to_a
           context[:clinic_slot_board] = ::Appointments::Services::SlotBoard.new(memberships, per_day: 6)
           memberships.sort_by { |membership| membership.dentist_profile.user.full_name }
         end

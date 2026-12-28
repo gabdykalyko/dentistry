@@ -52,14 +52,20 @@ module Appointments
         allowed = allowed_statuses
         return failure(ACCESS_DENIED) if allowed.empty?
         return failure(INVALID_STATUS, field: 'status') unless allowed.include?(@status)
-        return failure(INVALID_TRANSITION, field: 'status') unless TRANSITIONS.fetch(@appointment.status, []).include?(@status)
 
+        # Re-read under a row lock: two admins, or a patient and the clinic, may
+        # press at the same moment, and only the first answer counts.
+        @appointment.with_lock { transition }
+      end
+
+      private
+
+      def transition
+        return failure(INVALID_TRANSITION, field: 'status') unless TRANSITIONS.fetch(@appointment.status, []).include?(@status)
         return failure(NOT_YET, field: 'status') if @status == 'completed' && !@appointment.visit_time_passed?
 
         apply
       end
-
-      private
 
       def apply
         @appointment.status = @status

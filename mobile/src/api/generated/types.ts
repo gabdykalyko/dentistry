@@ -7,6 +7,8 @@ export type AddDayOffInput = {
   /** A unique identifier for the client performing the mutation. */
   clientMutationId?: string | null | undefined;
   endsOn: string;
+  /** Mark the days although visits are booked on them. */
+  keepAppointments?: boolean | null | undefined;
   startsOn: string;
 };
 
@@ -259,7 +261,7 @@ export type AddDayOffMutationVariables = Exact<{
 }>;
 
 
-export type AddDayOffMutation = { addDayOff: { dayOff: { id: string } | null, errors: Array<{ code: string }> } | null };
+export type AddDayOffMutation = { addDayOff: { dayOff: { id: string } | null, affected: Array<{ id: string, requestedAt: string, patientName: string | null, clinic: { name: string } }>, errors: Array<{ code: string }> } | null };
 
 export type RemoveDayOffMutationVariables = Exact<{
   input: RemoveDayOffInput;
