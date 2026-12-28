@@ -44,7 +44,7 @@ RSpec.describe DemoData, :aggregate_failures do
       expect(DentistProfile.approved.count).to eq(40)
       expect(Clinic.distinct.count(:district)).to eq(8)
       expect(Appointment.group(:status).count.keys).to match_array(Appointment.statuses.keys)
-      expect(DentistCase.approved.count).to eq(14)
+      expect(DentistCase.approved.count).to eq(DemoData::Roster::CASES.size - DemoData::Roster::PENDING_CASES)
       expect(Review.all.map(&:appointment)).to all(be_completed)
       expect(Review.count).to eq(45)
     end
@@ -71,7 +71,8 @@ RSpec.describe DemoData, :aggregate_failures do
       expect(Clinic.pluck(:whatsapp).compact).to all(start_with('+7000'))
       expect(Clinic.pluck(:email)).to all(end_with('@demo.invalid'))
       expect(enqueued_jobs.pluck(:job).map(&:name)).not_to include(
-        'AppointmentNotificationJob', 'TelegramMessageJob', 'PushNotificationJob'
+        'AppointmentNotificationJob', 'TelegramMessageJob', 'PushNotificationJob',
+        'ModerationNoticeJob', 'ClinicInvitationNoticeJob'
       )
       expect { AppointmentReminderJob.perform_now }.not_to have_enqueued_job(TelegramMessageJob)
     end
@@ -149,6 +150,19 @@ RSpec.describe DemoData, :aggregate_failures do
       expect(files.sum { |file| File.size(file) }).to be < 6.megabytes
       expect(files.map { |file| Vips::Image.new_from_file(file).get_fields.grep(/exif|xmp|iptc|comment/) }).to all(eq([]))
     end
+  end
+
+  it 'puts the generated pairs in place of an older fill’s cases' do
+    allow_demo
+    described_class.fill!
+    CasePhoto.first.image.blob.update!(filename: 'drawing.jpg')
+    extra = DentistCase.create!(id: described_class.id(:case, 16), title: 'Старая работа',
+                                dentist_profile_id: described_class.id(:dentist, 1), status: :approved)
+
+    expect { described_class.fill! }.not_to(change(CasePhoto, :count))
+
+    expect(DentistCase.where(id: extra.id)).not_to exist
+    expect(CasePhoto.all.map { |photo| photo.image.filename.to_s }).to all(start_with('demo-'))
   end
 
   it 'stores every file even where jobs run at once' do

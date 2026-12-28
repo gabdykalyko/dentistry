@@ -765,7 +765,8 @@ never has, and a removal that cannot match a row a person created.
 
 The owner wanted the demo site to look like a filled one, so portraits, clinic
 rooms and logos replace the initials. They are made locally (FLUX.2 klein), show
-nobody who exists, and the note on every page says so.
+nobody who exists, and the note on every page says so. Before/after pairs also
+carry «Пример» in the image itself, because they travel without their page.
 
 They are committed (web sizes, no metadata, under 6 MB) so a fill needs no
 generator. A stored demo picture is named after the hash of its file: a repeat

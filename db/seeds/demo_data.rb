@@ -49,12 +49,14 @@ module DemoData
 
   def fill!
     ensure_allowed!
-    summary = ActiveRecord::Base.transaction { Fill.new.call }
+    fill = Fill.new
+    ActiveRecord::Base.transaction { fill.call }
     # After the commit, each picture on its own: a file is stored only once its
     # record is committed, and a job run at once (development) would look for it
     # earlier and take every other upload down with it.
     Pictures.new.call
-    summary
+    Portfolio.new.call
+    fill.summary
   end
 
   def remove!

@@ -68,13 +68,19 @@ module DemoData
       [4, 'Понравилось, приду на осмотр через полгода.', %w[explained on_time]]
     ].freeze
 
+    # One generated before/after pair each (demo_data/images/cases), given to a
+    # dentist (by number) whose speciality does that work. The last
+    # PENDING_CASES wait for a moderator, and repeat a pair: only moderators see them. `service` is the catalogue slug.
+    Case = Data.define(:pair, :title, :service, :dentist, :visits)
+
     CASES = [
-      ['Глубокий кариес на жевательном зубе', 'Лечение кариеса', 'upper', 1],
-      ['Восстановление переднего зуба', 'Лечение кариеса', 'front', 1],
-      ['Пульпит: лечение каналов и пломба', 'Лечение пульпита', 'upper', 2],
-      ['Имплант вместо удалённого зуба', 'Установка импланта', 'front', 4]
+      Case.new('cleaning', 'Профессиональная чистка: снят зубной камень', 'professionalnaya-chistka-zubov', 5, 1),
+      Case.new('filling', 'Кариес переднего зуба: пломба', 'lechenie-kariesa', 1, 1),
+      Case.new('veneers', 'Сколы и пятна на передних зубах: виниры', 'viniry', 13, 3),
+      Case.new('whitening', 'Отбеливание после кофе и чая', 'otbelivanie-zubov', 10, 1),
+      Case.new('filling', 'Пломба вместо потемневшего участка', 'lechenie-kariesa', 19, 1),
+      Case.new('cleaning', 'Гигиена перед лечением', 'professionalnaya-chistka-zubov', 22, 1)
     ].freeze
-    APPROVED_CASES = 14
     PENDING_CASES = 2
   end
 end
