@@ -879,7 +879,7 @@ ru:
   errors:
     messages:
       below_price_from: не может быть меньше «цены от»
-      invalid_type: должен быть фотографией в формате JPEG, PNG или WebP
+      invalid_type: не открывается как фотография. Нужен файл JPEG, PNG или WebP
       too_large: больше 15 МБ
       invalid_whatsapp: "должен быть казахстанским номером: +7 и 10 цифр"
 

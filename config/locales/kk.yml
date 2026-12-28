@@ -850,7 +850,7 @@ kk:
   errors:
     messages:
       below_price_from: «бастап» бағасынан төмен болмауы керек
-      invalid_type: JPEG, PNG немесе WebP форматындағы фотосурет болуы керек
+      invalid_type: фотосурет ретінде ашылмайды. JPEG, PNG немесе WebP файлы керек
       too_large: 15 МБ-тан үлкен
       invalid_whatsapp: "қазақстандық нөмір болуы керек: +7 және 10 цифр"
 
