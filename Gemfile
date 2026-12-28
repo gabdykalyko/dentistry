@@ -9,7 +9,7 @@ ruby '3.3.14'
 # After adding a gem, run sort the gems in alphabetical order:
 # gem exec ordinare
 
-gem 'avo', '~> 4.3'
+gem 'avo', '~> 4.5'
 gem 'aws-sdk-s3', require: false # ActiveStorage on any S3-compatible bucket
 gem 'bootsnap', '>= 1.16.0', require: false # Reduces boot times through caching; required in config/boot.rb
 gem 'devise', '~> 5.0'
@@ -18,7 +18,7 @@ gem 'graphql', '~> 2.6'
 gem 'image_processing', '~> 2.3' # libvips: strip photo metadata, resize case photos
 gem 'pg', '>= 0.18', '< 2.0'
 gem 'propshaft' # Avo ships its own assets and needs a pipeline to serve them
-gem 'puma', '~> 8.0'
+gem 'puma', '~> 8.2'
 gem 'rails', '~> 8.1'
 # Russian and Kazakh plural rules, month names and Active Record error
 # messages. Hand-rolling "1 врач / 2 врача / 5 врачей" is a known way to get
