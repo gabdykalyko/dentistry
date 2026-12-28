@@ -85,7 +85,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_100000) do
     t.index ["patient_id"], name: "index_appointments_on_patient_id"
     t.index ["requested_at"], name: "index_appointments_on_requested_at"
     t.index ["status"], name: "index_appointments_on_status"
-    t.exclusion_constraint "dentist_profile_id WITH =, tsrange(requested_at, (requested_at + 'PT30M'::interval)) WITH &&", where: "((status)::text = ANY (ARRAY[('pending'::character varying)::text, ('confirmed'::character varying)::text])) AND (NOT overlap_allowed)", using: :gist, name: "appointments_dentist_time_free"
+    t.exclusion_constraint "dentist_profile_id WITH =, tsrange(requested_at, (requested_at + 'PT30M'::interval)) WITH &&", where: "((status)::text = ANY ((ARRAY['pending'::character varying, 'confirmed'::character varying])::text[])) AND (NOT overlap_allowed)", using: :gist, name: "appointments_dentist_time_free"
   end
 
   create_table "case_photos", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
