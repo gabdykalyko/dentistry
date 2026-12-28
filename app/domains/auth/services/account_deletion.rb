@@ -70,6 +70,7 @@ module Auth
 
       def cancel_upcoming
         @user.appointments.where(status: UPCOMING).where(requested_at: Time.current..).find_each do |appointment|
+          appointment.cancelled_by_patient = true
           appointment.update!(status: :cancelled, responded_at: Time.current)
         end
       end

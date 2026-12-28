@@ -278,7 +278,9 @@ export type CitiesQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type CitiesQuery = { cities: Array<{ slug: string, name: string }> };
 
-export type CatalogueQueryVariables = Exact<{ [key: string]: never; }>;
+export type CatalogueQueryVariables = Exact<{
+  citySlug?: string | null | undefined;
+}>;
 
 
 export type CatalogueQuery = { specializations: Array<{ slug: string }>, services: Array<{ slug: string }> };

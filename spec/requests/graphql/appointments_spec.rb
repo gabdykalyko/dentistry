@@ -99,7 +99,7 @@ RSpec.describe 'GraphQL appointments', type: :request do
           input: {
             dentistProfileId: dentist_profile.id,
             clinicId: clinic.id,
-            requestedAt: 2.days.from_now.iso8601,
+            requestedAt: 2.days.from_now.change(hour: 10).iso8601,
             comment: 'Нужна консультация по брекетам'
           }
         }
@@ -125,7 +125,8 @@ RSpec.describe 'GraphQL appointments', type: :request do
 
       result = graphql_request(
         query: create_appointment_request_mutation,
-        variables: { input: { dentistProfileId: dentist_profile.id, clinicId: clinic.id, requestedAt: 2.days.from_now.iso8601 } }
+        variables: { input: { dentistProfileId: dentist_profile.id, clinicId: clinic.id,
+                              requestedAt: 2.days.from_now.change(hour: 10).iso8601 } }
       )
 
       expect(result.dig('errors', 0, 'extensions', 'code')).to eq('UNAUTHENTICATED')
@@ -153,7 +154,7 @@ RSpec.describe 'GraphQL appointments', type: :request do
 
     it 'refuses a second live appointment on the same half hour' do
       dentist_profile, clinic = create_approved_dentist_with_clinic
-      at = 2.days.from_now.change(min: 0, sec: 0, usec: 0)
+      at = 2.days.from_now.change(hour: 10)
       attributes = {
         dentist_profile:, clinic:, requested_at: at, status: :pending,
         guest_name: 'Первый', guest_phone: '+77015550041'
@@ -166,7 +167,7 @@ RSpec.describe 'GraphQL appointments', type: :request do
 
     it 'frees the half hour again once the first appointment is called off' do
       dentist_profile, clinic = create_approved_dentist_with_clinic
-      at = 2.days.from_now.change(min: 0, sec: 0, usec: 0)
+      at = 2.days.from_now.change(hour: 10)
       first = Appointment.create!(
         dentist_profile:, clinic:, requested_at: at, status: :pending,
         guest_name: 'Первый', guest_phone: '+77015550042'
@@ -237,7 +238,7 @@ RSpec.describe 'GraphQL appointments', type: :request do
           input: {
             dentistProfileId: dentist_profile.id,
             clinicId: clinic.id,
-            requestedAt: 4.days.from_now.change(hour: 23, min: 15).iso8601
+            requestedAt: 4.days.from_now.change(hour: 19, min: 30).iso8601
           }
         }
       )
@@ -257,7 +258,7 @@ RSpec.describe 'GraphQL appointments', type: :request do
           input: {
             dentistProfileId: dentist_profile.id,
             clinicId: other_clinic.id,
-            requestedAt: 3.days.from_now.iso8601
+            requestedAt: 3.days.from_now.change(hour: 10).iso8601
           }
         }
       )
@@ -279,21 +280,21 @@ RSpec.describe 'GraphQL appointments', type: :request do
         patient:,
         dentist_profile:,
         clinic:,
-        requested_at: 5.days.from_now,
+        requested_at: 5.days.from_now.change(hour: 10),
         comment: 'Старая заявка'
       )
       newer_appointment = Appointment.create!(
         patient:,
         dentist_profile:,
         clinic:,
-        requested_at: 7.days.from_now,
+        requested_at: 7.days.from_now.change(hour: 10),
         comment: 'Новая заявка'
       )
       Appointment.create!(
         patient: other_patient,
         dentist_profile:,
         clinic:,
-        requested_at: 9.days.from_now,
+        requested_at: 9.days.from_now.change(hour: 10),
         comment: 'Чужая заявка'
       )
       login_as(patient)
@@ -332,7 +333,7 @@ RSpec.describe 'GraphQL appointments', type: :request do
         dentist_profile:,
         clinic:,
         patient:,
-        requested_at: 2.days.from_now,
+        requested_at: 2.days.from_now.change(hour: 10),
         comment: 'Хочу консультацию'
       )
       login_as(clinic_owner)
@@ -364,7 +365,7 @@ RSpec.describe 'GraphQL appointments', type: :request do
         clinic:,
         guest_name: 'Гость',
         guest_phone: '+77771230000',
-        requested_at: 3.days.from_now
+        requested_at: 3.days.from_now.change(hour: 10)
       )
       login_as(clinic_owner)
 

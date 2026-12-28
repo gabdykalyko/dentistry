@@ -1,5 +1,7 @@
 import Constants from 'expo-constants'
 
+import { deviceLocale } from '@/lib/copy'
+
 // The API this build talks to: EXPO_PUBLIC_API_URL when set, otherwise the
 // beta site, so the app opened in Expo Go on a phone works with nothing else
 // running. `EXPO_PUBLIC_API_URL=local` points it at the Rails server on the
@@ -35,7 +37,7 @@ export function setBearer(token: string | null) {
 // marks the app as an API client, so signing in (before there is a token) is
 // not refused for want of a CSRF token. See GraphqlController.
 export function authHeaders(): Record<string, string> {
-  return { 'X-Dentistry-Client': 'mobile', ...(bearer ? { Authorization: `Bearer ${bearer}` } : {}) }
+  return { 'X-Dentistry-Client': 'mobile', 'X-Locale': deviceLocale(), ...(bearer ? { Authorization: `Bearer ${bearer}` } : {}) }
 }
 
 // One POST to /graphql. GraphQL-level errors (the `errors` array, not a

@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class Appointment < ApplicationRecord
+  include BookingTime
+
   belongs_to :patient, class_name: 'User', inverse_of: :appointments, optional: true
   belongs_to :dentist_profile
   belongs_to :clinic
@@ -21,7 +23,7 @@ class Appointment < ApplicationRecord
   # After commit, not after save: the message must describe a row that really
   # exists, and a rolled-back booking must not text anybody.
   after_create_commit :notify_clinic_of_request
-  after_update_commit :notify_patient_of_answer, if: :saved_change_to_status?
+  after_update_commit :notify_of_status_change, if: :saved_change_to_status?
   # Open inboxes and visit pages on the site refresh themselves (Turbo Streams
   # over Action Cable): a new request shows up at the clinic without a reload.
   after_commit :refresh_open_pages, on: %i[create update]
@@ -29,8 +31,10 @@ class Appointment < ApplicationRecord
   validates :requested_at, presence: true
   validates :guest_phone, format: { with: /\A\+7\d{10}\z/, message: :invalid_phone_format }, allow_blank: true
   validate :patient_identity_present
-  validate :dentist_works_in_clinic
-  validate :requested_at_is_available, on: :create
+  # Only when the booking is made or confirmed. Asked on every save, it froze
+  # the open requests of a doctor taken off the team: nobody could cancel them,
+  # and the patient could not delete their account.
+  validate :dentist_works_in_clinic, if: :needs_a_working_dentist?
   validate :branch_belongs_to_clinic
 
   scope :recent_first, -> { order(requested_at: :desc, created_at: :desc) }
@@ -42,9 +46,18 @@ class Appointment < ApplicationRecord
     by_clinic = where(clinic_id: user.managed_clinics.select(:id))
     user.dentist_profile ? by_clinic.or(where(dentist_profile_id: user.dentist_profile.id)) : by_clinic
   end
+  # Set by whoever changes the status, so the right people hear about it: the
+  # patient calling off their own visit (the clinic must know), or the doctor
+  # leaving the clinic (the patient is told why).
+  attr_accessor :cancelled_by_patient, :closed_by_departure
+
   # One account can still hammer a clinic's inbox. Generous for a real patient.
   PATIENT_REQUESTS_PER_WINDOW = 10
   REQUEST_WINDOW = 1.hour
+
+  def visit_time_passed?
+    (scheduled_at || requested_at) <= Time.current
+  end
 
   # Who asked: the account's name, or the name a guest typed before the beta.
   def patient_name
@@ -79,8 +92,13 @@ class Appointment < ApplicationRecord
     AppointmentNotificationJob.perform_later(appointment_id: id, audience: 'clinic')
   end
 
-  def notify_patient_of_answer
-    AppointmentNotificationJob.perform_later(appointment_id: id, audience: 'patient')
+  def notify_of_status_change
+    AppointmentNotificationJob.perform_later(appointment_id: id, audience: closed_by_departure ? 'patient_dentist_left' : 'patient')
+    AppointmentNotificationJob.perform_later(appointment_id: id, audience: 'clinic_cancellation') if cancelled_by_patient
+  end
+
+  def needs_a_working_dentist?
+    new_record? || clinic_id_changed? || dentist_profile_id_changed? || (status_changed? && confirmed?)
   end
 
   def patient_identity_present
@@ -89,22 +107,6 @@ class Appointment < ApplicationRecord
 
     errors.add(:guest_name, :blank) if guest_name.blank?
     errors.add(:guest_phone, :blank) if guest_phone.blank?
-  end
-
-  # Only when the dentist actually has a schedule at this clinic. Without one
-  # the product still works the old way — a request for any time — so clinics we
-  # have not onboarded properly do not become unbookable.
-  def requested_at_is_available
-    return if dentist_profile_id.blank? || clinic_id.blank? || requested_at.blank?
-
-    membership = dentist_profile.clinic_memberships.active.find_by(clinic_id:)
-    return if membership.nil?
-
-    finder = ::Appointments::Services::SlotFinder.new(membership)
-    return unless finder.schedule?
-    return if finder.available?(requested_at)
-
-    errors.add(:requested_at, :invalid)
   end
 
   def dentist_works_in_clinic

@@ -19,6 +19,9 @@ module Appointments
       ACCESS_DENIED = 'APPOINTMENT_ACCESS_DENIED'
       INVALID_STATUS = 'INVALID_APPOINTMENT_STATUS'
       INVALID_TRANSITION = 'INVALID_APPOINTMENT_STATUS_TRANSITION'
+      # «Приём состоялся» before its time would hand out a review for a visit
+      # that has not happened.
+      NOT_YET = 'APPOINTMENT_NOT_YET_HAPPENED'
 
       Result = Data.define(:appointment, :error_code, :field, :errors) do
         def success? = error_code.nil? && errors.blank?
@@ -26,8 +29,9 @@ module Appointments
 
       # What a manager can do next with a request in this status, in the order
       # the buttons go (the first is the main one).
-      def self.next_for_manager(status)
-        { 'pending' => %w[confirmed rejected], 'confirmed' => %w[completed cancelled] }.fetch(status.to_s, [])
+      def self.next_for_manager(appointment)
+        statuses = { 'pending' => %w[confirmed rejected], 'confirmed' => %w[completed cancelled] }.fetch(appointment.status, [])
+        appointment.visit_time_passed? ? statuses : statuses - ['completed']
       end
 
       def self.manages?(user, appointment)
@@ -50,6 +54,8 @@ module Appointments
         return failure(INVALID_STATUS, field: 'status') unless allowed.include?(@status)
         return failure(INVALID_TRANSITION, field: 'status') unless TRANSITIONS.fetch(@appointment.status, []).include?(@status)
 
+        return failure(NOT_YET, field: 'status') if @status == 'completed' && !@appointment.visit_time_passed?
+
         apply
       end
 
@@ -57,6 +63,7 @@ module Appointments
 
       def apply
         @appointment.status = @status
+        @appointment.cancelled_by_patient = @status == 'cancelled' && @appointment.patient_id == @user.id
         @appointment.responded_at = Time.current
         @appointment.scheduled_at = @appointment.requested_at if @status == 'confirmed' && @appointment.scheduled_at.blank?
         return Result.new(appointment: nil, error_code: nil, field: nil, errors: @appointment.errors) unless @appointment.save

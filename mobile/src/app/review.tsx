@@ -23,7 +23,7 @@ export default function ReviewScreen() {
   // A reviewed visit is no longer reviewable.
   const create = useGraphQLMutation<CreateReviewMutation, CreateReviewMutationVariables>(CREATE_REVIEW, [keys.myRequests])
   const [target, setTarget] = useState<'dentist' | 'clinic'>('dentist')
-  const [rating, setRating] = useState(5)
+  const [rating, setRating] = useState(0)
   const [tags, setTags] = useState<string[]>([])
   const [body, setBody] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -105,7 +105,7 @@ export default function ReviewScreen() {
       <Pressable
         style={({ pressed }) => [styles.primary, (pressed || busy) && styles.primaryPressed]}
         onPress={submit}
-        disabled={busy}
+        disabled={busy || rating === 0}
         accessibilityRole="button"
       >
         <Text style={styles.primaryText}>{text.submit}</Text>

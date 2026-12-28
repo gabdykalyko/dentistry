@@ -27,9 +27,9 @@ RSpec.describe Dentists::Services::CasePhoto do
     expect(Vips::Image.new_from_buffer(prepared[:io].read, '').width).to eq(described_class::MAX_EDGE)
   end
 
-  it 'reads the type from the bytes, and leaves a non-photo for the model to reject' do
+  it 'reads the type from the bytes, and hands a non-photo on as something the model refuses' do
     upload = photo_upload('#!/bin/sh echo hi', filename: 'photo.jpg', content_type: 'image/jpeg')
 
-    expect(described_class.prepare(upload)).to be(upload)
+    expect(described_class.prepare(upload)).to include(content_type: 'application/octet-stream', filename: 'not-a-photo')
   end
 end

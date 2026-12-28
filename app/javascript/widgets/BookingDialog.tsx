@@ -14,6 +14,7 @@ import { useCreateAppointmentRequestMutation } from '@shared/api/hooks'
 import { getMutationErrorMessages } from '@shared/lib/i18n/errors'
 import { track } from '@shared/lib/track'
 import { pickCopy, intlLocale } from '@shared/lib/i18n/copy'
+import { formatInAlmaty } from '@shared/lib/datetime'
 
 // A slot the patient clicked, read off the link the server rendered.
 interface Slot {
@@ -43,6 +44,7 @@ const COPY = {
     signInHint: 'Чтобы записаться, войдите через Telegram: туда же придёт ответ клиники.',
     close: 'Закрыть',
     failedBooking: 'Не удалось записаться на приём',
+    pickAnother: 'Выбрать другое время',
     orWrite: 'Или напишите в клинику в WhatsApp',
     // Must read like whatsapp.message.dentist_at in config/locales.
     whatsappMessage: (dentist: string, clinic: string) =>
@@ -59,6 +61,7 @@ const COPY = {
     signInHint: 'Жазылу үшін Telegram арқылы кіріңіз: клиниканың жауабы да сонда келеді.',
     close: 'Жабу',
     failedBooking: 'Жазылу мүмкін болмады',
+    pickAnother: 'Басқа уақыт таңдау',
     orWrite: 'Немесе клиникаға WhatsApp-та жазыңыз',
     whatsappMessage: (dentist: string, clinic: string) =>
       `Сәлеметсіз бе! StomDoc сайтынан жазып отырмын: «${clinic}» клиникасында ${dentist} дәрігерге қабылдауға жазылғым келеді.`,
@@ -89,6 +92,8 @@ export const BookingDialog: React.FC<BookingDialogProps> = ({ signedIn: signedIn
   const [signedIn, setSignedIn] = React.useState(signedInOnLoad)
   const [step, setStep] = React.useState<'details' | 'done'>('details')
   const [error, setError] = React.useState<string | null>(null)
+  // Somebody else took this time: there is nothing to confirm here any more.
+  const [taken, setTaken] = React.useState(false)
 
   const [createAppointment, { isLoading: isBooking }] = useCreateAppointmentRequestMutation()
 
@@ -110,6 +115,7 @@ export const BookingDialog: React.FC<BookingDialogProps> = ({ signedIn: signedIn
       setSlot(picked)
       setStep('details')
       setError(null)
+      setTaken(false)
     }
 
     document.addEventListener('click', onClick)
@@ -136,6 +142,7 @@ export const BookingDialog: React.FC<BookingDialogProps> = ({ signedIn: signedIn
     const errors = result.createAppointmentRequest?.errors ?? []
     if (errors.length) {
       setError(getMutationErrorMessages(errors))
+      setTaken(errors.some((failure) => failure.code === 'SLOT_UNAVAILABLE'))
       return
     }
 
@@ -153,7 +160,7 @@ export const BookingDialog: React.FC<BookingDialogProps> = ({ signedIn: signedIn
   }
 
   const when = slot
-    ? new Date(slot.at).toLocaleString(intlLocale(), {
+    ? formatInAlmaty(slot.at, intlLocale(), {
         day: 'numeric',
         month: 'long',
         hour: '2-digit',
@@ -208,7 +215,12 @@ export const BookingDialog: React.FC<BookingDialogProps> = ({ signedIn: signedIn
                 <LegalNote />
               </div>
             )}
-            {step === 'details' && signedIn && (
+            {taken && (
+              <Button type="button" className="w-full" onClick={() => window.location.reload()}>
+                {copy.pickAnother}
+              </Button>
+            )}
+            {step === 'details' && signedIn && !taken && (
               <form onSubmit={handleBook} className="space-y-4">
                 <Button type="submit" className="w-full" disabled={isBooking}>
                   {isBooking ? copy.booking : copy.confirm}

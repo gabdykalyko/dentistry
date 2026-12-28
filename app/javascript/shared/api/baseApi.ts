@@ -16,6 +16,7 @@ export const api = createApi({
   baseQuery: graphqlRequestBaseQuery({
     url: getGraphqlUrl(),
     prepareHeaders: (headers) => {
+      headers.set('X-Locale', document.documentElement.lang === 'kk' ? 'kk' : 'ru')
       const csrfToken = getCsrfToken()
       if (csrfToken) {
         headers.set('X-CSRF-Token', csrfToken)

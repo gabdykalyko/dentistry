@@ -26,7 +26,8 @@ RSpec.describe 'Booking from the app', type: :request do
                              createAppointmentRequest(input: $input) { appointment { id } errors { code } }
                            }
                          GRAPHQL
-                         variables: { input: { dentistProfileId: dentist.id, clinicId: clinic.id, requestedAt: 2.days.from_now.iso8601 } }
+                         variables: { input: { dentistProfileId: dentist.id, clinicId: clinic.id,
+                                               requestedAt: 2.days.from_now.change(hour: 10).iso8601 } }
                        }.to_json
     response.parsed_body
   end

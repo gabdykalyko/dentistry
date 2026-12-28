@@ -7,7 +7,7 @@ import { ActivityIndicator, FlatList, Modal, Pressable, ScrollView, StyleSheet, 
 import { graphql } from '@/api/client'
 import { keys, useGraphQL } from '@/api/query'
 import { CATALOGUE, DENTIST_CARDS } from '@/api/documents'
-import type { CatalogueQuery, DentistCardsQuery, DentistCardsQueryVariables } from '@/api/generated/types'
+import type { CatalogueQuery, CatalogueQueryVariables, DentistCardsQuery, DentistCardsQueryVariables } from '@/api/generated/types'
 import { type Card, DentistCard } from '@/components/DentistCard'
 import { useCity } from '@/lib/city'
 import { problemFilters, type SearchFilter } from '@/lib/problems'
@@ -39,7 +39,8 @@ export default function SearchScreen() {
   const [choosingCity, setChoosingCity] = useState(false)
 
   const { citySlug, cityName, cities, choose } = useCity()
-  const catalogue = useGraphQL<CatalogueQuery>(keys.catalogue, CATALOGUE, undefined, { staleTime: Infinity })
+  // Only the problems somebody in this city can be booked for.
+  const catalogue = useGraphQL<CatalogueQuery, CatalogueQueryVariables>(keys.catalogue, CATALOGUE, { citySlug }, { staleTime: 300_000 })
   const filters = useMemo<SearchFilter[]>(
     () =>
       catalogue.data

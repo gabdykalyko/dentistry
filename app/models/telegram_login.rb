@@ -22,11 +22,11 @@ class TelegramLogin < ApplicationRecord
   validates :poll_secret_digest, presence: true, if: :login?
   validates :user, presence: true, if: :invite?
 
-  def self.start_login!(token:, secret:, client_info: nil)
+  def self.start_login!(token:, secret:, client_info: nil, locale: nil)
     raise ArgumentError, 'secret too short' if secret.to_s.length < 32
 
     create!(purpose: :login, token:, poll_secret_digest: digest(secret), client_info: client_info.to_s.first(200),
-            expires_at: LOGIN_TTL.from_now)
+            locale: (locale.to_s if %w[ru kk].include?(locale.to_s)), expires_at: LOGIN_TTL.from_now)
   end
 
   def self.invite!(user)

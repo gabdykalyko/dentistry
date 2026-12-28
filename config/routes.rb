@@ -150,7 +150,8 @@ Rails.application.routes.draw do
     get 'appointments/:appointment_id/review/new' => 'reviews#new', as: :new_appointment_review
     post 'appointments/:appointment_id/review' => 'reviews#create', as: :appointment_review
 
-    root 'home#show'
+    # No format: otherwise /.env and every other dot-address is the front page.
+    root 'home#show', format: false
   end
 
   # Staff panel (Avo) at /admin. Moderation lives here rather than in the SPA:

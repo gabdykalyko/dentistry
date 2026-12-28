@@ -10,6 +10,6 @@ module InboxHelper
 
   # The answers a manager can give now, the main one first.
   def request_actions(request)
-    Appointments::Services::StatusChange.next_for_manager(request.status)
+    Appointments::Services::StatusChange.next_for_manager(request)
   end
 end

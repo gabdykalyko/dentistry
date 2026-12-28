@@ -27,7 +27,7 @@ RSpec.describe 'Visits', type: :request do
   let(:patient) { User.create!(first_name: 'Пациент', telegram_id: 777_101, password: 'password123') }
   let(:someone_else) { User.create!(first_name: 'Другой', telegram_id: 777_102, password: 'password123') }
 
-  def book(patient: self.patient, status: :pending, at: 3.days.from_now)
+  def book(patient: self.patient, status: :pending, at: 3.days.from_now.change(hour: 10))
     Appointment.create!(dentist_profile: dentist, clinic:, patient:, requested_at: at, status:)
   end
 
@@ -122,7 +122,7 @@ RSpec.describe 'Visits', type: :request do
   end
 
   it 'keeps past and closed visits in the history, without the way to cancel them' do
-    book(at: 2.days.ago)
+    book(at: 2.days.from_now.change(hour: 10)).update!(requested_at: 2.days.ago)
     book(status: :cancelled)
     book(status: :completed, at: 1.day.ago)
     login_as(patient)
@@ -181,7 +181,7 @@ RSpec.describe 'Visits', type: :request do
 
     it 'stops a cancelled or declined one where it stopped' do
       book(status: :cancelled)
-      book(status: :rejected, at: 4.days.from_now)
+      book(status: :rejected, at: 4.days.from_now.change(hour: 10))
       login_as(patient)
 
       get '/visits'

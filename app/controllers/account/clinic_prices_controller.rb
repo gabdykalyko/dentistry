@@ -32,6 +32,7 @@ module Account
 
     def answer(result)
       message = if result.success? then { notice: t('cabinet.saved') }
+                elsif result.errors&.of_kind?(:price_to, :below_price_from) then { alert: t('cabinet.price_range') }
                 elsif result.error_code then { alert: t("cabinet.errors.#{result.error_code}", default: t('cabinet.failed')) }
                 else { alert: t('cabinet.check_field', field: t("cabinet.fields.#{result.errors.first.attribute}")) }
                 end

@@ -15,6 +15,27 @@ class Service < ApplicationRecord
   end
   FaqItem = Data.define(:question, :answer)
 
+  # Who does a procedure, by the service's category: speciality slugs. A clinic
+  # having a price does not make its orthodontist an implant surgeon. A
+  # category that is not listed is not narrowed. Medical call: owner to confirm.
+  PERFORMERS = {
+    'Терапия' => %w[terapevt endodontist detskiy-stomatolog],
+    'Эндодонтия' => %w[terapevt endodontist detskiy-stomatolog],
+    'Хирургия' => %w[hirurg implantolog],
+    'Имплантология' => %w[implantolog hirurg],
+    'Ортодонтия' => %w[ortodont],
+    'Ортопедия' => %w[ortoped],
+    'Пародонтология' => %w[parodontolog],
+    'Гигиена' => %w[parodontolog terapevt detskiy-stomatolog],
+    'Эстетика' => %w[terapevt ortoped],
+    'Детская стоматология' => %w[detskiy-stomatolog]
+  }.freeze
+
+  def performers = PERFORMERS[category]
+
+  # Whether a dentist with these speciality slugs does this procedure.
+  def performed_by?(slugs) = performers.nil? || performers.intersect?(slugs)
+
   has_many :service_variants, dependent: :destroy
   has_many :clinic_services, dependent: :destroy
   has_many :dentist_cases, dependent: :nullify

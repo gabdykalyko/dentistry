@@ -1,5 +1,6 @@
 import React from 'react'
 import { intlLocale, localePath, pickCopy } from '@shared/lib/i18n/copy'
+import { formatInAlmaty } from '@shared/lib/datetime'
 
 interface BookingDoneProps {
   dentistName: string
@@ -81,7 +82,7 @@ export const WhatsappLink: React.FC<{ url: string; label?: string; className?: s
 // the profile's form and in the dialog a slot opens, so a patient learns one
 // shape: sent → the clinic confirms → the visit.
 export const BookingDone: React.FC<BookingDoneProps> = ({ dentistName, clinicName, at, whatsappUrl, onAgain, againLabel }) => {
-  const when = new Date(at).toLocaleString(intlLocale(), {
+  const when = formatInAlmaty(at, intlLocale(), {
     weekday: 'short',
     day: 'numeric',
     month: 'long',

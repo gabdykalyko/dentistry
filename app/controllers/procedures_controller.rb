@@ -23,7 +23,8 @@ class ProceduresController < ApplicationController
     # The guide above the list: what the procedure is, how it goes, what it
     # costs across the city. Only the first page carries it; the next pages
     # are the list.
-    @guide = @service.guide if @page_number == 1
+    # Only a text a dentist has checked: until then it waits in the admin queue.
+    @guide = @service.guide if @page_number == 1 && @service.guide_reviewed?
     # The city's price range also goes into the title, on every page.
     @city_range = Dentists::Services::ProcedureOffers.new(service: @service, city_slug: current_city_slug).city_range
     track_event(:search, **@listing.search_summary)

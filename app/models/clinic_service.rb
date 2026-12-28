@@ -8,4 +8,5 @@ class ClinicService < ApplicationRecord
   validates :clinic_id, uniqueness: { scope: %i[service_id service_variant_id] }
   validates :price_from, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true
   validates :price_to, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true
+  validates_with PriceRangeValidator
 end

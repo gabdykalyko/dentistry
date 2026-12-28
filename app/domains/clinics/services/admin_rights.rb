@@ -132,9 +132,11 @@ module Clinics
                       .where.not(telegram_id: nil).first
         return if invitee.nil?
 
-        text = I18n.t('notifications.clinic_admin.invited', clinic: ERB::Util.h(invitation.clinic.name),
-                                                            by: ERB::Util.h(user.full_name), url: ERB::Util.h(url), locale: :ru)
-        TelegramMessageJob.perform_later(chat_id: invitee.telegram_id, text:)
+        Auth::Services::BotMessage.deliver(invitee) do |locale|
+          link = locale == :kk ? url.sub(%r{(?<=[^/])/(?!/|kk/)}, '/kk/') : url
+          I18n.t('notifications.clinic_admin.invited', clinic: ERB::Util.h(invitation.clinic.name),
+                                                       by: ERB::Util.h(user.full_name), url: ERB::Util.h(link), locale:)
+        end
       end
 
       def failure(code) = Result.new(error_code: code)

@@ -808,8 +808,18 @@ type Query {
   myClinicMemberships: [ClinicMembership!]!
   myDentistOverview: MyDentistOverview
   mySchedule: MySchedule
-  services: [Service!]!
-  specializations: [Specialization!]!
+  services(
+    """
+    Only procedures somebody in this city does.
+    """
+    citySlug: String
+  ): [Service!]!
+  specializations(
+    """
+    Only specialities with a dentist in this city.
+    """
+    citySlug: String
+  ): [Specialization!]!
   telegramLoginBot: String
 }
 

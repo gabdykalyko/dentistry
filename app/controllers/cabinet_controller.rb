@@ -8,6 +8,7 @@ class CabinetController < ApplicationController
   layout 'cabinet'
 
   before_action :keep_private
+  before_action { current_user&.remember_locale!(I18n.locale) }
 
   private
 

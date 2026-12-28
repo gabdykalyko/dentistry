@@ -7,22 +7,23 @@ class PushNotificationJob < ApplicationJob
 
   retry_on StandardError, wait: :polynomially_longer, attempts: 5
 
-  def perform(appointment_id:)
+  def perform(appointment_id:, event: 'new_request')
     appointment = Appointment.includes(:clinic, dentist_profile: :user).find_by(id: appointment_id)
     return if appointment.nil?
 
     recipients = [appointment.dentist_profile.user, *appointment.clinic.admins].uniq
-    Auth::Services::PushSender.new.deliver(recipients) { |locale| new_request_message(appointment, locale) }
+    recipients -= [appointment.patient] if event == 'cancelled'
+    Auth::Services::PushSender.new.deliver(recipients) { |locale| staff_message(appointment, locale, event) }
   end
 
   private
 
   # The time and the clinic, enough to know it matters; who and why only after
   # the tap.
-  def new_request_message(appointment, locale)
+  def staff_message(appointment, locale, event)
     Auth::Services::PushSender::Message.new(
-      title: I18n.t('notifications.push.new_request.title'),
-      body: I18n.t('notifications.push.new_request.body',
+      title: I18n.t("notifications.push.#{event}.title"),
+      body: I18n.t("notifications.push.#{event}.body",
                    at: I18n.l(appointment.requested_at.in_time_zone, format: :long, locale:),
                    clinic: appointment.clinic.name),
       data: { appointmentId: appointment.id, url: "/request/#{appointment.id}" }

@@ -2,6 +2,7 @@
 
 class DentistProfile < ApplicationRecord
   include WhatsappContact
+  include ModerationNotices
 
   # The languages a dentist can hold an appointment in. Codes, so a filter or
   # the app can use them; the words come from the locale files.
@@ -54,8 +55,14 @@ class DentistProfile < ApplicationRecord
     joins(:specializations).where(specializations: { slug: slug.to_s.downcase }).distinct
   }
   # Dentists reachable for a procedure: the clinics they work at offer it.
+  # ...and their speciality is one that does it (Service::PERFORMERS).
   scope :offering_service_slug, lambda { |slug|
-    joins(clinics: :services).where(services: { slug: slug.to_s.downcase }).distinct
+    offered = joins(clinics: :services).where(services: { slug: slug.to_s.downcase }).distinct
+    performers = Service.find_by(slug: slug.to_s.downcase)&.performers
+    next offered if performers.nil?
+
+    offered.where(id: DentistSpecialization.joins(:specialization)
+                                           .where(specializations: { slug: performers }).select(:dentist_profile_id))
   }
   scope :in_city_slug, lambda { |slug|
     joins(:clinics).merge(Clinic.in_city_slug(slug)).distinct
@@ -102,15 +109,21 @@ class DentistProfile < ApplicationRecord
   scope :search, lambda { |query|
     normalized_query = "%#{sanitize_sql_like(query.to_s.strip)}%"
 
-    left_joins(:user, :specializations, clinics: :services)
+    # A procedure finds only those who do it, not everyone at a clinic with a
+    # price for it.
+    doers = Service.where('name ILIKE :query OR category ILIKE :query', query: normalized_query)
+                   .flat_map { |service| DentistProfile.unscoped.offering_service_slug(service.slug).ids }
+
+    left_joins(:user, :specializations, :clinics)
       .where(
-        <<~SQL.squish, query: normalized_query
+        <<~SQL.squish, query: normalized_query, doers: doers.uniq
           users.first_name ILIKE :query
           OR users.last_name ILIKE :query
+          OR concat_ws(' ', users.first_name, users.last_name) ILIKE :query
+          OR concat_ws(' ', users.last_name, users.first_name) ILIKE :query
           OR specializations.name ILIKE :query
           OR clinics.name ILIKE :query
-          OR services.name ILIKE :query
-          OR services.category ILIKE :query
+          OR dentist_profiles.id IN (:doers)
         SQL
       )
       .distinct
