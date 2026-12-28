@@ -34,7 +34,7 @@ module Dentists
         def reviews = object.reviews.visible.includes(:author).recent_first.limit(RECENT_REVIEWS)
 
         def clinics
-          memberships = object.clinic_memberships.active.includes(:clinic, :work_schedules).order('clinics.name').to_a
+          memberships = object.clinic_memberships.listed.includes(:work_schedules, clinic: :opening_hours).order('clinics.name').to_a
           # One board for the dentist's clinics, which each clinic's slots read.
           (context[:slot_boards] ||= {})[object.id] = Appointments::Services::SlotBoard.new(memberships, per_day: 6)
           memberships

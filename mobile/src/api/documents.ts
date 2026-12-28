@@ -88,6 +88,7 @@ export const ADD_DAY_OFF = /* GraphQL */ `
   mutation AddDayOff($input: AddDayOffInput!) {
     addDayOff(input: $input) {
       dayOff { id }
+      affected { id requestedAt patientName clinic { name } }
       errors { code }
     }
   }
@@ -302,7 +303,7 @@ export const CABINET = /* GraphQL */ `
       id
       dentistProfile { id bio status yearsOfExperience specializations { id name } }
       managedClinics {
-        id name description city address phone email whatsapp status
+        id name description city address phone email whatsapp status rejectionReason
         services { id priceFrom priceTo notes service { id name } serviceVariant { id name } }
       }
     }

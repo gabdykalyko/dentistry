@@ -13,10 +13,10 @@ module ProcedureChoice
   end
 
   class_methods do
-    # Memberships whose clinic has a price row for one of `services` that this
+    # Working places at approved clinics that have a price row for one of `services` that this
     # dentist does: what makes a dentist findable by a procedure.
     def offers(services)
-      ClinicMembership.unscoped.joins(clinic: :clinic_services)
+      ClinicMembership.unscoped.listed.joins(clinic: :clinic_services)
                       .joins('INNER JOIN dentist_services ON dentist_services.service_id = clinic_services.service_id ' \
                              'AND dentist_services.dentist_profile_id = clinic_memberships.dentist_profile_id')
                       .where(clinic_services: { service_id: services })

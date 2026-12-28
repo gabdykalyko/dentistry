@@ -52,19 +52,28 @@ module Appointments
         allowed = allowed_statuses
         return failure(ACCESS_DENIED) if allowed.empty?
         return failure(INVALID_STATUS, field: 'status') unless allowed.include?(@status)
-        return failure(INVALID_TRANSITION, field: 'status') unless TRANSITIONS.fetch(@appointment.status, []).include?(@status)
 
+        # Re-read under a row lock: two admins, or a patient and the clinic, may
+        # press at the same moment, and only the first answer counts.
+        @appointment.with_lock { transition }
+      end
+
+      private
+
+      def transition
+        return failure(INVALID_TRANSITION, field: 'status') unless TRANSITIONS.fetch(@appointment.status, []).include?(@status)
         return failure(NOT_YET, field: 'status') if @status == 'completed' && !@appointment.visit_time_passed?
 
         apply
       end
 
-      private
-
       def apply
         @appointment.status = @status
         @appointment.cancelled_by_patient = @status == 'cancelled' && @appointment.patient_id == @user.id
         @appointment.responded_at = Time.current
+        # The clinic answering for the dentist: the dentist hears it too.
+        @appointment.answered_for_dentist = %w[rejected cancelled].include?(@status) && !@appointment.cancelled_by_patient &&
+                                            @user.dentist_profile&.id != @appointment.dentist_profile_id
         @appointment.scheduled_at = @appointment.requested_at if @status == 'confirmed' && @appointment.scheduled_at.blank?
         return Result.new(appointment: nil, error_code: nil, field: nil, errors: @appointment.errors) unless @appointment.save
 

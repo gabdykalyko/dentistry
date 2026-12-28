@@ -197,7 +197,7 @@ RSpec.describe 'Doctor cabinet', type: :request do
 
       expect(request.reload).to be_pending
       follow_redirect!
-      expect(response.body).to include('Не удалось изменить статус')
+      expect(response.body).to include(I18n.t('inbox.already_handled'))
     end
 
     it 'tells an open inbox about a new request' do

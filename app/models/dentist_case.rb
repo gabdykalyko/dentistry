@@ -36,6 +36,10 @@ class DentistCase < ApplicationRecord
     validates :photos, length: { maximum: MAX_PHOTOS }
   end
 
+  # After the photos' own validations: «Фотографии имеет неверное значение»
+  # says nothing to the person holding the file.
+  validate :say_which_files_are_wrong
+
   scope :approved, -> { where(status: :approved) }
 
   def self.initial_status_for(dentist_profile)
@@ -68,6 +72,13 @@ class DentistCase < ApplicationRecord
   end
 
   private
+
+  def say_which_files_are_wrong
+    return unless photos.any? { |photo| photo.errors.include?(:image) }
+
+    errors.delete(:photos)
+    errors.add(:base, I18n.t('account.cases.not_a_photo'))
+  end
 
   def comparison(view, shots)
     before = shots.find(&:stage_before?)

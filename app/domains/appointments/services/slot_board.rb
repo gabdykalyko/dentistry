@@ -8,7 +8,7 @@ module Appointments
     # looks at. That is fine on a profile page and ruinous on a listing: twenty
     # dentists across a week is a hundred and forty queries before anything is
     # rendered. This asks once for everything already booked and once for the
-    # dentists' days off (the schedules come preloaded with the memberships),
+    # dentists' days off (the hours come preloaded with the memberships),
     # then does the arithmetic in Ruby.
     #
     # Slots belong to a dentist *at a clinic*, not to a dentist — the same
@@ -65,10 +65,10 @@ module Appointments
       end
 
       def free_times(membership)
-        schedules = membership.work_schedules.to_a
+        schedules = membership.bookable_hours
         return {} if schedules.empty?
 
-        busy = taken[[membership.dentist_profile_id, membership.clinic_id]] || Set.new
+        busy = taken[membership.dentist_profile_id] || []
 
         off = days_off[membership.dentist_profile_id] || []
 
@@ -85,7 +85,7 @@ module Appointments
 
         schedules.select { |schedule| schedule.weekday == date.wday }
                  .flat_map { |schedule| SlotFinder.times_within(date, schedule) }
-                 .reject { |time| time <= now || busy.include?(time) }
+                 .reject { |time| time <= now || SlotFinder.busy?(busy, time) }
                  .sort
                  .first(per_day)
       end
@@ -100,25 +100,16 @@ module Appointments
                       end
       end
 
-      # One query for the whole page. The dentist and clinic lists are matched
-      # separately, so this can pull a few rows for pairs nobody asked about;
-      # they are keyed by the exact pair afterwards and simply never looked up.
+      # One query for the whole page, grouped by dentist: a visit at any clinic
+      # takes their time here too.
       def taken
-        return @taken if defined?(@taken)
-
-        @taken = memberships.empty? ? {} : taken_rows
-      end
-
-      def taken_rows
-        rows = Appointment
-               .where(status: SlotFinder::TAKEN_STATUSES)
-               .where(requested_at: dates.first.beginning_of_day..dates.last.end_of_day)
-               .where(dentist_profile_id: memberships.map(&:dentist_profile_id).uniq)
-               .where(clinic_id: memberships.map(&:clinic_id).uniq)
-               .pluck(:dentist_profile_id, :clinic_id, :requested_at)
-
-        rows.group_by { |dentist_id, clinic_id, _| [dentist_id, clinic_id] }
-            .transform_values { |group| group.to_set { |_, _, time| time.change(sec: 0, usec: 0) } }
+        @taken ||= if memberships.empty?
+                     {}
+                   else
+                     SlotFinder.taken(memberships.map(&:dentist_profile_id).uniq, from: dates.first, to: dates.last)
+                               .pluck(:dentist_profile_id, :requested_at)
+                               .group_by(&:first).transform_values { |rows| rows.map(&:last) }
+                   end
       end
     end
   end

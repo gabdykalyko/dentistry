@@ -38,7 +38,7 @@ module Dentists
         end
 
         def clinics
-          object.clinic_memberships.active.includes(:clinic).map(&:clinic)
+          object.clinic_memberships.listed.includes(:clinic).map(&:clinic)
         end
       end
     end

@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 require Rails.root.join('db/seeds/demo_data').to_s
-require Rails.root.join('db/migrate/20261228150100_load_procedure_catalogue').to_s
+require Rails.root.join('db/migrate/20261228170100_load_procedure_catalogue').to_s
 
 RSpec.describe CatalogueSeeds, :aggregate_failures, type: :request do
   let(:entries) { ProcedureCatalogue::ENTRIES }
@@ -104,6 +104,22 @@ RSpec.describe CatalogueSeeds, :aggregate_failures, type: :request do
       expect(found('пломба')).to include('lechenie-kariesa')
       expect(found('тіс жұлдыру')).to eq(['udalenie-zuba'])
       expect(found('ломба')).to be_empty
+    end
+
+    it 'tells a complaint from a procedure’s everyday words and from a name' do # rubocop:disable RSpec/ExampleLength
+      therapist = approved_dentist(912_101)
+      therapist.specializations << Specialization.create!(name: 'Терапевт', category: 'Терапия')
+      surgeon = approved_dentist(912_102)
+      clinic = Clinic.create!(name: 'Smile', city: 'Алматы', address: 'ул. Абая 10', phone: '+77030000913',
+                              email: 'words@example.com', status: :approved)
+      ClinicMembership.create!(clinic:, dentist_profile: surgeon, status: :active)
+      extraction = Service.find_by!(slug: 'udalenie-zuba')
+      clinic.clinic_services.create!(service: extraction, service_variant: extraction.service_variants.first)
+      surgeon.confirm_procedures!([extraction.id])
+
+      expect(DentistProfile.search('зуб болит')).to contain_exactly(therapist)
+      expect(DentistProfile.search('вырвать зуб')).to contain_exactly(surgeon)
+      expect(DentistProfile.search('Врач')).to contain_exactly(therapist, surgeon)
     end
 
     it 'takes a query with pattern characters literally' do

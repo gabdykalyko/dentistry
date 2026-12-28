@@ -19,7 +19,7 @@ class OpeningHour < ApplicationRecord
   }
 
   def weekday_name
-    WorkSchedule::WEEKDAY_NAMES.fetch(weekday)
+    I18n.t('date.abbr_day_names')[weekday].downcase
   end
 
   def to_range_s

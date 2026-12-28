@@ -25,6 +25,7 @@ class AppointmentNotificationJob < ApplicationJob
     when :patient then notifier.notify_patient
     when :patient_dentist_left then notifier.notify_patient_of_departure
     when :clinic_cancellation then notifier.notify_clinic_of_cancellation
+    when :dentist_answer then notifier.notify_dentist_of_answer
     end
   end
 end

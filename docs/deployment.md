@@ -62,7 +62,7 @@ Decided 2026-10-13. The reasons, and the hosts that were turned down, are in
 | Piece | Where |
 | --- | --- |
 | web (jobs run inside it) | one PS Cloud server in Kazakhstan, deployed with Coolify, shared with `duel` |
-| Postgres | PS Cloud's managed PostgreSQL if it exists, otherwise in Coolify on the same server |
+| Postgres | PS Cloud's managed PostgreSQL if it exists, otherwise in Coolify on the same server. A migration creates the `btree_gist` extension, so the database user needs `CREATE` on the database (the owner has it) |
 | files | PS Cloud object storage (`ACTIVE_STORAGE_SERVICE=s3` plus `S3_ENDPOINT`) |
 | backups | Hoster.kz, a second provider, so one outage cannot take both |
 | domain | `stomdoc.kz`, registered at Hoster.kz; DNS stays there, pointing straight at the server |

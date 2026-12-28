@@ -41,7 +41,10 @@ module WeekHoursHelper
     return nil if rows.blank?
 
     ranges = rows.map(&:to_range_s)
-    ranges == ['00:00–23:59'] ? t('opening.round_the_clock').downcase : ranges.join(', ')
+    return t('opening.round_the_clock').downcase if ranges == ['00:00–23:59']
+
+    # «До полуночи» is stored as 23:59 and read as it was typed.
+    ranges.map { |range| range.sub(/–23:59\z/, '–00:00') }.join(', ')
   end
 
   def days_label(wdays)

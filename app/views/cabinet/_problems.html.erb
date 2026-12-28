@@ -3,7 +3,9 @@
 <% if local_assigns[:codes].present? %>
   <div class="mb-6 rounded-2xl border border-danger/30 bg-danger-tint px-4 py-3 text-sm text-danger" role="alert">
     <% codes.each do |code| %>
-      <% if code.start_with?('FIELD:') %>
+      <% if code == 'FIELD:coordinates' %>
+        <p><%= t('cabinet.coordinates_example') %></p>
+      <% elsif code.start_with?('FIELD:') %>
         <p><%= t('cabinet.check_field', field: t("cabinet.fields.#{code.delete_prefix('FIELD:')}", default: code.delete_prefix('FIELD:'))) %></p>
       <% else %>
         <p><%= t("cabinet.errors.#{code}", default: t('cabinet.failed')) %></p>
