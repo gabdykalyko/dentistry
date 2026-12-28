@@ -37,6 +37,11 @@ module WhatsappHelper
     whatsapp_url(clinic.whatsapp, t('whatsapp.message.dentist_at', dentist: name, clinic: clinic.name)) if clinic
   end
 
+  # StomDoc's own number (SUPPORT_WHATSAPP), for clinics and dentists.
+  def support_whatsapp_url(message)
+    whatsapp_url(WhatsappContact.normalize(ENV.fetch('SUPPORT_WHATSAPP', nil)), message)
+  end
+
   # For the booking dialog: the same message, for one dentist at one clinic.
   def booking_whatsapp_url(dentist, clinic)
     number = dentist.whatsapp.presence || clinic.whatsapp

@@ -1,5 +1,6 @@
 import React from 'react'
 import { usePollTelegramLoginMutation, useStartTelegramLoginMutation } from '@shared/api/hooks'
+import { SIGNED_IN_EVENT } from '@shared/lib/signed-in'
 import type { PollTelegramLoginMutation } from '@shared/api/generated/types'
 
 const POLL_MS = 2000
@@ -81,6 +82,7 @@ export function useTelegramLogin(onSignedIn: (user: TelegramLoginUser) => void) 
         if (answer?.status === 'CONFIRMED') {
           applyCsrfToken(answer.csrfToken)
           setState('done')
+          window.dispatchEvent(new Event(SIGNED_IN_EVENT))
           onSignedInRef.current(answer.user)
           return
         }

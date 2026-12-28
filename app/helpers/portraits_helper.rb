@@ -34,7 +34,8 @@ module PortraitsHelper
 
   def clinic_share_image_url(clinic)
     image = clinic.logo.attached? ? clinic.logo : clinic.photos.first
-    return unless image&.attached?
+    # `photos.first` is an attachment (or nil), the logo a proxy that may be empty.
+    return unless image && (!image.respond_to?(:attached?) || image.attached?)
 
     edge = PORTRAIT_SIZES.fetch(:large)
     polymorphic_url(image.variant(resize_to_limit: [edge, edge], saver: { strip: true, quality: 82 }))

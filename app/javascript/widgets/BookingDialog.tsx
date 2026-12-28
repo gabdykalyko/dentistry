@@ -189,7 +189,7 @@ export const BookingDialog: React.FC<BookingDialogProps> = ({ signedIn: signedIn
                 {slot.price && (
                   <>
                     <dt className="text-muted-foreground">{copy.price}</dt>
-                    <dd className="font-medium">{Number(slot.price).toLocaleString(intlLocale())} ₸</dd>
+                    <dd className="font-medium">{Number(slot.price).toLocaleString('ru-RU')} ₸</dd>
                   </>
                 )}
               </dl>

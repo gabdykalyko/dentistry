@@ -17,6 +17,7 @@ class Avo::Resources::Clinic < Avo::BaseResource
     field :whatsapp, as: :text, hide_on: :index,
                      help: 'Номер WhatsApp в любом виде: 8 701 123 45 67 или +7 (701) 123-45-67. ' \
                            'Без номера кнопки «Написать в WhatsApp» нет.'
+    field :rejection_reason, as: :textarea, only_on: %i[show]
     field :submitted_at, as: :date_time, format: 'dd.LL.yyyy HH:mm', sortable: true
 
     field :description, as: :textarea, hide_on: :index

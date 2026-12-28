@@ -111,6 +111,7 @@ module Account
 
     def copy_monday
       (2..5).each { |weekday| @days[weekday] = @days[1] }
+      @copied = true
       build_page
       render :show, status: :unprocessable_content
     end

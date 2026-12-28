@@ -50,7 +50,7 @@ module Clinics
           seat = ClinicAdmin.where.not(status: :removed).find_or_initialize_by(clinic: invitation.clinic, user:)
           seat.update!(role: :admin, status: :active, invited_by: invitation.created_by,
                        invited_at: invitation.created_at, accepted_at: Time.current)
-          invitation.update!(accepted_at: Time.current, accepted_by: user)
+          spend(invitation)
           Result.new(invitation:, admin: seat)
         end
       end
@@ -85,6 +85,7 @@ module Clinics
 
           admin.update!(status: :removed, removed_at: Time.current, removed_by: user)
           revoke_invitations_by(admin)
+          TeamNoticeJob.perform_later(admin.user_id == user.id ? 'admin_left' : 'admin_removed', admin.clinic, admin.user)
           Result.new(admin:)
         end
       end
@@ -100,6 +101,11 @@ module Clinics
       private
 
       attr_reader :user
+
+      def spend(invitation)
+        invitation.update!(accepted_at: Time.current, accepted_by: user)
+        TeamNoticeJob.perform_later('admin_joined', invitation.clinic, user)
+      end
 
       def policy(clinic) = ClinicPolicy.new(user, clinic)
 

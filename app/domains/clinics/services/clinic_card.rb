@@ -36,6 +36,9 @@ module Clinics
         return failure(error_code: 'CLINIC_ACCESS_DENIED') unless @user.can_manage_clinic?(clinic)
 
         clinic.assign_attributes(attributes.slice(*FIELDS))
+        # Saving a refused card sends it back to the moderator; the reason
+        # stays on it until they decide again.
+        clinic.assign_attributes(status: :pending, submitted_at: Time.current, reviewed_at: nil, reviewed_by: nil) if clinic.rejected?
         return failure(clinic:, errors: clinic.errors) unless clinic.save
 
         Result.new(clinic:, errors: nil, error_code: nil)

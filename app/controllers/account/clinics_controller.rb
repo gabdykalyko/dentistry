@@ -75,14 +75,19 @@ module Account
     end
 
     def build_page
-      @prices = @clinic.clinic_services.includes(:service, :service_variant).order('services.name', 'service_variants.position')
-                       .references(:services, :service_variants)
+      @prices = prices
       @services = Service.includes(:service_variants).order(:name)
       @team = @clinic.clinic_memberships.includes(:work_schedules, dentist_profile: :user).where.not(status: :rejected).order(:created_at)
       @policy = ClinicPolicy.new(current_user, @clinic)
+      @found = DentistProfile.to_invite(params[:dentist_q], except: @team.map(&:dentist_profile_id))
       @admins = @clinic.clinic_admins.active.includes(:user, :invited_by).in_order_of(:role, %w[owner admin]).order(:accepted_at)
       @invitations = @clinic.clinic_admin_invitations.open.includes(:created_by).order(created_at: :desc)
       cabinet_page(@clinic.name)
+    end
+
+    def prices
+      @clinic.clinic_services.includes(:service, :service_variant).order('services.name', 'service_variants.position')
+             .references(:services, :service_variants)
     end
 
     def signed_out(heading)

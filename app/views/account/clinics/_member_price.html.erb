@@ -1,0 +1,10 @@
+<%# The price of a visit to this dentist here: what a card shows and the price
+    filter reads. Locals: membership. %>
+<%= form_with url: account_membership_price_path(id: membership), method: :patch, class: 'mt-2 flex flex-wrap items-end gap-2' do %>
+  <label class="block text-sm text-ink-soft">
+    <%= t('my_clinics.visit_price') %>
+    <input type="text" name="price" inputmode="numeric" autocomplete="off" value="<%= membership.consultation_price&.to_i %>"
+           class="mt-1 block w-36 rounded-2xl border border-line bg-canvas px-3 py-2 text-ink focus:border-pine focus:outline-none">
+  </label>
+  <%= submit_tag t('cabinet.save'), name: nil, class: 'min-h-10 cursor-pointer rounded-full border border-line-strong px-4 text-sm font-medium text-ink transition hover:bg-sand' %>
+<% end %>

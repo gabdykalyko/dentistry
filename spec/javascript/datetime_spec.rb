@@ -26,6 +26,13 @@ RSpec.describe 'Times on the site' do # rubocop:disable RSpec/DescribeClass
     end
   end
 
+  it 'writes Kazakh dates itself, whatever the browser knows', :aggregate_failures do
+    expect(evaluate("d.formatDay('2026-12-29', 'kk-KZ')", zone: 'America/New_York')).to eq('сс, 29 жел.')
+    expect(evaluate("d.formatTime('2027-01-05T09:00:00+05:00', 'kk-KZ')", zone: 'Europe/Moscow')).to eq('09:00')
+    long = "d.formatInAlmaty('2027-01-05T09:00:00+05:00', 'kk-KZ', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })"
+    expect(evaluate(long, zone: 'Asia/Almaty')).to eq('5 қаңтар, 09:00')
+  end
+
   it "counts days by the clinic's calendar, not the phone's" do
     # 20:00 UTC on the 28th is already the 29th in Almaty.
     expect(evaluate("d.almatyDay(0, new Date('2026-12-28T20:00:00Z'))", zone: 'America/New_York')).to eq('2026-12-29')

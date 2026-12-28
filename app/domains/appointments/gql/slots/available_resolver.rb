@@ -21,7 +21,7 @@ module Appointments
                                                      description: 'First day to look at; today when omitted or past.'
 
         def resolve(dentist_profile_id:, clinic_id:, days: 14, from: nil)
-          membership = ClinicMembership.active.includes(:work_schedules, clinic: :opening_hours).find_by(dentist_profile_id:, clinic_id:)
+          membership = ClinicMembership.listed.includes(:work_schedules, clinic: :opening_hours).find_by(dentist_profile_id:, clinic_id:)
           return [] if membership.nil?
 
           # A board rather than SlotFinder: two queries for the whole horizon
