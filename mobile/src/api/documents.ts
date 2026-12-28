@@ -88,6 +88,7 @@ export const ADD_DAY_OFF = /* GraphQL */ `
   mutation AddDayOff($input: AddDayOffInput!) {
     addDayOff(input: $input) {
       dayOff { id }
+      affected { id requestedAt patientName clinic { name } }
       errors { code }
     }
   }

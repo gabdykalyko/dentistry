@@ -2,12 +2,15 @@
 
 module Account
   # Marking and unmarking days off, through Dentists::Services::DaysOff like
-  # the app's AddDayOff and RemoveDayOff.
-  class DaysOffController < CabinetController
+  # the app's AddDayOff and RemoveDayOff. Dates with visits already on them are
+  # listed on the schedule page and need a second «yes».
+  class DaysOffController < SchedulesController
     def create
-      return redirect_to account_path if current_user.nil?
+      result = Dentists::Services::DaysOff.new(@dentist)
+                                          .add(starts_on: date(:starts_on), ends_on: date(:ends_on),
+                                               keep: params[:confirm].to_s.split(','))
+      return ask(result.affected) if result.affected.any?
 
-      result = Dentists::Services::DaysOff.new(current_user.dentist_profile).add(starts_on: date(:starts_on), ends_on: date(:ends_on))
       message = if result.success?
                   { notice: t('cabinet.saved') }
                 else
@@ -17,13 +20,18 @@ module Account
     end
 
     def destroy
-      return redirect_to account_path if current_user.nil?
-
-      Dentists::Services::DaysOff.new(current_user.dentist_profile).remove?(params[:id])
+      Dentists::Services::DaysOff.new(@dentist).remove?(params[:id])
       redirect_to account_schedule_path, status: :see_other
     end
 
     private
+
+    def ask(affected)
+      @affected = affected
+      @asked = [date(:starts_on), date(:ends_on)]
+      load_schedule
+      render 'account/schedules/show', status: :unprocessable_content
+    end
 
     # The second date may be left empty: then it is one day.
     def date(key)

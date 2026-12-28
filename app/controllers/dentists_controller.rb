@@ -38,7 +38,7 @@ class DentistsController < ApplicationController
     # Approved only: a case is moderated content, and the status column existed
     # while the page showed everything.
     load_cases
-    @memberships = @dentist.clinic_memberships.active.includes(:clinic, :work_schedules).order('clinics.name')
+    @memberships = @dentist.clinic_memberships.active.includes(:work_schedules, clinic: :opening_hours).order('clinics.name')
     @clinics = @memberships.map(&:clinic)
     @managed_clinics = current_user&.managed_clinics.to_a
     @reviews = @dentist.reviews.visible.includes(:author).recent_first.limit(20)

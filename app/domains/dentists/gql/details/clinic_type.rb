@@ -27,7 +27,7 @@ module Dentists
         def longitude = object.clinic.longitude&.to_f
         def city_slug = object.clinic.city_slug
         delegate :consultation_price, to: :object
-        def schedule? = object.work_schedules.any?
+        def schedule? = object.bookable_hours.any?
         def slots = context[:slot_boards].fetch(object.dentist_profile_id).slots_for(object).to_a
       end
     end

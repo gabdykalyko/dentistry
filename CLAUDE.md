@@ -119,12 +119,13 @@ Each is one line; the reasoning is in `docs/decisions.md`.
 **Appointments**
 - Requests, not calendars: `pending → confirmed/rejected/cancelled →
   completed`, whitelisted per actor in `UpdateStatusMutation`.
-- The partial unique index (one live appointment per dentist, clinic and half
-  hour) is what prevents double booking. The availability check only makes the
-  error friendly.
+- One dentist never has two live appointments overlapping in time, at any
+  clinic: an exclusion constraint prevents it, the availability check only makes
+  the error friendly.
 - The model validates the time too: it can arrive from a stale page or the API.
-- A membership with no schedule falls back to a free-form time (half hours
-  09:00–20:00), so an un-onboarded clinic stays bookable. A new request is
+- A membership with no schedule is booked into the clinic's opening hours; only
+  with neither is the time free-form (half hours 09:00–20:00), so an
+  un-onboarded clinic stays bookable. A new request is
   never in the past or past the booking horizon; «приём состоялся» only after
   the visit's time.
 - A doctor leaving a clinic closes their coming visits there and tells the
@@ -133,7 +134,9 @@ Each is one line; the reasoning is in `docs/decisions.md`.
   (`Service::PERFORMERS`), never by every dentist of a clinic with its price.
 - The clinic (owner or admin) sets opening hours and each doctor's working
   hours; a doctor sees them. Changing hours never touches a booking: the ones
-  left outside are listed and the save has to be confirmed.
+  left outside are listed and the save has to be confirmed; a day off over
+  booked visits asks the same way. A save from an outdated hours form is
+  refused.
 - An approved doctor's new name is public only after a moderator accepts it.
 - A dentist's days off (`DayOff`) offer no times in SlotFinder or SlotBoard,
   and so cannot be booked.

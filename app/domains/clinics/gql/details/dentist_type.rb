@@ -27,7 +27,7 @@ module Clinics
         def rating_average = object.dentist_profile.rating_average&.to_f
         def reviews_count = object.dentist_profile.reviews_count.to_i
         delegate :consultation_price, to: :object
-        def schedule? = object.work_schedules.any?
+        def schedule? = object.bookable_hours.any?
         def slots = context.fetch(:clinic_slot_board).slots_for(object).to_a
       end
     end

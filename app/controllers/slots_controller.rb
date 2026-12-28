@@ -13,7 +13,7 @@ class SlotsController < ApplicationController
                                  .joins(:dentist_profile, :clinic)
                                  .merge(DentistProfile.approved)
                                  .where(clinics: { status: :approved })
-                                 .includes(:work_schedules, :clinic, dentist_profile: :user)
+                                 .includes(:work_schedules, { clinic: :opening_hours }, dentist_profile: :user)
                                  .find(params.expect(:membership_id))
     board = Appointments::Services::SlotBoard.new(membership, days: WINDOW, from: window_start)
 

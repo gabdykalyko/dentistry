@@ -13,8 +13,13 @@ module Appointments
 
       def self.call(membership)
         upcoming(membership).find_each do |appointment|
-          appointment.closed_by_departure = true
-          appointment.update!(status: appointment.pending? ? :rejected : :cancelled, responded_at: Time.current)
+          # Locked like StatusChange: the patient may be calling it off right now.
+          appointment.with_lock do
+            next unless appointment.pending? || appointment.confirmed?
+
+            appointment.closed_by_departure = true
+            appointment.update!(status: appointment.pending? ? :rejected : :cancelled, responded_at: Time.current)
+          end
         end
       end
     end
