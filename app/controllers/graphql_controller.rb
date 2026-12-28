@@ -42,6 +42,8 @@ class GraphqlController < ApplicationController
       # For absolute photo URLs: the app has no page to resolve a relative one against.
       base_url: request.base_url,
       api_client: api_request?,
+      # The language of the page or the phone, for what the bot writes.
+      locale: request.headers['X-Locale'].presence_in(%w[ru kk]),
       # API clients get a token, never a cookie session: one way in per client.
       sign_in: (->(user) { sign_in(user) } unless api_request?),
       sign_out: (-> { sign_out(:user) } unless api_request?),

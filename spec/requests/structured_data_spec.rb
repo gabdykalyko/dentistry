@@ -147,7 +147,7 @@ RSpec.describe 'Structured data', type: :request do
     let!(:service) do
       Service.create!(name: 'Лечение кариеса', category: 'Терапия',
                       guide_about_ru: 'Кариес — разрушение эмали.', guide_stages_ru: "1. Осмотр\n2. Пломба",
-                      guide_faq_ru: "Больно ли?\nНет, под анестезией.")
+                      guide_faq_ru: "Больно ли?\nНет, под анестезией.", guide_reviewed_at: Time.current)
     end
 
     before { ClinicService.create!(clinic:, service:, price_from: 15_000) }

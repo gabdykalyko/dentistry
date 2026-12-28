@@ -26,15 +26,25 @@ module Appointments
       # In Telegram to the dentist and the clinic's admins, and by push where
       # the app is signed in.
       def notify_clinic
-        clinic_staff.each { |user| deliver(to: user, text: clinic_text) }
+        clinic_staff.each { |user| deliver(user) { |locale| clinic_text('new_request', locale) } }
         PushNotificationJob.perform_later(appointment_id: appointment.id)
+      end
+
+      # The patient called off their visit: whoever expects them must hear it.
+      def notify_clinic_of_cancellation
+        (clinic_staff - [appointment.patient]).each { |user| deliver(user) { |locale| clinic_text('cancelled', locale) } }
+        PushNotificationJob.perform_later(appointment_id: appointment.id, event: 'cancelled')
       end
 
       # The answer, or a cancellation, back to whoever is coming.
       def notify_patient
         return unless PATIENT_EVENTS.include?(appointment.status)
 
-        deliver(to: appointment.patient, text: patient_text)
+        deliver(appointment.patient) { |locale| patient_text(appointment.status, locale) }
+      end
+
+      def notify_patient_of_departure
+        deliver(appointment.patient) { |locale| patient_text('dentist_left', locale) }
       end
 
       # The day before (AppointmentReminderJob). The message carries the time and
@@ -42,7 +52,7 @@ module Appointments
       # that there is a visit tomorrow, because a push goes through Expo's
       # servers and the details stay one tap away in the app.
       def remind_patient
-        deliver(to: appointment.patient, text: reminder_text)
+        deliver(appointment.patient) { |locale| reminder_text(locale) }
         return if appointment.patient.nil?
 
         Auth::Services::PushSender.new.deliver([appointment.patient]) do |locale|
@@ -62,18 +72,16 @@ module Appointments
 
       attr_reader :appointment
 
-      def reminder_text
+      def deliver(user, &)
+        Auth::Services::BotMessage.deliver(user, &)
+      end
+
+      def reminder_text(locale)
         I18n.t('notifications.patient.reminder',
                dentist: h(appointment.dentist_profile.user.full_name), clinic: h(appointment.clinic.name),
                address: h(appointment.clinic.address),
-               at: I18n.l(appointment.requested_at.in_time_zone, format: :hour, locale: :ru),
-               locale: :ru)
-      end
-
-      def deliver(to:, text:)
-        return if to&.telegram_id.blank?
-
-        TelegramMessageJob.perform_later(chat_id: to.telegram_id, text:)
+               at: I18n.l(appointment.requested_at.in_time_zone, format: :hour, locale:),
+               locale:)
       end
 
       def clinic_staff
@@ -94,21 +102,19 @@ module Appointments
         ERB::Util.h(text)
       end
 
-      # Russian: the language a patient reads the site in is not stored on the
-      # record, and Russian is what the default locale is. Worth revisiting when
-      # there is somewhere to keep a preference.
-      def clinic_text
-        I18n.t('notifications.clinic.new_request',
+      def clinic_text(event, locale)
+        I18n.t("notifications.clinic.#{event}",
                patient: patient_link, dentist: h(appointment.dentist_profile.user.full_name),
-               at: I18n.l(appointment.requested_at.in_time_zone, format: :long, locale: :ru),
-               locale: :ru)
+               clinic: h(appointment.clinic.name),
+               at: I18n.l(appointment.requested_at.in_time_zone, format: :long, locale:),
+               locale:)
       end
 
-      def patient_text
-        I18n.t("notifications.patient.#{appointment.status}",
+      def patient_text(event, locale)
+        I18n.t("notifications.patient.#{event}",
                dentist: h(appointment.dentist_profile.user.full_name), clinic: h(appointment.clinic.name),
-               at: I18n.l(appointment.requested_at.in_time_zone, format: :long, locale: :ru),
-               locale: :ru)
+               at: I18n.l(appointment.requested_at.in_time_zone, format: :long, locale:),
+               locale:)
       end
     end
   end

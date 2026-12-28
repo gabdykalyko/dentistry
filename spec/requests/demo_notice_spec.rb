@@ -6,6 +6,16 @@ RSpec.describe 'The demo note' do
   let(:notice_ru) { I18n.t('demo_notice', locale: :ru) }
   let(:notice_kk) { I18n.t('demo_notice', locale: :kk) }
 
+  # The site's own error page, as in production (error_pages_spec).
+  around do |example|
+    env = Rails.application.env_config
+    saved = env.slice('action_dispatch.show_detailed_exceptions', 'action_dispatch.show_exceptions')
+    env.merge!('action_dispatch.show_detailed_exceptions' => false, 'action_dispatch.show_exceptions' => :all)
+    example.run
+  ensure
+    env.merge!(saved)
+  end
+
   it 'is on the pages in both languages, the error page included, when DEMO_DATA is on' do
     allow(Rails.configuration.x).to receive(:demo_data).and_return(true)
 

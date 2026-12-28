@@ -123,7 +123,9 @@ RSpec.describe 'Page rendering', type: :request do
       ClinicService.create!(clinic:, service:, price_from: 150_000)
       user = User.create!(phone: '+77030000017', email: 'loft-dentist@example.com', first_name: 'Dana', last_name: 'Bek',
                           password: 'password123', password_confirmation: 'password123')
-      ClinicMembership.create!(clinic:, dentist_profile: DentistProfile.create!(user:, status: :approved), status: :active,
+      implants = Specialization.create!(name: 'Имплантолог')
+      profile = DentistProfile.create!(user:, status: :approved, specializations: [implants])
+      ClinicMembership.create!(clinic:, dentist_profile: profile, status: :active,
                                confirmed_by_clinic_at: Time.current, confirmed_by_dentist_at: Time.current)
 
       get '/procedures/almaty/ustanovka-implanta'

@@ -5,6 +5,8 @@
 # looked: a recognisable patient should not wait in a queue. The others wait
 # for the moderator with the case still up.
 class CaseReport < ApplicationRecord
+  after_create_commit -> { ModerationNoticeJob.perform_later(self, 'queued') }
+
   PRIVACY_REASONS = %w[identifiable no_consent].freeze
 
   belongs_to :dentist_case

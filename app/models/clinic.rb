@@ -2,6 +2,7 @@
 
 class Clinic < ApplicationRecord
   include WhatsappContact
+  include ModerationNotices
 
   has_one_attached :logo
   has_many_attached :photos

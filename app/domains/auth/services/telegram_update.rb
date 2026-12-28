@@ -29,38 +29,42 @@ module Auth
         return unless message.dig('chat', 'type') == 'private'
 
         chat = message.dig('chat', 'id')
+        @from_id = message.dig('from', 'id')
         match = START.match(message['text'].to_s)
         login = match && TelegramLogin.find_by(token: match[:token], purpose: match[:purpose])
+        @login = login
 
         if login&.open?
           ask(chat, login)
         elsif match
-          say(chat, I18n.t('telegram.bot.link_expired', locale: :ru))
+          say(chat, I18n.t('telegram.bot.link_expired', locale:))
         else
-          say(chat, I18n.t('telegram.bot.hello', site: site_url, locale: :ru))
+          say(chat, I18n.t('telegram.bot.hello', site: site_url, locale:))
         end
       end
 
       def ask(chat, login)
         question = if login.invite?
-                     I18n.t('telegram.bot.ask_invite', name: ERB::Util.h(login.user.full_name), locale: :ru)
+                     I18n.t('telegram.bot.ask_invite', name: ERB::Util.h(login.user.full_name), locale:)
                    else
-                     I18n.t('telegram.bot.ask_login', device: device_line(login), locale: :ru)
+                     I18n.t('telegram.bot.ask_login', device: device_line(login), locale:)
                    end
         TelegramBot.send_message(chat_id: chat, text: question, reply_markup: { inline_keyboard: [[
-                                   { text: I18n.t('telegram.bot.confirm', locale: :ru), callback_data: "ok:#{login.token}" },
-                                   { text: I18n.t('telegram.bot.not_me', locale: :ru), callback_data: "no:#{login.token}" }
+                                   { text: I18n.t('telegram.bot.confirm', locale:), callback_data: "ok:#{login.token}" },
+                                   { text: I18n.t('telegram.bot.not_me', locale:), callback_data: "no:#{login.token}" }
                                  ]] })
       end
 
       def device_line(login)
-        login.client_info.present? ? I18n.t('telegram.bot.device', device: ERB::Util.h(login.client_info), locale: :ru) : ''
+        login.client_info.present? ? I18n.t('telegram.bot.device', device: ERB::Util.h(login.client_info), locale:) : ''
       end
 
       def on_button(callback)
         verb, token = callback['data'].to_s.split(':', 2)
         login = TelegramLogin.find_by(token:)
-        text = if !login&.open? then I18n.t('telegram.bot.link_expired', locale: :ru)
+        @login = login
+        @from_id = callback.dig('from', 'id')
+        text = if !login&.open? then I18n.t('telegram.bot.link_expired', locale:)
                elsif verb == 'no' then reject(login)
                elsif verb == 'ok' then confirm(login, callback['from'])
                end
@@ -73,17 +77,18 @@ module Auth
 
       def reject(login)
         login.update!(status: :rejected)
-        I18n.t('telegram.bot.rejected', locale: :ru)
+        I18n.t('telegram.bot.rejected', locale:)
       end
 
       def confirm(login, from)
         return accept_invite(login, from) if login.invite?
 
         user = User.find_or_create_from_telegram!(from)
+        user.remember_locale!(login.locale)
         # The sign-in button carries LegalNote: pressing it accepts the terms.
         user.accept_terms!
         login.update!(user:, status: :confirmed)
-        I18n.t('telegram.bot.signed_in', locale: :ru)
+        I18n.t('telegram.bot.signed_in', locale:)
       end
 
       # The panel made this account; the person holding the link becomes it. If
@@ -97,12 +102,12 @@ module Auth
           login.update!(user: owner) # before the invitee goes: the row cascades with its user
           unless owner.absorb_invitee!(invitee)
             login.update!(user: invitee)
-            return I18n.t('telegram.bot.invite_taken', locale: :ru)
+            return I18n.t('telegram.bot.invite_taken', locale:)
           end
         end
         owner&.sync_telegram_username!(from['username'])
         login.update!(status: :used)
-        I18n.t('telegram.bot.invite_accepted', site: site_url, locale: :ru)
+        I18n.t('telegram.bot.invite_accepted', site: site_url, locale:)
       end
 
       def say(chat, text)
@@ -110,8 +115,13 @@ module Auth
       end
 
       def site_url
-        host = ENV['APP_HOST'].presence || 'localhost:3000'
-        "https://#{host}"
+        BotMessage.site_url(locale:)
+      end
+
+      # The page the sign-in started from, else what is known of the person.
+      def locale
+        value = @login&.locale.presence || User.find_by(telegram_id: @from_id)&.locale || @login&.user&.locale
+        value == 'kk' ? :kk : :ru
       end
     end
   end

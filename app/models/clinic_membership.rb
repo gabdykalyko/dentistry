@@ -20,8 +20,12 @@ class ClinicMembership < ApplicationRecord
   scope :active, -> { where(status: :active) }
   scope :priced, -> { where.not(consultation_price: nil) }
 
+  after_update :close_upcoming_visits, if: -> { saved_change_to_status?(from: 'active') }
   after_destroy :refresh_dentist_price_from
+  after_destroy :close_upcoming_visits, if: :active?
   after_save :refresh_dentist_price_from
+  after_commit :tell_dentist_of_invitation, on: %i[create update],
+                                            if: -> { saved_change_to_status? && pending_dentist? }
 
   def confirm_by_clinic!
     update!(confirmed_by_clinic_at: Time.current)
@@ -34,6 +38,14 @@ class ClinicMembership < ApplicationRecord
   end
 
   private
+
+  def close_upcoming_visits
+    ::Appointments::Services::MembershipClosure.call(self)
+  end
+
+  def tell_dentist_of_invitation
+    ClinicInvitationNoticeJob.perform_later(self)
+  end
 
   # Cached on the dentist so a list page can show and sort by price without an
   # aggregate join per row.

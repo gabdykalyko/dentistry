@@ -23,6 +23,8 @@ class AppointmentNotificationJob < ApplicationJob
     case audience.to_sym
     when :clinic then notifier.notify_clinic
     when :patient then notifier.notify_patient
+    when :patient_dentist_left then notifier.notify_patient_of_departure
+    when :clinic_cancellation then notifier.notify_clinic_of_cancellation
     end
   end
 end

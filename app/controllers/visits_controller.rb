@@ -25,7 +25,10 @@ class VisitsController < CabinetController
     visit = upcoming_visits.find_by(id: params[:id])
     return redirect_to visits_path, alert: t('visits.not_found') if visit.nil?
 
-    Appointments::Services::StatusChange.new(user: current_user, appointment: visit, status: 'cancelled', source: 'web').call
+    result = Appointments::Services::StatusChange.new(user: current_user, appointment: visit, status: 'cancelled',
+                                                      source: 'web').call
+    return redirect_to visits_path, alert: t('visits.cancel_failed'), status: :see_other unless result.success?
+
     respond_to do |format|
       # The card goes, the page stays where it was scrolled.
       format.turbo_stream { render turbo_stream: cancel_streams(visit) }

@@ -20,7 +20,8 @@ RSpec.describe 'Procedure page', type: :request do
   def dentist(first_name, phone:, clinic:, experience: 5)
     user = User.create!(phone:, email: "#{phone.delete('+')}@example.com", first_name:, last_name: 'Тест',
                         password: 'password123', password_confirmation: 'password123')
-    profile = DentistProfile.create!(user:, status: :approved, years_of_experience: experience)
+    profile = DentistProfile.create!(user:, status: :approved, years_of_experience: experience,
+                                     specializations: [Specialization.find_or_create_by!(name: 'Терапевт')])
     membership = ClinicMembership.create!(clinic:, dentist_profile: profile, status: :active,
                                           confirmed_by_clinic_at: Time.current, confirmed_by_dentist_at: Time.current)
     (0..6).each { |weekday| WorkSchedule.create!(clinic_membership: membership, weekday:, starts_at: '09:00', ends_at: '18:00') }
@@ -106,7 +107,8 @@ RSpec.describe 'Procedure page', type: :request do
 
   describe 'the guide above the list' do
     before do
-      service.update!(guide_about_ru: "Кариес — разрушение эмали.\n\nНа ранней стадии хватает реминерализации.",
+      service.update!(guide_reviewed_at: Time.current,
+                      guide_about_ru: "Кариес — разрушение эмали.\n\nНа ранней стадии хватает реминерализации.",
                       guide_stages_ru: "1. Осмотр\n2. Анестезия\n- Пломба", guide_duration_ru: '30–60 минут',
                       guide_visits_ru: 'Обычно 1 визит',
                       guide_faq_ru: "Больно ли?\nНет, под анестезией.\n\nСколько служит пломба?\nОбычно 5–10 лет.",

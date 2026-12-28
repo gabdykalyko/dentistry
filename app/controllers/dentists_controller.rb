@@ -44,7 +44,7 @@ class DentistsController < ApplicationController
     @reviews = @dentist.reviews.visible.includes(:author).recent_first.limit(20)
     @procedure_pages = procedure_pages_for(@all_cases)
     @board = Appointments::Services::SlotBoard.new(@memberships)
-    @prices = Dentists::Services::PriceList.for(@memberships)
+    @prices = Dentists::Services::PriceList.for(@memberships, specializations: @dentist.specializations.map(&:slug))
 
     @page = PageMetadata.build(heading: show_heading, description: show_description, canonical: canonical_url,
                                image: helpers.dentist_share_image_url(@dentist), og_type: 'profile')

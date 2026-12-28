@@ -7,6 +7,7 @@ import { TelegramLoginButton } from '@widgets/TelegramLoginButton'
 import { BookingDone, WhatsappLink } from '@widgets/BookingDone'
 import { getMutationErrorMessages } from '@shared/lib/i18n/errors'
 import { pickCopy, intlLocale } from '@shared/lib/i18n/copy'
+import { almatyDay, almatyIso, formatDay, formatTime } from '@shared/lib/datetime'
 
 interface Clinic {
   id: string
@@ -31,22 +32,9 @@ interface BookingFormProps {
 // Free days shown before "Ещё даты".
 const DAYS_SHOWN = 6
 
-const formatDay = (date: string): string =>
-  new Date(date).toLocaleDateString(intlLocale(), { weekday: 'short', day: 'numeric', month: 'short' })
-
-const formatTime = (time: string): string =>
-  new Date(time).toLocaleTimeString(intlLocale(), { hour: '2-digit', minute: '2-digit' })
-
 const pad = (value: number) => String(value).padStart(2, '0')
 
-const isoDay = (date: Date): string => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
-
-const buildDefaultRequestedAt = (): string => {
-  const date = new Date()
-  date.setDate(date.getDate() + 1)
-
-  return `${isoDay(date)}T10:00`
-}
+const buildDefaultRequestedAt = (): string => `${almatyDay(1)}T10:00`
 
 // A clinic without a published schedule still takes a wished-for time. The
 // browser's own date-time field printed "14-Dec-2026" in English in the middle
@@ -58,21 +46,11 @@ const FREE_FORM_TIMES = Array.from({ length: 23 }, (_, index) => {
   return `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`
 })
 
-const freeFormDays = (): string[] =>
-  Array.from({ length: FREE_FORM_DAYS }, (_, index) => {
-    const date = new Date()
-    date.setDate(date.getDate() + index + 1)
-    return isoDay(date)
-  })
+const freeFormDays = (): string[] => Array.from({ length: FREE_FORM_DAYS }, (_, index) => almatyDay(index + 1))
 
-const formatPlainDay = (day: string): string => {
-  const [year, month, date] = day.split('-').map(Number)
-  return new Date(year, month - 1, date).toLocaleDateString(intlLocale(), {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-  })
-}
+// A slot comes from the server with its offset; a wished-for time is typed on
+// the clinic's clock and gets it here.
+const instant = (value: string): string => (value.length === 16 ? almatyIso(value) : value)
 
 const COPY = pickCopy({
   ru: {
@@ -134,7 +112,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({ dentistProfileId, clin
   // Free times for this dentist at the chosen clinic. When the clinic has no
   // schedule on file the list is empty and the form asks for a time instead,
   // which is how the product worked before schedules existed.
-  const { data: slotsData, isFetching: isLoadingSlots } = useGetAvailableSlotsQuery(
+  const { data: slotsData, isFetching: isLoadingSlots, refetch } = useGetAvailableSlotsQuery(
     { dentistProfileId, clinicId },
     { skip: !clinicId }
   )
@@ -147,8 +125,10 @@ export const BookingForm: React.FC<BookingFormProps> = ({ dentistProfileId, clin
     setSelectedDate(activeDay.date)
   }, [activeDay, selectedDate])
 
+  // The first free time is offered until the patient chooses. After a time was
+  // refused (somebody took it) nothing is chosen for them: they pick again.
   React.useEffect(() => {
-    if (!hasSchedule) return
+    if (!hasSchedule || requestedAt === '') return
     const first = activeDay?.times[0]
     if (first && !activeDay?.times.includes(requestedAt)) setRequestedAt(first)
   }, [activeDay, hasSchedule, requestedAt])
@@ -164,7 +144,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({ dentistProfileId, clin
         input: {
           dentistProfileId,
           clinicId,
-          requestedAt: new Date(requestedAt).toISOString(),
+          requestedAt: instant(requestedAt),
           comment: comment || undefined,
         },
       }).unwrap()
@@ -172,6 +152,10 @@ export const BookingForm: React.FC<BookingFormProps> = ({ dentistProfileId, clin
       const errors = result.createAppointmentRequest?.errors ?? []
       if (errors.length) {
         setError(getMutationErrorMessages(errors))
+        if (errors.some((failure) => failure.code === 'SLOT_UNAVAILABLE')) {
+          if (hasSchedule) setRequestedAt('')
+          void refetch()
+        }
         return
       }
 
@@ -180,7 +164,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({ dentistProfileId, clin
       setSent({
         dentistName: appointment?.dentistProfile.fullName ?? '',
         clinicName: appointment?.clinic.name ?? clinic?.name ?? '',
-        at: appointment?.requestedAt ?? new Date(requestedAt).toISOString(),
+        at: appointment?.requestedAt ?? instant(requestedAt),
       })
     } catch {
       setError(COPY.failedSubmit)
@@ -234,7 +218,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({ dentistProfileId, clin
                     : 'border-line text-ink-soft hover:bg-sand'
                 }`}
               >
-                {formatDay(day.date)}
+                {formatDay(day.date, intlLocale())}
               </button>
             ))}
             {!allDays && days.length > DAYS_SHOWN ? (
@@ -260,7 +244,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({ dentistProfileId, clin
                     : 'border-line text-ink-soft hover:bg-sand'
                 }`}
               >
-                {formatTime(time)}
+                {formatTime(time, intlLocale())}
               </button>
             ))}
           </div>
@@ -281,7 +265,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({ dentistProfileId, clin
                     : 'border-line text-ink-soft hover:bg-sand'
                 }`}
               >
-                {formatPlainDay(day)}
+                {formatDay(day, intlLocale())}
               </button>
             ))}
             {!allDays ? (

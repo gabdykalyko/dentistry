@@ -116,7 +116,7 @@ RSpec.describe DemoData, :aggregate_failures do
     end
 
     it 'takes out the demo data only and leaves real accounts, clinics and visits' do
-      real = Appointment.create!(patient:, clinic:, dentist_profile: dentist, requested_at: 2.days.from_now)
+      real = Appointment.create!(patient:, clinic:, dentist_profile: dentist, requested_at: 2.days.from_now.change(hour: 10))
       described_class.fill!
 
       described_class.remove!

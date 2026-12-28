@@ -5,6 +5,8 @@
 # so one click from anyone must not take a bad review down. A moderator reads
 # the report and rejects the review in the panel if it breaks the rules.
 class ReviewReport < ApplicationRecord
+  after_create_commit -> { ModerationNoticeJob.perform_later(self, 'queued') }
+
   belongs_to :review
   belongs_to :reporter, class_name: 'User', optional: true
   belongs_to :resolved_by, class_name: 'User', optional: true

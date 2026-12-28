@@ -6,6 +6,8 @@
 # patient's written consent. A new dentist's first cases go through moderation
 # before anyone sees them.
 class DentistCase < ApplicationRecord
+  include ModerationNotices
+
   # After this many approved cases, and no rejection in the last REJECTION_MEMORY,
   # a dentist has shown they follow the rules and new cases publish straight
   # away. Moderation can still take any case down.
@@ -24,6 +26,7 @@ class DentistCase < ApplicationRecord
   validates :title, presence: true
   validates :visits_count, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
   validates :price_from, :price_to, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true
+  validates_with PriceRangeValidator
 
   # What a dentist's own submission must carry. Staff creating a case in Avo,
   # and the cases from before photos existed, are not held to it.

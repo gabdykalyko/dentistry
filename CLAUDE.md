@@ -63,6 +63,7 @@ libvips must be installed for case photos (see README).
 | Slots for one dentist / for a page | `Appointments::Services::SlotFinder` / `SlotBoard` |
 | A page of dentist cards (site lists and the app) | `Dentists::Services::Listing`, prices via `ProcedureOffers` |
 | Telegram sign-in (beta: the only way in) | `StartTelegramLogin`/`PollTelegramLogin` mutations, `TelegramLogin`, the bot's webhook `TelegramWebhookController` → `Auth::Services::TelegramUpdate`, Bot API `Auth::Services::TelegramBot` |
+| Invitation and moderation messages | `ClinicInvitationNoticeJob`, `ModerationNoticeJob` (`ModerationNotices` on the moderated models) |
 | Appointment notifications | `AppointmentNotificationJob` → `TelegramMessageJob` (the bot), `PushNotificationJob` (push, via `Auth::Services::PushSender`) |
 | Clinical cases (dentist side) | `Account::CasesController`, `/account/cases`, rules at `/cases/rules` |
 | Reports (a case, a review) | `CaseReport` (`/cases/:id/report/new`), `ReviewReport` (`/reviews/:id/report/new`, `reportReview` in the app); both in the admin queue |
@@ -119,14 +120,24 @@ Each is one line; the reasoning is in `docs/decisions.md`.
   hour) is what prevents double booking. The availability check only makes the
   error friendly.
 - The model validates the time too: it can arrive from a stale page or the API.
-- A membership with no schedule falls back to a free-form time, so an
-  un-onboarded clinic stays bookable.
+- A membership with no schedule falls back to a free-form time (half hours
+  09:00–20:00), so an un-onboarded clinic stays bookable. A new request is
+  never in the past or past the booking horizon; «приём состоялся» only after
+  the visit's time.
+- A doctor leaving a clinic closes their coming visits there and tells the
+  patients (`Appointments::Services::MembershipClosure`).
+- A procedure is offered only by a speciality that does it
+  (`Service::PERFORMERS`), never by every dentist of a clinic with its price.
 - A dentist's days off (`DayOff`) offer no times in SlotFinder or SlotBoard,
   and so cannot be booked.
 - Request caps are per account (`Appointment.patient_limit_reached?`).
 - A new request goes to the dentist and the clinic admins in Telegram, an
   answer to the patient (`AppointmentNotificationJob`). Messages are HTML:
-  escape anything a person typed.
+  escape anything a person typed. Every bot message goes through
+  `Auth::Services::BotMessage`, in the recipient's language. A patient's own
+  cancellation tells the clinic too.
+- Times on screen are Almaty's whatever the phone says
+  (`shared/lib/datetime.ts` in the islands).
 - A journal article or fact is medical information: it cannot be published
   without the dentist who checked it (`Post#reviewed_by_dentist`), and its page
   carries the disclaimer.

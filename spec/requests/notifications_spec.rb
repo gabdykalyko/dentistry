@@ -45,7 +45,7 @@ RSpec.describe 'Appointment notifications', type: :request do
 
   def book(status: :pending)
     Appointment.create!(
-      dentist_profile: dentist, clinic:, requested_at: 2.days.from_now.change(min: 0, sec: 0, usec: 0),
+      dentist_profile: dentist, clinic:, requested_at: 2.days.from_now.change(hour: 10),
       status:, patient:
     )
   end

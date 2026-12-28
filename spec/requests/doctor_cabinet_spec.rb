@@ -181,7 +181,10 @@ RSpec.describe 'Doctor cabinet', type: :request do
       follow_redirect!
       expect(response.body).to include('Заявка подтверждена')
 
-      patch "/account/inbox/#{request.id}", params: { status: 'completed' }
+      travel_to(request.requested_at + 1.hour) do
+        login_as(doctor_user)
+        patch "/account/inbox/#{request.id}", params: { status: 'completed' }
+      end
       expect(request.reload).to be_completed
     end
 

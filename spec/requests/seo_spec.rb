@@ -215,7 +215,9 @@ RSpec.describe 'SEO surface', type: :request do
       phone: '+77030000012', email: 'seo-dentist@example.com', first_name: 'Aruzhan', last_name: 'Saparova',
       password: 'password123', password_confirmation: 'password123'
     )
-    profile = DentistProfile.create!(user:, status: :approved, years_of_experience: 5, specializations: [specialization])
+    implants = Specialization.find_or_create_by!(name: 'Имплантолог')
+    profile = DentistProfile.create!(user:, status: :approved, years_of_experience: 5,
+                                     specializations: [specialization, implants])
     ClinicMembership.create!(
       clinic:, dentist_profile: profile, status: :active,
       confirmed_by_clinic_at: Time.current, confirmed_by_dentist_at: Time.current

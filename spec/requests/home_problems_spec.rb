@@ -10,10 +10,18 @@ RSpec.describe 'Home page problems', type: :request do
   end
 
   before do
-    Clinic.create!(name: 'Smile City', description: 'Клиника', city: 'Алматы', address: 'ул. Абая 10',
-                   phone: '+77030000201', email: 'problems@example.com', status: :approved)
-    Specialization.create!(name: 'Терапевт')
-    Specialization.create!(name: 'Имплантолог')
+    clinic = Clinic.create!(name: 'Smile City', description: 'Клиника', city: 'Алматы', address: 'ул. Абая 10',
+                            phone: '+77030000201', email: 'problems@example.com', status: :approved)
+    user = User.create!(first_name: 'Асель', password: 'password123')
+    dentist = DentistProfile.create!(user:, status: :approved,
+                                     specializations: [Specialization.create!(name: 'Терапевт'),
+                                                       Specialization.create!(name: 'Имплантолог')])
+    ClinicMembership.create!(clinic:, dentist_profile: dentist, status: :active)
+  end
+
+  def offer_implants
+    service = Service.create!(name: 'Установка импланта', category: 'Имплантология')
+    ClinicService.create!(clinic: Clinic.first, service:, price_from: 100_000)
   end
 
   it 'sends a problem to the dentists of the speciality that treats it' do
@@ -24,7 +32,7 @@ RSpec.describe 'Home page problems', type: :request do
   end
 
   it 'prefers the procedure page when the catalogue has the procedure' do
-    Service.create!(name: 'Установка импланта', category: 'Имплантология')
+    offer_implants
 
     get '/'
 
@@ -32,7 +40,7 @@ RSpec.describe 'Home page problems', type: :request do
     expect(problems).not_to include('href="/dentists/almaty/implantolog"')
   end
 
-  it 'falls back to the speciality when the procedure is missing' do
+  it 'falls back to the speciality when nobody offers the procedure' do
     get '/'
 
     expect(problems).to include('href="/dentists/almaty/implantolog"')

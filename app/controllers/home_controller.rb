@@ -86,19 +86,29 @@ class HomeController < ApplicationController
                .find { |dentist_case| dentist_case.photo_layout.comparisons.any? }
   end
 
+  # Only what somebody in the city being browsed actually does: a button that
+  # leads to "0 врачей" is worse than no button.
   def problem_links
-    services = Service.where(slug: PROBLEMS.filter_map { |problem| problem[:service] }).pluck(:slug).to_set
-    specializations = Specialization.where(slug: PROBLEMS.filter_map { |problem| problem[:specialization] })
-                                    .pluck(:slug).to_set
-    city_slug = current_city_slug
+    doctors = DentistProfile.approved.in_city_slug(current_city_slug)
+    specializations = doctors.joins(:specializations).distinct.pluck('specializations.slug').to_set
+    services = procedures_done_by(doctors)
 
     PROBLEMS.filter_map do |problem|
-      path = if services.include?(problem[:service])
-               city_service_procedures_path(city_slug:, service_slug: problem[:service])
-             elsif specializations.include?(problem[:specialization])
-               city_specialization_dentists_path(city_slug:, specialization_slug: problem[:specialization])
-             end
+      path = problem_path(problem, services:, specializations:)
       [problem[:key], path] if path
     end
+  end
+
+  def procedures_done_by(doctors)
+    PROBLEMS.filter_map { |problem| problem[:service] }
+            .select { |slug| doctors.offering_service_slug(slug).exists? }.to_set
+  end
+
+  def problem_path(problem, services:, specializations:)
+    city_slug = current_city_slug
+    return city_service_procedures_path(city_slug:, service_slug: problem[:service]) if services.include?(problem[:service])
+    return unless specializations.include?(problem[:specialization])
+
+    city_specialization_dentists_path(city_slug:, specialization_slug: problem[:specialization])
   end
 end

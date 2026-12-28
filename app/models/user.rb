@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class User < ApplicationRecord
+  include BotLanguage
+
   # Beta: everyone signs in through the Telegram bot (Auth::Services::TelegramUpdate),
   # so nobody types a password; database_authenticatable stays because Devise
   # needs a strategy for the cookie session and the JWT.

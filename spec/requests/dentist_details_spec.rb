@@ -39,6 +39,7 @@ RSpec.describe 'Dentist details', type: :request do
 
     it 'lists the prices of the clinics the dentist works at, the visit first' do
       service = Service.create!(name: 'Лечение кариеса', category: 'Терапия')
+      dentist.specializations << Specialization.create!(name: 'Терапевт')
       ClinicService.create!(clinic:, service:, price_from: 15_000, price_to: 25_000)
 
       get "/dentist/#{dentist.id}"

@@ -31,7 +31,8 @@ module Auth
           made_here = secret.nil?
           token ||= SecureRandom.alphanumeric(32)
           secret ||= SecureRandom.alphanumeric(43)
-          login = TelegramLogin.start_login!(token:, secret:, client_info: app_summary(device) || device_summary)
+          login = TelegramLogin.start_login!(token:, secret:, client_info: app_summary(device) || device_summary,
+                                             locale: context[:locale])
           { url: login.deep_link(bot), token:, secret: (secret if made_here), errors: [] }
         rescue ActiveRecord::RecordInvalid, ArgumentError
           failure('VALIDATION_ERROR')
@@ -51,7 +52,7 @@ module Auth
           return nil if device.blank?
 
           os = device[/iPhone|iPad|Android/]
-          I18n.t(os ? 'telegram.bot.app_device' : 'telegram.bot.app_device_unknown', os:, locale: :ru)
+          I18n.t(os ? 'telegram.bot.app_device' : 'telegram.bot.app_device_unknown', os:, locale: context[:locale] || :ru)
         end
 
         # "Chrome на Windows": enough for the person to recognise their own

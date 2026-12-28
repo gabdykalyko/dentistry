@@ -185,6 +185,10 @@
   body {
     @apply bg-canvas text-ink;
     -webkit-font-smoothing: antialiased;
+    /* A name typed without spaces breaks inside the word rather than pushing
+       the page sideways. `anywhere`, not `break-word`: it also lets grid and
+       flex columns shrink below the longest word. */
+    overflow-wrap: anywhere;
   }
 
   /*

@@ -122,9 +122,9 @@ export const CITIES = /* GraphQL */ `
 `
 
 export const CATALOGUE = /* GraphQL */ `
-  query Catalogue {
-    specializations { slug }
-    services { slug }
+  query Catalogue($citySlug: String) {
+    specializations(citySlug: $citySlug) { slug }
+    services(citySlug: $citySlug) { slug }
   }
 `
 

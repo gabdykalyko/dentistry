@@ -66,7 +66,7 @@ class Review < ApplicationRecord
 
   def appointment_is_completed
     return if appointment.blank?
-    return if appointment.completed?
+    return if appointment.completed? && appointment.visit_time_passed?
 
     errors.add(:appointment, :invalid)
   end

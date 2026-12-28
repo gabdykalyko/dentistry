@@ -10,7 +10,7 @@ module Dentists
     # of the frame, which in a portrait is the face — so every card, round
     # avatar and list photo frames the person the same way.
     #
-    # Anything that is not a photo comes back untouched, for the model to reject.
+    # Anything that is not a photo is refused the same way as there.
     class DentistPhoto
       EDGE = 1000
       FORMATS = CasePhoto::FORMATS
@@ -26,15 +26,18 @@ module Dentists
       def call
         content_type = Marcel::MimeType.for(@upload.tempfile)
         extension = FORMATS[content_type]
-        return @upload unless extension
+        return CasePhoto.rejected unless extension
 
         processed = ImageProcessing::Vips.source(@upload.tempfile.path)
+                                         .loader(fail_on: :truncated)
                                          .resize_to_fill(EDGE, EDGE, crop: :attention)
                                          .convert(extension)
                                          .saver(strip: true, quality: 85)
                                          .call
 
         { io: processed, filename: "dentist-photo-#{SecureRandom.hex(6)}.#{extension}", content_type: }
+      rescue Vips::Error, ImageProcessing::Error
+        CasePhoto.rejected
       end
     end
   end

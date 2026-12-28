@@ -511,11 +511,36 @@ deleting it.
   stages, duration, visits, FAQ) above its dentists. The texts live on
   `Service` in Russian and Kazakh and are edited in Avo. The city price range
   is computed from clinic prices, never typed.
-- The seeded texts show before a dentist checks them; until `guide_reviewed_at`
-  is set they wait in the admin queue. The page carries the disclaimer either
-  way. This differs from a journal article, which cannot be published
-  unchecked, because a guide is general and short and the list below it is
-  the point of the page.
+- **Overturned 2026-12-28**: the seeded texts used to show before a dentist
+  checked them. A guide is medical information, so it now shows only once
+  `guide_reviewed_at` is set; until then it waits in the admin queue and the
+  page has the city price range and the dentists. The same rule as a journal
+  article.
+
+### A procedure is shown for those whose speciality does it
+- **Decided 2026-12-28.** Prices belong to clinics, so every dentist of a clinic
+  used to appear under every procedure it priced: a search for an implant found
+  an orthodontist. `Service::PERFORMERS` maps a service's category to
+  speciality slugs; lists, search, the profile's price table and the home
+  page's «Что беспокоит?» follow it. A category that is not listed is not
+  narrowed. A dentist with no speciality appears under no listed procedure.
+- **Rejected for now**: a per-dentist list of procedures (a second thing to
+  fill in before a clinic can be found).
+
+### What a request may ask for
+- **Decided 2026-12-28.** A new request must be in the future and within
+  `SlotFinder::HORIZON_DAYS`; without a schedule it must be a half hour from
+  09:00 to 20:00 (what the form offers) on a day the dentist is not off.
+  «Приём состоялся» is refused before the time of the visit. The rule that the
+  dentist works at the clinic is asked when a request is made or confirmed, not
+  on every save: a dentist taken off the team has their coming visits closed,
+  with a message to each patient, and older ones can still be answered.
+
+### The bot speaks the person's language
+- **Decided 2026-12-28.** `users.locale` is the language of the page or phone
+  the person signed in from, updated by the cabinet pages they open. The islands
+  and the app send it as `X-Locale`. Somebody never seen in Kazakh gets
+  Russian.
 
 ### Active Storage keyed by UUID
 - Every model has a UUID key, but Active Storage's tables had integer

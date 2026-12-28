@@ -36,9 +36,9 @@ module CanonicalCityPath
   def reject_unknown_city
     slug = params[:city_slug].presence
     return if slug.blank? || available_cities.key?(slug)
-    # Nothing approved anywhere yet: every city is equally empty, and 404ing the
-    # whole catalogue on a fresh install helps nobody.
-    return if available_cities.empty?
+    # Nothing approved anywhere yet: the launch city still answers, so a fresh
+    # install has a catalogue; any other name is as unknown as ever.
+    return if available_cities.empty? && slug == ApplicationController::DEFAULT_CITY_SLUG
 
     raise ActiveRecord::RecordNotFound
   end

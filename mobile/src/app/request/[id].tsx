@@ -65,7 +65,10 @@ export default function RequestScreen() {
       ) : null}
 
       <View style={styles.actions}>
-        {(NEXT_STATUSES[request.status] ?? []).map((status, index) => (
+        {(NEXT_STATUSES[request.status] ?? [])
+          // «Приём состоялся» only once its time has come (the server refuses it earlier).
+          .filter((status) => status !== 'completed' || new Date(request.requestedAt).getTime() <= Date.now())
+          .map((status, index) => (
           <Pressable
             key={status}
             style={({ pressed }) => [index === 0 ? styles.primary : styles.secondary, pressed && styles.pressed]}

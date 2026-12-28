@@ -16,7 +16,8 @@ RSpec.describe 'dentistCards', type: :request do
 
   def dentist(first_name, phone, at:)
     user = User.create!(phone:, first_name:, last_name: 'Тест', password: 'password123', password_confirmation: 'password123')
-    profile = DentistProfile.create!(user:, status: :approved)
+    profile = DentistProfile.create!(user:, status: :approved,
+                                     specializations: [Specialization.find_or_create_by!(name: 'Терапевт')])
     membership = ClinicMembership.create!(clinic: at, dentist_profile: profile, status: :active,
                                           confirmed_by_clinic_at: Time.current, confirmed_by_dentist_at: Time.current)
     (0..6).each { |weekday| WorkSchedule.create!(clinic_membership: membership, weekday:, starts_at: '09:00', ends_at: '18:00') }
