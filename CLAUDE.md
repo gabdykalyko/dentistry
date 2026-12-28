@@ -82,6 +82,7 @@ libvips must be installed for case photos (see README).
 | Funnel analytics | `AnalyticsEvent` (closed vocabulary, no personal data), client steps via `EventsController`, last week on the admin home |
 | Recurring jobs | `config/recurring.yml`: worker heartbeat, old Telegram sign-in cleanup, visit reminder the day before |
 | Booking horizon | `SlotFinder::HORIZON_DAYS` (60): slots, the date filter, card paging and the app all read it |
+| Demo data on the dev/demo server | `DEMO_DATA=on`: `bin/rails demo:fill` / `demo:remove` (`db/seeds/demo_data.rb`), the note `shared/_demo_notice`; steps in `docs/deployment.md` |
 | CI checks | `config/ci.rb` (Rails), `.github/workflows/ci.yml` job `mobile` |
 | Expo app | `mobile/` — its own `AGENTS.md` and `README.md` |
 | Cabinet in the app (doctor's profile, clinics, prices, team) | `mobile/src/app/doctor.tsx`, `mobile/src/app/clinics/`, `mobile/src/lib/cabinet.ts`; links from the profile tab |

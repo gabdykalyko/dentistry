@@ -13,6 +13,9 @@ x-app: &app
     DEVISE_JWT_SECRET_KEY: ${SERVICE_BASE64_128_JWT}
     APP_HOST: ${APP_HOST:-stomdoc.hokage.dev}
     TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+    # "on" only on the dev/demo server: the invented clinics, the note on every
+    # page and the right to run demo:fill (docs/deployment.md, "Demo data").
+    DEMO_DATA: ${DEMO_DATA:-}
     DEVELOPER_TELEGRAM_URL: ${DEVELOPER_TELEGRAM_URL:-}
     SENTRY_DSN: ${SENTRY_DSN:-}
     RAILS_LOG_LEVEL: info

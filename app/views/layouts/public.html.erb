@@ -61,6 +61,7 @@
   </head>
 
   <body class="min-h-screen bg-canvas text-ink antialiased <%= 'max-md:pb-16' if content_for?(:tab_bar) %>">
+    <%= render 'shared/demo_notice' %>
     <%= render 'shared/header' %>
     <%= content_for?(:cabinet) ? yield(:cabinet) : yield %>
     <%= render 'shared/footer' %>
