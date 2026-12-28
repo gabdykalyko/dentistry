@@ -5,8 +5,11 @@
     clinics' own prices, never from the text. %>
 <% guide = local_assigns[:guide] %>
 <% range = local_assigns[:range] %>
-<div class="mt-8 grid gap-6 lg:grid-cols-[1fr_20rem]">
-  <div class="space-y-8">
+<%# Without a guide there is only the price: a card of its own, not a column
+    beside an empty one. %>
+<% text = guide&.present? %>
+<div class="mt-8 grid gap-6 <%= text ? 'lg:grid-cols-[1fr_20rem]' : 'max-w-sm' %>">
+  <div class="space-y-8 <%= 'hidden' unless text %>">
     <% if guide&.about.present? %>
       <section aria-labelledby="guide-about">
         <h2 id="guide-about" class="text-2xl text-ink"><%= t('procedures.guide.about') %></h2>

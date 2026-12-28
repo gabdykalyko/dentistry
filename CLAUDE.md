@@ -74,6 +74,7 @@ libvips must be installed for case photos (see README).
 | Journal (articles, notes, facts) | `Post` (Action Text body, optional `cover`; without one `journal/_cover` draws an illustration), `JournalController`, `/journal` |
 | WhatsApp contact | `WhatsappContact` (`+7XXXXXXXXXX` on `Clinic` and `DentistProfile`), links and messages in `WhatsappHelper`, button `shared/_whatsapp_button`; «Врачам и клиникам» reads `SUPPORT_WHATSAPP` |
 | Doctor's education, languages, children | `DentistProfile` columns, edited at `/account/details` (`Account::DetailsController`) and in Avo; price table from clinic prices via `Dentists::Services::PriceList` |
+| Procedure catalogue | `db/seeds/procedures.rb` (names ru/kk, everyday search words, variants; `Service.matching`, `Service.grouped`); a live database gets changes through a migration, a fresh one through `db:seed` |
 | Procedure guide | `Service#guide` (`guide_*_ru/kk` columns, edited in Avo), `procedures/_guide`, city range `ProcedureOffers#city_range`; seed texts `db/seeds/procedure_guides.rb`, `bin/rails procedures:guides` |
 | What a doctor does | `DentistService`, `ProcedureChoice`, `Account::ProceduresController` (`/account/procedures`) |
 | Clinic hours, doctors' working hours | `Account::HoursController`, `Clinics::Services::WeekHours` (also lists the bookings the new hours no longer cover) |

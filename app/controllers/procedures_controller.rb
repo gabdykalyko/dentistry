@@ -7,7 +7,7 @@ class ProceduresController < ApplicationController
   include CanonicalCityPath
 
   def index
-    @grouped_services = Service.order(:category, :name).group_by(&:category)
+    @grouped_services = Service.grouped
 
     @page = PageMetadata.build(
       heading: t('procedures.index.meta_heading', city: current_city_name),
@@ -37,7 +37,7 @@ class ProceduresController < ApplicationController
   # «Лечение кариеса в Алматы — цены от 15 000 ₸, 12 врачей»: what a patient
   # types, answered in the title. Each part appears only when it is true.
   def show_heading
-    service = @service.name
+    service = @service.title
     city = current_city_name
     return t('procedures.show.meta_heading', service:, city:) unless @total_count.positive?
 
@@ -49,9 +49,9 @@ class ProceduresController < ApplicationController
 
   def show_description
     city = current_city_name
-    return t('procedures.show.meta', service: @service.name.downcase, city:) unless @city_range
+    return t('procedures.show.meta', service: @service.title.downcase, city:) unless @city_range
 
-    t('seo.procedure.description_prices', service: @service.name, city:,
+    t('seo.procedure.description_prices', service: @service.title, city:,
                                           from: helpers.money(@city_range[:from]), to: helpers.money(@city_range[:to]),
                                           clinics: t('seo.clinics_in', count: @city_range[:clinics]))
   end

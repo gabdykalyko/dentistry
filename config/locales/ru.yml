@@ -1,4 +1,17 @@
 ru:
+  service_categories:
+    diagnostics: Диагностика
+    therapy: Терапия
+    endodontics: Эндодонтия
+    hygiene: Гигиена
+    aesthetics: Эстетика
+    surgery: Хирургия
+    implantology: Имплантология
+    prosthetics: Ортопедия
+    orthodontics: Ортодонтия
+    periodontology: Пародонтология
+    children: Детская стоматология
+    gnathology: Гнатология
   my_procedures:
     lead: Отметьте, что вы делаете. По этим отметкам пациенты находят вас на страницах процедур, и по ним показываются цены в вашем профиле.
     suggested: Мы отметили процедуры по вашим специальностям. Проверьте, поправьте и подтвердите.
@@ -285,6 +298,7 @@ ru:
       price_clinic: Клиника
       price_cost: Стоимость
       price_visit: Приём (консультация)
+      all_prices: "Все цены (%{count})"
       prices_note: Цены указывают клиники. Точную стоимость врач назовёт после осмотра.
 
   clinics:

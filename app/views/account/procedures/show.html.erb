@@ -12,13 +12,13 @@
     <%= form_with url: account_procedures_path, method: :patch, class: 'mt-6 space-y-5' do %>
       <% @grouped.each do |category, services| %>
         <fieldset class="rounded-3xl border border-line bg-surface px-5 pb-2 pt-5">
-          <legend class="float-left mb-1 w-full font-display text-lg text-ink"><%= category %></legend>
+          <legend class="float-left mb-1 w-full font-display text-lg text-ink"><%= Service.category_title(category) %></legend>
           <div class="clear-both divide-y divide-line">
             <% services.each do |service| %>
               <label class="flex min-h-12 cursor-pointer items-center gap-3 py-3">
                 <%= check_box_tag 'service_ids[]', service.id, @chosen.include?(service.id), id: "service-#{service.id}", class: 'h-5 w-5 shrink-0 accent-pine' %>
                 <span class="min-w-0">
-                  <span class="block text-ink"><%= service.name %></span>
+                  <span class="block text-ink"><%= service.title %></span>
                   <% if @priced && @chosen.include?(service.id) && !@priced.include?(service.id) %>
                     <span class="mt-0.5 block text-sm text-ink-faint"><%= t('my_procedures.no_price') %></span>
                   <% end %>

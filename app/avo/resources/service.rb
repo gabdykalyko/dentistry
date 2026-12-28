@@ -12,7 +12,10 @@ class Avo::Resources::Service < Avo::BaseResource
 
   def fields
     field :name, as: :text
+    field :name_kk, as: :text, help: 'Название по-казахски. Пустое — показывается русское.'
     field :category, as: :text
+    field :position, as: :number, help: 'Порядок внутри категории.'
+    field :keywords, as: :textarea, hide_on: :index, help: 'Как пациенты это называют, через запятую. По этим словам находит поиск.'
     field :description, as: :textarea
     field :slug, as: :text
     # The guide on the procedure page. Kazakh falls back to Russian where it

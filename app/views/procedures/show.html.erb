@@ -1,6 +1,6 @@
 <% crumbs = [[t('breadcrumbs.home'), root_url],
              [t('procedures.index.crumb'), city_procedures_url(city_slug: current_city_slug)],
-             [@service.name, city_service_procedures_url(city_slug: current_city_slug, service_slug: params[:service_slug])]] %>
+             [@service.title, city_service_procedures_url(city_slug: current_city_slug, service_slug: params[:service_slug])]] %>
 <%= json_ld breadcrumbs_structured_data(crumbs) %>
 <%= json_ld procedure_structured_data(@service, guide: @guide, url: @page.canonical, description: @page.description) %>
 <% if @guide&.faq.present? %>
@@ -13,15 +13,15 @@
     <span aria-hidden="true" class="px-1.5">/</span>
     <a href="<%= city_procedures_path(city_slug: current_city_slug) %>" class="transition hover:text-ink"><%= t('procedures.index.crumb') %></a>
     <span aria-hidden="true" class="px-1.5">/</span>
-    <span class="text-ink"><%= @service.name %></span>
+    <span class="text-ink"><%= @service.title %></span>
   </nav>
 
   <header class="mt-4 max-w-3xl">
-    <p class="text-sm font-semibold text-pine"><%= @service.category %></p>
+    <p class="text-sm font-semibold text-pine"><%= @service.category_title %></p>
     <h1 class="mt-2 text-3xl text-ink sm:text-5xl">
-      <%= t('procedures.show.heading', service: @service.name, city: current_city_name) %>
+      <%= t('procedures.show.heading', service: @service.title, city: current_city_name) %>
     </h1>
-    <% if @service.description.present? %>
+    <% if @service.description.present? && I18n.locale == :ru %>
       <p class="mt-4 text-lg leading-8 text-ink-soft"><%= @service.description %></p>
     <% end %>
   </header>

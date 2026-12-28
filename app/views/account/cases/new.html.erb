@@ -73,8 +73,8 @@
 
     <div>
       <%= form.label :service_id, t('account.cases.new.service'), class: 'mb-2 block text-sm font-medium text-ink-soft' %>
-      <%= form.grouped_collection_select :service_id, @services.group_by(&:category).map { |category, services| [category, services] },
-                                         :last, :first, :id, :name, { include_blank: t('account.cases.new.service_blank') },
+      <%= form.grouped_collection_select :service_id, @services.group_by(&:category).map { |category, services| [Service.category_title(category), services] },
+                                         :last, :first, :id, :title, { include_blank: t('account.cases.new.service_blank') },
                                          class: 'w-full rounded-md border border-line-strong bg-surface px-3 py-2' %>
       <p class="mt-1 text-xs text-ink-faint"><%= t('account.cases.new.service_hint') %></p>
     </div>

@@ -1,0 +1,28 @@
+<%# Rows of Dentists::Services::PriceList; `several`: the doctor works at more than one clinic. %>
+<div class="overflow-hidden rounded-2xl border border-line">
+  <table class="w-full text-left text-sm">
+    <thead class="bg-sand text-xs font-semibold uppercase tracking-wider text-ink-faint">
+      <tr>
+        <th scope="col" class="px-4 py-2.5"><%= t('dentists.show.price_procedure') %></th>
+        <% if several %><th scope="col" class="hidden px-4 py-2.5 sm:table-cell"><%= t('dentists.show.price_clinic') %></th><% end %>
+        <th scope="col" class="px-4 py-2.5 text-right"><%= t('dentists.show.price_cost') %></th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-line">
+      <% rows.each do |row| %>
+        <tr>
+          <td class="px-4 py-3 text-ink">
+            <% if row.visit? %>
+              <%= t('dentists.show.price_visit') %>
+            <% else %>
+              <a href="<%= city_service_procedures_path(city_slug: row.clinic.city_slug, service_slug: row.service.slug) %>" class="transition hover:text-pine"><%= row.service.title %></a><% if row.variant&.label %><span class="text-ink-faint"> · <%= row.variant.label %></span><% end %>
+            <% end %>
+            <% if several %><span class="block text-xs text-ink-faint sm:hidden"><%= row.clinic.name %></span><% end %>
+          </td>
+          <% if several %><td class="hidden px-4 py-3 text-ink-soft sm:table-cell"><%= row.clinic.name %></td><% end %>
+          <td class="whitespace-nowrap px-4 py-3 text-right font-semibold text-pine-strong"><%= price_range(from: row.from, to: row.to) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

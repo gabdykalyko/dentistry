@@ -56,7 +56,7 @@ module Account
     end
 
     def load_form
-      @services = Service.order(:category, :name)
+      @services = Service.grouped.flat_map(&:last)
       @page = private_page(t('account.cases.new.heading'))
     end
 

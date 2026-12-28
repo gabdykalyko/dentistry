@@ -14,6 +14,8 @@ module DemoData
       ProcedureGuideSeeds.apply!
 
       People.new.call
+      # Clinics made before a procedure was in the catalogue.
+      Prices.top_up!
       Bookings.new.call
       summary
     end

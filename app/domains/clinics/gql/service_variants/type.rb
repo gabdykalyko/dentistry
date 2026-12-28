@@ -10,6 +10,9 @@ module Clinics
         field :name, String, null: false
         field :description, String, null: true
         field :position, Integer, null: false
+
+        # Empty for the standard variant of a procedure priced in one way.
+        def name = object.label(context[:locale]).to_s
       end
     end
   end

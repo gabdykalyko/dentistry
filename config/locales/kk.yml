@@ -1,4 +1,17 @@
 kk:
+  service_categories:
+    diagnostics: Диагностика
+    therapy: Терапия
+    endodontics: Эндодонтия
+    hygiene: Гигиена
+    aesthetics: Эстетика
+    surgery: Хирургия
+    implantology: Имплантология
+    prosthetics: Ортопедия
+    orthodontics: Ортодонтия
+    periodontology: Пародонтология
+    children: Балалар стоматологиясы
+    gnathology: Гнатология
   my_procedures:
     lead: Не істейтініңізді белгілеңіз. Осы белгілер бойынша пациенттер сізді ем-шара беттерінен табады, профиліңіздегі бағалар да солар бойынша көрсетіледі.
     suggested: Ем-шараларды мамандығыңыз бойынша белгілеп қойдық. Тексеріп, түзетіп, растаңыз.
@@ -263,6 +276,7 @@ kk:
       price_clinic: Клиника
       price_cost: Құны
       price_visit: Қабылдау (кеңес)
+      all_prices: "Барлық баға (%{count})"
       prices_note: Бағаларды клиникалар көрсетеді. Нақты құнын дәрігер тексергеннен кейін айтады.
 
   clinics:

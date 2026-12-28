@@ -50,7 +50,7 @@ module DemoData
       add_owner(clinic, number)
       add_branches(clinic, number)
       add_hours(clinic, spec)
-      add_prices(clinic, spec)
+      Prices.add(clinic, spec, number)
       clinic
     end
 
@@ -79,20 +79,6 @@ module DemoData
     def add_hours(clinic, spec)
       Roster::HOURS.fetch(spec.hours).each do |weekday, (opens_at, closes_at)|
         clinic.opening_hours.create!(weekday:, opens_at:, closes_at:)
-      end
-    end
-
-    def add_prices(clinic, spec)
-      base = { 'Лечение кариеса' => 12_000, 'Лечение пульпита' => 24_000, 'Установка импланта' => 190_000 }
-      base.each do |name, price|
-        variants = Service.find_by!(name:).service_variants.order(:position).to_a
-        # The catalogue lists implant brands from the dearest to the cheapest.
-        variants.reverse! if name == 'Установка импланта'
-        variants.each_with_index do |variant, step|
-          from = (price * spec.price_level * (1 + (step * 0.25))).round(-3)
-          clinic.clinic_services.create!(service: variant.service, service_variant: variant,
-                                         price_from: from, price_to: (from * 1.4).round(-3))
-        end
       end
     end
 

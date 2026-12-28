@@ -106,26 +106,37 @@
 
         <div class="mt-8">
           <h2 class="mb-3 text-2xl text-ink"><%= t('clinics.show.services') %></h2>
-          <% if @clinic.clinic_services.any? %>
-            <div class="space-y-3">
-              <% @clinic.clinic_services.each do |clinic_service| %>
-                <div class="rounded-2xl bg-sand p-4">
-                  <p class="font-medium text-ink">
-                    <a href="<%= city_service_procedures_path(city_slug: @clinic.city_slug, service_slug: clinic_service.service.slug) %>"
-                       class="hover:text-pine">
-                      <%= clinic_service.service.name %>
-                    </a><%= " · #{clinic_service.service_variant.name}" if clinic_service.service_variant %>
-                  </p>
-                  <p class="mt-1 text-sm text-ink-faint"><%= clinic_service.service.category %></p>
-                  <% if clinic_service.price_from || clinic_service.price_to %>
-                    <p class="mt-2 text-sm text-pine-strong">
-                      <%= price_range(from: clinic_service.price_from, to: clinic_service.price_to) %>
-                    </p>
-                  <% end %>
-                  <% if clinic_service.try(:notes).present? %>
-                    <p class="mt-2 text-sm text-ink-soft"><%= clinic_service.notes %></p>
-                  <% end %>
-                </div>
+          <% if @price_groups.any? %>
+            <%# Folded by category, so the doctors below stay within reach on a phone. %>
+            <div class="space-y-2">
+              <% @price_groups.each_with_index do |(category, rows), index| %>
+                <details class="group rounded-2xl bg-sand" <%= 'open' if index.zero? %>>
+                  <summary class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 px-4 font-semibold text-ink marker:hidden">
+                    <%= Service.category_title(category) %>
+                    <span aria-hidden="true" class="text-pine transition group-open:rotate-45"><%= line_icon(:plus, classes: 'h-4 w-4') %></span>
+                  </summary>
+                  <ul class="divide-y divide-line border-t border-line px-4">
+                    <% rows.each do |clinic_service| %>
+                      <li class="py-3">
+                        <div class="flex flex-wrap items-baseline justify-between gap-x-4">
+                          <p class="text-ink">
+                            <a href="<%= city_service_procedures_path(city_slug: @clinic.city_slug, service_slug: clinic_service.service.slug) %>"
+                               class="font-medium hover:text-pine">
+                              <%= clinic_service.service.title %></a><%= " · #{clinic_service.service_variant.label}" if clinic_service.service_variant&.label %>
+                          </p>
+                          <% if clinic_service.price_from || clinic_service.price_to %>
+                            <p class="whitespace-nowrap text-sm font-semibold text-pine-strong">
+                              <%= price_range(from: clinic_service.price_from, to: clinic_service.price_to) %>
+                            </p>
+                          <% end %>
+                        </div>
+                        <% if clinic_service.notes.present? %>
+                          <p class="mt-1 text-sm text-ink-soft"><%= clinic_service.notes %></p>
+                        <% end %>
+                      </li>
+                    <% end %>
+                  </ul>
+                </details>
               <% end %>
             </div>
           <% else %>

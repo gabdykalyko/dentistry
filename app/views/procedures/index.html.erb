@@ -16,16 +16,16 @@
   <div class="mt-10 space-y-10">
     <% @grouped_services.each do |category, services| %>
       <section>
-        <h2 class="border-b border-line pb-3 text-xl font-semibold text-ink"><%= category %></h2>
+        <h2 class="border-b border-line pb-3 text-xl font-semibold text-ink"><%= Service.category_title(category) %></h2>
 
-        <div class="mt-4 grid gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+        <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <% services.each do |service| %>
             <a href="<%= city_service_procedures_path(city_slug: current_city_slug, service_slug: service.slug) %>"
-               class="group bg-surface px-5 py-5 transition hover:bg-pine-tint">
-              <span class="block font-medium text-ink group-hover:text-pine-strong"><%= service.name %></span>
-              <span class="mt-1.5 block line-clamp-2 text-sm text-ink-faint">
-                <%= service.description.presence || t('procedures.index.go_to_dentists') %>
-              </span>
+               class="group rounded-2xl border border-line bg-surface px-5 py-4 transition hover:border-pine hover:bg-pine-tint">
+              <span class="block font-medium text-ink group-hover:text-pine-strong"><%= service.title %></span>
+              <% if service.description.present? && I18n.locale == :ru %>
+                <span class="mt-1.5 block line-clamp-2 text-sm text-ink-faint"><%= service.description %></span>
+              <% end %>
             </a>
           <% end %>
         </div>

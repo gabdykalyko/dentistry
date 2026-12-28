@@ -14,7 +14,8 @@ class Avo::Resources::ServiceVariant < Avo::BaseResource
 
   def fields
     # field :avatar, as: :avatar
-    field :name, as: :text
+    field :name, as: :text, help: '«Стандарт» — единственный вариант: на сайте не пишется.'
+    field :name_kk, as: :text
     field :description, as: :textarea
     field :position, as: :number
     field :service, as: :belongs_to

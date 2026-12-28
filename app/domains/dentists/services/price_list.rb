@@ -28,7 +28,7 @@ module Dentists
           Row.new(clinic: clinics[row.clinic_id], service: row.service, variant: row.service_variant,
                   from: row.price_from, to: row.price_to)
         end
-        rows.sort_by { |row| [row.service.name, row.variant&.position.to_i, row.clinic.name] }
+        rows.sort_by { |row| [row.service.position, row.service.name, row.variant&.position.to_i, row.clinic.name] }
       end
       private_class_method :procedures
     end

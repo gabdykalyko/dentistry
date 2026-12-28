@@ -75,9 +75,10 @@ module Account
     end
 
     def build_page
-      @prices = @clinic.clinic_services.includes(:service, :service_variant).order('services.name', 'service_variants.position')
+      @prices = @clinic.clinic_services.includes(:service, :service_variant).order('services.position', 'services.name')
+                       .order('service_variants.position')
                        .references(:services, :service_variants)
-      @services = Service.includes(:service_variants).order(:name)
+      @services = Service.grouped(Service.includes(:service_variants)).flat_map(&:last)
       build_team
       @policy = ClinicPolicy.new(current_user, @clinic)
       @admins = @clinic.clinic_admins.active.includes(:user, :invited_by).in_order_of(:role, %w[owner admin]).order(:accepted_at)
