@@ -120,8 +120,8 @@
         <% @services.each do |service| %>
           <a href="<%= city_service_procedures_path(city_slug: current_city_slug, service_slug: service.slug) %>"
              class="card-lift group rounded-2xl border border-line bg-surface px-5 py-5">
-            <span class="block font-display text-lg text-ink group-hover:text-pine-strong"><%= service.name %></span>
-            <span class="mt-1 block text-sm text-ink-faint"><%= service.category %></span>
+            <span class="block font-display text-lg text-ink group-hover:text-pine-strong"><%= service.title %></span>
+            <span class="mt-1 block text-sm text-ink-faint"><%= service.category_title %></span>
           </a>
         <% end %>
       </div>

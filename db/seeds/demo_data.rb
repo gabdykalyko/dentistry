@@ -3,6 +3,7 @@
 require_relative 'catalogue'
 require_relative 'procedure_guides'
 require_relative 'demo_data/roster'
+require_relative 'demo_data/prices'
 require_relative 'demo_data/fill'
 require_relative 'demo_data/remove'
 

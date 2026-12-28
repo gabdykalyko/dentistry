@@ -112,7 +112,7 @@ class DentistProfile < ApplicationRecord
 
     # A procedure finds only those who do it, not everyone at a clinic with a
     # price for it.
-    matching = Service.where('name ILIKE :query OR category ILIKE :query', query: normalized_query)
+    matching = Service.matching(query)
 
     named_ids = DentistProfile.unscoped.named(query).select(:id)
 

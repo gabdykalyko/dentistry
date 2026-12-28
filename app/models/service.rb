@@ -15,12 +15,26 @@ class Service < ApplicationRecord
   end
   FaqItem = Data.define(:question, :answer)
 
+  # The order categories are listed in, with the key of each one's name in the
+  # locale files. A category typed in the panel comes after, under its own name.
+  CATEGORIES = {
+    'Диагностика' => 'diagnostics', 'Терапия' => 'therapy', 'Эндодонтия' => 'endodontics',
+    'Гигиена' => 'hygiene', 'Эстетика' => 'aesthetics', 'Хирургия' => 'surgery',
+    'Имплантология' => 'implantology', 'Ортопедия' => 'prosthetics', 'Ортодонтия' => 'orthodontics',
+    'Пародонтология' => 'periodontology', 'Детская стоматология' => 'children', 'Гнатология' => 'gnathology'
+  }.freeze
+
+  # Keywords count from the start of a word, and only for a query long enough
+  # to mean something: two letters of a name would otherwise match them all.
+  KEYWORD_QUERY_MIN = 4
+
   # What is ticked in advance for a new doctor, by the service's category:
   # speciality slugs. Only a suggestion: the doctor says what they do
   # (ProcedureChoice). A category that is not listed is suggested to everyone.
   SUGGESTED_FOR = {
     'Терапия' => %w[terapevt endodontist detskiy-stomatolog],
     'Эндодонтия' => %w[terapevt endodontist detskiy-stomatolog],
+    'Гнатология' => %w[gnatolog],
     'Хирургия' => %w[hirurg implantolog],
     'Имплантология' => %w[implantolog],
     'Ортодонтия' => %w[ortodont],
@@ -31,8 +45,20 @@ class Service < ApplicationRecord
     'Детская стоматология' => %w[detskiy-stomatolog]
   }.freeze
 
+  CONSULTATION = 'konsultaciya-i-osmotr'
+  SEDATION = 'lechenie-vo-sne-sedaciya'
+
+  # X-rays and CT: a clinic's service rather than a dentist's. Nobody has them
+  # ticked in advance, and their page lists clinics.
+  def clinic_only? = category == 'Диагностика' && slug != CONSULTATION
+
   # Whether it is ticked in advance for a dentist with these speciality slugs.
-  def suggested_for?(slugs) = !SUGGESTED_FOR.key?(category) || SUGGESTED_FOR[category].intersect?(slugs)
+  # Sedation is something a dentist offers on purpose, so never.
+  def suggested_for?(slugs)
+    return false if clinic_only? || slug == SEDATION
+
+    !SUGGESTED_FOR.key?(category) || SUGGESTED_FOR[category].intersect?(slugs)
+  end
 
   # A new procedure, or one moved to another category, reaches the doctors who
   # have not answered yet.
@@ -48,6 +74,36 @@ class Service < ApplicationRecord
   validates(*GUIDE_PARTS.flat_map { |part| %W[guide_#{part}_ru guide_#{part}_kk] }, length: { maximum: GUIDE_MAX_LENGTH })
 
   scope :by_category, ->(category) { where(category: category) }
+  scope :in_catalogue_order, -> { order(:position, :name) }
+
+  # What a patient typed: the name in either language, the category, or an
+  # everyday word («вырвать зуб»).
+  scope :matching, lambda { |query|
+    text = query.to_s.strip
+    like = "%#{sanitize_sql_like(text)}%"
+    found = where('services.name ILIKE :like OR services.name_kk ILIKE :like OR services.category ILIKE :like', like:)
+    next found if text.length < KEYWORD_QUERY_MIN
+
+    found.or(where('services.keywords ~* ?', "\\m#{Regexp.escape(text)}"))
+  }
+
+  # [[category, procedures]] as every list shows them.
+  def self.grouped(scope = all)
+    scope.in_catalogue_order.group_by(&:category)
+         .sort_by { |category, _| [CATEGORIES.keys.index(category) || CATEGORIES.size, category] }
+  end
+
+  def self.category_title(category)
+    key = CATEGORIES[category]
+    key ? I18n.t("service_categories.#{key}") : category
+  end
+
+  def category_title = self.class.category_title(category)
+
+  # The name in the reader's language; `name` stays the Russian one, the slug's.
+  def title(locale = I18n.locale)
+    (name_kk.presence if locale.to_s == 'kk') || name
+  end
 
   def guide(locale = I18n.locale)
     text = ->(part) { guide_text(part, locale) }

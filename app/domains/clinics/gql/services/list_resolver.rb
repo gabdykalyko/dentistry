@@ -10,7 +10,7 @@ module Clinics
                                      description: 'Only procedures somebody in this city does.'
 
         def resolve(city_slug: nil)
-          services = Service.includes(:service_variants).order(:category, :name)
+          services = Service.includes(:service_variants).order(:category, :position, :name)
           return services if city_slug.blank?
 
           doctors = DentistProfile.approved.in_city_slug(city_slug)

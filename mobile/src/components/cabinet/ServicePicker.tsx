@@ -24,7 +24,7 @@ export function ServicePicker({ value, onChange }: { value: Variant | null; onCh
   const variants = useMemo<Variant[]>(
     () =>
       (services ?? []).flatMap((service) =>
-        service.serviceVariants.map((variant) => ({ id: variant.id, label: `${service.name} · ${variant.name}` })),
+        service.serviceVariants.map((variant) => ({ id: variant.id, label: [service.name, variant.name].filter(Boolean).join(' · ') })),
       ),
     [services],
   )

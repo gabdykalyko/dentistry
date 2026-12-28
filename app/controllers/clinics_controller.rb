@@ -26,6 +26,7 @@ class ClinicsController < ApplicationController
                     .includes(:clinic_branches, :opening_hours, clinic_services: %i[service service_variant])
                     .find(params.expect(:id))
     load_dentists
+    @price_groups = price_groups
     @can_request_membership = current_user&.dentist_profile.present?
     @reviews = @clinic.reviews.visible.includes(:author).recent_first.limit(20)
 
@@ -38,6 +39,16 @@ class ClinicsController < ApplicationController
   end
 
   private
+
+  # [[category, price rows]] in the catalogue's order: a clinic can price eighty
+  # variants, which a flat list cannot be read as.
+  def price_groups
+    rows = @clinic.clinic_services.sort_by do |row|
+      [row.service.position, row.service.name, row.service_variant&.position.to_i]
+    end
+    by_category = rows.group_by { |row| row.service.category }
+    by_category.sort_by { |category, _| Service::CATEGORIES.keys.index(category) || Service::CATEGORIES.size }
+  end
 
   # The clinic's dentists, and each one's next free times here for booking from
   # the clinic's page: one board for all of them, two queries.
@@ -72,7 +83,7 @@ class ClinicsController < ApplicationController
   end
 
   def show_description
-    services = @clinic.clinic_services.map { |clinic_service| clinic_service.service.name }.uniq.first(5)
+    services = @price_groups.flat_map(&:last).map { |row| row.service.title }.uniq.first(5)
     parts = ["#{@clinic.name}, #{@clinic.city}, #{@clinic.address}"]
     parts << rating_summary if @clinic.reviews_count.to_i.positive?
     parts << t('clinics.show.meta_services', services: services.join(', ')) if services.any?

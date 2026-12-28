@@ -76,7 +76,7 @@ module Account
 
     def build_page
       @prices = prices
-      @services = Service.includes(:service_variants).order(:name)
+      @services = Service.grouped(Service.includes(:service_variants)).flat_map(&:last)
       build_team
       @policy = ClinicPolicy.new(current_user, @clinic)
       @found = DentistProfile.to_invite(params[:dentist_q], except: @team.map(&:dentist_profile_id))
@@ -93,8 +93,8 @@ module Account
     end
 
     def prices
-      @clinic.clinic_services.includes(:service, :service_variant).order('services.name', 'service_variants.position')
-             .references(:services, :service_variants)
+      @clinic.clinic_services.includes(:service, :service_variant).order('services.position', 'services.name')
+             .order('service_variants.position').references(:services, :service_variants)
     end
 
     def signed_out(heading)

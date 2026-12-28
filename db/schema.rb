@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_160100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_170100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "pg_catalog.plpgsql"
@@ -398,6 +398,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_160100) do
     t.integer "position", default: 0, null: false
     t.uuid "service_id", null: false
     t.datetime "updated_at", null: false
+    t.string "name_kk"
     t.index ["service_id", "name"], name: "index_service_variants_on_service_id_and_name", unique: true
     t.index ["service_id"], name: "index_service_variants_on_service_id"
   end
@@ -420,6 +421,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_160100) do
     t.text "guide_faq_ru"
     t.text "guide_faq_kk"
     t.datetime "guide_reviewed_at"
+    t.string "name_kk"
+    t.text "keywords"
+    t.integer "position", default: 0, null: false
     t.index ["category"], name: "index_services_on_category"
     t.index ["name"], name: "index_services_on_name", unique: true
     t.index ["slug"], name: "index_services_on_slug", unique: true

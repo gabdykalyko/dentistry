@@ -24,6 +24,7 @@ class DentistsController < ApplicationController
     @applied_filters = [(@sort unless @sort == 'distance'), @district, @clinic_id, @date, *@quick.values].compact_blank
 
     load_listing
+    @clinic_procedure = procedure_done_at_clinics
     track_event(:search, **@listing.search_summary)
     @clinics = Clinic.approved.in_city_slug(current_city_slug).order(:name)
     @specializations = Specialization.order(:name)
@@ -99,6 +100,13 @@ class DentistsController < ApplicationController
     Service.where(slug: slugs).to_h do |service|
       [service.slug, city_service_procedures_path(city_slug:, service_slug: service.slug)]
     end
+  end
+
+  # A search for an X-ray finds no dentists: point to the clinics that do it.
+  def procedure_done_at_clinics
+    return unless @query && @cards.empty?
+
+    Service.matching(@query).in_catalogue_order.find { |service| service.clinic_only? || service.slug == Service::SEDATION }
   end
 
   def resolve_date

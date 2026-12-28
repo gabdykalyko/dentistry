@@ -57,6 +57,7 @@
                title: t('dentists.index.empty_title'),
                body: @applied_filters.any? || @query.present? ? t('dentists.index.empty_body') : t('dentists.index.empty_city_body'),
                actions: [
+                 ([t('dentists.index.procedure_link', procedure: @clinic_procedure.title), city_service_procedures_path(city_slug: current_city_slug, service_slug: @clinic_procedure.slug), :primary] if @clinic_procedure),
                  (@applied_filters.any? || @query.present? ? [t('filters.reset_all'), city_dentists_path(city_slug: current_city_slug), :secondary] : nil),
                  [t('empty.suggest_dentist'), new_suggestion_path, :primary]
                ].compact %>

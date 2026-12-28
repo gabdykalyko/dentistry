@@ -91,16 +91,19 @@ class SitemapsController < ApplicationController
 
   # City and procedure pairs with a clinic that has a price and a dentist who
   # does it.
+  # X-rays and CT need no dentist: their pages list clinics.
   def service_urls
-    ClinicService.joins(:service, clinic: { clinic_memberships: { dentist_profile: :dentist_services } })
-                 .merge(Clinic.approved).merge(ClinicMembership.active).merge(DentistProfile.approved)
-                 .where('dentist_services.service_id = clinic_services.service_id')
-                 .distinct
-                 .pluck('clinics.city_slug', 'services.slug')
-                 .flat_map do |city_slug, service_slug|
+    with_dentists = ClinicService.joins(:service, clinic: { clinic_memberships: { dentist_profile: :dentist_services } })
+                                 .merge(Clinic.approved).merge(ClinicMembership.active).merge(DentistProfile.approved)
+                                 .where('dentist_services.service_id = clinic_services.service_id')
+    by_clinic = ClinicService.joins(:service, :clinic).merge(Clinic.approved)
+                             .where(services: { category: 'Диагностика' }).where.not(services: { slug: Service::CONSULTATION })
+    (service_pairs(with_dentists) | service_pairs(by_clinic)).flat_map do |city_slug, service_slug|
       entry(:city_service_procedures, city_slug:, service_slug:, priority: '0.8')
     end
   end
+
+  def service_pairs(scope) = scope.distinct.pluck('clinics.city_slug', 'services.slug')
 
   def profile_urls
     DentistProfile.approved.pluck(:id, :updated_at).flat_map do |id, updated_at|

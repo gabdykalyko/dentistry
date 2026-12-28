@@ -4,6 +4,9 @@
 # specialities and procedures exist in the HTML.
 class HomeController < ApplicationController
   POPULAR_LIMIT = 8
+  # The procedures the front page names; the rest are one link away.
+  POPULAR_SERVICES = %w[konsultaciya-i-osmotr lechenie-kariesa lechenie-pulpita professionalnaya-chistka-zubov
+                        udalenie-zuba ustanovka-implanta koronka-na-zub brekety otbelivanie-zubov].freeze
   # Dentists shown with their free times on the first screen.
   FREE_NOW = 3
   # A city's average rating is shown once this many reviews stand behind it;
@@ -15,20 +18,20 @@ class HomeController < ApplicationController
   # that procedure, otherwise to the dentists of the speciality that treats it.
   # One whose target does not exist is left out rather than linked to nothing.
   PROBLEMS = [
-    { key: 'toothache', specialization: 'terapevt' },
-    { key: 'extraction', specialization: 'hirurg' },
+    { key: 'toothache', service: 'konsultaciya-i-osmotr', specialization: 'terapevt' },
+    { key: 'extraction', service: 'udalenie-zuba', specialization: 'hirurg' },
     { key: 'implant', service: 'ustanovka-implanta', specialization: 'implantolog' },
-    { key: 'bite', specialization: 'ortodont' },
-    { key: 'gums', specialization: 'parodontolog' },
+    { key: 'bite', service: 'brekety', specialization: 'ortodont' },
+    { key: 'gums', service: 'lechenie-desen', specialization: 'parodontolog' },
     { key: 'cleaning', service: 'professionalnaya-chistka-zubov', specialization: 'parodontolog' },
-    { key: 'child', specialization: 'detskiy-stomatolog' },
-    { key: 'crown', specialization: 'ortoped' }
+    { key: 'child', service: 'lechenie-kariesa-molochnogo-zuba', specialization: 'detskiy-stomatolog' },
+    { key: 'crown', service: 'koronka-na-zub', specialization: 'ortoped' }
   ].freeze
 
   def show
     @problems = problem_links
     @specializations = Specialization.order(:name).limit(POPULAR_LIMIT)
-    @services = Service.order(:name).limit(POPULAR_LIMIT).select(&:slug)
+    @services = Service.where(slug: POPULAR_SERVICES).sort_by { |service| POPULAR_SERVICES.index(service.slug) }
     @services_count = Service.count
     @free_day, @free_cards = free_now
     @stats = city_stats

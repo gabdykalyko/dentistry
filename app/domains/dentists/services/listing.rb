@@ -19,7 +19,7 @@ module Dentists
 
       # `distance_km`: from the patient's point to the card's clinic, when they
       # said where they are and the clinic has coordinates.
-      Card = Data.define(:dentist, :membership, :price_from, :price_to, :case_count, :slots, :distance_km)
+      Card = Data.define(:dentist, :membership, :price_from, :price_to, :case_count, :slots, :distance_km, :price_note)
 
       attr_reader :page
 
@@ -133,7 +133,7 @@ module Dentists
       def card_for(dentist, membership, offer, board, counts)
         Card.new(dentist:, membership:, case_count: counts.fetch(dentist.id, 0),
                  price_from: service ? offer&.dig(:from) : membership&.consultation_price,
-                 price_to: offer&.dig(:to),
+                 price_to: offer&.dig(:to), price_note: offer&.dig(:note),
                  slots: membership ? slots(board, membership) : [],
                  distance_km: membership && nearby&.distance_km(membership.clinic))
       end

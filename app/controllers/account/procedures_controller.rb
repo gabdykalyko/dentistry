@@ -7,7 +7,7 @@ module Account
     before_action :require_dentist
 
     def show
-      @grouped = Service.order(:category, :name).group_by(&:category)
+      @grouped = Service.grouped
       @chosen = @dentist.dentist_services.pluck(:service_id).to_set
       @priced = priced_service_ids
       cabinet_page(t('cabinet.items.procedures'))

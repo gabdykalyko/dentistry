@@ -11,7 +11,7 @@ module Dentists
         @city_slug = city_slug
       end
 
-      # { dentist_profile_id => { membership:, from:, to: } } for a page of
+      # { dentist_profile_id => { membership:, from:, to:, note: } } for a page of
       # dentists, in one query.
       def for(dentists)
         memberships = dentists.flat_map { |dentist| dentist.clinic_memberships.select(&:active?) }
@@ -28,13 +28,22 @@ module Dentists
       # many clinics that covers, counting clinics where somebody does it. Nil
       # when none has a price, so the page says nothing rather than show an
       # invented range.
-      def city_range
-        from, to, clinics = offered_here.where(clinic_id: clinics_doing_it).where.not(price_from: nil).pick(
+      # `by_clinic`: the page lists clinics, so no dentist has to do it.
+      def city_range(by_clinic: false)
+        offered = by_clinic ? offered_here : offered_here.where(clinic_id: clinics_doing_it)
+        from, to, clinics = offered.where.not(price_from: nil).pick(
           Arel.sql('MIN(clinic_services.price_from)'),
           Arel.sql('MAX(COALESCE(clinic_services.price_to, clinic_services.price_from))'),
           Arel.sql('COUNT(DISTINCT clinic_services.clinic_id)')
         )
         { from:, to:, clinics: } if from
+      end
+
+      # [[clinic, its price rows]] for a procedure that is listed by clinic,
+      # the cheapest first.
+      def by_clinic
+        rows = offered_here.includes(:service_variant, clinic: { logo_attachment: :blob }).to_a
+        rows.group_by(&:clinic).sort_by { |clinic, prices| [prices.filter_map(&:price_from).min || BigDecimal::INFINITY, clinic.name] }
       end
 
       # An ORDER BY on each dentist's cheapest price, built from Arel nodes so
@@ -60,10 +69,12 @@ module Dentists
         ClinicService.where(service:).joins(:clinic).merge(Clinic.approved.in_city_slug(city_slug))
       end
 
+      # The note is the one beside the lowest price, the figure a card shows.
       def clinic_prices(clinic_ids)
-        offered_here.where(clinic_id: clinic_ids).group(:clinic_id)
-                    .pluck(:clinic_id, Arel.sql('MIN(clinic_services.price_from)'), Arel.sql('MAX(clinic_services.price_to)'))
-                    .to_h { |clinic_id, from, to| [clinic_id, { from:, to: }] }
+        offered_here.where(clinic_id: clinic_ids).to_a.group_by(&:clinic_id).transform_values do |rows|
+          cheapest = rows.min_by { |row| row.price_from || BigDecimal::INFINITY }
+          { from: cheapest.price_from, to: rows.filter_map(&:price_to).max, note: cheapest.notes }
+        end
       end
 
       def cheapest(memberships, prices)

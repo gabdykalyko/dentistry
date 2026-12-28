@@ -1,8 +1,11 @@
 # frozen_string_literal: true
 
+require_relative 'procedures'
+
 # The reference lists every deployment has, production included: what a dentist
 # can be and what a clinic can price. Read by db/seeds.rb and the demo fill
-# (db/seeds/demo_data.rb). Creates only what is missing.
+# (db/seeds/demo_data.rb). Creates only what is missing; the
+# procedures themselves are in procedures.rb.
 module CatalogueSeeds
   SPECIALIZATIONS = [
     { name: 'Терапевт', category: 'Общая стоматология' },
@@ -16,38 +19,6 @@ module CatalogueSeeds
     { name: 'Эндодонтист', category: 'Терапия' }
   ].freeze
 
-  SERVICES = [
-    {
-      name: 'Лечение кариеса',
-      category: 'Терапия',
-      description: 'Лечение кариозных поражений зубов',
-      variants: [
-        { name: 'Поверхностный', position: 1 },
-        { name: 'Средний', position: 2 },
-        { name: 'Глубокий', position: 3 }
-      ]
-    },
-    {
-      name: 'Лечение пульпита',
-      category: 'Терапия',
-      description: 'Эндодонтическое лечение воспаления пульпы',
-      variants: [
-        { name: 'Под микроскопом', position: 1 },
-        { name: 'Эндомотором', position: 2 }
-      ]
-    },
-    {
-      name: 'Установка импланта',
-      category: 'Имплантология',
-      description: 'Установка зубного импланта',
-      variants: [
-        { name: 'Nobel Biocare', position: 1 },
-        { name: 'Straumann', position: 2 },
-        { name: 'Osstem', position: 3 }
-      ]
-    }
-  ].freeze
-
   module_function
 
   def specializations
@@ -58,23 +29,33 @@ module CatalogueSeeds
     end
   end
 
+  # Procedures are found by slug (their address), or by name for one added by
+  # hand. What is already there keeps what was typed in the panel: only empty
+  # fields are filled. Returns them by Russian name.
   def services
-    SERVICES.each_with_object({}) do |attributes, collection|
-      service = Service.find_or_create_by!(name: attributes[:name]) do |record|
-        record.category = attributes[:category]
-        record.description = attributes[:description]
-      end
-      variants(service, attributes[:variants])
-      collection[attributes[:name]] = service
+    ProcedureCatalogue::ENTRIES.each_with_index.to_h do |entry, index|
+      service = procedure(entry)
+      fill(service, name_kk: entry.name_kk, keywords: entry.keywords)
+      fill(service, position: index + 1) if service.position.zero?
+      variants(service, entry.variants)
+      [entry.name, service]
     end
   end
 
+  def procedure(entry)
+    Service.find_by(slug: entry.slug) || Service.find_by(name: entry.name) ||
+      Service.create!(slug: entry.slug, name: entry.name, category: entry.category)
+  end
+
   def variants(service, list)
-    list.each do |attributes|
-      ServiceVariant.find_or_create_by!(service:, name: attributes[:name]) do |variant|
-        variant.description = attributes[:description]
-        variant.position = attributes[:position]
-      end
+    list.each_with_index do |(name, name_kk), index|
+      variant = ServiceVariant.find_or_create_by!(service:, name:) { |record| record.position = index + 1 }
+      fill(variant, name_kk:)
     end
+  end
+
+  def fill(record, values)
+    empty = values.reject { |attribute, _| attribute != :position && record[attribute].present? }
+    record.update!(empty) if empty.any?
   end
 end

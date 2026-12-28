@@ -12,6 +12,9 @@ module Clinics
         field :category, String, null: false
         field :description, String, null: true
         field :service_variants, [::Clinics::GQL::ServiceVariants::Type], null: false
+
+        def name = object.title(context[:locale])
+        def category = context[:locale] == 'kk' ? I18n.with_locale(:kk) { object.category_title } : object.category
       end
     end
   end

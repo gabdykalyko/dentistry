@@ -100,33 +100,17 @@
           <section class="mt-8" aria-labelledby="dentist-prices">
             <h2 id="dentist-prices" class="mb-3 text-2xl text-ink"><%= t('dentists.show.prices') %></h2>
             <% several = @clinics.size > 1 %>
-            <div class="overflow-hidden rounded-2xl border border-line">
-              <table class="w-full text-left text-sm">
-                <thead class="bg-sand text-xs font-semibold uppercase tracking-wider text-ink-faint">
-                  <tr>
-                    <th scope="col" class="px-4 py-2.5"><%= t('dentists.show.price_procedure') %></th>
-                    <% if several %><th scope="col" class="hidden px-4 py-2.5 sm:table-cell"><%= t('dentists.show.price_clinic') %></th><% end %>
-                    <th scope="col" class="px-4 py-2.5 text-right"><%= t('dentists.show.price_cost') %></th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-line">
-                  <% @prices.each do |row| %>
-                    <tr>
-                      <td class="px-4 py-3 text-ink">
-                        <% if row.visit? %>
-                          <%= t('dentists.show.price_visit') %>
-                        <% else %>
-                          <a href="<%= city_service_procedures_path(city_slug: row.clinic.city_slug, service_slug: row.service.slug) %>" class="transition hover:text-pine"><%= row.service.name %></a><% if row.variant %><span class="text-ink-faint"> · <%= row.variant.name %></span><% end %>
-                        <% end %>
-                        <% if several %><span class="block text-xs text-ink-faint sm:hidden"><%= row.clinic.name %></span><% end %>
-                      </td>
-                      <% if several %><td class="hidden px-4 py-3 text-ink-soft sm:table-cell"><%= row.clinic.name %></td><% end %>
-                      <td class="whitespace-nowrap px-4 py-3 text-right font-semibold text-pine-strong"><%= price_range(from: row.from, to: row.to) %></td>
-                    </tr>
-                  <% end %>
-                </tbody>
-              </table>
-            </div>
+            <%# A doctor can have dozens of prices; the first ones show what they cost, the rest unfold. %>
+            <%= render 'dentists/price_table', rows: @prices.first(8), several: %>
+            <% if @prices.size > 8 %>
+              <details class="group mt-2">
+                <summary class="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-semibold text-pine marker:hidden">
+                  <%= t('dentists.show.all_prices', count: @prices.size) %>
+                  <span aria-hidden="true" class="transition group-open:rotate-45"><%= line_icon(:plus, classes: 'h-4 w-4') %></span>
+                </summary>
+                <%= render 'dentists/price_table', rows: @prices.drop(8), several: %>
+              </details>
+            <% end %>
             <p class="mt-2 text-xs text-ink-faint"><%= t('dentists.show.prices_note') %></p>
           </section>
         <% end %>

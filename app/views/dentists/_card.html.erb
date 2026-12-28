@@ -97,7 +97,10 @@
       <p class="text-lg font-bold text-ink lg:mt-1">
         <% if price_from || price_to %>
           <%= price_from ? t('dentists.card.price_from', price: money(price_from)) : t('prices.up_to', price: money(price_to)) %>
-          <span class="block text-xs font-medium text-ink-faint"><%= procedure ? procedure.name.downcase : t('dentists.card.visit') %></span>
+          <span class="block text-xs font-medium text-ink-faint"><%= procedure ? procedure.title.downcase : t('dentists.card.visit') %></span>
+          <% if procedure && local_assigns[:offer]&.dig(:note).present? %>
+            <span class="ml-auto mt-1 block max-w-56 break-words text-xs font-normal text-ink-soft"><%= price_note(offer[:note]) %></span>
+          <% end %>
         <% else %>
           <span class="block text-sm font-medium text-ink-faint"><%= t('dentists.card.price_unknown') %></span>
         <% end %>

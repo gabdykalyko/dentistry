@@ -56,7 +56,7 @@ class DentistCase < ApplicationRecord
   end
 
   def procedure_name
-    service&.name || procedure_type
+    service&.title || procedure_type
   end
 
   # What a profile compares: for each view that has both, the first before and

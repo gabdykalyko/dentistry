@@ -36,8 +36,8 @@
         <% @prices.each do |price| %>
           <li class="grid gap-1 p-5 sm:grid-cols-[minmax(0,1fr)_12rem_auto] sm:items-center sm:gap-6">
             <div class="min-w-0">
-              <p class="font-medium text-ink"><%= [price.service.name, price.service_variant&.name].compact.join(' · ') %></p>
-              <% unless @done.include?(price.service_id) %>
+              <p class="font-medium text-ink"><%= [price.service.title, price.service_variant&.label].compact.join(' · ') %></p>
+              <% unless @done.include?(price.service_id) || price.service.clinic_only? %>
                 <p class="mt-1 text-sm text-gold"><%= t('my_clinics.nobody_does') %></p>
               <% end %>
               <% if price.notes.present? %><p class="mt-1 text-sm text-ink-faint"><%= price.notes %></p><% end %>
@@ -62,7 +62,7 @@
         <div class="col-span-2 md:col-span-1">
           <%= form.label :service_variant_id, t('my_clinics.service'), class: 'block text-sm text-ink-soft' %>
           <%= form.select :service_variant_id,
-                          @services.filter_map { |service| [service.name, service.service_variants.map { |variant| [variant.name, variant.id] }] if service.service_variants.any? },
+                          @services.filter_map { |service| [service.title, service.service_variants.map { |variant| [variant.title, variant.id] }] if service.service_variants.any? },
                           { include_blank: t('my_clinics.choose_service') }, required: true, class: field %>
         </div>
         <div>
@@ -76,7 +76,7 @@
       </div>
       <div class="mt-4">
         <%= form.label :notes, t('my_clinics.notes'), class: 'block text-sm text-ink-soft' %>
-        <%= form.text_field :notes, maxlength: 300, class: field %>
+        <%= form.text_field :notes, maxlength: ClinicService::NOTE_MAX, placeholder: t('my_clinics.notes_placeholder'), class: field %>
       </div>
       <p class="mt-3 text-sm text-ink-faint"><%= t('my_clinics.price_hint') %></p>
       <%= form.submit t('my_clinics.add'), class: 'mt-4 inline-flex min-h-11 cursor-pointer items-center rounded-full bg-pine px-6 font-semibold text-white transition hover:bg-pine-strong' %>
@@ -94,7 +94,7 @@
               <p class="text-sm text-ink-faint"><%= t("my_clinics.member_status.#{membership.status}") %></p>
               <% if membership.active? %>
                 <%= render 'account/clinics/member_price', membership: %>
-                <% done = membership.dentist_profile.services.map(&:name).sort %>
+                <% done = membership.dentist_profile.services.map(&:title).sort %>
                 <details class="mt-1 text-sm text-ink-soft">
                   <summary class="min-h-10 cursor-pointer py-2"><%= t('my_clinics.does', count: done.size) %></summary>
                   <p class="leading-6"><%= done.join(', ').presence || t('my_clinics.does_nothing') %></p>

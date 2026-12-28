@@ -11,7 +11,7 @@ module PageStructuredDataHelper
     {
       '@context' => 'https://schema.org',
       '@type' => 'MedicalProcedure',
-      name: service.name,
+      name: service.title,
       url:,
       description: guide&.about.presence || description,
       howPerformed: guide&.stages.presence&.join(' '),
