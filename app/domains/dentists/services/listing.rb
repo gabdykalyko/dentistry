@@ -96,7 +96,7 @@ module Dentists
       # must not be offered. Two queries over the dentists the other filters let
       # through.
       def free_on(day, scope)
-        memberships = ClinicMembership.active.where(dentist_profile_id: scope.select(:id)).includes(:work_schedules)
+        memberships = ClinicMembership.listed.where(dentist_profile_id: scope.select(:id)).includes(:work_schedules, clinic: :opening_hours)
         Appointments::Services::SlotBoard.new(memberships, dates: [day]).dentist_profile_ids_with_slots
       end
 
@@ -122,7 +122,7 @@ module Dentists
 
       def page_of_dentists
         ordered.includes(:user, :specializations, { photo_attachment: :blob },
-                         clinic_memberships: [:work_schedules, { clinic: { logo_attachment: :blob } }])
+                         clinic_memberships: [:work_schedules, { clinic: [:opening_hours, { logo_attachment: :blob }] }])
                .limit(PER_PAGE).offset((page - 1) * PER_PAGE).to_a
       end
 
@@ -147,7 +147,7 @@ module Dentists
       end
 
       def city_memberships(dentist)
-        dentist.clinic_memberships.select { |membership| membership.active? && membership.clinic.city_slug == city_slug }
+        dentist.clinic_memberships.select { |membership| membership.listed? && membership.clinic.city_slug == city_slug }
       end
 
       def home_membership(dentist)

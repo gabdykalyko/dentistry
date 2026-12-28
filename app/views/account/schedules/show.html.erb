@@ -47,13 +47,34 @@
       </div>
       <p class="mt-3 text-sm text-ink-faint"><%= t('schedule.hours_by_clinic') %></p>
     <% else %>
-      <p class="mt-3 text-sm text-ink-faint"><%= t('schedule.no_hours') %></p>
+      <p class="mt-3 text-sm text-ink-faint"><%= t(@memberships.any? { |membership| membership.clinic.opening_hours.any? } ? 'schedule.by_clinic_hours' : 'schedule.no_hours') %></p>
     <% end %>
   </section>
 
   <section class="mt-10" aria-labelledby="schedule-days-off">
     <h2 id="schedule-days-off" class="font-sans text-xs font-semibold uppercase tracking-wider text-ink-faint"><%= t('schedule.days_off') %></h2>
     <p class="mt-2 text-sm text-ink-soft"><%= t('schedule.hint') %></p>
+    <% if @affected.present? %>
+      <div class="mt-4 rounded-3xl border border-danger/30 bg-danger-tint p-5" role="alert">
+        <p class="font-semibold text-danger"><%= t('schedule.affected', count: @affected.size) %></p>
+        <ul class="mt-3 space-y-2 text-sm text-ink">
+          <% @affected.each do |appointment| %>
+            <li>
+              <a href="<%= account_request_path(id: appointment) %>" class="underline underline-offset-2">
+                <%= datetime_local(appointment.scheduled_at || appointment.requested_at) %> · <%= appointment.patient_name %></a>
+              · <%= appointment.clinic.name %> · <%= t("visits.status.#{appointment.status}") %>
+            </li>
+          <% end %>
+        </ul>
+        <p class="mt-3 text-sm text-ink-soft"><%= t('schedule.affected_hint') %></p>
+        <%= form_with url: account_days_off_path, class: 'mt-4' do %>
+          <%= hidden_field_tag 'day_off[starts_on]', @asked.first, id: nil %>
+          <%= hidden_field_tag 'day_off[ends_on]', @asked.last, id: nil %>
+          <%= hidden_field_tag :confirm, @affected.map(&:id).join(','), id: nil %>
+          <%= submit_tag t('schedule.add_anyway'), name: nil, class: 'inline-flex min-h-11 cursor-pointer items-center rounded-full bg-pine px-6 font-semibold text-white transition hover:bg-pine-strong' %>
+        <% end %>
+      </div>
+    <% end %>
     <div class="mt-4 grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <div>
         <% if @days_off.any? %>

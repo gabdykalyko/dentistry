@@ -12,7 +12,7 @@ import type {
   RemoveDayOffMutationVariables,
 } from '@/api/generated/types'
 import { DateInput } from '@/components/DateInput'
-import { formatDay } from '@/lib/format'
+import { formatDay, formatWhen } from '@/lib/format'
 import { useSession } from '@/lib/session'
 import { colors, radius, space } from '@/lib/theme'
 
@@ -33,18 +33,28 @@ export default function ScheduleScreen() {
   const [to, setTo] = useState(new Date())
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  // Visits already booked on the chosen days: listed, and asked about.
+  const [affected, setAffected] = useState<NonNullable<AddDayOffMutation['addDayOff']>['affected']>([])
   const text = copy.schedule
 
   const formatDate = (iso: string) => formatDay(iso, locale, { month: 'long' })
 
-  const add = async () => {
+  const add = async (keepAppointments = false) => {
     setBusy(true)
     setError(null)
     const data = await addDayOff
-      .mutateAsync({ input: { startsOn: isoDate(from), endsOn: isoDate(to < from ? from : to) } })
+      .mutateAsync({ input: { startsOn: isoDate(from), endsOn: isoDate(to < from ? from : to), keepAppointments } })
       .catch(() => null)
-    if (!data?.addDayOff?.dayOff) setError(text.failed)
+    const booked = data?.addDayOff?.affected ?? []
+    setAffected(booked)
+    if (!data?.addDayOff?.dayOff && !booked.length) setError(text.failed)
     setBusy(false)
+  }
+
+  // Other dates, other visits: the question is asked again.
+  const pick = (set: (date: Date) => void) => (date: Date) => {
+    setAffected([])
+    set(date)
   }
 
   const remove = async (id: string) => {
@@ -98,16 +108,27 @@ export default function ScheduleScreen() {
       )}
 
       <View style={styles.card}>
-        <DateField label={text.from} value={from} onChange={setFrom} locale={locale} />
-        <DateField label={text.to} value={to < from ? from : to} onChange={setTo} minimum={from} locale={locale} />
+        <DateField label={text.from} value={from} onChange={pick(setFrom)} locale={locale} />
+        <DateField label={text.to} value={to < from ? from : to} onChange={pick(setTo)} minimum={from} locale={locale} />
         {error ? <Text style={styles.error}>{error}</Text> : null}
+        {affected.length ? (
+          <View style={styles.affected}>
+            <Text style={styles.error}>{text.affected}</Text>
+            {affected.map((visit) => (
+              <Text key={visit.id} style={styles.hours}>
+                {formatWhen(visit.requestedAt, locale)} · {visit.patientName} · {visit.clinic.name}
+              </Text>
+            ))}
+            <Text style={styles.muted}>{text.affectedHint}</Text>
+          </View>
+        ) : null}
         <Pressable
           style={({ pressed }) => [styles.primary, (pressed || busy) && styles.primaryPressed]}
-          onPress={add}
+          onPress={() => add(affected.length > 0)}
           disabled={busy}
           accessibilityRole="button"
         >
-          <Text style={styles.primaryText}>{text.add}</Text>
+          <Text style={styles.primaryText}>{affected.length ? text.addAnyway : text.add}</Text>
         </Pressable>
       </View>
     </ScrollView>
@@ -144,6 +165,7 @@ const styles = StyleSheet.create({
   weekday: { width: 56, fontSize: 15, color: colors.inkFaint },
   hours: { fontSize: 15, color: colors.ink },
   muted: { fontSize: 14, color: colors.inkSoft, lineHeight: 20 },
+  affected: { gap: space(2) },
   dayOff: {
     flexDirection: 'row',
     justifyContent: 'space-between',

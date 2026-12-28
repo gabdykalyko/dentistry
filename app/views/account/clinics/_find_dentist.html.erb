@@ -1,0 +1,32 @@
+<%# How a dentist gets onto the team: found by name here and invited, or sent
+    a link to ask with. Locals: clinic, found (nil until searched). %>
+<div id="find-dentist" class="mt-4 rounded-3xl border border-line bg-surface p-5 sm:p-6">
+  <p class="font-semibold text-ink"><%= t('team_search.heading') %></p>
+  <%= form_with url: account_clinic_path(id: clinic, anchor: 'find-dentist'), method: :get, class: 'mt-3 flex flex-wrap gap-2' do %>
+    <%= search_field_tag :dentist_q, params[:dentist_q], required: true, aria: { label: t('team_search.label') }, placeholder: t('team_search.label'),
+                         class: 'min-w-0 flex-1 rounded-2xl border border-line bg-canvas px-4 py-2.5 text-ink focus:border-pine focus:outline-none' %>
+    <%= submit_tag t('team_search.find'), name: nil, class: 'min-h-11 cursor-pointer rounded-full border border-line-strong px-5 font-semibold text-ink transition hover:bg-sand' %>
+  <% end %>
+  <% if found&.any? %>
+    <ul class="mt-4 divide-y divide-line">
+      <% found.each do |dentist| %>
+        <li class="flex flex-wrap items-center justify-between gap-3 py-3">
+          <div class="min-w-0">
+            <p class="text-ink"><a href="<%= dentist_path(id: dentist) %>" class="hover:text-pine"><%= dentist.user.full_name %></a></p>
+            <p class="text-sm text-ink-faint"><%= dentist.specializations.map(&:name).join(', ') %></p>
+          </div>
+          <%= button_to t('team_search.invite'), account_clinic_memberships_path(clinic_id: clinic), params: { dentist_profile_id: dentist.id },
+                        class: 'inline-flex min-h-10 cursor-pointer items-center rounded-full bg-pine px-4 text-sm font-semibold text-white transition hover:bg-pine-strong' %>
+        </li>
+      <% end %>
+    </ul>
+  <% elsif found %>
+    <p class="mt-4 text-sm text-ink-soft"><%= t('team_search.none') %></p>
+  <% end %>
+  <% if clinic.approved? %>
+    <p class="mt-4 text-sm text-ink-soft"><%= t('team_search.link') %></p>
+    <p class="mt-1 select-all break-all rounded-2xl bg-sand px-3 py-2 text-sm text-ink"><%= account_join_url(clinic_id: clinic) %></p>
+  <% else %>
+    <p class="mt-4 text-sm text-ink-faint"><%= t('team_search.link_later') %></p>
+  <% end %>
+</div>

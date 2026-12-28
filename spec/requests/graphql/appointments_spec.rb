@@ -162,7 +162,7 @@ RSpec.describe 'GraphQL appointments', type: :request do
       Appointment.create!(**attributes)
 
       expect { Appointment.new(**attributes, guest_name: 'Второй').save(validate: false) }
-        .to raise_error(ActiveRecord::RecordNotUnique)
+        .to raise_error(ActiveRecord::ExclusionViolation)
     end
 
     it 'frees the half hour again once the first appointment is called off' do

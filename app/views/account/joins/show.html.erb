@@ -1,0 +1,17 @@
+<main class="max-w-2xl">
+  <h1 class="text-3xl text-ink sm:text-4xl"><%= t('join.heading', clinic: @clinic.name) %></h1>
+  <p class="mt-3 leading-7 text-ink-soft"><%= [@clinic.city, @clinic.address].join(', ') %></p>
+  <div class="mt-6 rounded-3xl border border-line bg-surface p-6">
+    <% if @dentist.nil? %>
+      <p class="leading-7 text-ink-soft"><%= t('join.no_profile') %></p>
+      <a href="<%= account_doctor_path %>" class="mt-4 inline-flex min-h-11 items-center rounded-full bg-pine px-6 font-semibold text-white transition hover:bg-pine-strong"><%= t('join.create_profile') %></a>
+    <% elsif @membership && !@membership.rejected? %>
+      <p class="leading-7 text-ink"><%= t("join.state.#{@membership.status}") %></p>
+      <a href="<%= account_doctor_path %>" class="mt-3 inline-flex min-h-10 items-center text-sm font-semibold text-pine hover:text-pine-strong"><%= t('join.to_profile') %> →</a>
+    <% else %>
+      <p class="leading-7 text-ink-soft"><%= t('join.lead') %></p>
+      <%= button_to t('join.submit'), account_join_path(clinic_id: @clinic),
+                    class: 'mt-4 inline-flex min-h-11 cursor-pointer items-center rounded-full bg-pine px-6 font-semibold text-white transition hover:bg-pine-strong' %>
+    <% end %>
+  </div>
+</main>

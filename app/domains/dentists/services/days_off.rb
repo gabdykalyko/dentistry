@@ -7,23 +7,25 @@ module Dentists
     # touched: the clinic answers them like any other. AddDayOff,
     # RemoveDayOff and Account::DaysOffController call it.
     class DaysOff
-      Result = Data.define(:day_off, :error_code, :field) do
+      Result = Data.define(:day_off, :error_code, :field, :affected) do
         def success? = error_code.nil?
       end
+
+      HAS_APPOINTMENTS = 'DAY_OFF_HAS_APPOINTMENTS'
 
       def initialize(dentist_profile)
         @dentist = dentist_profile
       end
 
-      def add(starts_on:, ends_on:)
+      # `keep`: the visits on those dates the dentist has seen and leaves as
+      # they are (true: whatever there is). While there are others, nothing is
+      # saved and they are listed.
+      def add(starts_on:, ends_on:, keep: [])
         return failure('NOT_A_DENTIST') if @dentist.nil?
         return failure('VALIDATION_ERROR', field: 'endsOn') if starts_on.nil? || ends_on.nil?
         return failure('IN_THE_PAST', field: 'endsOn') if ends_on < Date.current
 
-        day_off = @dentist.days_off.create(starts_on:, ends_on:)
-        return Result.new(day_off:, error_code: nil, field: nil) if day_off.persisted?
-
-        failure('VALIDATION_ERROR', field: 'endsOn')
+        save(@dentist.days_off.build(starts_on:, ends_on:), keep)
       end
 
       # Whether there was such a day off to remove.
@@ -33,8 +35,26 @@ module Dentists
 
       private
 
-      def failure(code, field: nil)
-        Result.new(day_off: nil, error_code: code, field:)
+      def save(day_off, keep)
+        return failure('VALIDATION_ERROR', field: 'endsOn') unless day_off.valid?
+
+        affected = visits(day_off.dates)
+        if keep != true && (affected.map(&:id) - keep).any?
+          return failure(HAS_APPOINTMENTS, affected:)
+        end
+
+        day_off.save!
+        Result.new(day_off:, error_code: nil, field: nil, affected: [])
+      end
+
+      def visits(dates)
+        @dentist.appointments.where(status: %i[pending confirmed], requested_at: Time.current..)
+                .where(requested_at: dates.first.beginning_of_day..dates.last.end_of_day)
+                .includes(:patient, :clinic).order(:requested_at).to_a
+      end
+
+      def failure(code, field: nil, affected: [])
+        Result.new(day_off: nil, error_code: code, field:, affected:)
       end
     end
   end

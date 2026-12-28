@@ -8,8 +8,13 @@ module Account
 
     def create
       form = params.fetch(:clinic_service, {})
+      prices_typed = [form[:price_from], form[:price_to]]
+      from, to = prices_typed.map { |value| TengeAmount.parse(value) }
+      wrong = prices_typed.zip([from, to]).find { |_, amount| amount == :invalid }
+      return back(alert: t('cabinet.not_a_price', value: wrong.first)) if wrong
+
       result = prices.add(clinic_id: params[:clinic_id], service_variant_id: form[:service_variant_id],
-                          price_from: amount(form[:price_from]), price_to: amount(form[:price_to]),
+                          price_from: from, price_to: to,
                           notes: form[:notes].to_s.strip.presence)
       answer(result)
     end
@@ -24,10 +29,8 @@ module Account
       Clinics::Services::ClinicPrices.new(current_user)
     end
 
-    # «150 000», «150000 ₸»: only the digits count; nothing is no price.
-    def amount(value)
-      digits = value.to_s.gsub(/\D/, '')
-      digits.empty? ? nil : digits.to_i
+    def back(**message)
+      redirect_to account_clinic_path(id: params[:clinic_id]), status: :see_other, **message
     end
 
     def answer(result)
@@ -36,7 +39,7 @@ module Account
                 elsif result.error_code then { alert: t("cabinet.errors.#{result.error_code}", default: t('cabinet.failed')) }
                 else { alert: t('cabinet.check_field', field: t("cabinet.fields.#{result.errors.first.attribute}")) }
                 end
-      redirect_to account_clinic_path(id: params[:clinic_id]), status: :see_other, **message
+      back(**message)
     end
   end
 end

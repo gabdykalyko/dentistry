@@ -79,6 +79,7 @@ libvips must be installed for case photos (see README).
 | Clinic hours, doctors' working hours | `Account::HoursController`, `Clinics::Services::WeekHours` (also lists the bookings the new hours no longer cover) |
 | Clinic logo and photos | `Account::ClinicImagesController`, `Clinics::Services::ClinicImages` (cleaned like case photos) |
 | Changing one's name | `Auth::Services::NameChange`; a public doctor's waits for Avo «Принять новое имя» |
+| A clinic and its dentists finding each other | by name on the clinic's page (`account/clinics/_find_dentist`), the link `/account/join/:clinic_id` (`Account::JoinsController`); both sides still confirm; news of it `TeamNoticeJob` |
 | Who runs a clinic (owner, admins, invitations) | `ClinicPolicy` (every clinic action asks it), `Clinics::Services::AdminRights`, `ClinicAdminInvitation`, `Account::{ClinicAdmins,ClinicInvitations}Controller` |
 | Navigation by role | header `shared/_header`, menu `CabinetHelper#cabinet_menu`; a patient's cabinet has no doctor/clinic blocks, the way in is «Врачам и клиникам» (`/for-clinics`, footer, guest header) |
 | Onboarding a clinic's people from the panel | `Avo::Actions::AddClinicStaff` → `Clinics::Services::StaffOnboarding` (answers with a Telegram invite link) |
@@ -120,14 +121,22 @@ Each is one line; the reasoning is in `docs/decisions.md`.
 **Appointments**
 - Requests, not calendars: `pending → confirmed/rejected/cancelled →
   completed`, whitelisted per actor in `UpdateStatusMutation`.
-- The partial unique index (one live appointment per dentist, clinic and half
-  hour) is what prevents double booking. The availability check only makes the
-  error friendly.
+- One dentist never has two live appointments overlapping in time, at any
+  clinic: an exclusion constraint prevents it, the availability check only makes
+  the error friendly.
 - The model validates the time too: it can arrive from a stale page or the API.
-- A membership with no schedule falls back to a free-form time (half hours
-  09:00–20:00), so an un-onboarded clinic stays bookable. A new request is
+- A membership with no schedule is booked into the clinic's opening hours; only
+  with neither is the time free-form (half hours 09:00–20:00), so an
+  un-onboarded clinic stays bookable. A new request is
   never in the past or past the booking horizon; «приём состоялся» only after
   the visit's time.
+- Patients are offered only working places at approved clinics
+  (`ClinicMembership.listed`): lists, profiles, slots, city pages.
+- A rejected clinic sees the moderator's reason; saving its card sends it back
+  to the queue. Edits of an approved clinic are not moderated again.
+- A working membership is never turned back into a request or an invitation.
+- Money a person types goes through `TengeAmount`: one number or an error,
+  never a guess.
 - A doctor leaving a clinic closes their coming visits there and tells the
   patients (`Appointments::Services::MembershipClosure`).
 - A doctor's procedures are their own choice (`ProcedureChoice`), never every
@@ -135,7 +144,9 @@ Each is one line; the reasoning is in `docs/decisions.md`.
   an unconfirmed list from the specialities. Cases may be for any procedure.
 - The clinic (owner or admin) sets opening hours and each doctor's working
   hours; a doctor sees them. Changing hours never touches a booking: the ones
-  left outside are listed and the save has to be confirmed.
+  left outside are listed and the save has to be confirmed; a day off over
+  booked visits asks the same way. A save from an outdated hours form is
+  refused.
 - An approved doctor's new name is public only after a moderator accepts it.
 - A dentist's days off (`DayOff`) offer no times in SlotFinder or SlotBoard,
   and so cannot be booked.

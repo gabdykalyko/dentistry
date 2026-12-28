@@ -9,13 +9,29 @@ module Clinics
         end
       end
 
+      ALREADY_ON_TEAM = 'CLINIC_MEMBERSHIP_ALREADY_EXISTS'
+
+      # Asking while the other side already asked is the answer to it. A working
+      # membership is never turned back into a request: that would take the
+      # dentist off the team and close their visits.
       def request(clinic:, dentist_profile:)
-        membership = build_request_membership(clinic:, dentist_profile:)
+        membership = find_or_initialize_membership(clinic:, dentist_profile:)
+        return failure(ALREADY_ON_TEAM) if membership.active?
+        return respond_as_dentist(membership:, approve: true) if membership.pending_dentist?
+
+        membership.assign_attributes(status: :pending_clinic, confirmed_by_dentist_at: Time.current,
+                                     confirmed_by_clinic_at: nil)
         persist(membership)
       end
 
       def invite(clinic:, dentist_profile:)
-        membership = build_invite_membership(clinic:, dentist_profile:)
+        membership = find_or_initialize_membership(clinic:, dentist_profile:)
+        return failure(ALREADY_ON_TEAM) if membership.active?
+        # A new record is pending_clinic by default: only a saved one is a request.
+        return respond_as_clinic(membership:, approve: true) if membership.persisted? && membership.pending_clinic?
+
+        membership.assign_attributes(status: :pending_dentist, confirmed_by_clinic_at: Time.current,
+                                     confirmed_by_dentist_at: nil)
         persist(membership)
       end
 
@@ -60,26 +76,6 @@ module Clinics
       end
 
       private
-
-      def build_request_membership(clinic:, dentist_profile:)
-        find_or_initialize_membership(clinic:, dentist_profile:).tap do |membership|
-          membership.assign_attributes(
-            status: :pending_clinic,
-            confirmed_by_dentist_at: Time.current,
-            confirmed_by_clinic_at: nil
-          )
-        end
-      end
-
-      def build_invite_membership(clinic:, dentist_profile:)
-        find_or_initialize_membership(clinic:, dentist_profile:).tap do |membership|
-          membership.assign_attributes(
-            status: :pending_dentist,
-            confirmed_by_clinic_at: Time.current,
-            confirmed_by_dentist_at: nil
-          )
-        end
-      end
 
       def find_or_initialize_membership(clinic:, dentist_profile:)
         ClinicMembership.find_or_initialize_by(clinic:, dentist_profile:)

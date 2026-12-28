@@ -2,7 +2,7 @@
 
 class Clinic < ApplicationRecord
   include WhatsappContact
-  include ModerationNotices
+  include ModerationNotices, ClinicPhone # rubocop:disable Style/MixinGrouping
 
   has_one_attached :logo
   has_many_attached :photos

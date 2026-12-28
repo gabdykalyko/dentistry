@@ -13,10 +13,18 @@ module Dentists
     # the model refuses: handing the upload back let its name decide the type.
     class CasePhoto
       MAX_EDGE = 2400
+      # A 64 MP phone fits; a small file that unpacks into gigabytes does not.
+      MAX_PIXELS = 65_000_000
       FORMATS = { 'image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp' }.freeze
 
       def self.rejected
         { io: StringIO.new('-'), filename: 'not-a-photo', content_type: 'application/octet-stream', identify: false }
+      end
+
+      # Read from the header, before anything is decoded.
+      def self.too_many_pixels?(path)
+        image = Vips::Image.new_from_file(path)
+        image.width * image.height > MAX_PIXELS
       end
 
       def self.prepare(upload)
@@ -30,7 +38,7 @@ module Dentists
       def call
         content_type = Marcel::MimeType.for(@upload.tempfile)
         extension = FORMATS[content_type]
-        return self.class.rejected unless extension
+        return self.class.rejected unless extension && !self.class.too_many_pixels?(@upload.tempfile.path)
 
         processed = ImageProcessing::Vips.source(@upload.tempfile.path)
                                          .loader(fail_on: :truncated)

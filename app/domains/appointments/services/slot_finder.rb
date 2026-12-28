@@ -23,7 +23,7 @@ module Appointments
       # which needs the same arithmetic for a whole page of dentists at once.
       def self.times_within(date, schedule)
         current = Time.zone.local(date.year, date.month, date.day, schedule.starts_at.hour, schedule.starts_at.min)
-        closing = Time.zone.local(date.year, date.month, date.day, schedule.ends_at.hour, schedule.ends_at.min)
+        closing = closing_on(date, schedule.ends_at)
         times = []
 
         while current + SLOT_MINUTES.minutes <= closing
@@ -32,6 +32,24 @@ module Appointments
         end
 
         times
+      end
+
+      # 23:59 is how "until midnight" is written: the half hour before it counts.
+      def self.closing_on(date, clock)
+        closing = Time.zone.local(date.year, date.month, date.day, clock.hour, clock.min)
+        clock.strftime('%H:%M') == '23:59' ? closing + 1.minute : closing
+      end
+
+      # Whether a visit at `time` would run into one of the `taken` starts. A
+      # dentist is one person, so these are all their visits, at any clinic.
+      def self.busy?(taken, time)
+        taken.any? { |other| (other - time).abs < SLOT_MINUTES.minutes }
+      end
+
+      # The starts of the dentist's live visits around these days.
+      def self.taken(dentist_profile_id, from:, to:)
+        Appointment.where(dentist_profile_id:, status: TAKEN_STATUSES,
+                          requested_at: (from.beginning_of_day - SLOT_MINUTES.minutes)..to.end_of_day)
       end
 
       def initialize(membership)
@@ -46,11 +64,11 @@ module Appointments
       def slots_on(date)
         return [] if date.blank? || out_of_horizon?(date) || day_off?(date)
 
-        taken = taken_at_times(date)
+        taken = self.class.taken(membership.dentist_profile_id, from: date, to: date).pluck(:requested_at)
 
         schedules.select { |schedule| schedule.weekday == date.wday }
                  .flat_map { |schedule| self.class.times_within(date, schedule) }
-                 .reject { |time| time <= Time.current || taken.include?(time) }
+                 .reject { |time| time <= Time.current || self.class.busy?(taken, time) }
                  .sort
       end
 
@@ -80,7 +98,7 @@ module Appointments
       attr_reader :membership
 
       def schedules
-        @schedules ||= membership.work_schedules.in_order.to_a
+        @schedules ||= membership.bookable_hours
       end
 
       def day_off?(date)
@@ -90,15 +108,6 @@ module Appointments
 
       def out_of_horizon?(date)
         date < Date.current || date > Date.current + HORIZON_DAYS
-      end
-
-      def taken_at_times(date)
-        Appointment.where(
-          dentist_profile_id: membership.dentist_profile_id,
-          clinic_id: membership.clinic_id,
-          status: TAKEN_STATUSES,
-          requested_at: date.all_day
-        ).pluck(:requested_at).to_set { |time| time.change(sec: 0, usec: 0) }
       end
     end
   end

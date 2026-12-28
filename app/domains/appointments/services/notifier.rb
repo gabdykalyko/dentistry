@@ -36,6 +36,14 @@ module Appointments
         PushNotificationJob.perform_later(appointment_id: appointment.id, event: 'cancelled')
       end
 
+      # An admin turned a request down or called a visit off for the dentist.
+      def notify_dentist_of_answer
+        return unless appointment.rejected? || appointment.cancelled?
+
+        event = "#{appointment.status}_by_clinic"
+        deliver(appointment.dentist_profile.user) { |locale| clinic_text(event, locale) }
+      end
+
       # The answer, or a cancellation, back to whoever is coming.
       def notify_patient
         return unless PATIENT_EVENTS.include?(appointment.status)
@@ -107,6 +115,7 @@ module Appointments
                patient: patient_link, dentist: h(appointment.dentist_profile.user.full_name),
                clinic: h(appointment.clinic.name),
                at: I18n.l(appointment.requested_at.in_time_zone, format: :long, locale:),
+               url: Auth::Services::BotMessage.site_url("/account/inbox/#{appointment.id}", locale:),
                locale:)
       end
 

@@ -7,6 +7,8 @@ export type AddDayOffInput = {
   /** A unique identifier for the client performing the mutation. */
   clientMutationId?: string | null | undefined;
   endsOn: string;
+  /** Mark the days although visits are booked on them. */
+  keepAppointments?: boolean | null | undefined;
   startsOn: string;
 };
 
@@ -259,7 +261,7 @@ export type AddDayOffMutationVariables = Exact<{
 }>;
 
 
-export type AddDayOffMutation = { addDayOff: { dayOff: { id: string } | null, errors: Array<{ code: string }> } | null };
+export type AddDayOffMutation = { addDayOff: { dayOff: { id: string } | null, affected: Array<{ id: string, requestedAt: string, patientName: string | null, clinic: { name: string } }>, errors: Array<{ code: string }> } | null };
 
 export type RemoveDayOffMutationVariables = Exact<{
   input: RemoveDayOffInput;
@@ -374,7 +376,7 @@ export type AvailableSlotsQuery = { availableSlots: Array<{ date: string, times:
 export type CabinetQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type CabinetQuery = { currentUser: { id: string, dentistProfile: { id: string, bio: string | null, status: string, yearsOfExperience: number | null, specializations: Array<{ id: string, name: string }> } | null, managedClinics: Array<{ id: string, name: string, description: string | null, city: string, address: string, phone: string, email: string, whatsapp: string | null, status: string, services: Array<{ id: string, priceFrom: number | null, priceTo: number | null, notes: string | null, service: { id: string, name: string }, serviceVariant: { id: string, name: string } | null }> }> } | null, myClinicMemberships: Array<{ id: string, status: string, clinic: { id: string, name: string }, dentistProfile: { id: string, fullName: string } }> };
+export type CabinetQuery = { currentUser: { id: string, dentistProfile: { id: string, bio: string | null, status: string, yearsOfExperience: number | null, specializations: Array<{ id: string, name: string }> } | null, managedClinics: Array<{ id: string, name: string, description: string | null, city: string, address: string, phone: string, email: string, whatsapp: string | null, status: string, rejectionReason: string | null, services: Array<{ id: string, priceFrom: number | null, priceTo: number | null, notes: string | null, service: { id: string, name: string }, serviceVariant: { id: string, name: string } | null }> }> } | null, myClinicMemberships: Array<{ id: string, status: string, clinic: { id: string, name: string }, dentistProfile: { id: string, fullName: string } }> };
 
 export type SpecializationsQueryVariables = Exact<{ [key: string]: never; }>;
 

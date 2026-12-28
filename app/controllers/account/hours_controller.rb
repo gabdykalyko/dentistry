@@ -8,9 +8,8 @@ module Account
     before_action :find_membership
 
     def show
-      @days = records.to_a.group_by(&:weekday).transform_values do |rows|
-        rows.map { |row| [row.public_send(columns[:from]), row.public_send(columns[:to])].map { |time| time.strftime('%H:%M') } }.sort
-      end
+      @days = saved_days
+      @version = current_version
       prefill_from_clinic if @membership && @days.empty?
       build_page
     end
@@ -18,7 +17,10 @@ module Account
     def update
       week = Clinics::Services::WeekHours.new(params[:week]&.to_unsafe_h, half_hours: @membership.present?)
       @days = week.days
+      # Kept through every re-render: it says what this form was filled from.
+      @version = params[:version].presence || current_version
       return copy_monday if params[:copy_monday]
+      return refuse_stale if @version != current_version
       return refuse(invalid_days: week.invalid_days) unless week.valid?
 
       save(week)
@@ -28,12 +30,40 @@ module Account
 
     # Visits left outside the new hours have to be seen first.
     def save(week)
-      affected = week.outside(upcoming)
+      affected = outside(week)
       return refuse(affected:) if affected.any? && params[:confirm] != fingerprint(affected)
 
       week.save!(records, **columns)
       redirect_to account_clinic_path(id: @clinic, anchor: @membership ? 'team' : 'hours'),
                   notice: t('cabinet.saved'), status: :see_other
+    end
+
+    # A doctor left with no hours of their own is booked into the clinic's.
+    def outside(week)
+      return week.outside(upcoming) unless @membership && week.days.values.all?(&:empty?)
+
+      opening = @clinic.opening_hours.to_a
+      return [] if opening.empty?
+
+      upcoming.reject { |visit| opening.any? { |hours| hours.weekday == visit.requested_at.wday && hours.covers?(visit.requested_at) } }
+    end
+
+    def saved_days
+      records.to_a.group_by(&:weekday).transform_values do |rows|
+        rows.map { |row| [row[columns[:from]], row[columns[:to]]].map { |time| time.strftime('%H:%M') } }.sort
+      end
+    end
+
+    def current_version
+      Clinics::Services::WeekHours.version(records.to_a, **columns)
+    end
+
+    # Nothing typed is lost: the form comes back as sent, with what is saved now
+    # shown beside it, and the next save is made knowing that.
+    def refuse_stale
+      @saved = records.in_order.group_by(&:weekday)
+      @version = current_version
+      refuse
     end
 
     def find_clinic
@@ -81,16 +111,14 @@ module Account
 
     def copy_monday
       (2..5).each { |weekday| @days[weekday] = @days[1] }
+      @copied = true
       build_page
       render :show, status: :unprocessable_content
     end
 
     # A doctor with no hours yet starts from the clinic's, to check and save.
     def prefill_from_clinic
-      @days = @clinic.opening_hours.in_order.group_by(&:weekday).transform_values do |rows|
-        rows.map { |row| [row.opens_at.strftime('%H:%M'), row.closes_at.strftime('%H:%M')] }
-            .select { |pair| pair.all? { |time| time.end_with?(':00', ':30') } }
-      end
+      @days, @rounded_days = Clinics::Services::WeekHours.on_the_half_hour(@clinic.opening_hours.in_order)
       @prefilled = @days.values.any?(&:present?)
     end
 

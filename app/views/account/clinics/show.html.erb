@@ -14,6 +14,17 @@
     <a href="<%= clinic_path(id: @clinic) %>" class="mt-3 inline-block text-sm font-semibold text-pine hover:text-pine-strong"><%= t('my_clinics.public_page') %> →</a>
   <% else %>
     <p class="mt-3 text-sm leading-6 text-ink-soft"><%= t("my_clinics.moderation_note.#{@clinic.status}") %></p>
+    <% if @clinic.rejected? %>
+      <div class="mt-3 rounded-2xl border border-danger/30 bg-danger-tint px-4 py-3 text-sm text-ink" role="alert">
+        <% if @clinic.rejection_reason.present? %>
+          <p class="font-semibold text-danger"><%= t('my_clinics.rejection_reason') %></p>
+          <p class="mt-1 whitespace-pre-line"><%= @clinic.rejection_reason %></p>
+        <% end %>
+        <% if (support = support_whatsapp_url(t('my_clinics.support_message', clinic: @clinic.name))) %>
+          <a href="<%= support %>" target="_blank" rel="noopener" class="mt-2 inline-flex min-h-10 items-center font-semibold text-pine hover:text-pine-strong"><%= t('my_clinics.write_us') %> →</a>
+        <% end %>
+      </div>
+    <% end %>
   <% end %>
 
   <%= render 'account/clinics/hours', clinic: @clinic %>
@@ -82,6 +93,7 @@
               <p class="font-display text-lg text-ink"><%= membership.dentist_profile.user.full_name %></p>
               <p class="text-sm text-ink-faint"><%= t("my_clinics.member_status.#{membership.status}") %></p>
               <% if membership.active? %>
+                <%= render 'account/clinics/member_price', membership: %>
                 <% done = membership.dentist_profile.services.map(&:name).sort %>
                 <details class="mt-1 text-sm text-ink-soft">
                   <summary class="min-h-10 cursor-pointer py-2"><%= t('my_clinics.does', count: done.size) %></summary>
@@ -91,7 +103,11 @@
                   <% end %>
                 </details>
                 <% line = week_hours_line(membership.work_schedules.in_order.group_by(&:weekday)) %>
-                <p class="mt-1 text-sm text-ink-soft"><%= line.presence || t('hours.doctor_none') %></p>
+                <% if line.present? %>
+                  <p class="mt-1 text-sm text-ink-soft"><%= line %></p>
+                <% else %>
+                  <p class="mt-1 rounded-2xl bg-sand px-3 py-2 text-sm text-ink"><%= t(@clinic.opening_hours.any? ? 'hours.doctor_by_clinic' : 'hours.doctor_none') %></p>
+                <% end %>
                 <a href="<%= account_clinic_doctor_hours_path(clinic_id: @clinic, id: membership) %>" class="inline-flex min-h-10 items-center text-sm font-semibold text-pine hover:text-pine-strong"><%= t('hours.doctor_change') %> →</a>
               <% end %>
             </div>
@@ -116,6 +132,7 @@
     <% else %>
       <p class="mt-3 text-sm leading-6 text-ink-soft"><%= t('my_clinics.no_team') %></p>
     <% end %>
+    <%= render 'account/clinics/find_dentist', clinic: @clinic, found: @found %>
   </section>
 
   <%= render 'account/clinics/admins', clinic: @clinic, admins: @admins, invitations: @invitations, policy: @policy %>
@@ -125,7 +142,8 @@
   <section class="mt-10" aria-labelledby="clinic-card">
     <h2 id="clinic-card" class="<%= heading %>"><%= t('my_clinics.card') %></h2>
     <div class="mt-3">
-      <%= render 'account/clinics/form', clinic: @clinic, url: account_clinic_path(id: @clinic), method: :patch, submit: t('cabinet.save') %>
+      <%= render 'account/clinics/form', clinic: @clinic, url: account_clinic_path(id: @clinic), method: :patch,
+                                             submit: t(@clinic.rejected? ? 'my_clinics.resubmit' : 'cabinet.save') %>
     </div>
   </section>
 </main>

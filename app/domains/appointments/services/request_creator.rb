@@ -40,13 +40,17 @@ module Appointments
         end
 
         Result.new(appointment:, conflict: false)
-      rescue ActiveRecord::RecordNotUnique
-        # Somebody else took this half hour between the availability check and
-        # the insert. The partial unique index caught it.
-        Result.new(appointment: nil, conflict: true)
+      rescue ActiveRecord::RecordNotUnique, ActiveRecord::ExclusionViolation
+        taken
       end
 
       private
+
+      # Somebody else took this time between the availability check and the
+      # insert, here or at another clinic: the database caught it.
+      def taken
+        Result.new(appointment: nil, conflict: true)
+      end
 
       attr_reader :signed_in, :dentist_profile, :clinic, :requested_at, :comment
 

@@ -26,7 +26,7 @@ module Dentists
       def call
         content_type = Marcel::MimeType.for(@upload.tempfile)
         extension = FORMATS[content_type]
-        return CasePhoto.rejected unless extension
+        return CasePhoto.rejected unless extension && !CasePhoto.too_many_pixels?(@upload.tempfile.path)
 
         processed = ImageProcessing::Vips.source(@upload.tempfile.path)
                                          .loader(fail_on: :truncated)

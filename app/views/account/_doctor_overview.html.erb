@@ -16,6 +16,10 @@
     <p class="text-sm font-semibold <%= dentist.documents_verified? ? 'text-pine-strong' : 'text-ink-faint' %>">
       <%= dentist.documents_verified? ? "✓ #{t('account.overview.verified')}" : t('account.overview.not_verified') %>
     </p>
+    <% if !dentist.documents_verified? && (support = support_whatsapp_url(t('account.overview.documents_message', name: dentist.user.full_name))) %>
+      <p class="mt-2 text-sm text-ink-soft"><%= t('account.overview.send_documents') %></p>
+      <a href="<%= support %>" target="_blank" rel="noopener" class="inline-flex min-h-10 items-center text-sm font-semibold text-pine hover:text-pine-strong"><%= t('account.overview.send_whatsapp') %> →</a>
+    <% end %>
     <dl class="mt-4 grid grid-cols-3 gap-3 text-center">
       <% [[t('account.overview.rating'), dentist.rating_average ? format('%.1f', dentist.rating_average) : '—'],
           [t('account.overview.reviews'), dentist.reviews_count.to_i],

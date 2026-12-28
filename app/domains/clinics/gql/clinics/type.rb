@@ -4,6 +4,8 @@ module Clinics
   module GQL
     module Clinics
       class Type < ::Types::BaseObject
+        include GraphqlAuthentication
+
         graphql_name 'Clinic'
 
         field :id, ID, null: false
@@ -18,12 +20,17 @@ module Clinics
         field :email, String, null: false
         field :whatsapp, String, description: 'WhatsApp number as +7XXXXXXXXXX, when the clinic gave one.'
         field :status, String, null: false
+        field :rejection_reason, String, description: 'Why moderation refused it; only for those who run the clinic.'
         field :dentists, [Dentists::GQL::DentistProfiles::Type], null: false
         field :branch_names, [String], null: false
         field :services, [::Clinics::GQL::ClinicServices::Type], null: false
 
         field :created_at, GraphQL::Types::ISO8601DateTime, null: false
         field :updated_at, GraphQL::Types::ISO8601DateTime, null: false
+
+        def rejection_reason
+          object.rejection_reason if object.rejected? && current_user&.can_manage_clinic?(object)
+        end
 
         def latitude = object.latitude&.to_f
         def longitude = object.longitude&.to_f

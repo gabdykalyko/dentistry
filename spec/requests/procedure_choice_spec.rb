@@ -47,6 +47,13 @@ RSpec.describe 'A doctor’s procedures', type: :request do
     expect(surgeon).not_to be_procedures_confirmed
   end
 
+  it 'offers nothing through a clinic that did not pass moderation' do
+    doctor('Имран', 673_009, 'implantolog')
+    clinic.update!(status: :rejected)
+
+    expect(DentistProfile.offering_service_slug(implant.slug)).to be_empty
+  end
+
   it 'follows the specialities and new catalogue entries only until the doctor has answered' do
     surgeon = doctor('Хасан', 673_002, 'hirurg')
     surgeon.specializations = [speciality('ortodont', 'Ортодонт')]
@@ -140,7 +147,7 @@ RSpec.describe 'A doctor’s procedures', type: :request do
   end
 
   it 'backfills existing doctors with the suggestion' do
-    require Rails.root.join('db/migrate/20261228140100_suggest_procedures_to_dentists')
+    require Rails.root.join('db/migrate/20261228160100_suggest_procedures_to_dentists')
     surgeon = doctor('Хасан', 673_002, 'hirurg')
     DentistService.delete_all
 
