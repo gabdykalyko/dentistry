@@ -1,0 +1,8 @@
+<%# Avo's last partial in the body, empty by default. The panel has its own
+    layout and styles, so the demo note (DEMO_DATA=on only) is a plain box
+    in the corner, in the browser's own colours. %>
+<% if Rails.configuration.x.demo_data %>
+  <p data-demo-notice style="position: fixed; right: 12px; bottom: 12px; z-index: 100; max-width: 22rem; margin: 0; padding: 6px 12px; font-size: 13px; border-radius: 8px; background: Canvas; color: CanvasText; border: 1px solid CanvasText">
+    <%= t('demo_notice') %>
+  </p>
+<% end %>

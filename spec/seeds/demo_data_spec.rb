@@ -1,0 +1,150 @@
+# frozen_string_literal: true
+
+require 'rails_helper'
+require Rails.root.join('db/seeds/demo_data').to_s
+
+RSpec.describe DemoData, :aggregate_failures do
+  def allow_demo(value: true)
+    allow(Rails.configuration.x).to receive(:demo_data).and_return(value)
+  end
+
+  def counts
+    [User, Clinic, DentistProfile, ClinicMembership, WorkSchedule, OpeningHour, ClinicService, ClinicBranch,
+     ClinicAdmin, Appointment, Review, DentistCase, CasePhoto, ActiveStorage::Attachment].map(&:count)
+  end
+
+  describe 'the guard' do
+    it 'refuses to fill or remove without DEMO_DATA=on, touching nothing' do
+      allow_demo(value: false)
+
+      expect { described_class.fill! }.to raise_error(DemoData::Refused)
+      expect { described_class.remove! }.to raise_error(DemoData::Refused)
+      expect(counts).to all(eq(0))
+    end
+
+    it 'refuses on a deployment open to search engines even with DEMO_DATA=on' do
+      allow_demo
+      allow(ENV).to receive(:[]).and_call_original
+      allow(ENV).to receive(:[]).with('SEO_INDEXING').and_return('on')
+
+      expect { described_class.fill! }.to raise_error(DemoData::Refused)
+      expect(Clinic.count).to eq(0)
+    end
+  end
+
+  describe 'filling' do
+    before do
+      allow_demo
+      travel_to Time.zone.local(2026, 12, 28, 12, 0)
+      described_class.fill!
+    end
+
+    it 'makes the clinics, dentists, portfolio and bookings in every status' do
+      expect(Clinic.approved.count).to eq(12)
+      expect(DentistProfile.approved.count).to eq(40)
+      expect(Clinic.distinct.count(:district)).to eq(8)
+      expect(Appointment.group(:status).count.keys).to match_array(Appointment.statuses.keys)
+      expect(DentistCase.approved.count).to eq(14)
+      expect(Review.all.map(&:appointment)).to all(be_completed)
+      expect(Review.count).to eq(45)
+    end
+
+    it 'leaves every dentist free times in the coming days' do
+      free = ClinicMembership.active.includes(:work_schedules).group_by(&:dentist_profile_id).values.map do |places|
+        places.any? { |m| Appointments::Services::SlotFinder.new(m).dates_with_slots(limit: 1).any? }
+      end
+
+      expect(free).to all(be(true))
+    end
+
+    it 'keeps upcoming requests inside the schedules and ahead of now' do
+      Appointment.where(status: %i[pending confirmed]).find_each do |appointment|
+        expect(appointment.requested_at).to be > Time.current
+        expect(appointment).to be_valid
+      end
+    end
+
+    it 'can reach nobody: no Telegram, no real phone, no notification' do
+      expect(User.where.not(telegram_id: nil).or(User.where.not(phone: nil))).to be_empty
+      expect(PushDevice.count).to eq(0)
+      expect(Clinic.pluck(:phone)).to all(start_with('+7000'))
+      expect(Clinic.pluck(:whatsapp).compact).to all(start_with('+7000'))
+      expect(Clinic.pluck(:email)).to all(end_with('@demo.invalid'))
+      expect(enqueued_jobs.pluck(:job).map(&:name)).not_to include(
+        'AppointmentNotificationJob', 'TelegramMessageJob', 'PushNotificationJob'
+      )
+      expect { AppointmentReminderJob.perform_now }.not_to have_enqueued_job(TelegramMessageJob)
+    end
+
+    it 'makes no duplicates on a second run' do
+      expect { described_class.fill! }.not_to(change { counts })
+    end
+
+    it 'moves passed requests ahead again on a later run' do
+      travel 20.days
+
+      expect { described_class.fill! }.not_to(change { counts })
+      expect(Appointment.where(status: %i[pending confirmed]).pluck(:requested_at)).to all(be > Time.current)
+    end
+  end
+
+  describe 'removing' do
+    let(:patient) { User.create!(first_name: 'Настоящий', telegram_id: 1001, password: 'password123') }
+    let(:clinic) do
+      Clinic.create!(name: 'Настоящая', city: 'Алматы', address: 'ул. 1', phone: '+77270000000', email: 'a@b.kz',
+                     status: :approved)
+    end
+    let(:dentist) do
+      user = User.create!(first_name: 'Врач', telegram_id: 1002, password: 'password123')
+      DentistProfile.create!(user:, status: :approved)
+    end
+    let!(:membership) do
+      ClinicMembership.create!(clinic:, dentist_profile: dentist, status: :active, consultation_price: 7_000)
+    end
+
+    before { allow_demo }
+
+    # A real patient books a demo dentist, a real dentist joins a demo clinic,
+    # and a journal fact names a demo dentist as its checker.
+    def use_demo_records(demo)
+      finder = Appointments::Services::SlotFinder.new(demo)
+      Appointment.create!(patient:, clinic_id: demo.clinic_id, dentist_profile_id: demo.dentist_profile_id,
+                          requested_at: finder.slots_on(finder.dates_with_slots(limit: 1).first).last)
+      ClinicMembership.create!(clinic_id: demo.clinic_id, dentist_profile: dentist, status: :active,
+                               consultation_price: 1_000)
+      Post.create!(kind: :fact, title: 'Факт', status: :published, reviewed_by_dentist_id: demo.dentist_profile_id)
+    end
+
+    it 'takes out the demo data only and leaves real accounts, clinics and visits' do
+      real = Appointment.create!(patient:, clinic:, dentist_profile: dentist, requested_at: 2.days.from_now)
+      described_class.fill!
+
+      described_class.remove!
+
+      expect(User.all).to contain_exactly(patient, dentist.user)
+      expect(Clinic.all).to contain_exactly(clinic)
+      expect(DentistProfile.all).to contain_exactly(dentist)
+      expect(ClinicMembership.all).to contain_exactly(membership)
+      expect(Appointment.all).to contain_exactly(real)
+      expect([Review, DentistCase, CasePhoto, WorkSchedule, OpeningHour, ClinicAdmin].map(&:count)).to all(eq(0))
+    end
+
+    it 'takes what real people did with demo records, and says how many requests' do
+      described_class.fill!
+      demo = ClinicMembership.find_by!(dentist_profile_id: described_class.id(:dentist, 1))
+      post = use_demo_records(demo)
+
+      expect(described_class.remove!).to include(real_requests: 1)
+      expect(dentist.reload.consultation_price_from).to eq(7_000)
+      expect(User.where(id: patient.id)).to exist
+      expect(post.reload).to be_draft
+    end
+
+    it 'can fill again after removing' do
+      described_class.fill!
+      described_class.remove!
+
+      expect { described_class.fill! }.to change(Clinic, :count).by(12)
+    end
+  end
+end

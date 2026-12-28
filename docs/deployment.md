@@ -15,6 +15,45 @@ and 256 MB, because the server's 3.7 GB is shared by every app on it). It stays 
 first real clinic, an ИП, or traffic from strangers moves it to the setup below
 (docs/decisions.md, "Beta first").
 
+## Demo data (the dev/demo server)
+
+stomdoc.hokage.dev is the dev/demo environment: invented clinics and dentists;
+the real product gets its own server. One variable, `DEMO_DATA=on`, says so:
+every page (and `/admin`) carries a note that this is a test version with
+invented doctors, the site stays closed to search engines whatever
+`SEO_INDEXING` says, and two tasks are allowed to run. Without it they refuse,
+and they also refuse when `SEO_INDEXING=on`. Never set it on the real product.
+
+```bash
+bin/rails demo:fill     # 12 clinics, 40 dentists, prices, hours, cases, reviews, bookings
+bin/rails demo:remove   # takes out exactly that; real accounts and clinics stay
+```
+
+`demo:fill` is safe to repeat: it creates only what is missing, and moves demo
+requests whose time has passed to new free times (free slots themselves come
+from weekly schedules and never run out). Demo accounts have no Telegram, phone
+or push device, so nothing is ever sent to them; a tester's own request to a
+demo dentist reaches nobody and stays pending. `demo:remove` also deletes what
+real people did with demo records (their requests to demo dentists, their
+dentist's place in a demo clinic) and prints how many requests that was. The
+procedure guide texts it fills (only into empty fields) and the list of
+specialisations and services are reference data and stay.
+
+On the server, after the change is deployed:
+
+1. Back up first, on the server, and keep the file:
+   `docker exec <db container> pg_dump -U dentistry -Fc dentistry > stomdoc-before-demo.dump`
+   and check it lists tables: `docker exec -i <db container> pg_restore -l < stomdoc-before-demo.dump`.
+2. In Coolify, the app's environment variables: add `DEMO_DATA` = `on`,
+   leave `SEO_INDEXING` unset, and redeploy.
+3. In Coolify's terminal for the web container: `bin/rails demo:fill`.
+4. Check: the note at the top of the site and under `/kk`, `/dentists/almaty`
+   lists the demo dentists, `/robots.txt` disallows everything.
+
+To undo: `bin/rails demo:remove` in the same terminal (with `DEMO_DATA` still
+on), then delete the variable and redeploy. The dump is for anything worse
+(docs/runbooks.md, «Восстановить базу из бэкапа»).
+
 ## Where it will run
 
 Decided 2026-10-13. The reasons, and the hosts that were turned down, are in
@@ -115,6 +154,7 @@ Optional:
 | Variable | Why |
 | --- | --- |
 | `EXPO_ACCESS_TOKEN` | Optional. Signs requests to Expo's Push Service; only needed if "enhanced push security" is switched on for the EAS project. |
+| `DEMO_DATA` | `on` only on the dev/demo server: the test-version note on every page, no indexing, and `demo:fill` / `demo:remove` may run ("Demo data" above). |
 | `DEVELOPER_TELEGRAM_URL` | Optional. A `https://t.me/...` link for "Написать разработчику" in the footer and the journal; hidden when unset. |
 | `LEGAL_ENTITY_NAME` | The operator of personal data, named in the terms, the consent and the privacy policy. Without it they say "владелец сервиса Dentistry". |
 | `SUPPORT_WHATSAPP` | Optional. A WhatsApp number (`+7 701 123 45 67` in any spelling) for «Написать в WhatsApp» on «Врачам и клиникам»; hidden when unset or unreadable. |

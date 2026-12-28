@@ -1,0 +1,7 @@
+<%# The dev/demo deployment only (DEMO_DATA=on): nobody should take an invented
+    clinic for a real one. On every layout, the error page included. %>
+<% if Rails.configuration.x.demo_data %>
+  <p data-demo-notice class="border-b border-gold/40 bg-gold-tint px-4 py-2 text-center text-sm font-medium text-ink print:hidden">
+    <%= t('demo_notice') %>
+  </p>
+<% end %>
