@@ -153,7 +153,7 @@ RSpec.describe 'QA findings', type: :request do
     it 'refuses a text file named .jpg and a cut-off JPEG, without an error page' do
       ['not a picture at all', truncated].each do |bytes|
         login_as(profile.user)
-        patch '/account/photo', params: { photo: photo_upload(bytes, filename: 'fake.jpg') }
+        patch '/account/photo', params: { dentist_profile: { photo: photo_upload(bytes, filename: 'fake.jpg') } }
 
         expect(response.status).to be < 500
         expect(profile.reload.photo).not_to be_attached
