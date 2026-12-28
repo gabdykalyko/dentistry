@@ -14,7 +14,8 @@ module Clinics
           return services if city_slug.blank?
 
           doctors = DentistProfile.approved.in_city_slug(city_slug)
-          services.select { |service| doctors.offering_service_slug(service.slug).exists? }
+          offered = DentistProfile.offers(Service.all).where(dentist_profile_id: doctors.select(:id))
+          services.where(id: offered.select('clinic_services.service_id'))
         end
       end
     end

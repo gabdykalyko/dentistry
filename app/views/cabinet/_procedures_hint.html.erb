@@ -1,0 +1,8 @@
+<%# Until the doctor has said what they do, patients see a guess. %>
+<% profile = current_user.dentist_profile %>
+<% if profile && !profile.procedures_confirmed? && controller_path != 'account/procedures' %>
+  <a href="<%= account_procedures_path %>" class="mb-5 flex items-center justify-between gap-4 rounded-2xl border border-gold/40 bg-sand px-4 py-3 transition hover:border-line-strong">
+    <span class="text-sm leading-6 text-ink"><%= t('my_procedures.hint') %></span>
+    <span class="shrink-0 text-sm font-semibold text-pine"><%= t('my_procedures.check') %> →</span>
+  </a>
+<% end %>

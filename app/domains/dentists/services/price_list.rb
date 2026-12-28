@@ -12,14 +12,14 @@ module Dentists
         def visit? = service.nil?
       end
 
-      # `specializations`: the dentist's speciality slugs; procedures they do
-      # not do are left out.
-      def self.for(memberships, specializations:)
+      # `service_ids`: what the dentist does (ProcedureChoice); the clinics'
+      # other procedures are left out.
+      def self.for(memberships, service_ids:)
         clinics = memberships.map(&:clinic).index_by(&:id)
         visits = memberships.select(&:consultation_price).map do |membership|
           Row.new(clinic: membership.clinic, service: nil, variant: nil, from: membership.consultation_price, to: nil)
         end
-        visits + procedures(clinics).select { |row| row.service.performed_by?(specializations) }
+        visits + procedures(clinics).select { |row| service_ids.include?(row.service.id) }
       end
 
       def self.procedures(clinics)

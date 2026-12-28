@@ -134,11 +134,15 @@ RSpec.describe 'SEO surface', type: :request do
       expect(response.body).to include('/dentists/almaty/ortodont')
     end
 
-    it 'lists a procedure landing page only when a clinic offers it' do
+    it 'lists a procedure landing page only when a clinic offers it and a dentist does it' do
       get '/sitemap.xml'
       expect(response.body).not_to include('/procedures/almaty/ustanovka-implanta')
 
       ClinicService.create!(clinic:, service:, price_from: 100_000)
+      get '/sitemap.xml'
+      expect(response.body).not_to include('/procedures/almaty/ustanovka-implanta')
+
+      create_dentist_with(specialization:, clinic:)
       get '/sitemap.xml'
       expect(response.body).to include('/procedures/almaty/ustanovka-implanta', '/kk/procedures/almaty/ustanovka-implanta')
     end

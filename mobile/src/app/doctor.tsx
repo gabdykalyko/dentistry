@@ -128,6 +128,9 @@ export default function DoctorScreen() {
       {profile ? (
         <>
           <Section title={text.doctor.onSite}>
+            <Text style={formStyles.link} onPress={() => openSitePage('/account/procedures', locale)}>
+              {text.doctor.procedures} ›
+            </Text>
             <Text style={formStyles.link} onPress={() => openSitePage('/account/photo', locale)}>
               {text.doctor.photo} ›
             </Text>

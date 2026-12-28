@@ -100,8 +100,9 @@ class HomeController < ApplicationController
   end
 
   def procedures_done_by(doctors)
-    PROBLEMS.filter_map { |problem| problem[:service] }
-            .select { |slug| doctors.offering_service_slug(slug).exists? }.to_set
+    offered = DentistProfile.offers(Service.all).where(dentist_profile_id: doctors.select(:id))
+    Service.where(slug: PROBLEMS.pluck(:service).compact, id: offered.select('clinic_services.service_id'))
+           .pluck(:slug).to_set
   end
 
   def problem_path(problem, services:, specializations:)

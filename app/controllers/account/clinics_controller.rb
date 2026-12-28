@@ -78,11 +78,18 @@ module Account
       @prices = @clinic.clinic_services.includes(:service, :service_variant).order('services.name', 'service_variants.position')
                        .references(:services, :service_variants)
       @services = Service.includes(:service_variants).order(:name)
-      @team = @clinic.clinic_memberships.includes(:work_schedules, dentist_profile: :user).where.not(status: :rejected).order(:created_at)
+      build_team
       @policy = ClinicPolicy.new(current_user, @clinic)
       @admins = @clinic.clinic_admins.active.includes(:user, :invited_by).in_order_of(:role, %w[owner admin]).order(:accepted_at)
       @invitations = @clinic.clinic_admin_invitations.open.includes(:created_by).order(created_at: :desc)
       cabinet_page(@clinic.name)
+    end
+
+    # The doctors, and what they do: a price nobody does gets a note.
+    def build_team
+      @team = @clinic.clinic_memberships.includes(:work_schedules, dentist_profile: %i[user services])
+                     .where.not(status: :rejected).order(:created_at)
+      @done = @team.select(&:active?).flat_map { |membership| membership.dentist_profile.service_ids }.to_set
     end
 
     def signed_out(heading)

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_140100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -271,11 +271,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_130000) do
     t.text "qualifications"
     t.string "languages", default: [], null: false, array: true
     t.boolean "accepts_children", default: false, null: false
+    t.datetime "procedures_confirmed_at"
     t.index ["consultation_price_from"], name: "index_dentist_profiles_on_consultation_price_from"
     t.index ["documents_verified_by_id"], name: "index_dentist_profiles_on_documents_verified_by_id"
     t.index ["rating_average"], name: "index_dentist_profiles_on_rating_average"
     t.index ["status"], name: "index_dentist_profiles_on_status"
     t.index ["user_id"], name: "index_dentist_profiles_on_user_id", unique: true
+  end
+
+  create_table "dentist_services", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "dentist_profile_id", null: false
+    t.uuid "service_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["dentist_profile_id", "service_id"], name: "index_dentist_services_on_dentist_profile_id_and_service_id", unique: true
+    t.index ["service_id"], name: "index_dentist_services_on_service_id"
   end
 
   create_table "dentist_specializations", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -673,6 +683,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_130000) do
   add_foreign_key "dentist_profiles", "users"
   add_foreign_key "dentist_profiles", "users", column: "documents_verified_by_id"
   add_foreign_key "dentist_profiles", "users", column: "reviewed_by_id"
+  add_foreign_key "dentist_services", "dentist_profiles", on_delete: :cascade
+  add_foreign_key "dentist_services", "services", on_delete: :cascade
   add_foreign_key "dentist_specializations", "dentist_profiles"
   add_foreign_key "dentist_specializations", "specializations"
   add_foreign_key "opening_hours", "clinics"

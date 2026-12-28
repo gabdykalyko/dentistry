@@ -43,7 +43,8 @@ RSpec.describe 'Doctor cabinet', type: :request do
       patch '/account/doctor', params: { dentist_profile: { years_of_experience: '5', bio: 'Детский врач',
                                                             specialization_ids: ['', specialization.id] } }
 
-      expect(response).to redirect_to('/account/doctor')
+      # The next step of a new doctor: what they do.
+      expect(response).to redirect_to('/account/procedures')
       profile = patient.reload.dentist_profile
       expect(profile).to be_pending
       expect(profile.years_of_experience).to eq(5)

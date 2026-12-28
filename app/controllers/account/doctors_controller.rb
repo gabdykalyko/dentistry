@@ -20,9 +20,11 @@ module Account
     end
 
     def update
+      new_profile = current_user.dentist_profile.nil?
       result = Dentists::Services::ProfileUpsert.new(current_user).call(**profile_params)
       if result.success?
-        redirect_to account_doctor_path, notice: t('cabinet.saved'), status: :see_other
+        # A new doctor's next step: check what is ticked for them.
+        redirect_to new_profile ? account_procedures_path : account_doctor_path, notice: t('cabinet.saved'), status: :see_other
       else
         @problems = result.error_code ? [result.error_code] : error_codes(result.errors)
         build_page

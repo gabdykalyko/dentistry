@@ -517,15 +517,11 @@ deleting it.
   page has the city price range and the dentists. The same rule as a journal
   article.
 
-### A procedure is shown for those whose speciality does it
+### A procedure is shown for those who do it
 - **Decided 2026-12-28.** Prices belong to clinics, so every dentist of a clinic
   used to appear under every procedure it priced: a search for an implant found
-  an orthodontist. `Service::PERFORMERS` maps a service's category to
-  speciality slugs; lists, search, the profile's price table and the home
-  page's «Что беспокоит?» follow it. A category that is not listed is not
-  narrowed. A dentist with no speciality appears under no listed procedure.
-- **Rejected for now**: a per-dentist list of procedures (a second thing to
-  fill in before a clinic can be found).
+  an orthodontist. A speciality table narrowed it for a day; the owner then
+  chose a per-doctor list (below, «Врач сам выбирает свои процедуры»).
 
 ### What a request may ask for
 - **Decided 2026-12-28.** A new request must be in the future and within
@@ -684,3 +680,22 @@ every page, so invented doctors cannot appear without saying they are invented.
 The ids of demo records are computed from their number (UUID v5) instead of
 marking rows with a column: no schema change for something the real product
 never has, and a removal that cannot match a row a person created.
+
+## Врач сам выбирает свои процедуры (декабрь 2026)
+
+- **Список врача, а не его специальности**, решает, где он находится: поиск,
+  страницы процедур, «Что беспокоит?», цены в профиле. Отмечать можно что
+  угодно, без модерации: врач лучше знает, что делает.
+- **Специальности только подсказывают** (`Service::SUGGESTED_FOR`), пока врач
+  не подтвердил список. Имплантацию хирургу без специальности «имплантолог»
+  заранее не отмечаем.
+- **Цена принадлежит клинике.** На странице процедуры врач есть, когда он её
+  отметил и в клинике есть на неё цена. Цену без такого врача клиника
+  показывает только на своей странице.
+- Клиника видит список врача, но не меняет. Случай можно добавить по любой
+  процедуре.
+
+## Правки клиники после одобрения не проверяются повторно (декабрь 2026)
+
+Решение владельца: название, описание и фото клиники после одобрения меняются
+без повторной модерации. Новое имя врача из каталога по-прежнему проверяется.

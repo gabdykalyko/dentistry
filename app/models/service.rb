@@ -15,14 +15,14 @@ class Service < ApplicationRecord
   end
   FaqItem = Data.define(:question, :answer)
 
-  # Who does a procedure, by the service's category: speciality slugs. A clinic
-  # having a price does not make its orthodontist an implant surgeon. A
-  # category that is not listed is not narrowed. Medical call: owner to confirm.
-  PERFORMERS = {
+  # What is ticked in advance for a new doctor, by the service's category:
+  # speciality slugs. Only a suggestion: the doctor says what they do
+  # (ProcedureChoice). A category that is not listed is suggested to everyone.
+  SUGGESTED_FOR = {
     'Терапия' => %w[terapevt endodontist detskiy-stomatolog],
     'Эндодонтия' => %w[terapevt endodontist detskiy-stomatolog],
     'Хирургия' => %w[hirurg implantolog],
-    'Имплантология' => %w[implantolog hirurg],
+    'Имплантология' => %w[implantolog],
     'Ортодонтия' => %w[ortodont],
     'Ортопедия' => %w[ortoped],
     'Пародонтология' => %w[parodontolog],
@@ -31,13 +31,16 @@ class Service < ApplicationRecord
     'Детская стоматология' => %w[detskiy-stomatolog]
   }.freeze
 
-  def performers = PERFORMERS[category]
+  # Whether it is ticked in advance for a dentist with these speciality slugs.
+  def suggested_for?(slugs) = !SUGGESTED_FOR.key?(category) || SUGGESTED_FOR[category].intersect?(slugs)
 
-  # Whether a dentist with these speciality slugs does this procedure.
-  def performed_by?(slugs) = performers.nil? || performers.intersect?(slugs)
+  # A new procedure, or one moved to another category, reaches the doctors who
+  # have not answered yet.
+  after_save :suggest_to_unconfirmed, if: :saved_change_to_category?
 
   has_many :service_variants, dependent: :destroy
   has_many :clinic_services, dependent: :destroy
+  has_many :dentist_services, dependent: :delete_all
   has_many :dentist_cases, dependent: :nullify
 
   validates :name, presence: true, uniqueness: true
@@ -56,6 +59,10 @@ class Service < ApplicationRecord
   def guide_reviewed? = guide_reviewed_at.present?
 
   private
+
+  def suggest_to_unconfirmed
+    DentistProfile.where(procedures_confirmed_at: nil).find_each(&:suggest_procedures!)
+  end
 
   def guide_text(part, locale)
     own = self["guide_#{part}_#{locale}"] if %w[ru kk].include?(locale.to_s)
