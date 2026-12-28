@@ -1,0 +1,67 @@
+<% input = 'mt-1 block w-full min-w-0 rounded-2xl border border-line bg-canvas px-3 py-2.5 text-ink focus:border-pine focus:outline-none' %>
+<% url = @membership ? account_clinic_doctor_hours_path(clinic_id: @clinic, id: @membership) : account_clinic_hours_path(clinic_id: @clinic) %>
+<main class="max-w-2xl">
+  <a href="<%= account_clinic_path(id: @clinic) %>" class="text-sm text-ink-faint transition hover:text-ink">← <%= @clinic.name %></a>
+  <h1 class="mt-3 text-3xl text-ink sm:text-4xl"><%= @heading %></h1>
+  <p class="mt-3 leading-7 text-ink-soft"><%= t(@membership ? 'hours.doctor_lead' : 'hours.clinic_lead') %></p>
+  <% if @prefilled %>
+    <p class="mt-4 rounded-2xl border border-line bg-sand px-4 py-3 text-sm text-ink-soft"><%= t('hours.prefilled') %></p>
+  <% end %>
+
+  <% if @invalid_days.present? %>
+    <p class="mt-6 rounded-2xl border border-danger/30 bg-danger-tint px-4 py-3 text-sm text-danger" role="alert">
+      <%= t(@membership ? 'hours.invalid_half_hours' : 'hours.invalid', days: @invalid_days.map { |day| t('date.day_names')[day].downcase }.join(', ')) %>
+    </p>
+  <% end %>
+
+  <%= form_with url:, method: :patch, class: 'mt-6' do %>
+    <% if @affected.present? %>
+      <div class="mb-6 rounded-3xl border border-danger/30 bg-danger-tint p-5" role="alert">
+        <p class="font-semibold text-danger"><%= t('hours.affected', count: @affected.size) %></p>
+        <ul class="mt-3 space-y-2 text-sm text-ink">
+          <% @affected.each do |appointment| %>
+            <li>
+              <a href="<%= account_request_path(id: appointment) %>" class="underline underline-offset-2">
+                <%= datetime_local(appointment.scheduled_at || appointment.requested_at) %> · <%= appointment.patient.full_name %></a>
+              <% unless @membership %> · <%= appointment.dentist_profile.user.full_name %><% end %>
+              · <%= t("visits.status.#{appointment.status}") %>
+            </li>
+          <% end %>
+        </ul>
+        <p class="mt-3 text-sm text-ink-soft"><%= t('hours.affected_hint') %></p>
+        <%= hidden_field_tag :confirm, @confirm %>
+        <%= submit_tag t('hours.save_anyway'), name: nil, class: 'mt-4 inline-flex min-h-11 cursor-pointer items-center rounded-full bg-pine px-6 font-semibold text-white transition hover:bg-pine-strong' %>
+      </div>
+    <% end %>
+
+    <%# Enter in a field saves: the first submit button of a form is its default. %>
+    <%= submit_tag t('cabinet.save'), name: nil, class: 'sr-only', tabindex: -1, aria: { hidden: true } %>
+
+    <div class="divide-y divide-line rounded-3xl border border-line bg-surface">
+      <% WeekHoursHelper::WEEK.each do |weekday| %>
+        <% rows = @days[weekday].to_a %>
+        <fieldset class="p-5">
+          <legend class="float-left mb-2 w-full font-display text-lg text-ink"><%= t('date.day_names')[weekday].upcase_first %></legend>
+          <% [rows.size, 2].max.times do |index| %>
+            <div class="clear-both grid grid-cols-2 gap-3 <%= 'mt-3' if index.positive? %>">
+              <% { from: 0, to: 1 }.each do |key, position| %>
+                <label class="block text-sm text-ink-faint">
+                  <%= t(index.zero? ? "hours.#{key}" : "hours.#{key}_again") %>
+                  <input type="time" name="week[<%= weekday %>][<%= index %>][<%= key %>]" value="<%= rows.dig(index, position) %>"
+                         <%= 'step=1800' if @membership %> class="<%= input %>">
+                </label>
+              <% end %>
+            </div>
+          <% end %>
+        </fieldset>
+        <% if weekday == 1 %>
+          <div class="px-5 py-3">
+            <%= submit_tag t('hours.copy_monday'), name: 'copy_monday', class: 'min-h-10 cursor-pointer text-sm font-semibold text-pine hover:text-pine-strong' %>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+    <p class="mt-3 text-sm text-ink-faint"><%= t('hours.blank_hint') %></p>
+    <%= submit_tag t('cabinet.save'), name: nil, class: 'mt-5 inline-flex min-h-11 cursor-pointer items-center rounded-full bg-pine px-6 font-semibold text-white transition hover:bg-pine-strong' %>
+  <% end %>
+</main>

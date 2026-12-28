@@ -75,6 +75,9 @@ libvips must be installed for case photos (see README).
 | WhatsApp contact | `WhatsappContact` (`+7XXXXXXXXXX` on `Clinic` and `DentistProfile`), links and messages in `WhatsappHelper`, button `shared/_whatsapp_button`; «Врачам и клиникам» reads `SUPPORT_WHATSAPP` |
 | Doctor's education, languages, children | `DentistProfile` columns, edited at `/account/details` (`Account::DetailsController`) and in Avo; price table from clinic prices via `Dentists::Services::PriceList` |
 | Procedure guide | `Service#guide` (`guide_*_ru/kk` columns, edited in Avo), `procedures/_guide`, city range `ProcedureOffers#city_range`; seed texts `db/seeds/procedure_guides.rb`, `bin/rails procedures:guides` |
+| Clinic hours, doctors' working hours | `Account::HoursController`, `Clinics::Services::WeekHours` (also lists the bookings the new hours no longer cover) |
+| Clinic logo and photos | `Account::ClinicImagesController`, `Clinics::Services::ClinicImages` (cleaned like case photos) |
+| Changing one's name | `Auth::Services::NameChange`; a public doctor's waits for Avo «Принять новое имя» |
 | Who runs a clinic (owner, admins, invitations) | `ClinicPolicy` (every clinic action asks it), `Clinics::Services::AdminRights`, `ClinicAdminInvitation`, `Account::{ClinicAdmins,ClinicInvitations}Controller` |
 | Navigation by role | header `shared/_header`, menu `CabinetHelper#cabinet_menu`; a patient's cabinet has no doctor/clinic blocks, the way in is «Врачам и клиникам» (`/for-clinics`, footer, guest header) |
 | Onboarding a clinic's people from the panel | `Avo::Actions::AddClinicStaff` → `Clinics::Services::StaffOnboarding` (answers with a Telegram invite link) |
@@ -128,6 +131,10 @@ Each is one line; the reasoning is in `docs/decisions.md`.
   patients (`Appointments::Services::MembershipClosure`).
 - A procedure is offered only by a speciality that does it
   (`Service::PERFORMERS`), never by every dentist of a clinic with its price.
+- The clinic (owner or admin) sets opening hours and each doctor's working
+  hours; a doctor sees them. Changing hours never touches a booking: the ones
+  left outside are listed and the save has to be confirmed.
+- An approved doctor's new name is public only after a moderator accepts it.
 - A dentist's days off (`DayOff`) offer no times in SlotFinder or SlotBoard,
   and so cannot be booked.
 - Request caps are per account (`Appointment.patient_limit_reached?`).

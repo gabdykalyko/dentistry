@@ -13,6 +13,16 @@ class AccountController < CabinetController
     @next_visit = current_user && next_visit
   end
 
+  # The name patients and clinics see; a doctor's waits for a moderator.
+  def update
+    return redirect_to account_path if current_user.nil?
+
+    form = params.fetch(:user, {})
+    result = Auth::Services::NameChange.new(current_user).call(first_name: form[:first_name], last_name: form[:last_name])
+    message = result == :invalid ? { alert: t('account.name.invalid') } : { notice: t("account.name.#{result}") }
+    redirect_to account_path, status: :see_other, **message
+  end
+
   # The confirmation step: what deleting will do to this particular account.
   def confirm_deletion
     return redirect_to account_path if current_user.nil?

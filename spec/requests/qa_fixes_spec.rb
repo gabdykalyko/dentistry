@@ -39,13 +39,13 @@ RSpec.describe 'QA findings', type: :request do
       end
     end
 
-    it 'reads grammatically with no legal entity set, and promises no name editing' do
+    it 'reads grammatically with no legal entity set' do
       get '/terms'
       expect(response.body).to include('вы и владелец сервиса StomDoc')
       get '/consent'
       expect(response.body).to include('Оператор, которому вы даёте согласие, — владелец сервиса StomDoc')
       get '/privacy'
-      expect(response.body).not_to include('можно изменить в кабинете', '=&gt;')
+      expect(response.body).not_to include('=&gt;')
     end
   end
 

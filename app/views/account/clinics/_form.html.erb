@@ -20,6 +20,22 @@
   </div>
   <div class="grid gap-6 sm:grid-cols-2">
     <div>
+      <%= form.label :district, t('cabinet.fields.district'), class: 'block font-semibold text-ink' %>
+      <%= form.text_field :district, maxlength: 100, list: 'clinic-districts', class: field %>
+      <datalist id="clinic-districts">
+        <% Clinic.districts_by_slug(clinic.city_slug || Slug.call(clinic.city.to_s)).each_value do |district| %>
+          <option value="<%= district %>">
+        <% end %>
+      </datalist>
+    </div>
+    <div>
+      <%= form.label :coordinates, t('cabinet.fields.coordinates'), class: 'block font-semibold text-ink' %>
+      <%= form.text_field :coordinates, placeholder: '43.238949, 76.945465', class: field, aria: { describedby: 'clinic-coordinates-hint' } %>
+      <p id="clinic-coordinates-hint" class="mt-2 text-sm text-ink-faint"><%= t('my_clinics.coordinates_hint') %></p>
+    </div>
+  </div>
+  <div class="grid gap-6 sm:grid-cols-2">
+    <div>
       <%= form.label :phone, t('cabinet.fields.phone'), class: 'block font-semibold text-ink' %>
       <%= form.telephone_field :phone, required: true, autocomplete: 'tel', class: field %>
     </div>

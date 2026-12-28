@@ -51,6 +51,10 @@ export default function ClinicScreen() {
         </Text>
       ) : null}
 
+      <Text style={formStyles.link} onPress={() => openSitePage(`/account/clinics/${clinic.id}#hours`, locale)}>
+        {text.clinic.hoursOnSite} ›
+      </Text>
+
       <Services clinic={clinic} />
       <Team memberships={memberships.filter((item) => item.clinic.id === clinic.id)} />
 

@@ -84,6 +84,7 @@ Rails.application.routes.draw do
     get 'account' => 'account#show', as: :account
     get 'account/delete' => 'account#confirm_deletion', as: :account_deletion
     delete 'account' => 'account#destroy'
+    patch 'account' => 'account#update'
 
     # A dentist's own clinical cases. Server-rendered forms: a file upload that
     # works without JavaScript, and nothing here needs the React account area.
@@ -109,6 +110,13 @@ Rails.application.routes.draw do
     post 'account/clinics' => 'account/clinics#create'
     get 'account/clinics/:id' => 'account/clinics#show', as: :account_clinic
     patch 'account/clinics/:id' => 'account/clinics#update'
+    # Hours and pictures, set by the clinic for itself and for its doctors.
+    get 'account/clinics/:clinic_id/hours' => 'account/hours#show', as: :account_clinic_hours
+    patch 'account/clinics/:clinic_id/hours' => 'account/hours#update'
+    get 'account/clinics/:clinic_id/doctors/:id/hours' => 'account/hours#show', as: :account_clinic_doctor_hours
+    patch 'account/clinics/:clinic_id/doctors/:id/hours' => 'account/hours#update'
+    post 'account/clinics/:clinic_id/images' => 'account/clinic_images#create', as: :account_clinic_images
+    delete 'account/clinics/:clinic_id/images/:id' => 'account/clinic_images#destroy', as: :account_clinic_image
     post 'account/clinics/:clinic_id/prices' => 'account/clinic_prices#create', as: :account_clinic_prices
     delete 'account/clinics/:clinic_id/prices/:id' => 'account/clinic_prices#destroy', as: :account_clinic_price
     # Who runs a clinic (ClinicPolicy): invitations its owners and admins

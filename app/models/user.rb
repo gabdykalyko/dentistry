@@ -2,6 +2,7 @@
 
 class User < ApplicationRecord
   include BotLanguage
+  include PendingName
 
   # Beta: everyone signs in through the Telegram bot (Auth::Services::TelegramUpdate),
   # so nobody types a password; database_authenticatable stays because Devise
@@ -130,10 +131,6 @@ class User < ApplicationRecord
     return "+#{digits[-11..]}" if digits.length == 12 && digits.start_with?('7')
 
     "+#{digits}"
-  end
-
-  def full_name
-    [first_name, last_name].compact_blank.join(' ')
   end
 
   def dentist?

@@ -11,13 +11,24 @@ class ModerationNoticeJob < ApplicationJob
             'CaseReport' => 'case_report', 'ReviewReport' => 'review_report' }.freeze
 
   def perform(record, event)
-    event == 'queued' ? tell_moderators(record) : tell_author(record)
+    case event
+    when 'queued' then tell_moderators(KINDS.fetch(record.class.name))
+    when 'name_queued' then tell_moderators('name')
+    when 'name_approved', 'name_rejected' then tell_about_name(record, event.delete_prefix('name_'))
+    else tell_author(record)
+    end
   end
 
   private
 
-  def tell_moderators(record)
-    kind = KINDS.fetch(record.class.name)
+  def tell_about_name(profile, decision)
+    Auth::Services::BotMessage.deliver(profile.user) do |locale|
+      I18n.t("notifications.moderation.#{decision}.name", name: ERB::Util.h(profile.user.full_name),
+                                                          url: Auth::Services::BotMessage.site_url('/account', locale:), locale:)
+    end
+  end
+
+  def tell_moderators(kind)
     User.where(role: %w[admin moderator]).where.not(telegram_id: nil).find_each do |moderator|
       Auth::Services::BotMessage.deliver(moderator) do |locale|
         I18n.t("notifications.moderation.queued.#{kind}",

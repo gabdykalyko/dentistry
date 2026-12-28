@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -617,6 +617,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_120000) do
     t.bigint "telegram_id"
     t.string "telegram_username"
     t.string "locale"
+    t.string "pending_first_name"
+    t.string "pending_last_name"
+    t.datetime "name_requested_at"
     t.index ["deletion_requested_at"], name: "index_users_on_deletion_requested_at"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["phone"], name: "index_users_on_phone", unique: true
