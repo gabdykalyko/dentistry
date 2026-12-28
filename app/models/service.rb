@@ -45,8 +45,20 @@ class Service < ApplicationRecord
     'Детская стоматология' => %w[detskiy-stomatolog]
   }.freeze
 
+  CONSULTATION = 'konsultaciya-i-osmotr'
+  SEDATION = 'lechenie-vo-sne-sedaciya'
+
+  # X-rays and CT: a clinic's service rather than a dentist's. Nobody has them
+  # ticked in advance, and their page lists clinics.
+  def clinic_only? = category == 'Диагностика' && slug != CONSULTATION
+
   # Whether it is ticked in advance for a dentist with these speciality slugs.
-  def suggested_for?(slugs) = !SUGGESTED_FOR.key?(category) || SUGGESTED_FOR[category].intersect?(slugs)
+  # Sedation is something a dentist offers on purpose, so never.
+  def suggested_for?(slugs)
+    return false if clinic_only? || slug == SEDATION
+
+    !SUGGESTED_FOR.key?(category) || SUGGESTED_FOR[category].intersect?(slugs)
+  end
 
   # A new procedure, or one moved to another category, reaches the doctors who
   # have not answered yet.

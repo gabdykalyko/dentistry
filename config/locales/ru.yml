@@ -253,6 +253,7 @@ ru:
       price_from: "от %{price}"
       price_unknown: Цена по запросу
     index:
+      procedure_link: "Где это делают: %{procedure}"
       summary:
         count:
           one: "%{count} врач"
@@ -362,6 +363,8 @@ ru:
     show:
       other_procedures: Другие процедуры
       heading: "%{service} в %{city}"
+      no_clinics: "В городе %{city} пока нет клиник с ценой на эту процедуру."
+      clinics: "Клиники"
       dentists: Врачи
       no_dentists: "Эту процедуру в %{city} пока никто не добавил."
       meta_heading: "%{service} в %{city} — цены и врачи"
@@ -379,6 +382,7 @@ ru:
         many: "по ценам %{count} клиник"
         other: "по ценам %{count} клиники"
       choose: Выбрать врача
+      choose_clinic: "Выбрать клинику"
       faq: Частые вопросы
       disclaimer: Справочная информация. План лечения, сроки и точную цену врач назовёт после осмотра.
 
@@ -623,6 +627,7 @@ ru:
       INVALID_WHATSAPP: "Номер WhatsApp — казахстанский: +7 и 10 цифр."
       SERVICE_VARIANT_NOT_FOUND: Выберите услугу из списка.
     fields:
+      notes: "пометку к цене"
       district: Район
       coordinates: Координаты
       bio: О себе
@@ -782,7 +787,8 @@ ru:
     choose_service: Выберите услугу
     price_from: Цена от, ₸
     price_to: до, ₸
-    notes: Примечание
+    notes: "Пометка к цене (необязательно)"
+    notes_placeholder: "под микроскопом +15 000 ₸"
     price_hint: Если услуга уже есть в списке, её цена изменится. Без цены будет «Цена по запросу».
     add: Добавить
     price_on_request: Цена по запросу

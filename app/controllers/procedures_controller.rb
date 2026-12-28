@@ -20,19 +20,31 @@ class ProceduresController < ApplicationController
     @service = Service.by_slug(params[:service_slug]).sole
     @sort = listing_sort
     load_listing
+    offers = Dentists::Services::ProcedureOffers.new(service: @service, city_slug: current_city_slug)
+    load_clinics(offers)
     # The guide above the list: what the procedure is, how it goes, what it
     # costs across the city. Only the first page carries it; the next pages
     # are the list.
     # Only a text a dentist has checked: until then it waits in the admin queue.
     @guide = @service.guide if @page_number == 1 && @service.guide_reviewed?
     # The city's price range also goes into the title, on every page.
-    @city_range = Dentists::Services::ProcedureOffers.new(service: @service, city_slug: current_city_slug).city_range
+    @city_range = offers.city_range(by_clinic: !@clinic_rows.nil?)
     track_event(:search, **@listing.search_summary)
 
     @page = PageMetadata.build(heading: show_heading, description: show_description, canonical: canonical_url)
   end
 
   private
+
+  # X-rays and CT are a clinic's service, and sedation has no dentist to show
+  # until somebody ticks it: the page lists the clinics then.
+  def load_clinics(offers)
+    return unless @service.clinic_only? || (@service.slug == Service::SEDATION && @total_count.zero?)
+
+    @clinic_rows = offers.by_clinic
+    @cards = []
+    @total_count = 0
+  end
 
   # «Лечение кариеса в Алматы — цены от 15 000 ₸, 12 врачей»: what a patient
   # types, answered in the title. Each part appears only when it is true.

@@ -9,7 +9,7 @@ module DemoData
     BASE = {
       'konsultaciya-i-osmotr' => 4_000, 'pricelnyy-rentgen-snimok' => 2_000, 'panoramnyy-snimok' => 5_000, 'kompyuternaya-tomografiya-kt' => 12_000,
       'lechenie-kariesa' => 12_000, 'restavraciya-zuba' => 25_000, 'lechenie-klinovidnogo-defekta' => 12_000,
-      'lechenie-pulpita' => 24_000, 'lechenie-periodontita' => 25_000, 'perelechivanie-kanalov' => 30_000,
+      'lechenie-pulpita' => 24_000, 'lechenie-vo-sne-sedaciya' => 40_000, 'lechenie-periodontita' => 25_000, 'perelechivanie-kanalov' => 30_000,
       'professionalnaya-chistka-zubov' => 14_000, 'ftorirovanie-zubov' => 6_000, 'lechenie-chuvstvitelnosti-zubov' => 7_000,
       'otbelivanie-zubov' => 45_000, 'viniry' => 60_000,
       'udalenie-zuba' => 9_000, 'udalenie-zuba-mudrosti' => 18_000, 'rezekciya-verhushki-kornya' => 35_000,
@@ -28,13 +28,25 @@ module DemoData
     # The catalogue lists these from the dearest variant to the cheapest.
     DEAREST_FIRST = %w[ustanovka-implanta].freeze
 
+    # Examples of what a clinic writes beside a price, at every other one.
+    NOTES = {
+      'lechenie-pulpita' => 'под микроскопом +15 000 ₸',
+      'lechenie-periodontita' => 'от 4 каналов дороже',
+      'perelechivanie-kanalov' => 'за один канал, каждый следующий +8 000 ₸',
+      'lechenie-vo-sne-sedaciya' => 'анестезиолог оплачивается отдельно',
+      'kompyuternaya-tomografiya-kt' => 'запись снимка на диск бесплатно'
+    }.freeze
+
     module_function
 
     # Every demo clinic that exists, by its number in the roster.
     def top_up!
       Roster::CLINICS.each_with_index do |spec, index|
         clinic = ::Clinic.find_by(id: DemoData.id(:clinic, index + 1))
-        add(clinic, spec, index + 1) if clinic
+        next unless clinic
+
+        add(clinic, spec, index + 1)
+        annotate(clinic) if index.even?
       end
     end
 
@@ -44,6 +56,13 @@ module DemoData
         next if priced.include?(service.id) || skipped?(service, number)
 
         add_variants(clinic, service, BASE.fetch(service.slug) * spec.price_level)
+      end
+    end
+
+    def annotate(clinic)
+      clinic.clinic_services.includes(:service).where(notes: nil).find_each do |row|
+        note = NOTES[row.service.slug]
+        row.update!(notes: note) if note
       end
     end
 

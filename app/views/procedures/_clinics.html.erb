@@ -1,0 +1,30 @@
+<%# A procedure listed by clinic (X-rays, CT): where it is done in the city and
+    for how much. The anchor is the dentists' one, so the guide's button works. %>
+<section id="dentists" class="mt-10 scroll-mt-6" aria-labelledby="procedure-clinics">
+  <h2 id="procedure-clinics" class="border-b border-line pb-3 text-2xl text-ink">
+    <%= t('procedures.show.clinics') %> <span class="text-ink-faint"><%= rows.size %></span>
+  </h2>
+  <% if rows.any? %>
+    <ul class="mt-4 space-y-3">
+      <% rows.each do |clinic, prices| %>
+        <li class="rounded-2xl border border-line bg-surface p-5">
+          <p class="font-display text-lg text-ink"><a href="<%= clinic_path(id: clinic) %>" class="hover:text-pine"><%= clinic.name %></a></p>
+          <p class="text-sm text-ink-faint"><%= [clinic.district, clinic.address].compact_blank.join(', ') %></p>
+          <ul class="mt-3 space-y-2 border-t border-line pt-3">
+            <% prices.sort_by { |price| price.service_variant&.position.to_i }.each do |price| %>
+              <li class="flex flex-wrap items-baseline justify-between gap-x-4">
+                <span class="text-sm text-ink-soft"><%= price.service_variant&.label || @service.title %></span>
+                <span class="font-semibold text-pine-strong">
+                  <%= price.price_from || price.price_to ? price_range(from: price.price_from, to: price.price_to) : t('my_clinics.price_on_request') %>
+                </span>
+                <% if price.notes.present? %><span class="block w-full break-words text-right text-sm text-ink-soft"><%= price_note(price.notes) %></span><% end %>
+              </li>
+            <% end %>
+          </ul>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="mt-4 text-ink-soft"><%= t('procedures.show.no_clinics', city: current_city_name) %></p>
+  <% end %>
+</section>

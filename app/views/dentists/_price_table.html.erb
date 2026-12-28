@@ -20,7 +20,10 @@
             <% if several %><span class="block text-xs text-ink-faint sm:hidden"><%= row.clinic.name %></span><% end %>
           </td>
           <% if several %><td class="hidden px-4 py-3 text-ink-soft sm:table-cell"><%= row.clinic.name %></td><% end %>
-          <td class="whitespace-nowrap px-4 py-3 text-right font-semibold text-pine-strong"><%= price_range(from: row.from, to: row.to) %></td>
+          <td class="px-4 py-3 text-right font-semibold text-pine-strong">
+            <span class="whitespace-nowrap"><%= price_range(from: row.from, to: row.to) %></span>
+            <% if row.note.present? %><span class="ml-auto mt-1 block max-w-44 break-words text-xs font-normal text-ink-soft sm:max-w-72"><%= price_note(row.note) %></span><% end %>
+          </td>
         </tr>
       <% end %>
     </tbody>

@@ -103,7 +103,7 @@ CLINICS = [
     ],
     services: [
       { name: 'Лечение кариеса', variant: 'Средний', price_from: 12_000, price_to: 18_000 },
-      { name: 'Лечение пульпита', variant: 'Под микроскопом', price_from: 18_000, price_to: 30_000 }
+      { name: 'Лечение пульпита', variant: 'Стандарт', price_from: 18_000, price_to: 30_000 }
     ]
   },
   {
@@ -142,7 +142,7 @@ CLINICS = [
     ],
     services: [
       { name: 'Установка импланта', variant: 'Straumann', price_from: 260_000, price_to: 340_000 },
-      { name: 'Лечение пульпита', variant: 'Эндомотором', price_from: 16_000, price_to: 25_000 }
+      { name: 'Лечение пульпита', variant: 'Стандарт', price_from: 16_000, price_to: 25_000 }
     ]
   }
 ].freeze

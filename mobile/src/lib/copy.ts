@@ -341,7 +341,7 @@ const COPY = {
       fields: {
         bio: 'О себе', years_of_experience: 'Стаж', name: 'Название', city: 'Город', address: 'Адрес',
         phone: 'Телефон', email: 'Email', whatsapp: 'WhatsApp', description: 'Описание',
-        price_from: 'Цена от', price_to: 'Цена до', notes: 'Примечание',
+        price_from: 'Цена от', price_to: 'Цена до', notes: 'Пометка к цене',
       } as Record<string, string>,
       doctor: {
         lead: 'Расскажите пациентам о себе. Профиль появится в каталоге после проверки модератором.',
@@ -385,7 +385,7 @@ const COPY = {
         change: 'Другая',
         priceFrom: 'Цена от, ₸',
         priceTo: 'до, ₸',
-        notes: 'Примечание',
+        notes: 'Пометка к цене',
         priceOnRequest: 'Цена по запросу',
         upTo: 'до',
         remove: 'Удалить',
@@ -729,7 +729,7 @@ const COPY = {
       fields: {
         bio: 'Өзім туралы', years_of_experience: 'Өтіл', name: 'Атауы', city: 'Қала', address: 'Мекенжай',
         phone: 'Телефон', email: 'Email', whatsapp: 'WhatsApp', description: 'Сипаттама',
-        price_from: 'Бағасы бастап', price_to: 'Бағасы дейін', notes: 'Ескертпе',
+        price_from: 'Бағасы бастап', price_to: 'Бағасы дейін', notes: 'Бағаға ескертпе',
       } as Record<string, string>,
       doctor: {
         lead: 'Пациенттерге өзіңіз туралы айтыңыз. Профиль модератор тексергеннен кейін каталогта шығады.',
@@ -773,7 +773,7 @@ const COPY = {
         change: 'Басқасы',
         priceFrom: 'Бағасы, ₸ бастап',
         priceTo: 'дейін, ₸',
-        notes: 'Ескертпе',
+        notes: 'Бағаға ескертпе',
         priceOnRequest: 'Бағасы сұраныс бойынша',
         upTo: 'дейін',
         remove: 'Жою',

@@ -170,7 +170,7 @@ function Services({ clinic }: { clinic: ManagedClinic }) {
                 <Field label={text.clinic.priceTo} value={to} onChangeText={(value) => setTo(digits(value))} keyboardType="number-pad" testID="service-to" />
               </View>
             </View>
-            <Field label={text.clinic.notes} value={notes} onChangeText={setNotes} />
+            <Field label={text.clinic.notes} value={notes} onChangeText={setNotes} maxLength={120} />
           </>
         ) : null}
         {error ? <Text style={formStyles.error}>{error}</Text> : null}
