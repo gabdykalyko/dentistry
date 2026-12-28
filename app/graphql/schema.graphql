@@ -140,6 +140,11 @@ type Clinic {
   longitude: Float
   name: String!
   phone: String!
+
+  """
+  Why moderation refused it; only for those who run the clinic.
+  """
+  rejectionReason: String
   services: [ClinicService!]!
   status: String!
   updatedAt: ISO8601DateTime!

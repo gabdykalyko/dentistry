@@ -40,13 +40,22 @@ class ModerationNoticeJob < ApplicationJob
   def tell_author(record)
     return unless record.approved? || record.rejected?
 
-    kind = KINDS.fetch(record.class.name)
+    kind = decided_kind(record)
     authors(record).each do |user|
       Auth::Services::BotMessage.deliver(user) do |locale|
-        I18n.t("notifications.moderation.#{record.status}.#{kind}",
-               name: ERB::Util.h(subject_name(record)), url: author_url(record, locale), locale:)
+        text = I18n.t("notifications.moderation.#{record.status}.#{kind}",
+                      name: ERB::Util.h(subject_name(record)), url: author_url(record, locale), locale:)
+        reason = record.rejected? && record.try(:rejection_reason)
+        reason ? "#{text}\n#{I18n.t('notifications.moderation.reason', reason: ERB::Util.h(reason), locale:)}" : text
       end
     end
+  end
+
+  # An approved dentist is shown only once a clinic has them.
+  def decided_kind(record)
+    return 'dentist_profile_no_clinic' if record.is_a?(DentistProfile) && record.approved? && record.clinic_memberships.listed.none?
+
+    KINDS.fetch(record.class.name)
   end
 
   def authors(record)

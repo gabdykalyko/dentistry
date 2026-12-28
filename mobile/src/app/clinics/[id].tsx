@@ -45,6 +45,11 @@ export default function ClinicScreen() {
     <ScrollView contentContainerStyle={formStyles.screen} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: clinic.name }} />
       <Badge label={text.moderation[clinic.status] ?? clinic.status} tone={moderationTone(clinic.status)} />
+      {clinic.status === 'rejected' ? (
+        <Text style={formStyles.error}>
+          {[text.clinic.rejected, clinic.rejectionReason].filter(Boolean).join('\n')}
+        </Text>
+      ) : null}
       {clinic.status === 'approved' ? (
         <Text style={formStyles.link} onPress={() => openSitePage(`/clinic/${clinic.id}`, locale)}>
           {text.clinic.publicPage} ›
@@ -57,6 +62,9 @@ export default function ClinicScreen() {
 
       <Services clinic={clinic} />
       <Team memberships={memberships.filter((item) => item.clinic.id === clinic.id)} />
+      <Text style={formStyles.link} onPress={() => openSitePage(`/account/clinics/${clinic.id}#team`, locale)}>
+        {text.clinic.teamOnSite} ›
+      </Text>
 
       <Section title={text.clinic.admins}>
         <Text style={formStyles.link} onPress={() => openSitePage(`/account/clinics/${clinic.id}#admins`, locale)}>

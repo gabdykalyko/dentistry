@@ -19,6 +19,10 @@
     </p>
   <% end %>
 
+  <% if @copied %>
+    <p class="mt-6 rounded-2xl border border-line bg-sand px-4 py-3 text-sm text-ink" role="status"><%= t('hours.copied') %></p>
+  <% end %>
+
   <% if @saved %>
     <div class="mt-6 rounded-2xl border border-danger/30 bg-danger-tint px-4 py-3 text-sm text-danger" role="alert">
       <p><%= t('hours.stale') %></p>

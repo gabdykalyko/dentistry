@@ -9,7 +9,7 @@ class SlotsController < ApplicationController
   WINDOW = 4
 
   def show
-    membership = ClinicMembership.active
+    membership = ClinicMembership.listed
                                  .joins(:dentist_profile, :clinic)
                                  .merge(DentistProfile.approved)
                                  .where(clinics: { status: :approved })

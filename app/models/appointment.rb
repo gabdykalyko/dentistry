@@ -49,7 +49,7 @@ class Appointment < ApplicationRecord
   # Set by whoever changes the status, so the right people hear about it: the
   # patient calling off their own visit (the clinic must know), or the doctor
   # leaving the clinic (the patient is told why).
-  attr_accessor :cancelled_by_patient, :closed_by_departure
+  attr_accessor :cancelled_by_patient, :closed_by_departure, :answered_for_dentist
 
   # One account can still hammer a clinic's inbox. Generous for a real patient.
   PATIENT_REQUESTS_PER_WINDOW = 10
@@ -95,6 +95,7 @@ class Appointment < ApplicationRecord
   def notify_of_status_change
     AppointmentNotificationJob.perform_later(appointment_id: id, audience: closed_by_departure ? 'patient_dentist_left' : 'patient')
     AppointmentNotificationJob.perform_later(appointment_id: id, audience: 'clinic_cancellation') if cancelled_by_patient
+    AppointmentNotificationJob.perform_later(appointment_id: id, audience: 'dentist_answer') if answered_for_dentist
   end
 
   def needs_a_working_dentist?

@@ -121,7 +121,8 @@ RSpec.describe 'Appointment rules', type: :request do
 
       perform_enqueued_jobs { change(visit, 'cancelled', by: owner) }
 
-      expect(sent.map(&:first)).to eq([810_003])
+      # The patient, and the dentist the admin answered for.
+      expect(sent.map(&:first)).to contain_exactly(810_003, 810_001)
     end
   end
 

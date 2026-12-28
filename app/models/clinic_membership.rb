@@ -15,9 +15,13 @@ class ClinicMembership < ApplicationRecord
   }
 
   validates :dentist_profile_id, uniqueness: { scope: :clinic_id }
-  validates :consultation_price, numericality: { greater_than_or_equal_to: 0, only_integer: true }, allow_nil: true
+  validates :consultation_price, numericality: { greater_than_or_equal_to: 0, less_than_or_equal_to: TengeAmount::MAX,
+                                                 only_integer: true }, allow_nil: true
 
   scope :active, -> { where(status: :active) }
+  # What patients may be offered: a working place at a clinic that passed
+  # moderation.
+  scope :listed, -> { active.joins(:clinic).where(clinics: { status: 'approved' }) }
   scope :priced, -> { where.not(consultation_price: nil) }
 
   after_update :close_upcoming_visits, if: -> { saved_change_to_status?(from: 'active') }
@@ -26,6 +30,9 @@ class ClinicMembership < ApplicationRecord
   after_save :refresh_dentist_price_from
   after_commit :tell_dentist_of_invitation, on: %i[create update],
                                             if: -> { saved_change_to_status? && pending_dentist? }
+  # A new request has the column's default status, which is not a "change".
+  after_commit :tell_of_answer, on: %i[create update], if: -> { previously_new_record? || saved_change_to_status? }
+  after_commit :tell_of_removal, on: :destroy
 
   # A stretch of a weekday, whoever set it.
   Hours = Data.define(:weekday, :starts_at, :ends_at)
@@ -40,6 +47,8 @@ class ClinicMembership < ApplicationRecord
     clinic.opening_hours.to_a.map { |hours| Hours.new(hours.weekday, hours.opens_at, hours.closes_at) }
   end
 
+  def listed? = active? && clinic.approved?
+
   def confirm_by_clinic!
     update!(confirmed_by_clinic_at: Time.current)
     activate_if_both_confirmed!
@@ -51,6 +60,23 @@ class ClinicMembership < ApplicationRecord
   end
 
   private
+
+  # Invitations have their own job; a membership made whole at once (staff
+  # onboarding) was nobody's news.
+  def tell_of_answer
+    before = status_previously_was
+    event = case status
+            when 'pending_clinic' then 'join_requested'
+            when 'active' then { 'pending_clinic' => 'accepted', 'pending_dentist' => 'joined' }[before]
+            when 'rejected' then { 'pending_clinic' => 'request_declined', 'pending_dentist' => 'invitation_declined' }[before]
+            end
+    TeamNoticeJob.perform_later(event, clinic, dentist_profile.user) if event
+  end
+
+  # Not when the clinic or the account itself is being deleted.
+  def tell_of_removal
+    TeamNoticeJob.perform_later('removed', clinic, dentist_profile.user) if active? && !destroyed_by_association
+  end
 
   def close_upcoming_visits
     ::Appointments::Services::MembershipClosure.call(self)

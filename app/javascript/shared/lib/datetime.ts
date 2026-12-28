@@ -6,8 +6,32 @@ export const TIME_ZONE = 'Asia/Almaty'
 // Kazakhstan has had no daylight saving, and one offset, since March 2024.
 const OFFSET = '+05:00'
 
+// Browsers ship without Kazakh: Chromium writes «M12 29, Tue». So Kazakh is
+// written out here, from numbers Intl does know.
+const KK_MONTHS = ['қаңтар', 'ақпан', 'наурыз', 'сәуір', 'мамыр', 'маусым', 'шілде', 'тамыз', 'қыркүйек', 'қазан', 'қараша', 'желтоқсан']
+const KK_MONTHS_SHORT = ['қаң.', 'ақп.', 'нау.', 'сәу.', 'мам.', 'мау.', 'шіл.', 'там.', 'қыр.', 'қаз.', 'қар.', 'жел.']
+const KK_WEEKDAYS = ['жс', 'дс', 'сс', 'ср', 'бс', 'жм', 'сб']
+
+const kazakh = (value: Date, options: Intl.DateTimeFormatOptions): string => {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: TIME_ZONE, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit',
+  }).formatToParts(value)
+  const part = (type: string) => parts.find((item) => item.type === type)?.value ?? ''
+  const [year, month, day] = [Number(part('year')), Number(part('month')), Number(part('day'))]
+
+  const date = options.day
+    ? `${day} ${(options.month === 'long' ? KK_MONTHS : KK_MONTHS_SHORT)[month - 1]}`
+    : ''
+  const weekday = options.weekday ? KK_WEEKDAYS[new Date(Date.UTC(year, month - 1, day)).getUTCDay()] : ''
+  const time = options.hour ? `${part('hour')}:${part('minute')}` : ''
+
+  return [weekday, date, time].filter(Boolean).join(', ')
+}
+
 export const formatInAlmaty = (value: string | Date, locale: string, options: Intl.DateTimeFormatOptions): string =>
-  new Intl.DateTimeFormat(locale, { ...options, timeZone: TIME_ZONE }).format(new Date(value))
+  locale.startsWith('kk')
+    ? kazakh(new Date(value), options)
+    : new Intl.DateTimeFormat(locale, { ...options, timeZone: TIME_ZONE }).format(new Date(value))
 
 export const formatTime = (value: string | Date, locale: string): string =>
   formatInAlmaty(value, locale, { hour: '2-digit', minute: '2-digit' })

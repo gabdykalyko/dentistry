@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_150000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "pg_catalog.plpgsql"
@@ -212,6 +212,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_140000) do
     t.decimal "longitude", precision: 9, scale: 6
     t.string "license_number"
     t.string "whatsapp"
+    t.text "rejection_reason"
     t.index ["city"], name: "index_clinics_on_city"
     t.index ["city_slug", "district_slug"], name: "index_clinics_on_city_slug_and_district_slug"
     t.index ["city_slug"], name: "index_clinics_on_city_slug"

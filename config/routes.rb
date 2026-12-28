@@ -103,6 +103,10 @@ Rails.application.routes.draw do
     # clinics that invite them; the schedule and days off; the inbox.
     get 'account/doctor' => 'account/doctors#show', as: :account_doctor
     patch 'account/doctor' => 'account/doctors#update'
+    post 'account/clinics/:clinic_id/memberships' => 'account/memberships#create', as: :account_clinic_memberships
+    patch 'account/memberships/:id/price' => 'account/memberships#price', as: :account_membership_price
+    get 'account/join/:clinic_id' => 'account/joins#show', as: :account_join
+    post 'account/join/:clinic_id' => 'account/joins#create'
     patch 'account/memberships/:id' => 'account/memberships#update', as: :account_membership
     delete 'account/memberships/:id' => 'account/memberships#destroy'
     get 'account/clinics' => 'account/clinics#index', as: :account_clinics

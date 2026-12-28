@@ -71,6 +71,9 @@ module Appointments
         @appointment.status = @status
         @appointment.cancelled_by_patient = @status == 'cancelled' && @appointment.patient_id == @user.id
         @appointment.responded_at = Time.current
+        # The clinic answering for the dentist: the dentist hears it too.
+        @appointment.answered_for_dentist = %w[rejected cancelled].include?(@status) && !@appointment.cancelled_by_patient &&
+                                            @user.dentist_profile&.id != @appointment.dentist_profile_id
         @appointment.scheduled_at = @appointment.requested_at if @status == 'confirmed' && @appointment.scheduled_at.blank?
         return Result.new(appointment: nil, error_code: nil, field: nil, errors: @appointment.errors) unless @appointment.save
 

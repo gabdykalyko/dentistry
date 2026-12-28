@@ -10,9 +10,11 @@ module Avo
       self.standalone = false
       class_attribute :decision
 
-      def handle(query:, current_user:, **_args)
+      def handle(query:, current_user:, fields: {}, **_args)
         query.each do |record|
-          record.update!(status: decision, reviewed_at: Time.current, reviewed_by: current_user)
+          attributes = { status: decision, reviewed_at: Time.current, reviewed_by: current_user }
+          attributes[:rejection_reason] = fields[:reason].presence if record.is_a?(::Clinic)
+          record.update!(attributes)
         end
 
         succeed "#{self.class.done_message}: #{query.count}"
