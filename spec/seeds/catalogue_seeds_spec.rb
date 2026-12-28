@@ -88,6 +88,11 @@ RSpec.describe CatalogueSeeds, :aggregate_failures, type: :request do
   describe 'on the site' do
     before { described_class.services }
 
+    def approved_dentist(telegram_id)
+      user = User.create!(first_name: 'Врач', telegram_id:, password: 'password123')
+      DentistProfile.create!(user:, status: :approved)
+    end
+
     def found(query)
       Service.matching(query).map(&:slug)
     end
@@ -116,6 +121,20 @@ RSpec.describe CatalogueSeeds, :aggregate_failures, type: :request do
 
       get '/kk/procedures/almaty'
       expect(response.body).to include('Балалар стоматологиясы', 'Тісті жұлу')
+    end
+
+    it 'does not print a second price of a visit beside the doctor’s own' do
+      clinic = Clinic.create!(name: 'Smile', city: 'Алматы', address: 'ул. Абая 10', phone: '+77030000912',
+                              email: 'visit@example.com', status: :approved)
+      visit = Service.find_by!(slug: 'konsultaciya-i-osmotr')
+      clinic.clinic_services.create!(service: visit, service_variant: visit.service_variants.first, price_from: 4_000)
+      profile = approved_dentist(912_001)
+      membership = ClinicMembership.create!(clinic:, dentist_profile: profile, status: :active, consultation_price: 6_000)
+      prices = -> { Dentists::Services::PriceList.for([membership], service_ids: Set[visit.id]).map(&:from) }
+
+      expect(prices.call).to eq([6_000])
+      membership.consultation_price = nil
+      expect(prices.call).to eq([4_000])
     end
 
     it 'names procedures in the app’s language, with no text for the standard variant' do

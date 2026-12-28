@@ -12,6 +12,8 @@ module Dentists
         def visit? = service.nil?
       end
 
+      CONSULTATION = 'konsultaciya-i-osmotr'
+
       # `service_ids`: what the dentist does (ProcedureChoice); the clinics'
       # other procedures are left out.
       def self.for(memberships, service_ids:)
@@ -19,7 +21,11 @@ module Dentists
         visits = memberships.select(&:consultation_price).map do |membership|
           Row.new(clinic: membership.clinic, service: nil, variant: nil, from: membership.consultation_price, to: nil)
         end
-        visits + procedures(clinics).select { |row| service_ids.include?(row.service.id) }
+        rows = procedures(clinics).select { |row| service_ids.include?(row.service.id) }
+        # The doctor's own price of a visit stands; the clinic's consultation
+        # beside it would read as a second, different one.
+        priced_visits = visits.map { |row| row.clinic.id }
+        visits + rows.reject { |row| row.service.slug == CONSULTATION && priced_visits.include?(row.clinic.id) }
       end
 
       def self.procedures(clinics)
