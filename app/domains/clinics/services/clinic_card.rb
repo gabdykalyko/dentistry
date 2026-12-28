@@ -7,7 +7,7 @@ module Clinics
     # app (CreateClinic, UpdateClinic) and the site (Account::ClinicsController)
     # call it.
     class ClinicCard
-      FIELDS = %i[name description city address phone email whatsapp].freeze
+      FIELDS = %i[name description city district address coordinates phone email whatsapp].freeze
 
       Result = Data.define(:clinic, :errors, :error_code) do
         def success? = error_code.nil? && errors.blank?

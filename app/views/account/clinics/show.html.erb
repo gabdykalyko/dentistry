@@ -16,6 +16,8 @@
     <p class="mt-3 text-sm leading-6 text-ink-soft"><%= t("my_clinics.moderation_note.#{@clinic.status}") %></p>
   <% end %>
 
+  <%= render 'account/clinics/hours', clinic: @clinic %>
+
   <section id="prices" class="mt-10" aria-labelledby="clinic-prices">
     <h2 id="clinic-prices" class="<%= heading %>"><%= t('my_clinics.services') %></h2>
     <% if @prices.any? %>
@@ -76,6 +78,11 @@
             <div class="min-w-0">
               <p class="font-display text-lg text-ink"><%= membership.dentist_profile.user.full_name %></p>
               <p class="text-sm text-ink-faint"><%= t("my_clinics.member_status.#{membership.status}") %></p>
+              <% if membership.active? %>
+                <% line = week_hours_line(membership.work_schedules.in_order.group_by(&:weekday)) %>
+                <p class="mt-1 text-sm text-ink-soft"><%= line.presence || t('hours.doctor_none') %></p>
+                <a href="<%= account_clinic_doctor_hours_path(clinic_id: @clinic, id: membership) %>" class="inline-flex min-h-10 items-center text-sm font-semibold text-pine hover:text-pine-strong"><%= t('hours.doctor_change') %> →</a>
+              <% end %>
             </div>
             <% if membership.pending_clinic? %>
               <div class="flex gap-2">
@@ -101,6 +108,8 @@
   </section>
 
   <%= render 'account/clinics/admins', clinic: @clinic, admins: @admins, invitations: @invitations, policy: @policy %>
+
+  <%= render 'account/clinics/images', clinic: @clinic %>
 
   <section class="mt-10" aria-labelledby="clinic-card">
     <h2 id="clinic-card" class="<%= heading %>"><%= t('my_clinics.card') %></h2>

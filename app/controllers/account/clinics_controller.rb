@@ -67,7 +67,7 @@ module Account
     def card_params
       form = params.fetch(:clinic, {})
       Clinics::Services::ClinicCard::FIELDS.index_with { |field| form[field].to_s.strip }
-                                           .merge(description: form[:description].to_s.strip.presence)
+                                           .merge(%i[description district].index_with { |field| form[field].to_s.strip.presence })
     end
 
     def error_codes(errors)
@@ -78,7 +78,7 @@ module Account
       @prices = @clinic.clinic_services.includes(:service, :service_variant).order('services.name', 'service_variants.position')
                        .references(:services, :service_variants)
       @services = Service.includes(:service_variants).order(:name)
-      @team = @clinic.clinic_memberships.includes(dentist_profile: :user).where.not(status: :rejected).order(:created_at)
+      @team = @clinic.clinic_memberships.includes(:work_schedules, dentist_profile: :user).where.not(status: :rejected).order(:created_at)
       @policy = ClinicPolicy.new(current_user, @clinic)
       @admins = @clinic.clinic_admins.active.includes(:user, :invited_by).in_order_of(:role, %w[owner admin]).order(:accepted_at)
       @invitations = @clinic.clinic_admin_invitations.open.includes(:created_by).order(created_at: :desc)

@@ -1,0 +1,17 @@
+<%# The clinic's opening hours, and the way to change them. %>
+<section id="hours" class="mt-10" aria-labelledby="clinic-hours">
+  <h2 id="clinic-hours" class="font-sans text-xs font-semibold uppercase tracking-wider text-ink-faint"><%= t('clinics.show.hours') %></h2>
+  <div class="mt-3 rounded-3xl border border-line bg-surface p-5">
+    <% rows = clinic.hours_by_weekday %>
+    <% if rows.any? %>
+      <dl class="space-y-1 text-ink-soft">
+        <% week_hours(rows, closed: true).each do |days, text| %>
+          <div class="flex gap-3"><dt class="w-24 shrink-0 font-medium"><%= days %></dt><dd><%= text %></dd></div>
+        <% end %>
+      </dl>
+    <% else %>
+      <p class="text-sm text-ink-soft"><%= t('hours.clinic_none') %></p>
+    <% end %>
+    <a href="<%= account_clinic_hours_path(clinic_id: clinic) %>" class="mt-3 inline-flex min-h-10 items-center text-sm font-semibold text-pine hover:text-pine-strong"><%= t('hours.change') %> →</a>
+  </div>
+</section>

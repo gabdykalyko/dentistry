@@ -1,0 +1,45 @@
+<%# Logo and photos: what patients see on the clinic's page. %>
+<% file = 'mt-2 block w-full text-sm text-ink-soft file:mr-3 file:rounded-full file:border-0 file:bg-sand file:px-4 file:py-2 file:text-sm file:font-semibold file:text-ink hover:file:bg-line' %>
+<% button = 'mt-4 inline-flex min-h-11 cursor-pointer items-center rounded-full bg-pine px-6 text-sm font-semibold text-white transition hover:bg-pine-strong' %>
+<% remove = 'min-h-10 cursor-pointer text-sm text-danger underline-offset-2 hover:underline' %>
+<% photos = clinic.photos.attachments %>
+<section id="images" class="mt-10" aria-labelledby="clinic-images">
+  <h2 id="clinic-images" class="font-sans text-xs font-semibold uppercase tracking-wider text-ink-faint"><%= t('my_clinics.images.heading') %></h2>
+  <div class="mt-3 space-y-6 rounded-3xl border border-line bg-surface p-5 sm:p-6">
+    <div>
+      <% if clinic.logo.attached? %>
+        <div class="flex items-center gap-4">
+          <%= render 'shared/clinic_logo', clinic:, classes: 'h-20 w-20 rounded-2xl' %>
+          <%= button_to t('my_clinics.images.remove_logo'), account_clinic_image_path(clinic_id: clinic, id: clinic.logo.attachment), method: :delete, class: remove %>
+        </div>
+      <% end %>
+      <%= form_with url: account_clinic_images_path(clinic_id: clinic), multipart: true, class: 'mt-3' do %>
+        <label for="clinic-logo" class="block text-sm font-medium text-ink"><%= t('my_clinics.images.logo') %></label>
+        <input type="file" name="logo" id="clinic-logo" required accept="<%= Dentists::Services::CasePhoto::FORMATS.keys.join(',') %>" class="<%= file %>">
+        <button type="submit" class="<%= button %>"><%= t('my_clinics.images.upload_logo') %></button>
+      <% end %>
+    </div>
+
+    <div class="border-t border-line pt-5">
+      <% if photos.any? %>
+        <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <% photos.each do |photo| %>
+            <li>
+              <%= image_tag url_for(photo.variant(resize_to_fill: [480, 320], saver: { strip: true, quality: 82 })),
+                            alt: t('clinics.photo_alt', name: clinic.name), class: 'photo-frame aspect-[3/2] w-full rounded-2xl object-cover' %>
+              <%= button_to t('my_clinics.remove'), account_clinic_image_path(clinic_id: clinic, id: photo), method: :delete, class: remove %>
+            </li>
+          <% end %>
+        </ul>
+      <% end %>
+      <% if photos.size < Clinics::Services::ClinicImages::MAX_PHOTOS %>
+        <%= form_with url: account_clinic_images_path(clinic_id: clinic), multipart: true, class: 'mt-3' do %>
+          <label for="clinic-photos" class="block text-sm font-medium text-ink"><%= t('my_clinics.images.photos') %></label>
+          <input type="file" name="photos[]" id="clinic-photos" multiple required accept="<%= Dentists::Services::CasePhoto::FORMATS.keys.join(',') %>" class="<%= file %>">
+          <button type="submit" class="<%= button %>"><%= t('my_clinics.images.upload_photos') %></button>
+        <% end %>
+      <% end %>
+      <p class="mt-3 text-sm text-ink-faint"><%= t('my_clinics.images.hint', count: Clinics::Services::ClinicImages::MAX_PHOTOS) %></p>
+    </div>
+  </div>
+</section>

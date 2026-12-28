@@ -9,6 +9,7 @@ import type { MyDentistOverviewQuery } from '@/api/generated/types'
 import { ask, notify } from '@/lib/dialog'
 import { formatDay } from '@/lib/format'
 import { useSession } from '@/lib/session'
+import { openSitePage } from '@/lib/site'
 import { colors, radius, space } from '@/lib/theme'
 
 type Overview = NonNullable<MyDentistOverviewQuery['myDentistOverview']>
@@ -62,6 +63,10 @@ export default function ProfileScreen() {
         <Text style={styles.name}>{[user?.firstName, user?.lastName].filter(Boolean).join(' ')}</Text>
         <Text style={styles.muted}>{copy.patientHint}</Text>
         <CabinetLinks />
+
+      <Pressable onPress={() => openSitePage('/account', locale)} style={styles.delete} accessibilityRole="link">
+        <Text style={styles.deleteText}>{copy.cabinet.nameOnSite}</Text>
+      </Pressable>
         <Pressable onPress={signOut} style={styles.signOut} accessibilityRole="button" testID="sign-out">
           <Text style={styles.signOutText}>{copy.signOut}</Text>
         </Pressable>

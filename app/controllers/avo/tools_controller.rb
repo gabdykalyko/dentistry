@@ -39,6 +39,14 @@ class Avo::ToolsController < Avo::ApplicationController
         item_path: ->(profile) { avo.resources_dentist_profile_path(profile) }
       ),
       Queue.new(
+        title: 'Врачи меняют имя', hint: 'На сайте пока прежнее. Примите или отклоните в действиях профиля.',
+        scope: DentistProfile.joins(:user).where.not(users: { name_requested_at: nil }).includes(:user)
+                             .order('users.name_requested_at'),
+        label: ->(profile) { "#{profile.user.full_name} → #{profile.user.pending_full_name}" },
+        list_path: avo.resources_dentist_profiles_path,
+        item_path: ->(profile) { avo.resources_dentist_profile_path(profile) }
+      ),
+      Queue.new(
         title: 'Клиники на проверке', hint: 'Клиника появится на сайте после одобрения.',
         scope: Clinic.pending.order(:submitted_at),
         label: :name.to_proc,

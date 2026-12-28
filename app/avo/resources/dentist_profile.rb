@@ -18,6 +18,9 @@ class Avo::Resources::DentistProfile < Avo::BaseResource
     field 'Специальности', as: :text, only_on: :index do
       record.specializations.map(&:name).join(', ')
     end
+    field 'Просит сменить имя на', as: :text, only_on: :show, visible: -> { resource.record&.user&.name_requested_at.present? } do
+      record.user.pending_full_name
+    end
     field :status, as: :select, options: Avo::Labels.options(:dentist_profile, :status), sortable: true
     field :documents_verified_at, as: :date_time, format: 'dd.LL.yyyy HH:mm', readonly: true, sortable: true
     field :submitted_at, as: :date_time, format: 'dd.LL.yyyy HH:mm', sortable: true
@@ -57,5 +60,7 @@ class Avo::Resources::DentistProfile < Avo::BaseResource
     action Avo::Actions::Approve
     action Avo::Actions::Reject
     action Avo::Actions::VerifyDocuments
+    action Avo::Actions::ApproveName
+    action Avo::Actions::RejectName
   end
 end
