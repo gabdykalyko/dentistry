@@ -2,49 +2,7 @@
 
 puts 'Seeding database...'
 
-SPECIALIZATIONS = [
-  { name: 'Терапевт', category: 'Общая стоматология' },
-  { name: 'Хирург', category: 'Хирургия' },
-  { name: 'Ортодонт', category: 'Ортодонтия' },
-  { name: 'Ортопед', category: 'Ортопедия' },
-  { name: 'Пародонтолог', category: 'Пародонтология' },
-  { name: 'Детский стоматолог', category: 'Детская стоматология' },
-  { name: 'Имплантолог', category: 'Имплантология' },
-  { name: 'Гнатолог', category: 'Функциональная стоматология' },
-  { name: 'Эндодонтист', category: 'Терапия' }
-].freeze
-
-SERVICES = [
-  {
-    name: 'Лечение кариеса',
-    category: 'Терапия',
-    description: 'Лечение кариозных поражений зубов',
-    variants: [
-      { name: 'Поверхностный', position: 1 },
-      { name: 'Средний', position: 2 },
-      { name: 'Глубокий', position: 3 }
-    ]
-  },
-  {
-    name: 'Лечение пульпита',
-    category: 'Терапия',
-    description: 'Эндодонтическое лечение воспаления пульпы',
-    variants: [
-      { name: 'Под микроскопом', position: 1 },
-      { name: 'Эндомотором', position: 2 }
-    ]
-  },
-  {
-    name: 'Установка импланта',
-    category: 'Имплантология',
-    description: 'Установка зубного импланта',
-    variants: [
-      { name: 'Nobel Biocare', position: 1 },
-      { name: 'Straumann', position: 2 },
-      { name: 'Osstem', position: 3 }
-    ]
-  }
-].freeze
+require_relative 'seeds/catalogue'
 
 USERS = [
   {
@@ -198,37 +156,7 @@ MEMBERSHIPS = [
   { clinic: 'Aстана Smile Studio', user_email: 'marat.nur@dentistry.kz', consultation_price: 9_000 }
 ].freeze
 
-def create_specializations
-  puts 'Creating specializations...'
-
-  SPECIALIZATIONS.each_with_object({}) do |attributes, collection|
-    collection[attributes[:name]] = Specialization.find_or_create_by!(name: attributes[:name]) do |specialization|
-      specialization.category = attributes[:category]
-    end
-  end
-end
-
 # rubocop:disable Metrics/AbcSize, Metrics/MethodLength, Metrics/BlockLength
-def create_services
-  puts 'Creating services...'
-
-  SERVICES.each_with_object({}) do |attributes, collection|
-    service = Service.find_or_create_by!(name: attributes[:name]) do |record|
-      record.category = attributes[:category]
-      record.description = attributes[:description]
-    end
-
-    attributes[:variants].each do |variant_attributes|
-      ServiceVariant.find_or_create_by!(service: service, name: variant_attributes[:name]) do |variant|
-        variant.description = variant_attributes[:description]
-        variant.position = variant_attributes[:position]
-      end
-    end
-
-    collection[attributes[:name]] = service
-  end
-end
-
 def create_users_and_dentists(specializations)
   puts 'Creating users and dentist profiles...'
 
@@ -384,8 +312,9 @@ def create_work_schedules
 end
 # rubocop:enable Metrics/AbcSize, Metrics/MethodLength, Metrics/BlockLength
 
-specializations = create_specializations
-services = create_services
+puts 'Creating specializations and services...'
+specializations = CatalogueSeeds.specializations
+services = CatalogueSeeds.services
 
 # A real deployment gets the reference lists above and nothing invented: no
 # demo dentists or clinics a patient could book, and no admin with a known

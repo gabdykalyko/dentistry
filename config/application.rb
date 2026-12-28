@@ -42,8 +42,14 @@ module Dentistry
     # names the sitemap, and /sitemap.xml exists. Anything else (the default,
     # and the beta) keeps the whole deployment out: robots.txt disallows
     # everything, every page says noindex and the sitemap is a 404.
-    config.x.indexing = ENV['SEO_INDEXING'] == 'on'
+    # A demo deployment (below) stays closed whatever this says.
+    config.x.demo_data = ENV['DEMO_DATA'] == 'on'
+    config.x.indexing = ENV['SEO_INDEXING'] == 'on' && !config.x.demo_data
     config.x.noindex = !config.x.indexing
+
+    # DEMO_DATA=on says this deployment holds invented clinics and dentists:
+    # every page says so (shared/_demo_notice) and `bin/rails demo:fill` and
+    # `demo:remove` are allowed to run (db/seeds/demo_data.rb). Set above.
 
     # Wall-clock columns must not be shifted by the zone: a schedule's "09:00"
     # means nine in the morning where the clinic stands, not an instant. With
