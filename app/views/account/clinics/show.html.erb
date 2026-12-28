@@ -20,7 +20,7 @@
           <p class="font-semibold text-danger"><%= t('my_clinics.rejection_reason') %></p>
           <p class="mt-1 whitespace-pre-line"><%= @clinic.rejection_reason %></p>
         <% end %>
-        <% if (support = support_whatsapp_url(t('my_clinics.support_message', clinic: @clinic.name))) %>
+        <% if (support = support_whatsapp_url(t('my_clinics.support_message', clinic: @clinic.bare_name))) %>
           <a href="<%= support %>" target="_blank" rel="noopener" class="mt-2 inline-flex min-h-10 items-center font-semibold text-pine hover:text-pine-strong"><%= t('my_clinics.write_us') %> →</a>
         <% end %>
       </div>

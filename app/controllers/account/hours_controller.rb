@@ -33,7 +33,8 @@ module Account
       affected = outside(week)
       return refuse(affected:) if affected.any? && params[:confirm] != fingerprint(affected)
 
-      week.save!(records, **columns)
+      return refuse_stale unless week.save_unless_changed!(@membership || @clinic, records, seen: @version, **columns)
+
       redirect_to account_clinic_path(id: @clinic, anchor: @membership ? 'team' : 'hours'),
                   notice: t('cabinet.saved'), status: :see_other
     end

@@ -7,7 +7,7 @@ import { TelegramLoginButton } from '@widgets/TelegramLoginButton'
 import { BookingDone, WhatsappLink } from '@widgets/BookingDone'
 import { getMutationErrorMessages } from '@shared/lib/i18n/errors'
 import { pickCopy, intlLocale } from '@shared/lib/i18n/copy'
-import { almatyDay, almatyIso, formatDay, formatTime } from '@shared/lib/datetime'
+import { formatDay, formatTime } from '@shared/lib/datetime'
 
 interface Clinic {
   id: string
@@ -15,6 +15,9 @@ interface Clinic {
   city: string
   // wa.me link with the message typed, when the dentist or clinic has a number.
   whatsappUrl?: string
+  // Only where no hours are published: the wished-for times that would be
+  // accepted (no day off, nothing already taken).
+  freeTimes?: { date: string; times: string[] }[]
 }
 
 interface Sent {
@@ -32,26 +35,6 @@ interface BookingFormProps {
 // Free days shown before "Ещё даты".
 const DAYS_SHOWN = 6
 
-const pad = (value: number) => String(value).padStart(2, '0')
-
-const buildDefaultRequestedAt = (): string => `${almatyDay(1)}T10:00`
-
-// A clinic without a published schedule still takes a wished-for time. The
-// browser's own date-time field printed "14-Dec-2026" in English in the middle
-// of a Russian page, so the form offers its own: the next two weeks as day
-// chips in the page's language, and the half hours of a working day.
-const FREE_FORM_DAYS = 14
-const FREE_FORM_TIMES = Array.from({ length: 23 }, (_, index) => {
-  const minutes = 9 * 60 + index * 30
-  return `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`
-})
-
-const freeFormDays = (): string[] => Array.from({ length: FREE_FORM_DAYS }, (_, index) => almatyDay(index + 1))
-
-// A slot comes from the server with its offset; a wished-for time is typed on
-// the clinic's clock and gets it here.
-const instant = (value: string): string => (value.length === 16 ? almatyIso(value) : value)
-
 const COPY = pickCopy({
   ru: {
     noClinics: 'У врача пока нет активных клиник, поэтому заявку отправить нельзя.',
@@ -61,8 +44,7 @@ const COPY = pickCopy({
     when: 'Когда',
     moreDays: 'Ещё даты',
     desiredTime: 'Желаемое время',
-    desiredDay: 'День',
-    desiredHour: 'Время',
+    noTimes: 'Свободного времени в этой клинике сейчас нет.',
     loadingSlots: 'Проверяем свободное время…',
     noSchedule: 'Клиника не публикует расписание, поэтому укажите удобное время — она подтвердит или предложит другое.',
     comment: 'Комментарий',
@@ -80,8 +62,7 @@ const COPY = pickCopy({
     when: 'Қашан',
     moreDays: 'Басқа күндер',
     desiredTime: 'Қалаған уақыт',
-    desiredDay: 'Күн',
-    desiredHour: 'Уақыт',
+    noTimes: 'Бұл клиникада қазір бос уақыт жоқ.',
     loadingSlots: 'Бос уақыт тексерілуде…',
     noSchedule: 'Клиника кестесін жарияламайды, сондықтан ыңғайлы уақытты көрсетіңіз — ол растайды немесе басқасын ұсынады.',
     comment: 'Пікір',
@@ -99,7 +80,11 @@ const COPY = pickCopy({
 export const BookingForm: React.FC<BookingFormProps> = ({ dentistProfileId, clinics, signedIn: signedInOnLoad }) => {
   const [signedIn, setSignedIn] = React.useState(signedInOnLoad)
   const [clinicId, setClinicId] = React.useState(clinics[0]?.id ?? '')
-  const [requestedAt, setRequestedAt] = React.useState(buildDefaultRequestedAt)
+  // null: not chosen yet; '': the chosen one was refused, the patient picks again.
+  const [requestedAt, setRequestedAt] = React.useState<string | null>(null)
+  // Refused wished-for times: the page's list does not reload, so they are
+  // taken off it here.
+  const [refused, setRefused] = React.useState<string[]>([])
   const [selectedDate, setSelectedDate] = React.useState('')
   // The first week of free days, the rest a click away: fourteen date chips
   // pushed the times and the contacts off the screen.
@@ -109,15 +94,18 @@ export const BookingForm: React.FC<BookingFormProps> = ({ dentistProfileId, clin
   const [sent, setSent] = React.useState<Sent | null>(null)
   const clinic = clinics.find((candidate) => candidate.id === clinicId)
 
-  // Free times for this dentist at the chosen clinic. When the clinic has no
-  // schedule on file the list is empty and the form asks for a time instead,
-  // which is how the product worked before schedules existed.
+  // Free times for this dentist at the chosen clinic: slots from its hours, or,
+  // where none are published, the wished-for times the page came with.
+  const freeForm = Boolean(clinic?.freeTimes)
   const { data: slotsData, isFetching: isLoadingSlots, refetch } = useGetAvailableSlotsQuery(
     { dentistProfileId, clinicId },
-    { skip: !clinicId }
+    { skip: !clinicId || freeForm }
   )
-  const days = slotsData?.availableSlots ?? []
-  const hasSchedule = days.length > 0
+  const days = clinic?.freeTimes
+    ? clinic.freeTimes
+        .map((day) => ({ date: day.date, times: day.times.filter((time) => !refused.includes(time)) }))
+        .filter((day) => day.times.length > 0)
+    : (slotsData?.availableSlots ?? [])
   const activeDay = days.find((day) => day.date === selectedDate) ?? days[0]
 
   React.useEffect(() => {
@@ -128,23 +116,24 @@ export const BookingForm: React.FC<BookingFormProps> = ({ dentistProfileId, clin
   // The first free time is offered until the patient chooses. After a time was
   // refused (somebody took it) nothing is chosen for them: they pick again.
   React.useEffect(() => {
-    if (!hasSchedule || requestedAt === '') return
+    if (requestedAt === '') return
     const first = activeDay?.times[0]
-    if (first && !activeDay?.times.includes(requestedAt)) setRequestedAt(first)
-  }, [activeDay, hasSchedule, requestedAt])
+    if (first && !activeDay?.times.includes(requestedAt ?? '')) setRequestedAt(first)
+  }, [activeDay, requestedAt])
 
   const [createAppointment, { isLoading: isSubmitting }] = useCreateAppointmentRequestMutation()
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault()
     setError(null)
+    if (!requestedAt) return
 
     try {
       const result = await createAppointment({
         input: {
           dentistProfileId,
           clinicId,
-          requestedAt: instant(requestedAt),
+          requestedAt,
           comment: comment || undefined,
         },
       }).unwrap()
@@ -153,8 +142,9 @@ export const BookingForm: React.FC<BookingFormProps> = ({ dentistProfileId, clin
       if (errors.length) {
         setError(getMutationErrorMessages(errors))
         if (errors.some((failure) => failure.code === 'SLOT_UNAVAILABLE')) {
-          if (hasSchedule) setRequestedAt('')
-          void refetch()
+          setRequestedAt('')
+          if (freeForm) setRefused((times) => [...times, requestedAt])
+          else void refetch()
         }
         return
       }
@@ -164,7 +154,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({ dentistProfileId, clin
       setSent({
         dentistName: appointment?.dentistProfile.fullName ?? '',
         clinicName: appointment?.clinic.name ?? clinic?.name ?? '',
-        at: appointment?.requestedAt ?? instant(requestedAt),
+        at: appointment?.requestedAt ?? requestedAt,
       })
     } catch {
       setError(COPY.failedSubmit)
@@ -202,9 +192,9 @@ export const BookingForm: React.FC<BookingFormProps> = ({ dentistProfileId, clin
         </div>
       ) : null}
 
-      {hasSchedule ? (
+      {days.length > 0 ? (
         <div>
-          <label className="mb-2 block text-sm font-medium text-ink-soft">{COPY.when}</label>
+          <label className="mb-2 block text-sm font-medium text-ink-soft">{freeForm ? COPY.desiredTime : COPY.when}</label>
 
           <div className="flex flex-wrap gap-2">
             {(allDays ? days : days.slice(0, DAYS_SHOWN)).map((day) => (
@@ -248,54 +238,10 @@ export const BookingForm: React.FC<BookingFormProps> = ({ dentistProfileId, clin
               </button>
             ))}
           </div>
+          {freeForm ? <p className="mt-2 text-sm text-ink-faint">{COPY.noSchedule}</p> : null}
         </div>
       ) : (
-        <div>
-          <p className="mb-2 block text-sm font-medium text-ink-soft">{COPY.desiredTime}</p>
-          <div className="flex flex-wrap gap-2" role="group" aria-label={COPY.desiredDay}>
-            {(allDays ? freeFormDays() : freeFormDays().slice(0, DAYS_SHOWN)).map((day) => (
-              <button
-                key={day}
-                type="button"
-                aria-pressed={requestedAt.startsWith(day)}
-                onClick={() => setRequestedAt(`${day}T${requestedAt.slice(11, 16) || '10:00'}`)}
-                className={`rounded-xl border px-3 py-2 text-sm transition ${
-                  requestedAt.startsWith(day)
-                    ? 'border-line-strong bg-pine-tint text-pine-strong'
-                    : 'border-line text-ink-soft hover:bg-sand'
-                }`}
-              >
-                {formatDay(day, intlLocale())}
-              </button>
-            ))}
-            {!allDays ? (
-              <button
-                type="button"
-                onClick={() => setAllDays(true)}
-                className="rounded-xl px-3 py-2 text-sm font-medium text-pine transition hover:text-pine-strong"
-              >
-                {COPY.moreDays}
-              </button>
-            ) : null}
-          </div>
-          <label className="mt-3 block text-sm text-ink-soft">
-            <span className="sr-only">{COPY.desiredHour}</span>
-            <select
-              value={requestedAt.slice(11, 16)}
-              onChange={(event) => setRequestedAt(`${requestedAt.slice(0, 10)}T${event.target.value}`)}
-              className="h-10 rounded-xl border border-line bg-surface px-3 text-sm text-ink"
-            >
-              {FREE_FORM_TIMES.map((time) => (
-                <option key={time} value={time}>{time}</option>
-              ))}
-            </select>
-          </label>
-          <p className="mt-2 text-sm text-ink-faint">
-            {isLoadingSlots
-              ? COPY.loadingSlots
-              : COPY.noSchedule}
-          </p>
-        </div>
+        <p className="text-sm text-ink-faint">{isLoadingSlots ? COPY.loadingSlots : COPY.noTimes}</p>
       )}
 
       {/* Time first, as on a listing card; signing in, if needed, after. */}
@@ -314,7 +260,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({ dentistProfileId, clin
       {error ? (
         <p className="rounded-xl border border-danger/30 bg-danger-tint px-4 py-3 text-sm text-danger">{error}</p>
       ) : null}
-      <Button type="submit" disabled={isSubmitting || !clinicId || !requestedAt || !signedIn}>
+      <Button type="submit" disabled={isSubmitting || !clinicId || days.length === 0 || !requestedAt || !signedIn}>
         {isSubmitting ? COPY.sending : COPY.submit}
       </Button>
       <LegalNote />

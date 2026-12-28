@@ -140,7 +140,7 @@ module Clinics
 
         Auth::Services::BotMessage.deliver(invitee) do |locale|
           link = locale == :kk ? url.sub(%r{(?<=[^/])/(?!/|kk/)}, '/kk/') : url
-          I18n.t('notifications.clinic_admin.invited', clinic: ERB::Util.h(invitation.clinic.name),
+          I18n.t('notifications.clinic_admin.invited', clinic: ERB::Util.h(invitation.clinic.bare_name),
                                                        by: ERB::Util.h(user.full_name), url: ERB::Util.h(link), locale:)
         end
       end

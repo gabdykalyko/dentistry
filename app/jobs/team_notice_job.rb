@@ -15,7 +15,7 @@ class TeamNoticeJob < ApplicationJob
     recipients(event, clinic, user).each do |recipient|
       Auth::Services::BotMessage.deliver(recipient) do |locale|
         I18n.t("notifications.team.#{event}",
-               name: ERB::Util.h(user.full_name), clinic: ERB::Util.h(clinic.name),
+               name: ERB::Util.h(user.full_name), clinic: ERB::Util.h(clinic.bare_name),
                url: Auth::Services::BotMessage.site_url(path(event, clinic), locale:), locale:)
       end
     end

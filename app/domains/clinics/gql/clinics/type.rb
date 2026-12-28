@@ -35,8 +35,12 @@ module Clinics
         def latitude = object.latitude&.to_f
         def longitude = object.longitude&.to_f
 
+        # Those who run the clinic see everyone on the team; anyone else only
+        # the dentists a moderator approved.
         def dentists
-          object.clinic_memberships.active.includes(dentist_profile: :user).map(&:dentist_profile)
+          memberships = object.clinic_memberships.active.includes(dentist_profile: :user)
+          memberships = memberships.where(dentist_profile: DentistProfile.approved) unless current_user&.can_manage_clinic?(object)
+          memberships.map(&:dentist_profile)
         end
 
         def branch_names

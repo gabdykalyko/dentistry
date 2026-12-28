@@ -145,7 +145,7 @@
                   <p class="mt-1 text-sm text-ink-faint"><%= membership.clinic.city %>, <%= membership.clinic.address %></p>
                   <p class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-soft">
                     <a href="tel:<%= membership.clinic.phone %>" class="transition hover:text-pine"><%= membership.clinic.phone %></a>
-                    <% clinic_wa = whatsapp_url(membership.clinic.whatsapp, t('whatsapp.message.dentist_at', dentist: @dentist.user.full_name, clinic: membership.clinic.name)) %>
+                    <% clinic_wa = whatsapp_url(membership.clinic.whatsapp, t('whatsapp.message.dentist_at', dentist: @dentist.user.full_name, clinic: membership.clinic.bare_name)) %>
                     <% if clinic_wa %>
                       <a href="<%= clinic_wa %>" target="_blank" rel="noopener" data-track="whatsapp_opened"
                          class="inline-flex items-center gap-1 font-semibold text-pine transition hover:text-pine-strong"><%= line_icon(:whatsapp, classes: 'h-4 w-4') %><%= t('whatsapp.short') %></a>
@@ -176,7 +176,7 @@
           <div data-island="booking-form"
                data-props="<%= { dentistProfileId: @dentist.id,
                                  signedIn: current_user.present?,
-                                 clinics: @clinics.map { |clinic| { id: clinic.id, name: clinic.name, city: clinic.city, whatsappUrl: booking_whatsapp_url(@dentist, clinic) }.compact } }.compact.to_json %>">
+                                 clinics: booking_clinics(@dentist, @memberships) }.compact.to_json %>">
             <div class="space-y-3" aria-hidden="true">
               <div class="skeleton h-4 w-24"></div>
               <div class="flex gap-2"><div class="skeleton h-10 w-24"></div><div class="skeleton h-10 w-24"></div><div class="skeleton h-10 w-24"></div></div>
