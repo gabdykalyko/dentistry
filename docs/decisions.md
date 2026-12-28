@@ -760,3 +760,13 @@ never has, and a removal that cannot match a row a person created.
   отметил».
 - **Седация** тоже никому не отмечена: врач отмечает её сам; пока никто не
   отметил, страница показывает клиники с ценой.
+
+## Demo pictures are generated and committed (2026-12-29)
+
+The owner wanted the demo site to look like a filled one, so portraits, clinic
+rooms and logos replace the initials. They are made locally (FLUX.2 klein), show
+nobody who exists, and the note on every page says so.
+
+They are committed (web sizes, no metadata, under 6 MB) so a fill needs no
+generator. A stored demo picture is named after the hash of its file: a repeat
+fill replaces what was redrawn and leaves a hand-uploaded picture alone.

@@ -25,11 +25,15 @@ invented doctors, the site stays closed to search engines whatever
 and they also refuse when `SEO_INDEXING=on`. Never set it on the real product.
 
 ```bash
-bin/rails demo:fill     # 12 clinics, 40 dentists, prices, hours, cases, reviews, bookings
+bin/rails demo:fill     # 12 clinics, 40 dentists, pictures, prices, hours, cases, reviews, bookings
 bin/rails demo:remove   # takes out exactly that; real accounts and clinics stay
 ```
 
-`demo:fill` is safe to repeat: it creates only what is missing, and moves demo
+The portraits and clinic rooms are generated (FLUX.2 klein, run locally) and
+show nobody who exists; clinic logos are drawn (`db/seeds/demo_data/images`).
+
+`demo:fill` is safe to repeat: it creates only what is missing, brings demo
+pictures up to date (a picture uploaded by hand is left alone), and moves demo
 requests whose time has passed to new free times (free slots themselves come
 from weekly schedules and never run out). Demo accounts have no Telegram, phone
 or push device, so nothing is ever sent to them; a tester's own request to a

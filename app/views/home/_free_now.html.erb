@@ -21,7 +21,7 @@
       <% clinic = card.membership.clinic %>
       <li class="card-lift flex flex-col overflow-hidden rounded-3xl border border-line bg-surface">
         <a href="<%= dentist_path(id: dentist) %>" class="relative block h-48" tabindex="-1" aria-hidden="true">
-          <%= render 'shared/dentist_photo', dentist:, size: :medium, classes: 'h-full w-full', initials_class: 'text-5xl' %>
+          <%= render 'shared/dentist_photo', dentist:, size: :medium, classes: 'h-full w-full object-[center_25%]', initials_class: 'text-5xl' %>
           <% if dentist.documents_verified? %>
             <span class="absolute left-3 top-3"><%= render 'shared/documents_badge' %></span>
           <% end %>

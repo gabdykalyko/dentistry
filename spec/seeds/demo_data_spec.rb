@@ -88,6 +88,78 @@ RSpec.describe DemoData, :aggregate_failures do
     end
   end
 
+  describe 'pictures' do
+    before do
+      allow_demo
+      described_class.fill!
+    end
+
+    def blob_names
+      ActiveStorage::Attachment.where(record_type: %w[DentistProfile Clinic])
+                               .map { |attachment| attachment.blob.filename.to_s }.sort
+    end
+
+    it 'gives every dentist a portrait and every clinic a logo and two rooms' do
+      expect(DentistProfile.all.map { |d| d.photo.attached? }).to all(be(true))
+      expect(Clinic.all.map { |c| [c.logo.attached?, c.photos.count] }).to all(eq([true, 2]))
+      expect(blob_names).to all(start_with('demo-'))
+    end
+
+    it 'brings an earlier fill up to date without duplicates or messages' do
+      names = blob_names
+      stale = [DentistProfile.first.photo.blob, Clinic.first.logo.blob, Clinic.first.photos.first.blob]
+      stale.each { |blob| blob.update!(filename: 'demo-old.jpg') }
+      clear_enqueued_jobs
+
+      expect { described_class.fill! }.not_to(change { counts })
+      perform_enqueued_jobs(only: ActiveStorage::PurgeJob)
+      expect(blob_names).to eq(names)
+      expect(enqueued_jobs.pluck(:job).map(&:name).uniq - %w[ActiveStorage::AnalyzeJob]).to eq([])
+    end
+
+    it 'fills in the portraits and pictures an older fill did not have' do
+      ActiveStorage::Attachment.where(record_type: %w[DentistProfile Clinic]).find_each(&:purge)
+
+      described_class.fill!
+
+      expect(DentistProfile.all.map { |d| d.photo.attached? }).to all(be(true))
+      expect(Clinic.all.map { |c| c.photos.count }).to all(eq(2))
+    end
+
+    it 'leaves a picture somebody uploaded by hand' do
+      clinic = Clinic.first
+      clinic.logo.blob.update!(filename: 'clinic-own.png')
+
+      described_class.fill!
+
+      expect(clinic.reload.logo.filename.to_s).to eq('clinic-own.png')
+    end
+
+    it 'takes the pictures away with the demo data' do
+      described_class.remove!
+      perform_enqueued_jobs(only: ActiveStorage::PurgeJob)
+
+      expect(ActiveStorage::Attachment.where(record_type: %w[DentistProfile Clinic]).count).to eq(0)
+    end
+
+    it 'keeps no metadata in what is committed' do
+      files = Dir.glob(File.join(DemoData::Images::DIR, '**/*.{jpg,png}'))
+
+      expect(files).not_to be_empty
+      expect(files.sum { |file| File.size(file) }).to be < 6.megabytes
+      expect(files.map { |file| Vips::Image.new_from_file(file).get_fields.grep(/exif|xmp|iptc|comment/) }).to all(eq([]))
+    end
+  end
+
+  it 'stores every file even where jobs run at once' do
+    allow_demo
+
+    perform_enqueued_jobs { described_class.fill! }
+
+    lost = ActiveStorage::Blob.all.reject { |blob| blob.service.exist?(blob.key) }
+    expect(lost).to be_empty
+  end
+
   describe 'removing' do
     let(:patient) { User.create!(first_name: 'Настоящий', telegram_id: 1001, password: 'password123') }
     let(:clinic) do
