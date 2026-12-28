@@ -35,8 +35,6 @@ class HomeController < ApplicationController
     @services_count = Service.count
     @free_day, @free_cards = free_now
     @stats = city_stats
-    @hero_faces = hero_faces
-    @hero_case = hero_case
 
     @page = PageMetadata.build(
       heading: t('seo.home.title', city: current_city_name),
@@ -71,22 +69,6 @@ class HomeController < ApplicationController
     rating = (rated.sum(Arel.sql('rating_average * reviews_count')) / reviews).round(1) if reviews >= RATING_AFTER_REVIEWS
 
     { dentists: dentists.count, cases: DentistCase.approved.where(dentist_profile_id: ids).count, rating: }
-  end
-
-  # Real faces for the first screen: dentists in this city who added a photo.
-  def hero_faces
-    DentistProfile.approved.in_city_slug(current_city_slug).joins(:photo_attachment)
-                  .includes(:user, photo_attachment: :blob).order(rating_average: :desc, updated_at: :desc)
-                  .limit(2).to_a
-  end
-
-  # The newest published case in this city that has a before and an after of
-  # the same view: the product's second promise, on the first screen.
-  def hero_case
-    DentistCase.approved.where(dentist_profile_id: DentistProfile.approved.in_city_slug(current_city_slug).select(:id))
-               .includes(dentist_profile: :user, photos: { image_attachment: :blob })
-               .order(created_at: :desc).limit(10)
-               .find { |dentist_case| dentist_case.photo_layout.comparisons.any? }
   end
 
   # Only what somebody in the city being browsed actually does: a button that
