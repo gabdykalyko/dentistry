@@ -3,6 +3,7 @@
 class DentistProfile < ApplicationRecord
   include WhatsappContact
   include ModerationNotices
+  include ProcedureChoice
 
   # The languages a dentist can hold an appointment in. Codes, so a filter or
   # the app can use them; the words come from the locale files.
@@ -24,7 +25,8 @@ class DentistProfile < ApplicationRecord
   belongs_to :documents_verified_by, class_name: 'User', optional: true
 
   has_many :dentist_specializations, dependent: :destroy
-  has_many :specializations, through: :dentist_specializations
+  # Removal through the association deletes the join rows without callbacks.
+  has_many :specializations, through: :dentist_specializations, after_remove: ->(profile, _) { profile.suggest_procedures! }
 
   has_many :clinic_memberships, dependent: :destroy
   has_many :clinics, through: :clinic_memberships
@@ -54,15 +56,9 @@ class DentistProfile < ApplicationRecord
   scope :with_specialization_slug, lambda { |slug|
     joins(:specializations).where(specializations: { slug: slug.to_s.downcase }).distinct
   }
-  # Dentists reachable for a procedure: the clinics they work at offer it.
-  # ...and their speciality is one that does it (Service::PERFORMERS).
+  # Dentists who do the procedure at a clinic with a price for it.
   scope :offering_service_slug, lambda { |slug|
-    offered = joins(clinics: :services).where(services: { slug: slug.to_s.downcase }).distinct
-    performers = Service.find_by(slug: slug.to_s.downcase)&.performers
-    next offered if performers.nil?
-
-    offered.where(id: DentistSpecialization.joins(:specialization)
-                                           .where(specializations: { slug: performers }).select(:dentist_profile_id))
+    where(id: offers(Service.where(slug: slug.to_s.downcase)).select(:dentist_profile_id))
   }
   # Where patients can find them: a working place at an approved clinic.
   scope :in_city_slug, lambda { |slug|
@@ -116,12 +112,13 @@ class DentistProfile < ApplicationRecord
 
     # A procedure finds only those who do it, not everyone at a clinic with a
     # price for it.
-    doers = Service.where('name ILIKE :query OR category ILIKE :query', query: normalized_query)
-                   .flat_map { |service| DentistProfile.unscoped.offering_service_slug(service.slug).ids }
+    matching = Service.where('name ILIKE :query OR category ILIKE :query', query: normalized_query)
+
+    named_ids = DentistProfile.unscoped.named(query).select(:id)
 
     left_joins(:user, :specializations, :clinics)
       .where(
-        <<~SQL.squish, query: normalized_query, doers: doers.uniq, named: DentistProfile.unscoped.named(query).select(:id)
+        <<~SQL.squish, query: normalized_query, doers: offers(matching).select(:dentist_profile_id), named: named_ids
           users.first_name ILIKE :query
           OR users.last_name ILIKE :query
           OR concat_ws(' ', users.first_name, users.last_name) ILIKE :query

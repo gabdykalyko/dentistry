@@ -37,6 +37,9 @@
           <li class="grid gap-1 p-5 sm:grid-cols-[minmax(0,1fr)_12rem_auto] sm:items-center sm:gap-6">
             <div class="min-w-0">
               <p class="font-medium text-ink"><%= [price.service.name, price.service_variant&.name].compact.join(' · ') %></p>
+              <% unless @done.include?(price.service_id) %>
+                <p class="mt-1 text-sm text-gold"><%= t('my_clinics.nobody_does') %></p>
+              <% end %>
               <% if price.notes.present? %><p class="mt-1 text-sm text-ink-faint"><%= price.notes %></p><% end %>
             </div>
             <p class="font-semibold text-pine-strong sm:text-right">
@@ -86,11 +89,19 @@
       <ul class="mt-3 divide-y divide-line rounded-3xl border border-line bg-surface">
         <% @team.each do |membership| %>
           <li class="flex flex-wrap items-center justify-between gap-3 p-5">
-            <div class="min-w-0">
+            <div class="min-w-0 basis-full sm:flex-1 sm:basis-0">
               <p class="font-display text-lg text-ink"><%= membership.dentist_profile.user.full_name %></p>
               <p class="text-sm text-ink-faint"><%= t("my_clinics.member_status.#{membership.status}") %></p>
               <% if membership.active? %>
                 <%= render 'account/clinics/member_price', membership: %>
+                <% done = membership.dentist_profile.services.map(&:name).sort %>
+                <details class="mt-1 text-sm text-ink-soft">
+                  <summary class="min-h-10 cursor-pointer py-2"><%= t('my_clinics.does', count: done.size) %></summary>
+                  <p class="leading-6"><%= done.join(', ').presence || t('my_clinics.does_nothing') %></p>
+                  <% unless membership.dentist_profile.procedures_confirmed? %>
+                    <p class="mt-1 text-ink-faint"><%= t('my_clinics.does_unconfirmed') %></p>
+                  <% end %>
+                </details>
                 <% line = week_hours_line(membership.work_schedules.in_order.group_by(&:weekday)) %>
                 <% if line.present? %>
                   <p class="mt-1 text-sm text-ink-soft"><%= line %></p>

@@ -25,10 +25,11 @@ module Dentists
       # What the procedure costs across the city's approved clinics, for the
       # guide at the top of the procedure page: the cheapest "from", the
       # dearest "to" (or "from" where a clinic gave only one figure) and how
-      # many clinics that covers. Nil when no clinic has a price, so the page
-      # says nothing rather than show an invented range.
+      # many clinics that covers, counting clinics where somebody does it. Nil
+      # when none has a price, so the page says nothing rather than show an
+      # invented range.
       def city_range
-        from, to, clinics = offered_here.where.not(price_from: nil).pick(
+        from, to, clinics = offered_here.where(clinic_id: clinics_doing_it).where.not(price_from: nil).pick(
           Arel.sql('MIN(clinic_services.price_from)'),
           Arel.sql('MAX(COALESCE(clinic_services.price_to, clinic_services.price_from))'),
           Arel.sql('COUNT(DISTINCT clinic_services.clinic_id)')
@@ -49,6 +50,11 @@ module Dentists
       private
 
       attr_reader :service, :city_slug
+
+      def clinics_doing_it
+        doers = DentistProfile.approved.where(id: DentistService.where(service:).select(:dentist_profile_id))
+        ClinicMembership.active.where(dentist_profile_id: doers.select(:id)).select(:clinic_id)
+      end
 
       def offered_here
         ClinicService.where(service:).joins(:clinic).merge(Clinic.approved.in_city_slug(city_slug))

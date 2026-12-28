@@ -45,6 +45,7 @@ module CabinetHelper
   def doctor_items
     [Item.new(key: :inbox, path: cabinet_inbox_path, icon: :inbox),
      Item.new(key: :doctor, path: account_doctor_path, icon: :person),
+     Item.new(key: :procedures, path: account_procedures_path, icon: :list),
      Item.new(key: :schedule, path: account_schedule_path, icon: :calendar),
      Item.new(key: :cases, path: account_cases_path, icon: :photo),
      Item.new(key: :photo, path: account_photo_path, icon: :camera),

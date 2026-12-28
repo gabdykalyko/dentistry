@@ -133,6 +133,8 @@ Rails.application.routes.draw do
     get 'account/clinic-invitations/:token' => 'account/clinic_invitations#show', as: :account_clinic_invitation
     post 'account/clinic-invitations/:token' => 'account/clinic_invitations#accept'
     delete 'account/clinic-invitations/:token' => 'account/clinic_invitations#decline'
+    get 'account/procedures' => 'account/procedures#show', as: :account_procedures
+    patch 'account/procedures' => 'account/procedures#update'
     get 'account/schedule' => 'account/schedules#show', as: :account_schedule
     post 'account/days_off' => 'account/days_off#create', as: :account_days_off
     delete 'account/days_off/:id' => 'account/days_off#destroy', as: :account_day_off

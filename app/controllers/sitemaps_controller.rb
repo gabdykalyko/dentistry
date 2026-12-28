@@ -89,10 +89,12 @@ class SitemapsController < ApplicationController
     end
   end
 
-  # City and procedure pairs that some clinic in that city actually offers.
+  # City and procedure pairs with a clinic that has a price and a dentist who
+  # does it.
   def service_urls
-    ClinicService.joins(:clinic, :service)
-                 .merge(Clinic.approved)
+    ClinicService.joins(:service, clinic: { clinic_memberships: { dentist_profile: :dentist_services } })
+                 .merge(Clinic.approved).merge(ClinicMembership.active).merge(DentistProfile.approved)
+                 .where('dentist_services.service_id = clinic_services.service_id')
                  .distinct
                  .pluck('clinics.city_slug', 'services.slug')
                  .flat_map do |city_slug, service_slug|

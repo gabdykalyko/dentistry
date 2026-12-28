@@ -75,6 +75,7 @@ libvips must be installed for case photos (see README).
 | WhatsApp contact | `WhatsappContact` (`+7XXXXXXXXXX` on `Clinic` and `DentistProfile`), links and messages in `WhatsappHelper`, button `shared/_whatsapp_button`; «Врачам и клиникам» reads `SUPPORT_WHATSAPP` |
 | Doctor's education, languages, children | `DentistProfile` columns, edited at `/account/details` (`Account::DetailsController`) and in Avo; price table from clinic prices via `Dentists::Services::PriceList` |
 | Procedure guide | `Service#guide` (`guide_*_ru/kk` columns, edited in Avo), `procedures/_guide`, city range `ProcedureOffers#city_range`; seed texts `db/seeds/procedure_guides.rb`, `bin/rails procedures:guides` |
+| What a doctor does | `DentistService`, `ProcedureChoice`, `Account::ProceduresController` (`/account/procedures`) |
 | Clinic hours, doctors' working hours | `Account::HoursController`, `Clinics::Services::WeekHours` (also lists the bookings the new hours no longer cover) |
 | Clinic logo and photos | `Account::ClinicImagesController`, `Clinics::Services::ClinicImages` (cleaned like case photos) |
 | Changing one's name | `Auth::Services::NameChange`; a public doctor's waits for Avo «Принять новое имя» |
@@ -138,8 +139,9 @@ Each is one line; the reasoning is in `docs/decisions.md`.
   never a guess.
 - A doctor leaving a clinic closes their coming visits there and tells the
   patients (`Appointments::Services::MembershipClosure`).
-- A procedure is offered only by a speciality that does it
-  (`Service::PERFORMERS`), never by every dentist of a clinic with its price.
+- A doctor's procedures are their own choice (`ProcedureChoice`), never every
+  dentist of a clinic with the price. `Service::SUGGESTED_FOR` only pre-ticks
+  an unconfirmed list from the specialities. Cases may be for any procedure.
 - The clinic (owner or admin) sets opening hours and each doctor's working
   hours; a doctor sees them. Changing hours never touches a booking: the ones
   left outside are listed and the save has to be confirmed; a day off over
