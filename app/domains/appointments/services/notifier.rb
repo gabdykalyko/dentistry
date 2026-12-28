@@ -86,10 +86,10 @@ module Appointments
 
       def reminder_text(locale)
         I18n.t('notifications.patient.reminder',
-               dentist: h(appointment.dentist_profile.user.full_name), clinic: h(appointment.clinic.name),
+               dentist: h(appointment.dentist_profile.user.full_name), clinic: h(appointment.clinic.bare_name),
                address: h(appointment.clinic.address),
                at: I18n.l(appointment.requested_at.in_time_zone, format: :hour, locale:),
-               locale:)
+               url: visits_url(locale), locale:)
       end
 
       def clinic_staff
@@ -113,7 +113,7 @@ module Appointments
       def clinic_text(event, locale)
         I18n.t("notifications.clinic.#{event}",
                patient: patient_link, dentist: h(appointment.dentist_profile.user.full_name),
-               clinic: h(appointment.clinic.name),
+               clinic: h(appointment.clinic.bare_name),
                at: I18n.l(appointment.requested_at.in_time_zone, format: :long, locale:),
                url: Auth::Services::BotMessage.site_url("/account/inbox/#{appointment.id}", locale:),
                locale:)
@@ -121,9 +121,13 @@ module Appointments
 
       def patient_text(event, locale)
         I18n.t("notifications.patient.#{event}",
-               dentist: h(appointment.dentist_profile.user.full_name), clinic: h(appointment.clinic.name),
+               dentist: h(appointment.dentist_profile.user.full_name), clinic: h(appointment.clinic.bare_name),
                at: I18n.l(appointment.requested_at.in_time_zone, format: :long, locale:),
-               locale:)
+               url: visits_url(locale), locale:)
+      end
+
+      def visits_url(locale)
+        Auth::Services::BotMessage.site_url('/visits', locale:)
       end
     end
   end

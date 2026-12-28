@@ -68,7 +68,7 @@ class ModerationNoticeJob < ApplicationJob
 
   def subject_name(record)
     case record
-    when Clinic then record.name
+    when Clinic then record.bare_name
     when DentistCase then record.title
     else ''
     end

@@ -13,7 +13,7 @@
     </span>
   <% elsif status[:next_time] %>
     <span class="inline-flex rounded-full bg-sand px-2.5 py-1 text-xs font-medium text-ink-soft">
-      <%= t('opening.opens_at', day: status[:next_day], time: status[:next_time]) %>
+      <%= status[:today] ? t('opening.opens_today', time: status[:next_time]) : t('opening.opens_at', day: status[:next_day], time: status[:next_time]) %>
     </span>
   <% else %>
     <span class="inline-flex rounded-full bg-sand px-2.5 py-1 text-xs font-medium text-ink-soft">

@@ -20,7 +20,7 @@ module WhatsappHelper
   end
 
   def clinic_whatsapp_url(clinic)
-    whatsapp_url(clinic.whatsapp, t('whatsapp.message.clinic', clinic: clinic.name))
+    whatsapp_url(clinic.whatsapp, t('whatsapp.message.clinic', clinic: clinic.bare_name))
   end
 
   # The dentist's own number when they gave one, otherwise the first of their
@@ -29,12 +29,16 @@ module WhatsappHelper
     name = dentist.user.full_name
     if dentist.whatsapp.present?
       clinic = clinics.first
-      message = clinic ? t('whatsapp.message.dentist_at', dentist: name, clinic: clinic.name) : t('whatsapp.message.dentist', dentist: name)
+      message = if clinic
+                  t('whatsapp.message.dentist_at', dentist: name, clinic: clinic.bare_name)
+                else
+                  t('whatsapp.message.dentist', dentist: name)
+                end
       return whatsapp_url(dentist.whatsapp, message)
     end
 
     clinic = clinics.find { |candidate| candidate.whatsapp.present? }
-    whatsapp_url(clinic.whatsapp, t('whatsapp.message.dentist_at', dentist: name, clinic: clinic.name)) if clinic
+    whatsapp_url(clinic.whatsapp, t('whatsapp.message.dentist_at', dentist: name, clinic: clinic.bare_name)) if clinic
   end
 
   # StomDoc's own number (SUPPORT_WHATSAPP), for clinics and dentists.
@@ -45,6 +49,6 @@ module WhatsappHelper
   # For the booking dialog: the same message, for one dentist at one clinic.
   def booking_whatsapp_url(dentist, clinic)
     number = dentist.whatsapp.presence || clinic.whatsapp
-    whatsapp_url(number, t('whatsapp.message.dentist_at', dentist: dentist.user.full_name, clinic: clinic.name))
+    whatsapp_url(number, t('whatsapp.message.dentist_at', dentist: dentist.user.full_name, clinic: clinic.bare_name))
   end
 end

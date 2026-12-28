@@ -12,7 +12,7 @@ module Account
 
       @dentist = current_user.dentist_profile
       @membership = @dentist && @clinic.clinic_memberships.find_by(dentist_profile: @dentist)
-      cabinet_page(t('join.heading', clinic: @clinic.name))
+      cabinet_page(t('join.heading', clinic: @clinic.bare_name))
     end
 
     def create
@@ -32,7 +32,7 @@ module Account
     end
 
     def render_signed_out
-      heading = t('join.heading', clinic: @clinic.name)
+      heading = t('join.heading', clinic: @clinic.bare_name)
       cabinet_page(heading)
       render 'cabinet/signed_out', locals: { heading: }
     end

@@ -37,6 +37,18 @@ module Clinics
         appointments.reject { |appointment| covers?(appointment.scheduled_at || appointment.requested_at) }
       end
 
+      # Two admins can press «Сохранить» at once: the second waits for the first
+      # on the owner's row, then finds the hours changed and saves nothing.
+      def save_unless_changed!(owner, records, seen:, **columns)
+        owner.with_lock do
+          records.reload
+          next false if self.class.version(records.to_a, **columns) != seen
+
+          save!(records, **columns)
+          true
+        end
+      end
+
       # Replaces the rows of `records` (opening_hours or work_schedules).
       def save!(records, from:, to:)
         records.transaction do

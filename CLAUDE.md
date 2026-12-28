@@ -128,11 +128,13 @@ Each is one line; the reasoning is in `docs/decisions.md`.
 - The model validates the time too: it can arrive from a stale page or the API.
 - A membership with no schedule is booked into the clinic's opening hours; only
   with neither is the time free-form (half hours 09:00–20:00), so an
-  un-onboarded clinic stays bookable. A new request is
+  un-onboarded clinic stays bookable; the form offers only the ones that would
+  be accepted (`Appointments::Services::FreeFormTimes`). A new request is
   never in the past or past the booking horizon; «приём состоялся» only after
   the visit's time.
 - Patients are offered only working places at approved clinics
-  (`ClinicMembership.listed`): lists, profiles, slots, city pages.
+  (`ClinicMembership.listed`): lists, profiles, slots, city pages. A clinic's
+  page and its public `dentists` also leave out dentists not yet approved.
 - A rejected clinic sees the moderator's reason; saving its card sends it back
   to the queue. Edits of an approved clinic are not moderated again.
 - A working membership is never turned back into a request or an invitation.
@@ -147,7 +149,7 @@ Each is one line; the reasoning is in `docs/decisions.md`.
   hours; a doctor sees them. Changing hours never touches a booking: the ones
   left outside are listed and the save has to be confirmed; a day off over
   booked visits asks the same way. A save from an outdated hours form is
-  refused.
+  refused, also when two arrive at once (`WeekHours#save_unless_changed!`).
 - An approved doctor's new name is public only after a moderator accepts it.
 - A dentist's days off (`DayOff`) offer no times in SlotFinder or SlotBoard,
   and so cannot be booked.

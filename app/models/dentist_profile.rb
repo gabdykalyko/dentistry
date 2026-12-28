@@ -105,33 +105,6 @@ class DentistProfile < ApplicationRecord
 
   include DentistFinding
 
-  scope :search, lambda { |query|
-    next with_specialization_slug('terapevt') if complaint?(query)
-
-    normalized_query = "%#{sanitize_sql_like(query.to_s.strip)}%"
-
-    # A procedure finds only those who do it, not everyone at a clinic with a
-    # price for it.
-    matching = Service.matching(query)
-
-    named_ids = DentistProfile.unscoped.named(query).select(:id)
-
-    left_joins(:user, :specializations, :clinics)
-      .where(
-        <<~SQL.squish, query: normalized_query, doers: offers(matching).select(:dentist_profile_id), named: named_ids
-          users.first_name ILIKE :query
-          OR users.last_name ILIKE :query
-          OR concat_ws(' ', users.first_name, users.last_name) ILIKE :query
-          OR concat_ws(' ', users.last_name, users.first_name) ILIKE :query
-          OR specializations.name ILIKE :query
-          OR clinics.name ILIKE :query
-          OR dentist_profiles.id IN (:named)
-          OR dentist_profiles.id IN (:doers)
-        SQL
-      )
-      .distinct
-  }
-
   private
 
   def lines_of(text)

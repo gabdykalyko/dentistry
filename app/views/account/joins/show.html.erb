@@ -1,5 +1,5 @@
 <main class="max-w-2xl">
-  <h1 class="text-3xl text-ink sm:text-4xl"><%= t('join.heading', clinic: @clinic.name) %></h1>
+  <h1 class="text-3xl text-ink sm:text-4xl"><%= t('join.heading', clinic: @clinic.bare_name) %></h1>
   <p class="mt-3 leading-7 text-ink-soft"><%= [@clinic.city, @clinic.address].join(', ') %></p>
   <div class="mt-6 rounded-3xl border border-line bg-surface p-6">
     <% if @dentist.nil? %>

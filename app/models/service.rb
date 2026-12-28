@@ -77,14 +77,19 @@ class Service < ApplicationRecord
   scope :in_catalogue_order, -> { order(:position, :name) }
 
   # What a patient typed: the name in either language, the category, or an
-  # everyday word («вырвать зуб»).
+  # everyday word («вырвать зуб»). A short query is a word or its beginning:
+  # «кт» is the CT, not two letters inside «дефекта». «ё» and «е» are one letter.
   scope :matching, lambda { |query|
-    text = query.to_s.strip
-    like = "%#{sanitize_sql_like(text)}%"
-    found = where('services.name ILIKE :like OR services.name_kk ILIKE :like OR services.category ILIKE :like', like:)
-    next found if text.length < KEYWORD_QUERY_MIN
+    text = query.to_s.strip.tr('ёЁ', 'еЕ')
+    columns = %w[name name_kk category].map { |column| "translate(services.#{column}, 'ёЁ', 'еЕ')" }
+    if text.present? && text.length < KEYWORD_QUERY_MIN
+      next where(columns.map { |column| "#{column} ~* :word" }.join(' OR '), word: "\\m#{Regexp.escape(text)}")
+    end
 
-    found.or(where('services.keywords ~* ?', "\\m#{Regexp.escape(text)}"))
+    found = where(columns.map { |column| "#{column} ILIKE :like" }.join(' OR '), like: "%#{sanitize_sql_like(text)}%")
+    next found if text.blank?
+
+    found.or(where("translate(services.keywords, 'ёЁ', 'еЕ') ~* ?", "\\m#{Regexp.escape(text)}"))
   }
 
   # [[category, procedures]] as every list shows them.

@@ -11,7 +11,7 @@ class ClinicInvitationNoticeJob < ApplicationJob
 
     dentist = membership.dentist_profile.user
     Auth::Services::BotMessage.deliver(dentist) do |locale|
-      I18n.t('notifications.dentist.invited', clinic: ERB::Util.h(membership.clinic.name),
+      I18n.t('notifications.dentist.invited', clinic: ERB::Util.h(membership.clinic.bare_name),
                                               url: Auth::Services::BotMessage.site_url('/account/doctor', locale:), locale:)
     end
   end
