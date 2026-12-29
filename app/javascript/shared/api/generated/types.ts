@@ -81,7 +81,7 @@ export type StartTelegramLoginMutationVariables = Exact<{
 }>;
 
 
-export type StartTelegramLoginMutation = { startTelegramLogin: { url: string | null, errors: Array<{ code: AuthErrorCode, field: string | null }> } | null };
+export type StartTelegramLoginMutation = { startTelegramLogin: { url: string | null, code: string | null, errors: Array<{ code: AuthErrorCode, field: string | null }> } | null };
 
 export type PollTelegramLoginMutationVariables = Exact<{
   input: PollTelegramLoginInput;
@@ -143,6 +143,7 @@ export const StartTelegramLoginDocument = new TypedDocumentString(`
     mutation StartTelegramLogin($input: StartTelegramLoginInput!) {
   startTelegramLogin(input: $input) {
     url
+    code
     errors {
       code
       field

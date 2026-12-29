@@ -22,11 +22,17 @@ class TelegramLogin < ApplicationRecord
   validates :poll_secret_digest, presence: true, if: :login?
   validates :user, presence: true, if: :invite?
 
-  def self.start_login!(token:, secret:, client_info: nil, locale: nil)
+  # Every sign-in asks for the code, whatever the client is (see
+  # docs/decisions.md). Off while installed app builds cannot show one.
+  def self.code_required?
+    ENV['TELEGRAM_CODE_REQUIRED'] == 'on'
+  end
+
+  def self.start_login!(token:, secret:, client_info: nil, locale: nil, match_code: false)
     raise ArgumentError, 'secret too short' if secret.to_s.length < 32
 
     create!(purpose: :login, token:, poll_secret_digest: digest(secret), client_info: client_info.to_s.first(200),
-            locale: (locale.to_s if %w[ru kk].include?(locale.to_s)), expires_at: LOGIN_TTL.from_now)
+            locale: (locale.to_s if %w[ru kk].include?(locale.to_s)), match_code:, expires_at: LOGIN_TTL.from_now)
   end
 
   def self.invite!(user)
@@ -40,6 +46,28 @@ class TelegramLogin < ApplicationRecord
   def secret_matches?(secret)
     poll_secret_digest.present? && secret.present? &&
       ActiveSupport::SecurityUtils.secure_compare(poll_secret_digest, self.class.digest(secret))
+  end
+
+  # Number matching: the screen that started the sign-in shows these two
+  # digits and the bot offers them among others, so pressing a button on a link
+  # somebody sent is not enough. Derived from the token: nothing to store.
+  def code
+    digest = OpenSSL::HMAC.digest('SHA256', Rails.application.secret_key_base, "telegram-login-code:#{token}")
+    (10 + (digest.unpack1('N') % 90)).to_s
+  end
+
+  # Nil where the bot asks for a plain confirmation.
+  def shown_code
+    code if match_code?
+  end
+
+  def code_matches?(given)
+    ActiveSupport::SecurityUtils.secure_compare(given.to_s, code)
+  end
+
+  # What the bot's buttons offer: the right code and two others, shuffled.
+  def code_choices
+    ((10..99).map(&:to_s) - [code]).sample(2).push(code).shuffle
   end
 
   def expired?

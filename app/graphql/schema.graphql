@@ -1134,6 +1134,11 @@ type StartTelegramLoginPayload {
   A unique identifier for the client performing the mutation.
   """
   clientMutationId: String
+
+  """
+  Show it on the sign-in screen: the bot asks the person to press it. Null when the bot asks for a plain confirmation.
+  """
+  code: String
   errors: [AuthError!]!
 
   """

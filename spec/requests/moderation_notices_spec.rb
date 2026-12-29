@@ -82,7 +82,7 @@ RSpec.describe 'Messages about invitations and moderation', type: :request do
       ).call
       allow(Auth::Services::TelegramBot).to receive(:call)
       Auth::Services::TelegramUpdate.new(
-        { 'callback_query' => { 'id' => '1', 'data' => "ok:#{token}", 'from' => from,
+        { 'callback_query' => { 'id' => '1', 'data' => "ok:#{token}:#{TelegramLogin.find_by!(token:).code}", 'from' => from,
                                 'message' => { 'message_id' => 1, 'chat' => { 'id' => 820_100 } } } }
       ).call
 

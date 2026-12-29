@@ -1,6 +1,7 @@
 mutation StartTelegramLogin($input: StartTelegramLoginInput!) {
   startTelegramLogin(input: $input) {
     url
+    code
     errors {
       code
       field

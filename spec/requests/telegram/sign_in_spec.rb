@@ -44,8 +44,13 @@ RSpec.describe 'Telegram sign-in', type: :request do
                               headers: { 'CONTENT_TYPE' => 'application/json', 'X-Telegram-Bot-Api-Secret-Token' => secret_header }
   end
 
-  def press(verb, who: from, login_token: token)
-    webhook({ 'callback_query' => { 'id' => 'cb', 'from' => who, 'data' => "#{verb}:#{login_token}",
+  # «Подтвердить»: where the sign-in has a code, the button with the right one,
+  # unless told otherwise.
+  def press(verb, who: from, login_token: token, code: :right)
+    login = TelegramLogin.find_by(token: login_token)
+    code = login.code if code == :right && login&.match_code?
+    code = nil if verb != 'ok' || code == :right
+    webhook({ 'callback_query' => { 'id' => 'cb', 'from' => who, 'data' => [verb, login_token, code].compact.join(':'),
                                     'message' => { 'message_id' => 7, 'chat' => { 'id' => who['id'] } } } })
   end
 
@@ -64,7 +69,9 @@ RSpec.describe 'Telegram sign-in', type: :request do
     webhook({ 'message' => { 'chat' => { 'id' => 501_001, 'type' => 'private' }, 'from' => from,
                              'text' => "/start login_#{token}" } })
     buttons = sent.last[1][:reply_markup][:inline_keyboard].flatten.pluck(:callback_data)
-    expect(buttons).to eq(["ok:#{token}", "no:#{token}"])
+    code = TelegramLogin.find_by!(token:).code
+    expect(buttons).to include("ok:#{token}:#{code}", "no:#{token}")
+    expect(buttons.grep(/\Aok:#{token}:[1-9]\d\z/).uniq.size).to eq(3)
 
     expect { press('ok') }.to change(User, :count).by(1)
     user = User.find_by!(telegram_id: 501_001)
@@ -199,6 +206,102 @@ RSpec.describe 'Telegram sign-in', type: :request do
     cookies['_dentistry_session'] = copied
 
     expect(current_user_name).to be_nil
+  end
+
+  describe 'number matching: the code on the sign-in screen' do
+    def start_answer(device: nil, login_token: token)
+      query = <<~GRAPHQL
+        mutation($input: StartTelegramLoginInput!) { startTelegramLogin(input: $input) { code errors { code } } }
+      GRAPHQL
+      input = { token: login_token, secret:, device: }.compact
+      graphql_request(query:, variables: { input: }).dig('data', 'startTelegramLogin')
+    end
+
+    def question
+      webhook({ 'message' => { 'chat' => { 'id' => 501_001, 'type' => 'private' }, 'from' => from,
+                               'text' => "/start login_#{token}" } })
+      sent.last[1]
+    end
+
+    def expect_refused
+      expect(poll['status']).to eq('REJECTED')
+      expect(User.where(telegram_id: 501_001)).to be_empty
+    end
+
+    it 'gives the site the code the bot offers among others, with no plain button' do
+      code = start_answer['code']
+      expect(code).to match(/\A[1-9]\d\z/)
+
+      asked = question
+      expect(asked[:text]).to include('Нажмите код')
+      buttons = asked[:reply_markup][:inline_keyboard].flatten
+      expect(buttons.pluck(:text)).to include(code)
+      expect(buttons.pluck(:callback_data)).not_to include("ok:#{token}")
+    end
+
+    it 'ends the sign-in on a wrong code: the right one afterwards is too late' do
+      right = start_answer['code']
+      press('ok', code: ((10..99).map(&:to_s) - [right]).first)
+      expect(sent.last[1][:text]).to include('Код не совпал')
+
+      press('ok')
+      expect_refused
+    end
+
+    it 'refuses the code of another sign-in' do
+      mine = start_answer['code']
+      other = nil
+      other = SecureRandom.alphanumeric(32) while other.nil? || TelegramLogin.new(token: other).code == mine
+
+      press('ok', code: start_answer(login_token: other)['code'])
+
+      expect_refused
+      expect(TelegramLogin.find_by!(token: other)).to be_pending
+    end
+
+    it 'refuses a confirmation without a code' do
+      start
+      press('ok', code: nil)
+      expect_refused
+    end
+
+    it 'takes no code after ten minutes' do
+      start
+      travel 11.minutes do
+        press('ok')
+        expect(sent.last[1][:text]).to include('больше не действует')
+        expect(poll['status']).to eq('EXPIRED')
+      end
+      expect(User.where(telegram_id: 501_001)).to be_empty
+    end
+
+    it 'takes the code once: pressed again, by anybody, it changes nothing' do
+      start
+      press('ok')
+      press('ok', who: from.merge('id' => 501_009))
+
+      expect(sent.last[1][:text]).to include('больше не действует')
+      expect(User.where(telegram_id: 501_009)).to be_empty
+      expect(poll.dig('user', 'telegramUsername')).to eq('aigerim')
+      expect(poll['status']).to eq('EXPIRED')
+    end
+
+    # The installed app shows no code: it must go on signing in.
+    it 'keeps the plain button for the app, which names its phone' do
+      expect(start_answer(device: 'StomDoc, iPhone')['code']).to be_nil
+
+      expect(question[:reply_markup][:inline_keyboard].flatten.pluck(:callback_data)).to eq(["ok:#{token}", "no:#{token}"])
+      press('ok')
+      expect(poll(api: true)['status']).to eq('CONFIRMED')
+    end
+
+    it 'asks the app for the code too once TELEGRAM_CODE_REQUIRED is on' do
+      allow(TelegramLogin).to receive(:code_required?).and_return(true)
+
+      expect(start_answer(device: 'StomDoc, iPhone')['code']).to be_present
+      press('ok', code: nil)
+      expect_refused
+    end
   end
 
   describe 'staff invites from the panel' do

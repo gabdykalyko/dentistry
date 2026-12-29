@@ -708,6 +708,20 @@ deleting it.
 - **Rejected**: one bot shared with other projects — one webhook per bot, and
   patients should hear from "Dentistry".
 
+### The code on the sign-in screen (number matching)
+- **Decided 2026-12-30**, as Budget does. The site's sign-in shows two digits
+  (`TelegramLogin#code`, an HMAC of the token: nothing stored); the bot offers
+  them among two others and «Это не я». A wrong press ends the sign-in. Before,
+  getting somebody to press «Подтвердить» on a forwarded link was enough.
+- **Telegram opens from a link under the code**, not by itself: on a phone it
+  would cover the number before the person read it.
+- **The app is not covered yet.** Installed builds show no code, so a start
+  that names a phone (`device`, which every app build sends and the site never
+  does) keeps the plain button. A caller can send `device` too, so until
+  `TELEGRAM_CODE_REQUIRED=on` the check does not stop someone who deliberately
+  imitates the app. To close it: the app shows `code` before opening Telegram,
+  that build reaches the phones, then the variable goes on.
+
 
 ### Hosting in Kazakhstan, shared with duel
 - **Decided 2026-10-13**: PS Cloud with Coolify, backups at Hoster.kz,
