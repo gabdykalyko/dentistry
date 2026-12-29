@@ -11,7 +11,7 @@ module Appointments
         field :requested_at, GraphQL::Types::ISO8601DateTime, null: false
         field :comment, String, null: true
         field :patient_name, String, null: true
-        field :patient_phone, String, null: true, description: 'Only on requests from before the Telegram-only beta.'
+        field :patient_phone, String, null: true, description: 'Of a patient the clinic wrote in by hand; a request from the site has none.'
         field :patient_telegram_url, String, null: true,
                                              description: 'Where the clinic writes to the patient: t.me/username or tg://user?id=.'
         field :clinic, ::Clinics::GQL::Clinics::Type, null: false

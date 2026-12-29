@@ -34,6 +34,11 @@ show nobody who exists; clinic logos are drawn (`db/seeds/demo_data/images`).
 The two before/after cases are real pairs from open-access articles, credited on
 the pages (`Roster::CASES`, `images/cases`).
 
+Three demo clinics («Бумажный тюльпан», «Лунный бобр», «Тёплый кактус») get full
+working days in the calendar for the last working day and two weeks ahead;
+repeat `demo:fill` when they run out. What a tester wrote into those clinics'
+calendars as «занято» goes with each run.
+
 `demo:fill` is safe to repeat: it creates only what is missing, brings demo
 pictures up to date (a picture uploaded by hand is left alone), and moves demo
 requests whose time has passed to new free times (free slots themselves come
@@ -161,6 +166,7 @@ Optional:
 | --- | --- |
 | `EXPO_ACCESS_TOKEN` | Optional. Signs requests to Expo's Push Service; only needed if "enhanced push security" is switched on for the EAS project. |
 | `DEMO_DATA` | `on` only on the dev/demo server: the test-version note on every page, no indexing, and `demo:fill` / `demo:remove` may run ("Demo data" above). |
+| `PATIENT_ENTRY` | `on` lets clinics write in patients by hand, with a name and a phone. Only on a server in Kazakhstan. With `DEMO_DATA=on` it works for demo clinics alone, for showing it. Off by default: clinics can then only close time («Занято»). |
 | `DEVELOPER_TELEGRAM_URL` | Optional. A `https://t.me/...` link for "Написать разработчику" in the footer and the journal; hidden when unset. |
 | `LEGAL_ENTITY_NAME` | The operator of personal data, named in the terms, the consent and the privacy policy. Without it they say "владелец сервиса Dentistry". |
 | `SUPPORT_WHATSAPP` | Optional. A WhatsApp number (`+7 701 123 45 67` in any spelling) for «Написать в WhatsApp» on «Врачам и клиникам»; hidden when unset or unreadable. |

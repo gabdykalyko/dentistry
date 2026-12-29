@@ -120,9 +120,12 @@
                               class: 'inline-flex min-h-10 cursor-pointer items-center rounded-full border border-line-strong px-4 text-sm font-medium text-ink transition hover:bg-sand' %>
               </div>
             <% elsif membership.active? %>
-              <% open_visits = Appointments::Services::MembershipClosure.upcoming(membership).count %>
+              <% closing = Appointments::Services::MembershipClosure.upcoming(membership) %>
+              <% open_visits = closing.count %>
               <% question = t('my_clinics.remove_confirm', name: membership.dentist_profile.user.full_name) %>
               <% question = "#{question} #{t('my_clinics.remove_closes_visits', count: open_visits)}" if open_visits.positive? %>
+              <% by_hand = closing.where.not(entered_by_id: nil).count %>
+              <% question = "#{question} #{t('my_clinics.remove_call_yourself', count: by_hand)}" if by_hand.positive? %>
               <%= button_to t('my_clinics.remove_member'), account_membership_path(id: membership), method: :delete,
                             form: { data: { turbo_confirm: question } },
                             class: 'cursor-pointer py-1 text-sm text-danger underline-offset-2 hover:underline' %>

@@ -20,6 +20,10 @@ Sentry.init do |config|
   release = ENV['SENTRY_RELEASE'].presence || ENV['SOURCE_COMMIT'].presence
   config.release = release if release
   config.breadcrumbs_logger = %i[active_support_logger]
+  # The trail before an error lists the queries, and with query log tags on
+  # Rails writes the values into the SQL itself: a patient's name and phone would
+  # travel along. The query's name («Appointment Create») is enough.
+  config.rails.active_support_logger_subscription_items['sql.active_record'] = %i[name cached]
 
   # People sign in with a phone number here, so "default PII" means handing a
   # third party the identifier this whole account system is keyed on.
@@ -37,6 +41,9 @@ Sentry.init do |config|
   config.before_send = lambda do |event, _hint|
     extra = event.extra
     extra[:arguments] = '[filtered]' if extra.is_a?(Hash) && extra.key?(:arguments)
+    # PostgreSQL quotes the row it refused in DETAIL, names and phones included.
+    quoted = event.exception ? event.exception.values : []
+    quoted.each { |error| error.value = error.value.to_s.sub(/^DETAIL:.*/m, 'DETAIL: [filtered]') }
     event
   end
 end

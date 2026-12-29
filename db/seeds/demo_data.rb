@@ -24,10 +24,6 @@ require_relative 'demo_data/remove'
 module DemoData
   Refused = Class.new(StandardError)
 
-  # How far the removal looks for each kind of record: well above what the
-  # roster makes, so shrinking the roster later leaves nothing behind.
-  ID_RANGE = 1..500
-
   module_function
 
   def ensure_allowed!
@@ -39,13 +35,9 @@ module DemoData
     raise Refused, 'SEO_INDEXING=on: this deployment is open to search engines, so no invented data here'
   end
 
-  def id(kind, number)
-    Digest::UUID.uuid_v5(Digest::UUID::OID_NAMESPACE, "stomdoc-demo:#{kind}:#{number}")
-  end
-
-  def ids(kind)
-    ID_RANGE.map { |number| id(kind, number) }
-  end
+  # Shared with the running site, which has to know a demo clinic.
+  def id(kind, number) = DemoRecord.id(kind, number)
+  def ids(kind) = DemoRecord.ids(kind)
 
   def fill!
     ensure_allowed!

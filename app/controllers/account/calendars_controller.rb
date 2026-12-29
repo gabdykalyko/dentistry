@@ -12,7 +12,8 @@ module Account
     before_action :find_clinic, if: -> { params[:clinic_id] }
     before_action :find_dentist, unless: -> { params[:clinic_id] || action_name == 'index' }
 
-    # A free moment that was clicked: whose and when.
+    # A free moment that was clicked: whose and when. Without a time it is asked
+    # for in the form.
     Spot = Data.define(:dentist, :at)
 
     # The way in: a clinic's admin to their clinic, a doctor to their own day.
@@ -55,11 +56,24 @@ module Account
     def load_panel
       @visit = visits.find_by(id: params[:visit]) if params[:visit].present?
       @busy = busy_times.find_by(id: params[:busy]) if params[:busy].present?
-      @spot = Spot.new(dentist: asked_dentist, at: asked_time) if asked_dentist && asked_time
+      @spot = asked_spot
       @doctor_day = asked_doctor_day if @clinic
     end
 
     def asked_doctor_day = @calendar.everyone.find { |dentist| dentist.id == params[:doctor] }
+
+    def asked_spot
+      return Spot.new(dentist: asked_dentist, at: asked_time) if asked_dentist && asked_time
+
+      dentist = asked_dentist || first_working if params[:new].present? && entry_allowed?
+      Spot.new(dentist:, at: nil) if dentist
+    end
+
+    # The first doctor at work that day, from those still in the team.
+    def first_working
+      team = @clinic.clinic_memberships.active.pluck(:dentist_profile_id)
+      @calendar.columns.map(&:dentist).find { |dentist| team.include?(dentist.id) }
+    end
 
     # Whose time is being taken: a working doctor of this clinic, or oneself.
     def asked_dentist

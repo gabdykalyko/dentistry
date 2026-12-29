@@ -149,6 +149,8 @@ Rails.application.routes.draw do
     delete 'account/calendar/:clinic_id/busy/:id' => 'account/busy_times#destroy', as: :account_clinic_busy_time
     post 'account/my-day/busy' => 'account/busy_times#create', as: :account_my_busy_times
     delete 'account/my-day/busy/:id' => 'account/busy_times#destroy', as: :account_my_busy_time
+    post 'account/calendar/:clinic_id/visits' => 'account/patient_entries#create', as: :account_clinic_patient_entries
+    post 'account/calendar/:clinic_id/known-patients' => 'account/patient_entries#known', as: :account_clinic_known_patients
     patch 'account/calendar/:clinic_id/visits/:visit' => 'account/visit_moves#update', as: :account_clinic_visit_move
     patch 'account/my-day/visits/:visit' => 'account/visit_moves#update', as: :account_my_visit_move
     post 'account/calendar/:clinic_id/days-off' => 'account/clinic_days_off#create', as: :account_clinic_calendar_days_off

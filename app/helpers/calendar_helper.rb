@@ -88,6 +88,30 @@ module CalendarHelper
     Date.current
   end
 
+  # The day «Записать» is for: the one asked for, else the one on the screen.
+  def entry_date
+    [Date.iso8601(params[:to].presence || date.iso8601), Date.current].max
+  rescue Date::Error
+    Date.current
+  end
+
+  # The doctor's procedures with the length each takes here, for the script to
+  # pick it.
+  def entry_services(membership)
+    lengths = membership.visit_lengths.pluck(:service_id, :minutes).to_h
+    options = membership.dentist_profile.services.sort_by(&:title).map do |service|
+      [service.title, service.id, { data: { minutes: lengths.fetch(service.id, VisitLength::DEFAULT) } }]
+    end
+    options_for_select(options, params[:service_id])
+  end
+
+  # «Был на приёме 3 раза, последний — 19 октября · не пришёл 1 раз»
+  def known_patient_line(patient)
+    came = t('clinic_calendar.known_visits', count: patient.visits)
+    came += t('clinic_calendar.known_last', date: l(patient.last_on, format: :day_and_month)) if patient.last_on
+    [came, (t('clinic_calendar.known_no_shows', count: patient.no_shows) if patient.no_shows.positive?)].compact.join(' · ')
+  end
+
   # The starts free on that day, the doctor's hours first and the rest apart.
   # The half hour under way is «сейчас».
   def calendar_time_select(membership, date, chosen:, except: nil, **)

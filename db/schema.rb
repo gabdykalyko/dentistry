@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_29_210200) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_29_220000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "pg_catalog.plpgsql"
@@ -79,10 +79,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_210200) do
     t.boolean "overlap_allowed", default: false, null: false
     t.integer "duration_minutes", default: 30, null: false
     t.uuid "service_id"
+    t.uuid "entered_by_id"
     t.index ["clinic_branch_id"], name: "index_appointments_on_clinic_branch_id"
+    t.index ["clinic_id", "guest_phone"], name: "index_appointments_on_clinic_id_and_guest_phone", where: "(guest_phone IS NOT NULL)"
     t.index ["clinic_id"], name: "index_appointments_on_clinic_id"
     t.index ["dentist_profile_id", "clinic_id", "requested_at"], name: "index_appointments_on_active_slot", unique: true, where: "((status)::text = ANY (ARRAY[('pending'::character varying)::text, ('confirmed'::character varying)::text]))"
     t.index ["dentist_profile_id"], name: "index_appointments_on_dentist_profile_id"
+    t.index ["entered_by_id"], name: "index_appointments_on_entered_by_id"
     t.index ["guest_phone"], name: "index_appointments_on_guest_phone"
     t.index ["patient_id"], name: "index_appointments_on_patient_id"
     t.index ["requested_at"], name: "index_appointments_on_requested_at"
@@ -696,6 +699,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_210200) do
   add_foreign_key "appointments", "clinics"
   add_foreign_key "appointments", "dentist_profiles"
   add_foreign_key "appointments", "services", on_delete: :nullify
+  add_foreign_key "appointments", "users", column: "entered_by_id", on_delete: :nullify
   add_foreign_key "appointments", "users", column: "patient_id"
   add_foreign_key "busy_times", "clinics"
   add_foreign_key "busy_times", "dentist_profiles"

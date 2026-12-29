@@ -60,6 +60,21 @@ RSpec.describe 'config/initializers/sentry.rb' do
       expect(scrubbed.extra.to_s).not_to include('123456')
     end
 
+    # Rails writes the values into the SQL here (query log tags), so a query in
+    # the trail would carry a patient's name and phone.
+    it 'keeps no SQL in the trail before an error' do
+      expect(Sentry.configuration.rails.active_support_logger_subscription_items['sql.active_record']).to eq(%i[name cached])
+    end
+
+    it 'strips the row PostgreSQL quotes in its error' do
+      error = StandardError.new("PG::NotNullViolation: ERROR: null value\nDETAIL:  Failing row contains (Камила, +77011234567).\n")
+      event = Sentry.get_current_client.event_from_exception(error)
+
+      expect(Sentry.configuration.before_send.call(event, nil).to_h.to_s).to include('null value').and(exclude_patient)
+    end
+
+    def exclude_patient = satisfy('carry no patient') { |text| text.exclude?('Камила') && text.exclude?('77011234567') }
+
     it 'leaves events that carry no job arguments alone' do
       event = Sentry.get_current_client.event_from_message('something else broke')
       event.extra = { controller: 'DentistsController' }

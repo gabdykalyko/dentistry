@@ -31,7 +31,7 @@
             </a>
           <% elsif line.kind == :free && !column.date.past? %>
             <a href="<%= calendar_new_path(column, line.from) %>" data-turbo-frame="calendar_panel" class="<%= box %> border border-dashed border-line-strong text-sm text-ink-faint">
-              <%= t('clinic_calendar.free') %><span class="font-semibold text-pine-strong">+ <%= t('clinic_calendar.take_short') %></span></a>
+              <%= t('clinic_calendar.free') %><span class="font-semibold text-pine-strong">+ <%= t(entry_allowed? ? 'clinic_calendar.enter' : 'clinic_calendar.take_short') %></span></a>
           <% elsif line.kind == :free %>
             <span class="<%= box %> border border-dashed border-line-strong text-sm text-ink-faint"><%= t('clinic_calendar.free') %></span>
           <% else %>
