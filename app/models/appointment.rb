@@ -18,7 +18,8 @@ class Appointment < ApplicationRecord
     confirmed: 'confirmed',
     rejected: 'rejected',
     cancelled: 'cancelled',
-    completed: 'completed'
+    completed: 'completed',
+    no_show: 'no_show'
   }
 
   before_validation :normalize_guest_phone
@@ -26,7 +27,8 @@ class Appointment < ApplicationRecord
   # After commit, not after save: the message must describe a row that really
   # exists, and a rolled-back booking must not text anybody.
   after_create_commit :notify_clinic_of_request
-  after_update_commit :notify_of_status_change, if: :saved_change_to_status?
+  after_update_commit :notify_of_status_change, if: -> { saved_change_to_status? && moved_from.nil? }
+  after_update_commit :notify_of_move, if: -> { moved_from && saved_change_to_requested_at? }
   # Open inboxes and visit pages on the site refresh themselves (Turbo Streams
   # over Action Cable): a new request shows up at the clinic without a reload.
   after_commit :refresh_open_pages, on: %i[create update]
@@ -53,6 +55,9 @@ class Appointment < ApplicationRecord
   # patient calling off their own visit (the clinic must know), or the doctor
   # leaving the clinic (the patient is told why).
   attr_accessor :cancelled_by_patient, :closed_by_departure, :answered_for_dentist
+  # Set by VisitMove: the time it was at, and whether somebody else moved it for
+  # the dentist.
+  attr_accessor :moved_from, :moved_for_dentist
 
   # One account can still hammer a clinic's inbox. Generous for a real patient.
   PATIENT_REQUESTS_PER_WINDOW = 10
@@ -95,6 +100,13 @@ class Appointment < ApplicationRecord
     AppointmentNotificationJob.perform_later(appointment_id: id, audience: closed_by_departure ? 'patient_dentist_left' : 'patient')
     AppointmentNotificationJob.perform_later(appointment_id: id, audience: 'clinic_cancellation') if cancelled_by_patient
     AppointmentNotificationJob.perform_later(appointment_id: id, audience: 'dentist_answer') if answered_for_dentist
+  end
+
+  # Once per move, with the time it was: the row only has the new one.
+  def notify_of_move
+    was = moved_from.iso8601
+    AppointmentNotificationJob.perform_later(appointment_id: id, audience: 'patient_moved', was:)
+    AppointmentNotificationJob.perform_later(appointment_id: id, audience: 'dentist_moved', was:) if moved_for_dentist
   end
 
   def needs_a_working_dentist?

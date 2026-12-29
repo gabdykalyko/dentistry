@@ -14,7 +14,8 @@ class AppointmentNotificationJob < ApplicationJob
   # built to avoid.
   retry_on StandardError, wait: :polynomially_longer, attempts: 5
 
-  def perform(appointment_id:, audience:)
+  # `was`: the time a moved visit used to be at.
+  def perform(appointment_id:, audience:, was: nil)
     appointment = Appointment.find_by(id: appointment_id)
     return if appointment.nil?
 
@@ -26,6 +27,8 @@ class AppointmentNotificationJob < ApplicationJob
     when :patient_dentist_left then notifier.notify_patient_of_departure
     when :clinic_cancellation then notifier.notify_clinic_of_cancellation
     when :dentist_answer then notifier.notify_dentist_of_answer
+    when :patient_moved then notifier.notify_patient_of_move(Time.zone.parse(was))
+    when :dentist_moved then notifier.notify_dentist_of_move(Time.zone.parse(was))
     end
   end
 end

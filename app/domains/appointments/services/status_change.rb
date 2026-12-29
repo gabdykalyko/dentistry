@@ -11,16 +11,20 @@ module Appointments
     # the patient may call off their own visit and nothing else: confirming or
     # completing it is the clinic's word, not theirs.
     class StatusChange
-      ALLOWED_STATUSES = %w[confirmed rejected cancelled completed].freeze
+      ALLOWED_STATUSES = %w[confirmed rejected cancelled completed no_show].freeze
       PATIENT_STATUSES = %w[cancelled].freeze
-      TRANSITIONS = { 'pending' => %w[confirmed rejected cancelled], 'confirmed' => %w[cancelled completed] }.freeze
+      # A no-show can still turn out to have come, late.
+      TRANSITIONS = { 'pending' => %w[confirmed rejected cancelled], 'confirmed' => %w[cancelled completed no_show],
+                      'no_show' => %w[completed] }.freeze
+      # What can only be known once the visit's time has come.
+      AFTER_VISIT = %w[completed no_show].freeze
 
       NOT_FOUND = 'APPOINTMENT_NOT_FOUND'
       ACCESS_DENIED = 'APPOINTMENT_ACCESS_DENIED'
       INVALID_STATUS = 'INVALID_APPOINTMENT_STATUS'
       INVALID_TRANSITION = 'INVALID_APPOINTMENT_STATUS_TRANSITION'
       # «Приём состоялся» before its time would hand out a review for a visit
-      # that has not happened.
+      # that has not happened; «не пришёл» would be a guess.
       NOT_YET = 'APPOINTMENT_NOT_YET_HAPPENED'
 
       Result = Data.define(:appointment, :error_code, :field, :errors) do
@@ -30,8 +34,9 @@ module Appointments
       # What a manager can do next with a request in this status, in the order
       # the buttons go (the first is the main one).
       def self.next_for_manager(appointment)
-        statuses = { 'pending' => %w[confirmed rejected], 'confirmed' => %w[completed cancelled] }.fetch(appointment.status, [])
-        appointment.visit_time_passed? ? statuses : statuses - ['completed']
+        statuses = { 'pending' => %w[confirmed rejected], 'confirmed' => %w[completed no_show cancelled],
+                     'no_show' => %w[completed] }.fetch(appointment.status, [])
+        appointment.visit_time_passed? ? statuses : statuses - AFTER_VISIT
       end
 
       def self.manages?(user, appointment)
@@ -62,7 +67,7 @@ module Appointments
 
       def transition
         return failure(INVALID_TRANSITION, field: 'status') unless TRANSITIONS.fetch(@appointment.status, []).include?(@status)
-        return failure(NOT_YET, field: 'status') if @status == 'completed' && !@appointment.visit_time_passed?
+        return failure(NOT_YET, field: 'status') if AFTER_VISIT.include?(@status) && !@appointment.visit_time_passed?
 
         apply
       end

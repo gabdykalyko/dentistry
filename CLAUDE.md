@@ -123,7 +123,10 @@ Each is one line; the reasoning is in `docs/decisions.md`.
 
 **Appointments**
 - Requests, not calendars: `pending → confirmed/rejected/cancelled →
-  completed`, whitelisted per actor in `UpdateStatusMutation`.
+  completed`, whitelisted per actor in `StatusChange`; `confirmed → no_show`
+  («не пришёл»), only after the visit's time, by the clinic or the doctor.
+- Moving a visit goes through `VisitMove`: it confirms a waiting request and
+  sends the patient one message with both times.
 - One dentist never has two live appointments overlapping in time, at any
   clinic: an exclusion constraint prevents it, the availability check only makes
   the error friendly. It covers the visit's whole length (`duration_minutes`,

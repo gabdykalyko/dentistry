@@ -8,7 +8,7 @@ module Appointments
     # reach the page. Without a clinic it is a doctor's own calendar.
     class CalendarEvents
       # Declined and called off requests stay in «Заявки».
-      SHOWN = %w[pending confirmed completed].freeze
+      SHOWN = %w[pending confirmed completed no_show].freeze
 
       # kind: :visit or :busy (with its `record`), or :elsewhere (nothing but the
       # time).

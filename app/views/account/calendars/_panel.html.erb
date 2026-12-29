@@ -4,7 +4,7 @@
 <%= turbo_frame_tag 'calendar_panel', class: 'contents' do %>
   <% if @visit %>
     <%= render layout: 'account/calendars/sheet', locals: { title: @visit.patient_name || t('inbox.patient') } do %>
-      <%= render 'account/calendars/visit', visit: @visit %>
+      <%= render params[:move].present? && calendar_movable?(@visit) ? 'account/calendars/move' : 'account/calendars/visit', visit: @visit %>
     <% end %>
   <% elsif @busy %>
     <%= render layout: 'account/calendars/sheet', locals: { title: t("clinic_calendar.kinds.#{@busy.kind}") } do %>

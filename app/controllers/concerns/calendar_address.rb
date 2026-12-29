@@ -10,7 +10,7 @@ module CalendarAddress
   REACH = 1.year
 
   included do
-    helper_method :week?, :date, :calendar_path_with, :calendar_busy_times_path, :calendar_busy_path, :calendar_streams
+    helper_method :week?, :date, :calendar_path_with, :calendar_busy_times_path, :calendar_busy_path, :calendar_move_path, :calendar_streams
   end
 
   private
@@ -41,6 +41,10 @@ module CalendarAddress
 
   def calendar_busy_path(busy)
     @clinic ? account_clinic_busy_time_path(clinic_id: @clinic, id: busy) : account_my_busy_time_path(id: busy)
+  end
+
+  def calendar_move_path(visit)
+    @clinic ? account_clinic_visit_move_path(clinic_id: @clinic, visit:) : account_my_visit_move_path(visit:)
   end
 
   # A refresh says only that something changed; each page asks again for

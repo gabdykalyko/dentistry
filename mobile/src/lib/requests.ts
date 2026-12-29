@@ -16,7 +16,7 @@ export type Visit = MyRequestsQuery['myAppointmentRequests'][number]
 
 // Pending first, because those are the ones waiting on this person; then by
 // time, soonest first.
-const ORDER = ['pending', 'confirmed', 'completed', 'rejected', 'cancelled']
+const ORDER = ['pending', 'confirmed', 'completed', 'no_show', 'rejected', 'cancelled']
 const sorted = (requests: IncomingRequest[]) =>
   [...requests].sort(
     (a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status) || a.requestedAt.localeCompare(b.requestedAt),

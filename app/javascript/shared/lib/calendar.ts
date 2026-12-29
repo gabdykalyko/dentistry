@@ -54,7 +54,16 @@ export function enableCalendar() {
 
   document.addEventListener('change', (event) => {
     const field = event.target as HTMLInputElement | null
-    if (field?.matches('[data-calendar-date]') && field.value) field.form?.requestSubmit()
+    if (!field?.value) return
+    if (field.matches('[data-calendar-date]')) field.form?.requestSubmit()
+    // Another day in the panel's form: the same form with that day's times.
+    if (field.matches('[data-calendar-reload]') && field.form) {
+      const url = new URL(field.dataset.calendarReload ?? '', window.location.origin)
+      new FormData(field.form).forEach((value, name) => {
+        if (typeof value === 'string' && !['_method', 'authenticity_token', 'time'].includes(name)) url.searchParams.set(name, value)
+      })
+      panel()?.setAttribute('src', url.toString())
+    }
   })
 
   // Somebody else's change refreshes the page in place. What is open in the

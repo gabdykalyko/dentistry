@@ -52,6 +52,15 @@ deleting it.
   A patient booking from that procedure's page sees only times it fits into, and
   the server takes the length from the clinic's setting, never from the request.
   Lengths and starts are whole half hours: that is the grid patients book by.
+- **Moving a visit** (`VisitMove`) is the clinic's or the doctor's. It answers a
+  waiting request too: the clinic named the time, so the visit is confirmed and
+  the patient gets one message with the old and the new time, and may still call
+  it off. The clinic may go outside the doctor's hours (offered apart), never
+  onto taken time or a day off. The doctor stays the same: another doctor is
+  another visit. Changing only the length tells nobody.
+- **«Не пришёл»** (`no_show`) can be said once the visit's time has come. It
+  frees the rest of that time, gives no review, sends the patient nothing, and
+  can still become «приём состоялся» when they come late.
 - **Addresses** are under `/account/calendar`, not `/account/clinics/…`: the
   latter open the installed app, which has no calendar yet.
 - **Rejected**: a JavaScript calendar library. The page is a grid of blocks, and

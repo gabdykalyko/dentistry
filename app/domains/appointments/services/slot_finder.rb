@@ -47,10 +47,10 @@ module Appointments
       end
 
       # What takes the dentists' time around these days, visits and «занято»
-      # alike: { dentist id => [[from, to], ...] }.
-      def self.taken(dentist_profile_ids, from:, to:)
+      # alike, but for the visit `except`: { dentist id => [[from, to], ...] }.
+      def self.taken(dentist_profile_ids, from:, to:, except: nil)
         stretch = [from.beginning_of_day, to.end_of_day]
-        visits = Appointment.taking_time.overlapping(*stretch).where(dentist_profile_id: dentist_profile_ids)
+        visits = Appointment.taking_time.where.not(id: except&.id).overlapping(*stretch).where(dentist_profile_id: dentist_profile_ids)
                             .pluck(:dentist_profile_id, :requested_at, :duration_minutes)
                             .map { |id, at, minutes| [id, at, at + minutes.minutes] }
         busy = BusyTime.overlapping(*stretch).where(dentist_profile_id: dentist_profile_ids)

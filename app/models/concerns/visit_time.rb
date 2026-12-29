@@ -44,8 +44,10 @@ module VisitTime
       TAKING_TIME.exclude?(status_in_database)
   end
 
-  # Other visits are the exclusion constraint's to refuse.
+  # Live visits are the exclusion constraint's to refuse; it does not cover the
+  # completed ones.
   def dentist_time_taken?
-    BusyTime.where(dentist_profile_id:).overlapping(requested_at, ends_at).exists?
+    BusyTime.where(dentist_profile_id:).overlapping(requested_at, ends_at).exists? ||
+      self.class.completed.where(dentist_profile_id:).where.not(id:).overlapping(requested_at, ends_at).exists?
   end
 end
