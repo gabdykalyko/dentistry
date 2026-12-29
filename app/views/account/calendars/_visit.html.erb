@@ -2,6 +2,7 @@
 <div class="mt-1"><%= request_status_badge(visit) %></div>
 <dl class="mt-4 space-y-3 text-sm">
   <% rows = [[t('inbox.when'), "#{l(visit.requested_at.to_date, format: :long_day).upcase_first}, #{l(visit.requested_at, format: :hour)}–#{l(visit.ends_at.in_time_zone, format: :hour)}"],
+             ([t('inbox.service'), visit.service.title] if visit.service),
              [t('inbox.dentist'), visit.dentist_profile.user.full_name],
              ([t('inbox.clinic'), visit.clinic.bare_name] if @clinic.nil?),
              ([t('inbox.comment'), visit.comment] if visit.comment.present?)].compact %>

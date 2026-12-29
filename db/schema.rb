@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_29_200100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_29_210200) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "pg_catalog.plpgsql"
@@ -77,6 +77,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_200100) do
     t.datetime "updated_at", null: false
     t.datetime "reminded_at"
     t.boolean "overlap_allowed", default: false, null: false
+    t.integer "duration_minutes", default: 30, null: false
+    t.uuid "service_id"
     t.index ["clinic_branch_id"], name: "index_appointments_on_clinic_branch_id"
     t.index ["clinic_id"], name: "index_appointments_on_clinic_id"
     t.index ["dentist_profile_id", "clinic_id", "requested_at"], name: "index_appointments_on_active_slot", unique: true, where: "((status)::text = ANY (ARRAY[('pending'::character varying)::text, ('confirmed'::character varying)::text]))"
@@ -84,8 +86,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_200100) do
     t.index ["guest_phone"], name: "index_appointments_on_guest_phone"
     t.index ["patient_id"], name: "index_appointments_on_patient_id"
     t.index ["requested_at"], name: "index_appointments_on_requested_at"
+    t.index ["service_id"], name: "index_appointments_on_service_id"
     t.index ["status"], name: "index_appointments_on_status"
-    t.exclusion_constraint "dentist_profile_id WITH =, tsrange(requested_at, (requested_at + 'PT30M'::interval)) WITH &&", where: "((status)::text = ANY ((ARRAY['pending'::character varying, 'confirmed'::character varying])::text[])) AND (NOT overlap_allowed)", using: :gist, name: "appointments_dentist_time_free"
+    t.check_constraint "duration_minutes >= 30 AND duration_minutes <= 480 AND (duration_minutes % 30) = 0", name: "appointments_duration_in_half_hours"
+    t.exclusion_constraint "dentist_profile_id WITH =, tsrange(requested_at, (requested_at + ((duration_minutes)::double precision * 'PT1M'::interval))) WITH &&", where: "((status)::text = ANY ((ARRAY['pending'::character varying, 'confirmed'::character varying])::text[])) AND (NOT overlap_allowed)", using: :gist, name: "appointments_dentist_time_free"
   end
 
   create_table "busy_times", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -662,6 +666,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_200100) do
     t.index ["telegram_id"], name: "index_users_on_telegram_id", unique: true
   end
 
+  create_table "visit_lengths", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "clinic_membership_id", null: false
+    t.uuid "service_id", null: false
+    t.integer "minutes", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["clinic_membership_id", "service_id"], name: "index_visit_lengths_on_clinic_membership_id_and_service_id", unique: true
+    t.index ["service_id"], name: "index_visit_lengths_on_service_id"
+    t.check_constraint "minutes >= 30 AND minutes <= 480 AND (minutes % 30) = 0", name: "visit_lengths_in_half_hours"
+  end
+
   create_table "work_schedules", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "clinic_membership_id", null: false
     t.datetime "created_at", null: false
@@ -680,6 +695,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_200100) do
   add_foreign_key "appointments", "clinic_branches"
   add_foreign_key "appointments", "clinics"
   add_foreign_key "appointments", "dentist_profiles"
+  add_foreign_key "appointments", "services", on_delete: :nullify
   add_foreign_key "appointments", "users", column: "patient_id"
   add_foreign_key "busy_times", "clinics"
   add_foreign_key "busy_times", "dentist_profiles"
@@ -736,5 +752,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_200100) do
   add_foreign_key "solid_queue_recurring_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_scheduled_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "telegram_logins", "users", on_delete: :cascade
+  add_foreign_key "visit_lengths", "clinic_memberships"
+  add_foreign_key "visit_lengths", "services"
   add_foreign_key "work_schedules", "clinic_memberships"
 end

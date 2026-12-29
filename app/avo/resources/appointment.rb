@@ -25,6 +25,8 @@ class Avo::Resources::Appointment < Avo::BaseResource
     field :dentist_profile, as: :belongs_to, hide_on: :index
     field :clinic, as: :belongs_to, hide_on: :index
     field :clinic_branch, as: :belongs_to, hide_on: :index
+    field :service, as: :belongs_to, hide_on: :index
+    field :duration_minutes, as: :number, hide_on: :index
     field :comment, as: :textarea, hide_on: :index
     field :responded_at, as: :date_time, format: 'dd.LL.yyyy HH:mm', hide_on: :index
     field :scheduled_at, as: :date_time, format: 'dd.LL.yyyy HH:mm', hide_on: :index

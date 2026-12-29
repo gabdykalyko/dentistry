@@ -19,10 +19,12 @@ module Appointments
         argument :clinic_id, ID, required: true
         argument :requested_at, GraphQL::Types::ISO8601DateTime, required: true
         argument :comment, String, required: false
+        argument :service_id, ID, required: false,
+                                  description: 'The procedure the patient came for. The clinic may have set how long it takes.'
 
         # Signed in only: in the beta everyone has an account behind a Telegram
         # sign-in, so there is no guest booking and nothing to prove by code.
-        def resolve(dentist_profile_id:, clinic_id:, requested_at:, comment: nil)
+        def resolve(dentist_profile_id:, clinic_id:, requested_at:, comment: nil, service_id: nil)
           signed_in = require_current_user!
           dentist_profile = find_dentist_profile(dentist_profile_id)
           return error_response(DENTIST_NOT_FOUND_ERROR, field: 'dentistProfileId') unless dentist_profile
@@ -33,7 +35,9 @@ module Appointments
 
           return error_response(TOO_MANY_REQUESTS_ERROR) if Appointment.patient_limit_reached?(signed_in)
 
-          create_appointment(signed_in:, dentist_profile:, clinic:, requested_at:, comment:)
+          # Only a procedure this doctor does; anything else is a plain visit.
+          service = dentist_profile.services.find_by(id: service_id) if service_id
+          create_appointment(signed_in:, dentist_profile:, clinic:, requested_at:, comment:, service:)
         end
 
         private

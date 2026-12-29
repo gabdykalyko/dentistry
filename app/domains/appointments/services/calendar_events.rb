@@ -34,7 +34,7 @@ module Appointments
       def visits
         @visits ||= begin
           scope = clinic ? shown.where(clinic_id: clinic.id) : shown.where(dentist_profile_id: dentist_ids)
-          scope.includes(:patient, :clinic, dentist_profile: :user).to_a
+          scope.includes(:patient, :clinic, :service, dentist_profile: :user).to_a
         end
       end
 
@@ -59,8 +59,8 @@ module Appointments
         return [] if clinic.nil?
 
         shown.where.not(clinic_id: clinic.id).where(dentist_profile_id: dentist_ids)
-             .pluck(:dentist_profile_id, :requested_at)
-             .map { |dentist_id, at| [key(dentist_id, at), event(:elsewhere, at, at + Appointment::VISIT)] }
+             .pluck(:dentist_profile_id, :requested_at, :duration_minutes)
+             .map { |dentist_id, at, length| [key(dentist_id, at), event(:elsewhere, at, at + length.minutes)] }
       end
 
       def shown

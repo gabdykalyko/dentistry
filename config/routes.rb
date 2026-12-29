@@ -119,6 +119,8 @@ Rails.application.routes.draw do
     patch 'account/clinics/:clinic_id/hours' => 'account/hours#update'
     get 'account/clinics/:clinic_id/doctors/:id/hours' => 'account/hours#show', as: :account_clinic_doctor_hours
     patch 'account/clinics/:clinic_id/doctors/:id/hours' => 'account/hours#update'
+    get 'account/clinics/:clinic_id/doctors/:id/lengths' => 'account/visit_lengths#show', as: :account_clinic_doctor_lengths
+    patch 'account/clinics/:clinic_id/doctors/:id/lengths' => 'account/visit_lengths#update'
     post 'account/clinics/:clinic_id/images' => 'account/clinic_images#create', as: :account_clinic_images
     delete 'account/clinics/:clinic_id/images/:id' => 'account/clinic_images#destroy', as: :account_clinic_image
     post 'account/clinics/:clinic_id/prices' => 'account/clinic_prices#create', as: :account_clinic_prices

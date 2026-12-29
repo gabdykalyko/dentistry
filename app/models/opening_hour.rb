@@ -32,6 +32,11 @@ class OpeningHour < ApplicationRecord
     clock.between?(opens_at.strftime('%H:%M:%S'), closes_at.strftime('%H:%M:%S'))
   end
 
+  # The whole of it, on this weekday.
+  def covers_visit?(from, to)
+    from.wday == weekday && covers?(from) && covers?(to - 1.minute)
+  end
+
   def round_the_clock?
     opens_at.strftime('%H:%M') == '00:00' && closes_at.strftime('%H:%M') == '23:59'
   end

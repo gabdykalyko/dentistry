@@ -1,5 +1,5 @@
-query GetAvailableSlots($dentistProfileId: ID!, $clinicId: ID!) {
-  availableSlots(dentistProfileId: $dentistProfileId, clinicId: $clinicId) {
+query GetAvailableSlots($dentistProfileId: ID!, $clinicId: ID!, $serviceId: ID) {
+  availableSlots(dentistProfileId: $dentistProfileId, clinicId: $clinicId, serviceId: $serviceId) {
     date
     times
   }

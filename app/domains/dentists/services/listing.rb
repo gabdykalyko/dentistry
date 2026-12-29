@@ -97,7 +97,7 @@ module Dentists
       # through.
       def free_on(day, scope)
         memberships = ClinicMembership.listed.where(dentist_profile_id: scope.select(:id)).includes(:work_schedules, clinic: :opening_hours)
-        Appointments::Services::SlotBoard.new(memberships, dates: [day]).dentist_profile_ids_with_slots
+        Appointments::Services::SlotBoard.new(memberships, dates: [day], service:).dentist_profile_ids_with_slots
       end
 
       def ordered
@@ -114,7 +114,7 @@ module Dentists
           [dentist.id, offers.dig(dentist.id, :membership) || nearby&.nearest(city_memberships(dentist)) || home_membership(dentist)]
         end
         # Filtered to a date, the cards start on it: that is the day asked about.
-        @board = Appointments::Services::SlotBoard.new(memberships.values.compact, from: date)
+        @board = Appointments::Services::SlotBoard.new(memberships.values.compact, from: date, service:)
         counts = DentistCase.published_counts(dentists)
 
         dentists.map { |dentist| card_for(dentist, memberships[dentist.id], offers[dentist.id], @board, counts) }

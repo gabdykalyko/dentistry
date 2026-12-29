@@ -109,6 +109,7 @@
                   <p class="mt-1 rounded-2xl bg-sand px-3 py-2 text-sm text-ink"><%= t(@clinic.opening_hours.any? ? 'hours.doctor_by_clinic' : 'hours.doctor_none') %></p>
                 <% end %>
                 <a href="<%= account_clinic_doctor_hours_path(clinic_id: @clinic, id: membership) %>" class="inline-flex min-h-10 items-center text-sm font-semibold text-pine hover:text-pine-strong"><%= t('hours.doctor_change') %> →</a>
+                <a href="<%= account_clinic_doctor_lengths_path(clinic_id: @clinic, id: membership) %>" class="ml-4 inline-flex min-h-10 items-center text-sm font-semibold text-pine hover:text-pine-strong"><%= t('visit_lengths.change') %> →</a>
               <% end %>
             </div>
             <% if membership.pending_clinic? %>

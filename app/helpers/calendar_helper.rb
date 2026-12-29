@@ -59,7 +59,8 @@ module CalendarHelper
   def calendar_event_note(event, with_clinic: false)
     return unless event.visit?
 
-    [(event.record.clinic.bare_name if with_clinic), t("inbox.status.#{event.record.status}")].compact.join(' · ')
+    visit = event.record
+    [(visit.clinic.bare_name if with_clinic), visit.service&.title, t("inbox.status.#{visit.status}")].compact.join(' · ')
   end
 
   def calendar_heading(dates)

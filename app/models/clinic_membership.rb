@@ -6,6 +6,7 @@ class ClinicMembership < ApplicationRecord
   belongs_to :clinic_branch, optional: true
 
   has_many :work_schedules, dependent: :destroy
+  has_many :visit_lengths, dependent: :destroy
 
   enum :status, {
     pending_clinic: 'pending_clinic',
@@ -45,6 +46,11 @@ class ClinicMembership < ApplicationRecord
     return own if own.any?
 
     clinic.opening_hours.to_a.map { |hours| Hours.new(hours.weekday, hours.opens_at, hours.closes_at) }
+  end
+
+  # How long this doctor's procedure takes here.
+  def visit_minutes(service)
+    (service && visit_lengths.find_by(service:)&.minutes) || VisitLength::DEFAULT
   end
 
   def listed? = active? && clinic.approved?

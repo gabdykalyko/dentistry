@@ -68,6 +68,8 @@ class Service < ApplicationRecord
   has_many :clinic_services, dependent: :destroy
   has_many :dentist_services, dependent: :delete_all
   has_many :dentist_cases, dependent: :nullify
+  has_many :visit_lengths, dependent: :delete_all
+  has_many :appointments, dependent: :nullify
 
   validates :name, presence: true, uniqueness: true
   validates :category, presence: true

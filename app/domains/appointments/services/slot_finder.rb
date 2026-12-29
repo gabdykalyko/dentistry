@@ -18,14 +18,15 @@ module Appointments
       # people forget (the reminder the day before is AppointmentReminderJob).
       HORIZON_DAYS = 60
 
-      # The half hours a schedule covers on one date. Shared with SlotBoard,
-      # which needs the same arithmetic for a whole page of dentists at once.
-      def self.times_within(date, schedule)
+      # The half hours of one date at which a visit of `minutes` still ends within
+      # the schedule. Shared with SlotBoard, which needs the same arithmetic for
+      # a whole page of dentists at once.
+      def self.times_within(date, schedule, minutes = SLOT_MINUTES)
         current = Time.zone.local(date.year, date.month, date.day, schedule.starts_at.hour, schedule.starts_at.min)
         closing = closing_on(date, schedule.ends_at)
         times = []
 
-        while current + SLOT_MINUTES.minutes <= closing
+        while current + minutes.minutes <= closing
           times << current
           current += SLOT_MINUTES.minutes
         end
@@ -39,10 +40,10 @@ module Appointments
         clock.strftime('%H:%M') == '23:59' ? closing + 1.minute : closing
       end
 
-      # Whether a visit at `time` would run into one of the `taken` stretches. A
+      # Whether a visit of `minutes` at `time` would run into one of the `taken` stretches. A
       # dentist is one person, so these are all of theirs, at any clinic.
-      def self.busy?(taken, time)
-        taken.any? { |from, to| from < time + SLOT_MINUTES.minutes && to > time }
+      def self.busy?(taken, time, minutes = SLOT_MINUTES)
+        taken.any? { |from, to| from < time + minutes.minutes && to > time }
       end
 
       # What takes the dentists' time around these days, visits and «занято»
@@ -50,15 +51,18 @@ module Appointments
       def self.taken(dentist_profile_ids, from:, to:)
         stretch = [from.beginning_of_day, to.end_of_day]
         visits = Appointment.taking_time.overlapping(*stretch).where(dentist_profile_id: dentist_profile_ids)
-                            .pluck(:dentist_profile_id, :requested_at).map { |id, at| [id, at, at + Appointment::VISIT] }
+                            .pluck(:dentist_profile_id, :requested_at, :duration_minutes)
+                            .map { |id, at, minutes| [id, at, at + minutes.minutes] }
         busy = BusyTime.overlapping(*stretch).where(dentist_profile_id: dentist_profile_ids)
                        .pluck(:dentist_profile_id, :starts_at, :ends_at)
 
         (visits + busy).group_by(&:first).transform_values { |rows| rows.map { |row| row.drop(1) } }.tap { |all| all.default = [] }
       end
 
-      def initialize(membership)
+      # `minutes`: how long the visit is (ClinicMembership#visit_minutes).
+      def initialize(membership, minutes: SLOT_MINUTES)
         @membership = membership
+        @minutes = minutes
       end
 
       def schedule?
@@ -72,8 +76,8 @@ module Appointments
         taken = self.class.taken(membership.dentist_profile_id, from: date, to: date)[membership.dentist_profile_id]
 
         schedules.select { |schedule| schedule.weekday == date.wday }
-                 .flat_map { |schedule| self.class.times_within(date, schedule) }
-                 .reject { |time| time <= Time.current || self.class.busy?(taken, time) }
+                 .flat_map { |schedule| self.class.times_within(date, schedule, minutes) }
+                 .reject { |time| time <= Time.current || self.class.busy?(taken, time, minutes) }
                  .sort
       end
 
@@ -100,7 +104,7 @@ module Appointments
 
       private
 
-      attr_reader :membership
+      attr_reader :membership, :minutes
 
       def schedules
         @schedules ||= membership.bookable_hours

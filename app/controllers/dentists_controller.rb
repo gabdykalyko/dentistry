@@ -44,7 +44,8 @@ class DentistsController < ApplicationController
     @managed_clinics = current_user&.managed_clinics.to_a
     @reviews = @dentist.reviews.visible.includes(:author).recent_first.limit(20)
     @procedure_pages = procedure_pages_for(@all_cases)
-    @board = Appointments::Services::SlotBoard.new(@memberships)
+    @service = @dentist.services.by_slug(params[:service]).first if params[:service].present?
+    @board = Appointments::Services::SlotBoard.new(@memberships, service: @service)
     @prices = Dentists::Services::PriceList.for(@memberships, service_ids: @dentist.dentist_services.pluck(:service_id).to_set)
 
     @page = PageMetadata.build(heading: show_heading, description: show_description, canonical: canonical_url,

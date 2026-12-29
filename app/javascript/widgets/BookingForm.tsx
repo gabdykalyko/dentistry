@@ -30,6 +30,8 @@ interface BookingFormProps {
   dentistProfileId: string
   clinics: Clinic[]
   signedIn: boolean
+  // From a procedure's page: the visit is booked for it, at its length.
+  service?: { id: string; title: string }
 }
 
 // Free days shown before "Ещё даты".
@@ -40,6 +42,7 @@ const COPY = pickCopy({
     noClinics: 'У врача пока нет активных клиник, поэтому заявку отправить нельзя.',
     signInHint: 'Чтобы записаться, войдите через Telegram: туда же придёт ответ клиники.',
     clinic: 'Клиника',
+    service: 'Процедура',
     sending: 'Отправка…',
     when: 'Когда',
     moreDays: 'Ещё даты',
@@ -58,6 +61,7 @@ const COPY = pickCopy({
     noClinics: 'Дәрігердің белсенді клиникалары әзірге жоқ, сондықтан өтінім жіберу мүмкін емес.',
     signInHint: 'Жазылу үшін Telegram арқылы кіріңіз: клиниканың жауабы да сонда келеді.',
     clinic: 'Клиника',
+    service: 'Ем-шара',
     sending: 'Жіберілуде…',
     when: 'Қашан',
     moreDays: 'Басқа күндер',
@@ -77,7 +81,7 @@ const COPY = pickCopy({
 // The only genuinely interactive part of a dentist profile. Booking needs an
 // account (beta: Telegram sign-in), which the form asks for in place, without
 // losing the time already picked.
-export const BookingForm: React.FC<BookingFormProps> = ({ dentistProfileId, clinics, signedIn: signedInOnLoad }) => {
+export const BookingForm: React.FC<BookingFormProps> = ({ dentistProfileId, clinics, signedIn: signedInOnLoad, service }) => {
   const [signedIn, setSignedIn] = React.useState(signedInOnLoad)
   const [clinicId, setClinicId] = React.useState(clinics[0]?.id ?? '')
   // null: not chosen yet; '': the chosen one was refused, the patient picks again.
@@ -98,7 +102,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({ dentistProfileId, clin
   // where none are published, the wished-for times the page came with.
   const freeForm = Boolean(clinic?.freeTimes)
   const { data: slotsData, isFetching: isLoadingSlots, refetch } = useGetAvailableSlotsQuery(
-    { dentistProfileId, clinicId },
+    { dentistProfileId, clinicId, serviceId: service?.id },
     { skip: !clinicId || freeForm }
   )
   const days = clinic?.freeTimes
@@ -135,6 +139,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({ dentistProfileId, clin
           clinicId,
           requestedAt,
           comment: comment || undefined,
+          serviceId: service?.id,
         },
       }).unwrap()
 
@@ -175,6 +180,11 @@ export const BookingForm: React.FC<BookingFormProps> = ({ dentistProfileId, clin
 
   return (
     <form className="space-y-4" onSubmit={handleSubmit}>
+      {service ? (
+        <p className="text-sm text-ink-soft">
+          {COPY.service}: <span className="font-semibold text-ink">{service.title}</span>
+        </p>
+      ) : null}
       {clinics.length > 1 ? (
         <div>
           <label className="mb-2 block text-sm font-medium text-ink-soft">{COPY.clinic}</label>

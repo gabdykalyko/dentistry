@@ -2,15 +2,14 @@
 
 class Appointment < ApplicationRecord
   include BookingTime
-  include DentistTime
-
-  # Every visit is half an hour, the step patients book by.
-  VISIT = 30.minutes
+  include VisitTime
 
   belongs_to :patient, class_name: 'User', inverse_of: :appointments, optional: true
   belongs_to :dentist_profile
   belongs_to :clinic
   belongs_to :clinic_branch, optional: true
+  # What the visit is for, when it is known.
+  belongs_to :service, optional: true
 
   has_one :review, dependent: :destroy
 
@@ -44,15 +43,6 @@ class Appointment < ApplicationRecord
   scope :recent_first, -> { order(requested_at: :desc, created_at: :desc) }
   scope :created_since, ->(time) { where(created_at: time..) }
 
-  # What takes a doctor's time. A completed visit still does: it may be marked
-  # done before its end.
-  TAKING_TIME = %w[pending confirmed completed].freeze
-
-  scope :taking_time, -> { where(status: TAKING_TIME) }
-  scope :overlapping, lambda { |from, to|
-    where('appointments.requested_at < ? AND appointments.requested_at > ?', to, from - VISIT)
-  }
-
   # The inbox of whoever is signed in: their own requests as a dentist, and
   # every request at the clinics they manage. The app and the site both read it.
   def self.incoming_for(user)
@@ -67,14 +57,6 @@ class Appointment < ApplicationRecord
   # One account can still hammer a clinic's inbox. Generous for a real patient.
   PATIENT_REQUESTS_PER_WINDOW = 10
   REQUEST_WINDOW = 1.hour
-
-  def ends_at
-    requested_at + VISIT
-  end
-
-  def visit_time_passed?
-    (scheduled_at || requested_at) <= Time.current
-  end
 
   # Who asked: the account's name, or the name a guest typed before the beta.
   def patient_name
@@ -117,19 +99,6 @@ class Appointment < ApplicationRecord
 
   def needs_a_working_dentist?
     new_record? || clinic_id_changed? || dentist_profile_id_changed? || (status_changed? && confirmed?)
-  end
-
-  def time_attribute = :requested_at
-
-  def takes_dentist_time?
-    return false unless pending? || confirmed?
-
-    new_record? || requested_at_changed? || dentist_profile_id_changed? || TAKING_TIME.exclude?(status_in_database)
-  end
-
-  # Other visits are the exclusion constraint's to refuse.
-  def dentist_time_taken?
-    BusyTime.where(dentist_profile_id:).overlapping(requested_at, ends_at).exists?
   end
 
   def patient_identity_present

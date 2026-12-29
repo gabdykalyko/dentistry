@@ -47,6 +47,11 @@ deleting it.
   that doctor's advisory lock and then looks (`DentistTime`). Rejected: storing
   «занято» as an appointment without a patient, which every list, message and
   count of appointments would have to exclude.
+- **A visit's length** is half an hour unless the clinic sets another for a
+  doctor's procedure (`VisitLength`, `/account/clinics/:id/doctors/:id/lengths`).
+  A patient booking from that procedure's page sees only times it fits into, and
+  the server takes the length from the clinic's setting, never from the request.
+  Lengths and starts are whole half hours: that is the grid patients book by.
 - **Addresses** are under `/account/calendar`, not `/account/clinics/…`: the
   latter open the installed app, which has no calendar yet.
 - **Rejected**: a JavaScript calendar library. The page is a grid of blocks, and
@@ -453,8 +458,9 @@ deleting it.
 ### Double booking is impossible in the database
 - **Picked**: two live appointments (pending or confirmed) of one dentist cannot
   overlap in time, at whatever clinic: an exclusion constraint on the dentist and
-  the half hour from `requested_at` (`appointments_dentist_time_free`,
-  `btree_gist`). The older partial unique index per clinic stays. The
+  the time from `requested_at` for `duration_minutes`
+  (`appointments_dentist_time_free`, `btree_gist`; until 2026-12-29 always half
+  an hour, which every older visit keeps). The older partial unique index per clinic stays. The
   availability check is only there for a friendly error (`SLOT_UNAVAILABLE`),
   and SlotFinder and SlotBoard count the dentist's visits at every clinic.
 - **Why**: a check followed by an insert is a race, and a dentist is one person:
