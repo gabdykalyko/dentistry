@@ -38,9 +38,8 @@ RSpec.describe 'Moving a visit and no-shows', type: :request do # rubocop:disabl
 
   def messages
     perform_enqueued_jobs(only: AppointmentNotificationJob)
-    enqueued_jobs.select do |job|
-      job['job_class'] == 'TelegramMessageJob'
-    end.map { |job| job['arguments'].first.slice('chat_id', 'text').values }
+    sent = enqueued_jobs.select { |job| job['job_class'] == 'TelegramMessageJob' }
+    sent.map { |job| job['arguments'].first.slice('chat_id', 'text').values }
   end
 
   describe 'moving' do # rubocop:disable RSpec/MultipleMemoizedHelpers
