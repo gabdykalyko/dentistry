@@ -14,33 +14,33 @@
 
   <% today = @date == Date.current %>
   <a href="<%= dentists_filter_path(date: today ? nil : Date.current.iso8601) %>"
-     class="<%= filter_chip_classes(active: today) %>" <%= tag.attributes(aria: { pressed: today.to_s }) %>>
+     class="<%= filter_chip_classes(active: today) %>" <%= tag.attributes(aria: { current: ('true' if today) }) %>>
     <span aria-hidden="true" class="h-2 w-2 rounded-full <%= today ? 'bg-white' : 'bg-pine' %>"></span>
     <%= t('filters.today_free') %>
   </a>
 
   <% capped = @quick[:price_max].present? %>
   <a href="<%= dentists_filter_path(price_max: capped ? nil : Dentists::Services::QuickFilters::PRICE_CAPS.first) %>"
-     class="<%= filter_chip_classes(active: capped) %>" <%= tag.attributes(aria: { pressed: capped.to_s }) %>>
+     class="<%= filter_chip_classes(active: capped) %>" <%= tag.attributes(aria: { current: ('true' if capped) }) %>>
     <%= t('filters.price_max', price: money(Dentists::Services::QuickFilters::PRICE_CAPS.first)) %>
   </a>
 
   <% rated = @quick[:rating_min].present? %>
   <a href="<%= dentists_filter_path(rating_min: rated ? nil : Dentists::Services::QuickFilters::RATINGS.first) %>"
-     class="<%= filter_chip_classes(active: rated) %>" <%= tag.attributes(aria: { pressed: rated.to_s }) %>>
+     class="<%= filter_chip_classes(active: rated) %>" <%= tag.attributes(aria: { current: ('true' if rated) }) %>>
     <%= t('filters.rating_min', rating: Dentists::Services::QuickFilters::RATINGS.first) %>
   </a>
 
   <% cased = @quick[:with_cases].present? %>
   <a href="<%= dentists_filter_path(with_cases: cased ? nil : 1) %>"
-     class="<%= filter_chip_classes(active: cased) %>" <%= tag.attributes(aria: { pressed: cased.to_s }) %>>
+     class="<%= filter_chip_classes(active: cased) %>" <%= tag.attributes(aria: { current: ('true' if cased) }) %>>
     <%= t('filters.with_cases') %>
   </a>
 
   <% if kids_available %>
     <% kids = @quick[:kids].present? %>
     <a href="<%= dentists_filter_path(kids: kids ? nil : 1) %>"
-       class="<%= filter_chip_classes(active: kids) %>" <%= tag.attributes(aria: { pressed: kids.to_s }) %>>
+       class="<%= filter_chip_classes(active: kids) %>" <%= tag.attributes(aria: { current: ('true' if kids) }) %>>
       <%= t('filters.kids') %>
     </a>
   <% end %>
