@@ -64,6 +64,35 @@ RSpec.describe 'Clinical cases on the site', type: :request do
     end
   end
 
+  describe 'photos that are not the dentist’s own' do
+    let(:credit) do
+      { 'authors' => 'A. Author', 'article' => 'An Article', 'url' => 'https://example.com/article',
+        'licence' => 'CC BY 4.0', 'licence_url' => 'https://creativecommons.org/licenses/by/4.0/' }
+    end
+
+    it 'say so beside them, with the authors and the licence, in both languages' do
+      publish('Из статьи', service: implant).update!(source_credit: credit)
+
+      ["/dentist/#{dentist.id}", "/kk/dentist/#{dentist.id}", '/dentists/almaty', '/kk/dentists/almaty'].each do |path|
+        get path
+        locale = path.start_with?('/kk') ? :kk : :ru
+        expect(response.body).to include(I18n.t('dentist_cases.credit.notice', locale:),
+                                         I18n.t('dentist_cases.credit.cropped', locale:), 'A. Author',
+                                         credit['url'], credit['licence_url']), path
+        expect(response.body).not_to include(I18n.t('dentist_cases.trust_note', locale:)), path
+      end
+    end
+
+    it 'leave a dentist’s own case as it was' do
+      publish('Своя', service: implant)
+
+      get "/dentist/#{dentist.id}"
+
+      expect(response.body).not_to include('data-case-credit')
+      expect(response.body).to include(I18n.t('dentist_cases.trust_note'))
+    end
+  end
+
   it 'counts published cases on the card' do
     publish('Первая', service: implant)
     publish('Вторая', service: implant)

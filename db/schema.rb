@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_29_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_29_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "pg_catalog.plpgsql"
@@ -249,6 +249,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_100000) do
     t.decimal "price_from", precision: 10, scale: 2
     t.decimal "price_to", precision: 10, scale: 2
     t.datetime "consent_confirmed_at"
+    t.jsonb "source_credit"
     t.index ["dentist_profile_id"], name: "index_dentist_cases_on_dentist_profile_id"
     t.index ["procedure_type"], name: "index_dentist_cases_on_procedure_type"
     t.index ["service_id"], name: "index_dentist_cases_on_service_id"

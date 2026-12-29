@@ -59,6 +59,13 @@ class DentistCase < ApplicationRecord
     service&.title || procedure_type
   end
 
+  # Photos that are not the dentist's own say whose they are and on what terms.
+  Credit = Data.define(:authors, :article, :url, :licence, :licence_url)
+
+  def credit
+    Credit.new(**source_credit.symbolize_keys) if source_credit.present?
+  end
+
   # What a profile compares: for each view that has both, the first before and
   # the last after side by side; the stages in between; and whatever is left.
   Layout = Data.define(:comparisons, :during, :rest)

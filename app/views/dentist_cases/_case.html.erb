@@ -40,6 +40,8 @@
     </figure>
   <% end %>
 
+  <%= render 'dentist_cases/credit', credit: dentist_case.credit if dentist_case.credit %>
+
   <% [[layout.during, 'dentist_cases.during'], [layout.rest, 'dentist_cases.more']].each do |photos, heading| %>
     <% next if photos.empty? %>
     <div class="mt-5">

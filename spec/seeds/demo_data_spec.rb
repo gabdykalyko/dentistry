@@ -44,7 +44,7 @@ RSpec.describe DemoData, :aggregate_failures do
       expect(DentistProfile.approved.count).to eq(40)
       expect(Clinic.distinct.count(:district)).to eq(8)
       expect(Appointment.group(:status).count.keys).to match_array(Appointment.statuses.keys)
-      expect(DentistCase.approved.count).to eq(14)
+      expect(DentistCase.pluck(:status)).to eq(%w[approved approved])
       expect(Review.all.map(&:appointment)).to all(be_completed)
       expect(Review.count).to eq(45)
     end
@@ -71,7 +71,8 @@ RSpec.describe DemoData, :aggregate_failures do
       expect(Clinic.pluck(:whatsapp).compact).to all(start_with('+7000'))
       expect(Clinic.pluck(:email)).to all(end_with('@demo.invalid'))
       expect(enqueued_jobs.pluck(:job).map(&:name)).not_to include(
-        'AppointmentNotificationJob', 'TelegramMessageJob', 'PushNotificationJob'
+        'AppointmentNotificationJob', 'TelegramMessageJob', 'PushNotificationJob',
+        'ModerationNoticeJob', 'ClinicInvitationNoticeJob'
       )
       expect { AppointmentReminderJob.perform_now }.not_to have_enqueued_job(TelegramMessageJob)
     end
@@ -148,6 +149,46 @@ RSpec.describe DemoData, :aggregate_failures do
       expect(files).not_to be_empty
       expect(files.sum { |file| File.size(file) }).to be < 6.megabytes
       expect(files.map { |file| Vips::Image.new_from_file(file).get_fields.grep(/exif|xmp|iptc|comment/) }).to all(eq([]))
+    end
+  end
+
+  describe 'the article pairs' do
+    before do
+      allow_demo
+      described_class.fill!
+    end
+
+    it 'gives one pair each to two dentists who do that procedure, with who made it' do
+      cases = DentistCase.all.to_a
+
+      expect(cases.map(&:dentist_profile_id).uniq.size).to eq(2)
+      cases.each do |dentist_case|
+        expect(dentist_case.dentist_profile.dentist_services.pluck(:service_id)).to include(dentist_case.service_id)
+        expect(dentist_case.credit.url).to start_with('https://pmc.ncbi.nlm.nih.gov/articles/PMC')
+        expect(dentist_case.photos.map(&:stage)).to contain_exactly('before', 'after')
+      end
+    end
+
+    it 'takes the place of an older fill’s cases without messaging moderators' do
+      DentistCase.find(described_class.id(:case, 1)).update!(title: 'Старый рисунок', source_credit: nil)
+      extra = DentistCase.create!(id: described_class.id(:case, 16), title: 'Старая работа', status: :approved,
+                                  dentist_profile_id: described_class.id(:dentist, 2))
+      clear_enqueued_jobs
+
+      described_class.fill!
+
+      expect(DentistCase.where(id: extra.id)).not_to exist
+      expect(DentistCase.all.map(&:credit)).to all(be_present)
+      expect(CasePhoto.count).to eq(4)
+      expect(enqueued_jobs.pluck(:job).map(&:name)).not_to include('ModerationNoticeJob')
+    end
+
+    it 'takes the pairs and their files away with the demo data' do
+      described_class.remove!
+      perform_enqueued_jobs(only: ActiveStorage::PurgeJob)
+
+      expect([DentistCase.count, CasePhoto.count]).to eq([0, 0])
+      expect(ActiveStorage::Attachment.where(record_type: 'CasePhoto')).to be_empty
     end
   end
 

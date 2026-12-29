@@ -31,6 +31,8 @@ bin/rails demo:remove   # takes out exactly that; real accounts and clinics stay
 
 The portraits and clinic rooms are generated (FLUX.2 klein, run locally) and
 show nobody who exists; clinic logos are drawn (`db/seeds/demo_data/images`).
+The two before/after cases are real pairs from open-access articles, credited on
+the pages (`Roster::CASES`, `images/cases`).
 
 `demo:fill` is safe to repeat: it creates only what is missing, brings demo
 pictures up to date (a picture uploaded by hand is left alone), and moves demo

@@ -68,13 +68,24 @@ module DemoData
       [4, 'Понравилось, приду на осмотр через полгода.', %w[explained on_time]]
     ].freeze
 
+    # Real before/after pairs from open-access articles (demo_data/images/cases,
+    # cropped to one framing and tooth scale, colours untouched), one each on a
+    # dentist (by number) whose speciality does that work. Not their work: the
+    # pages say so and name the authors (`credit`). `service` is a catalogue slug.
+    Case = Data.define(:pair, :title, :service, :dentist, :credit)
+
+    BY4 = { 'licence' => 'CC BY 4.0', 'licence_url' => 'https://creativecommons.org/licenses/by/4.0/' }.freeze
+    BY3 = { 'licence' => 'CC BY 3.0', 'licence_url' => 'https://creativecommons.org/licenses/by/3.0/' }.freeze
+
     CASES = [
-      ['Глубокий кариес на жевательном зубе', 'Лечение кариеса', 'upper', 1],
-      ['Восстановление переднего зуба', 'Лечение кариеса', 'front', 1],
-      ['Пульпит: лечение каналов и пломба', 'Лечение пульпита', 'upper', 2],
-      ['Имплант вместо удалённого зуба', 'Установка импланта', 'front', 4]
+      Case.new('restoration', 'Скол и потемневший передний зуб: реставрация композитом', 'restavraciya-zuba', 1,
+               BY4.merge('authors' => 'Camillo D’Arcangelo, Matteo Buonvivere, Francesco De Angelis',
+                         'article' => 'Anterior Esthetic Restorations with the Stratified Stamp Technique: A Case Report',
+                         'url' => 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11117549/')),
+      Case.new('veneers', 'Композитные виниры на передние зубы', 'viniry', 13,
+               BY3.merge('authors' => 'Dino Re, Gabriele Augusti, Massimo Amato, Giancarlo Riva, Davide Augusti',
+                         'article' => 'Esthetic Rehabilitation of Anterior Teeth with Laminates Composite Veneers',
+                         'url' => 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4074967/'))
     ].freeze
-    APPROVED_CASES = 14
-    PENDING_CASES = 2
   end
 end
