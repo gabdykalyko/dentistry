@@ -10,6 +10,7 @@
 
   <dl class="mt-6 divide-y divide-line rounded-3xl border border-line bg-surface">
     <% rows = [[t('inbox.when'), datetime_local(request.requested_at)], [t('inbox.dentist'), request.dentist_profile.user.full_name],
+               [t('inbox.service'), visit_service_line(request)],
                [t('inbox.clinic'), "#{request.clinic.name}, #{request.clinic.address}"], [t('inbox.comment'), request.comment.presence]] %>
     <% rows.each do |label, value| %>
       <% next if value.nil? %>

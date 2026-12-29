@@ -34,7 +34,7 @@ module Clinics
       def outside(appointments)
         return [] if days.values.all?(&:empty?)
 
-        appointments.reject { |appointment| covers?(appointment.scheduled_at || appointment.requested_at) }
+        appointments.reject { |appointment| covers?(appointment.scheduled_at || appointment.requested_at, appointment.duration_minutes) }
       end
 
       # Two admins can press «Сохранить» at once: the second waits for the first
@@ -107,10 +107,10 @@ module Clinics
         value.match?(CLOCK) && (!@half_hours || (closing(value) % VISIT_MINUTES).zero?)
       end
 
-      def covers?(time)
+      def covers?(time, length)
         at = time.in_time_zone
         start = (at.hour * 60) + at.min
-        days.fetch(at.wday).any? { |from, to| minutes(from) <= start && start + VISIT_MINUTES <= closing(to) }
+        days.fetch(at.wday).any? { |from, to| minutes(from) <= start && start + length <= closing(to) }
       end
 
       def minutes(value)

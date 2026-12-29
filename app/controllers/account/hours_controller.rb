@@ -46,7 +46,7 @@ module Account
       opening = @clinic.opening_hours.to_a
       return [] if opening.empty?
 
-      upcoming.reject { |visit| opening.any? { |hours| hours.weekday == visit.requested_at.wday && hours.covers?(visit.requested_at) } }
+      upcoming.reject { |visit| opening.any? { |hours| hours.covers_visit?(visit.requested_at, visit.ends_at) } }
     end
 
     def saved_days

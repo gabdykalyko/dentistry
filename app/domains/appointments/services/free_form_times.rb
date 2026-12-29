@@ -8,8 +8,9 @@ module Appointments
     class FreeFormTimes
       DAYS = 14
 
-      def initialize(membership)
+      def initialize(membership, minutes: SlotFinder::SLOT_MINUTES)
         @membership = membership
+        @minutes = minutes
       end
 
       # [{ date: '2027-01-12', times: ['2027-01-12T09:00:00+05:00', ...] }],
@@ -37,7 +38,7 @@ module Appointments
         start = date.in_time_zone
         BookingTime::FREE_FORM_MINUTES.step(SlotFinder::SLOT_MINUTES)
                                       .map { |minutes| start.change(hour: minutes / 60, min: minutes % 60) }
-                                      .reject { |time| time <= Time.current || SlotFinder.busy?(taken, time) }
+                                      .reject { |time| time <= Time.current || SlotFinder.busy?(taken, time, @minutes) }
       end
     end
   end

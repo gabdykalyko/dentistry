@@ -78,6 +78,7 @@ libvips must be installed for case photos (see README).
 | Procedure catalogue | `db/seeds/procedures.rb` (names ru/kk, everyday search words, variants; `Service.matching`, `Service.grouped`); a live database gets changes through a migration, a fresh one through `db:seed` |
 | Procedure guide | `Service#guide` (`guide_*_ru/kk` columns, edited in Avo), `procedures/_guide`, city range `ProcedureOffers#city_range`; seed texts `db/seeds/procedure_guides.rb`, `bin/rails procedures:guides` |
 | What a doctor does | `DentistService`, `ProcedureChoice`, `Account::ProceduresController` (`/account/procedures`) |
+| How long a doctor's procedure takes at a clinic | `VisitLength`, `Account::VisitLengthsController`; `SlotFinder`/`SlotBoard` take `minutes:`/`service:` |
 | Clinic hours, doctors' working hours | `Account::HoursController`, `Clinics::Services::WeekHours` (also lists the bookings the new hours no longer cover) |
 | Clinic logo and photos | `Account::ClinicImagesController`, `Clinics::Services::ClinicImages` (cleaned like case photos) |
 | Changing one's name | `Auth::Services::NameChange`; a public doctor's waits for Avo «Принять новое имя» |
@@ -125,7 +126,9 @@ Each is one line; the reasoning is in `docs/decisions.md`.
   completed`, whitelisted per actor in `UpdateStatusMutation`.
 - One dentist never has two live appointments overlapping in time, at any
   clinic: an exclusion constraint prevents it, the availability check only makes
-  the error friendly.
+  the error friendly. It covers the visit's whole length (`duration_minutes`,
+  whole half hours); an online request gets the clinic's length for the
+  procedure (`VisitLength`), 30 minutes otherwise, never one the client sent.
 - The model validates the time too: it can arrive from a stale page or the API.
 - A membership with no schedule is booked into the clinic's opening hours; only
   with neither is the time free-form (half hours 09:00–20:00), so an

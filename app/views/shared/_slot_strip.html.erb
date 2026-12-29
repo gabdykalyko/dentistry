@@ -16,6 +16,7 @@
     HTML and shown by the script, because without it they could do nothing. %>
 <% membership = local_assigns.fetch(:membership) %>
 <% board = local_assigns.fetch(:board) %>
+<% service = local_assigns[:service] %>
 <% dentist = membership.dentist_profile %>
 <% clinic = membership.clinic %>
 <% slots = board.slots_for(membership) %>
@@ -33,12 +34,12 @@
 <% if membership.work_schedules.empty? %>
   <div class="flex h-full flex-col items-start justify-center gap-3 p-5 text-sm">
     <p class="text-ink-faint"><%= t('slots.none') %></p>
-    <a href="<%= dentist_path(id: dentist) %>" class="font-medium text-pine transition hover:text-pine-strong">
+    <a href="<%= dentist_path(id: dentist, service: service&.slug) %>" class="font-medium text-pine transition hover:text-pine-strong">
       <%= t('slots.open_profile') %> →
     </a>
   </div>
 <% else %>
-  <div data-slot-strip data-url="<%= membership_slots_path(membership_id: membership.id) %>" class="p-4">
+  <div data-slot-strip data-url="<%= membership_slots_path(membership_id: membership.id, service: service&.slug) %>" class="p-4">
     <div hidden data-js-only class="mb-3 flex items-center justify-between gap-2">
       <button type="button" data-slot-from="<%= earlier.iso8601 %>" <%= 'disabled' if window.first <= Date.current %>
               aria-label="<%= t('slots.earlier') %>"
@@ -69,7 +70,7 @@
               <p class="text-center text-sm text-line-strong" aria-hidden="true">—</p>
             <% else %>
               <% times.each_with_index do |time, index| %>
-                <%= render 'shared/slot_link', dentist:, clinic:, time:, extra: index >= shown_per_day,
+                <%= render 'shared/slot_link', dentist:, clinic:, time:, service:, extra: index >= shown_per_day,
                                                phone_extra: index >= shown_on_phone && index < shown_per_day %>
               <% end %>
             <% end %>
@@ -90,7 +91,7 @@
       <% end %>
       <%# The way to other times without script; with it, the arrows and the
           date do that, and this would only say it twice. %>
-      <a href="<%= dentist_path(id: dentist) %>" data-no-js class="text-ink-faint transition hover:text-pine">
+      <a href="<%= dentist_path(id: dentist, service: service&.slug) %>" data-no-js class="text-ink-faint transition hover:text-pine">
         <%= t('slots.more') %>
       </a>
     </div>

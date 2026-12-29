@@ -262,6 +262,11 @@ input CreateAppointmentRequestInput {
   comment: String
   dentistProfileId: ID!
   requestedAt: ISO8601DateTime!
+
+  """
+  The procedure the patient came for. The clinic may have set how long it takes.
+  """
+  serviceId: ID
 }
 
 """
@@ -783,6 +788,11 @@ type Query {
     First day to look at; today when omitted or past.
     """
     from: ISO8601Date
+
+    """
+    Only times into which this procedure fits, at the length the clinic set.
+    """
+    serviceId: ID
   ): [AvailableDay!]!
   cities: [City!]!
   clinic(id: ID!): Clinic

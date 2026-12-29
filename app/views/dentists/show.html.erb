@@ -176,7 +176,8 @@
           <div data-island="booking-form"
                data-props="<%= { dentistProfileId: @dentist.id,
                                  signedIn: current_user.present?,
-                                 clinics: booking_clinics(@dentist, @memberships) }.compact.to_json %>">
+                                 service: @service && { id: @service.id, title: @service.title },
+                                 clinics: booking_clinics(@dentist, @memberships, service: @service) }.compact.to_json %>">
             <div class="space-y-3" aria-hidden="true">
               <div class="skeleton h-4 w-24"></div>
               <div class="flex gap-2"><div class="skeleton h-10 w-24"></div><div class="skeleton h-10 w-24"></div><div class="skeleton h-10 w-24"></div></div>

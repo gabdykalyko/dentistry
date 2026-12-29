@@ -115,10 +115,10 @@
         <p class="text-xs font-medium text-ink-faint"><%= slot_day_label(first_day) %></p>
         <div class="mt-1.5 grid grid-cols-4 gap-1.5">
           <% first_times.first(3).each do |time| %>
-            <%= render 'shared/slot_link', dentist:, clinic:, time:,
+            <%= render 'shared/slot_link', dentist:, clinic:, time:, service: procedure,
                                            classes: 'block rounded-xl bg-pine-tint py-2 text-center text-sm font-semibold text-pine-strong transition hover:bg-pine hover:text-white' %>
           <% end %>
-          <a href="<%= dentist_path(id: dentist) %>" data-slot-expand="<%= membership_slots_path(membership_id: membership.id) %>"
+          <a href="<%= dentist_path(id: dentist, service: procedure&.slug) %>" data-slot-expand="<%= membership_slots_path(membership_id: membership.id, service: procedure&.slug) %>"
              class="block rounded-xl border border-line py-2 text-center text-sm font-semibold text-ink transition hover:border-pine hover:text-pine">
             <%= t('dentists.card.more_times') %>
           </a>

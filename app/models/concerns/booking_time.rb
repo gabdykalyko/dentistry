@@ -36,7 +36,7 @@ module BookingTime
   end
 
   def open_time?(membership)
-    finder = ::Appointments::Services::SlotFinder.new(membership)
+    finder = ::Appointments::Services::SlotFinder.new(membership, minutes: duration_minutes)
     return finder.available?(requested_at) if finder.schedule?
 
     !pending? || free_form_time?
@@ -51,6 +51,6 @@ module BookingTime
   def dentist_busy?
     finder = ::Appointments::Services::SlotFinder
     day = requested_at.to_date
-    finder.busy?(finder.taken(dentist_profile_id, from: day, to: day)[dentist_profile_id], requested_at)
+    finder.busy?(finder.taken(dentist_profile_id, from: day, to: day)[dentist_profile_id], requested_at, duration_minutes)
   end
 end

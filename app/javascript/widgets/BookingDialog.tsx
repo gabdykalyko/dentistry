@@ -26,6 +26,9 @@ interface Slot {
   price: string
   // The bare number (dentist's own, else the clinic's), when there is one.
   whatsapp: string
+  // The procedure whose page the time was on, when it was one.
+  serviceId?: string
+  serviceTitle?: string
 }
 
 interface BookingDialogProps {
@@ -37,6 +40,7 @@ const COPY = {
     title: 'Записаться на приём',
     when: 'Когда',
     where: 'Где',
+    service: 'Процедура',
     price: 'Приём',
     confirm: 'Записаться',
     booking: 'Записываем…',
@@ -54,6 +58,7 @@ const COPY = {
     title: 'Қабылдауға жазылу',
     when: 'Қашан',
     where: 'Қайда',
+    service: 'Ем-шара',
     price: 'Қабылдау',
     confirm: 'Жазылу',
     booking: 'Жазылуда…',
@@ -69,7 +74,7 @@ const COPY = {
 }
 
 const readSlot = (link: HTMLElement): Slot | null => {
-  const { slotAt, slotDentistId, slotDentistName, slotClinicId, slotClinicName, slotPrice, slotWhatsapp } = link.dataset
+  const { slotAt, slotDentistId, slotDentistName, slotClinicId, slotClinicName, slotPrice, slotWhatsapp, slotServiceId, slotServiceTitle } = link.dataset
   if (!slotAt || !slotDentistId || !slotClinicId) return null
 
   return {
@@ -80,6 +85,8 @@ const readSlot = (link: HTMLElement): Slot | null => {
     clinicName: slotClinicName ?? '',
     price: slotPrice ?? '',
     whatsapp: slotWhatsapp ?? '',
+    serviceId: slotServiceId,
+    serviceTitle: slotServiceTitle,
   }
 }
 
@@ -136,6 +143,7 @@ export const BookingDialog: React.FC<BookingDialogProps> = ({ signedIn: signedIn
         dentistProfileId: slot!.dentistId,
         clinicId: slot!.clinicId,
         requestedAt: slot!.at,
+        serviceId: slot!.serviceId,
       },
     }).unwrap()
 
@@ -186,6 +194,12 @@ export const BookingDialog: React.FC<BookingDialogProps> = ({ signedIn: signedIn
                 <dd className="font-medium">{when}</dd>
                 <dt className="text-muted-foreground">{copy.where}</dt>
                 <dd className="font-medium">{slot.clinicName}</dd>
+                {slot.serviceTitle && (
+                  <>
+                    <dt className="text-muted-foreground">{copy.service}</dt>
+                    <dd className="font-medium">{slot.serviceTitle}</dd>
+                  </>
+                )}
                 {slot.price && (
                   <>
                     <dt className="text-muted-foreground">{copy.price}</dt>

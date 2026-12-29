@@ -24,8 +24,11 @@ module Appointments
 
       # `from`: the first day, for a list filtered to a date or a card paged
       # forward. Never before today.
-      def initialize(memberships, dates: nil, days: DAYS, per_day: PER_DAY, from: nil)
+      # `service`: only times into which that procedure fits, each doctor's own
+      # length of it (VisitLength).
+      def initialize(memberships, dates: nil, days: DAYS, per_day: PER_DAY, from: nil, service: nil)
         @memberships = Array(memberships)
+        @service = service
         @dates = dates
         @days = days
         @per_day = per_day
@@ -75,19 +78,27 @@ module Appointments
         dates.each_with_object({}) do |date, acc|
           next if off.any? { |day_off| day_off.closes?(membership.clinic_id, date) }
 
-          times = free_times_on(date, schedules, busy)
+          times = free_times_on(date, schedules, busy, minutes_of(membership))
           acc[date] = times if times.any?
         end
       end
 
-      def free_times_on(date, schedules, busy)
+      def free_times_on(date, schedules, busy, minutes)
         now = Time.current
 
         schedules.select { |schedule| schedule.weekday == date.wday }
-                 .flat_map { |schedule| SlotFinder.times_within(date, schedule) }
-                 .reject { |time| time <= now || SlotFinder.busy?(busy, time) }
+                 .flat_map { |schedule| SlotFinder.times_within(date, schedule, minutes) }
+                 .reject { |time| time <= now || SlotFinder.busy?(busy, time, minutes) }
                  .sort
                  .first(per_day)
+      end
+
+      def minutes_of(membership)
+        return SlotFinder::SLOT_MINUTES if @service.nil?
+
+        @lengths ||= VisitLength.where(service: @service, clinic_membership_id: memberships.map(&:id))
+                                .pluck(:clinic_membership_id, :minutes).to_h
+        @lengths.fetch(membership.id, SlotFinder::SLOT_MINUTES)
       end
 
       # One query for the whole page, grouped by dentist.

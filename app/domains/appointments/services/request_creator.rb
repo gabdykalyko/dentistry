@@ -19,12 +19,13 @@ module Appointments
         end
       end
 
-      def initialize(signed_in:, dentist_profile:, clinic:, requested_at:, comment: nil)
+      def initialize(signed_in:, dentist_profile:, clinic:, requested_at:, comment: nil, service: nil)
         @signed_in = signed_in
         @dentist_profile = dentist_profile
         @clinic = clinic
         @requested_at = requested_at
         @comment = comment
+        @service = service
       end
 
       def call
@@ -52,7 +53,12 @@ module Appointments
         Result.new(appointment: nil, conflict: true)
       end
 
-      attr_reader :signed_in, :dentist_profile, :clinic, :requested_at, :comment
+      attr_reader :signed_in, :dentist_profile, :clinic, :requested_at, :comment, :service
+
+      # The clinic's length for this procedure, never the patient's.
+      def minutes
+        dentist_profile.clinic_memberships.active.find_by(clinic:)&.visit_minutes(service) || VisitLength::DEFAULT
+      end
 
       def build(patient:)
         Appointment.new(
@@ -61,6 +67,8 @@ module Appointments
           clinic:,
           requested_at:,
           comment: comment.presence,
+          service:,
+          duration_minutes: minutes,
           status: :pending
         )
       end
