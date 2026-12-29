@@ -56,7 +56,7 @@ libvips must be installed for case photos (see README).
 | Islands (React) | `app/javascript/widgets`, mounted per Turbo visit in `entrypoints/islands.tsx` |
 | Signed-in pages (profile, visits, the doctor's pages) | `CabinetController` subclasses, `layouts/cabinet` (menu and phone tab bar from `CabinetHelper`); `/account` is the profile, account deletion through `Auth::Services::AccountDeletion` |
 | The doctor's cabinet (profile, schedule and days off, inbox) | `Account::{Doctors,Schedules,DaysOff,Inbox,Memberships}Controller`; the rules shared with the app's mutations in `Appointments::Services::StatusChange`, `Dentists::Services::{ProfileUpsert,DaysOff}`, `ClinicMembershipsManager#respond`; live refresh from `Appointment#refresh_open_pages` (Action Cable, `async`) |
-| The clinic's calendar (day, doctor's week), «Мой день» | `Account::CalendarsController`, `Appointments::Services::{Calendar,CalendarColumn}`, `CalendarHelper`, `shared/lib/calendar.ts` |
+| The clinic's calendar (day, doctor's week), «Мой день» | `Account::CalendarsController`, `Account::{BusyTimes,ClinicDaysOff}Controller`, `Appointments::Services::{Calendar,CalendarColumn,CalendarEvents}`, `CalendarHelper`, `shared/lib/calendar.ts` |
 | A clinic in the cabinet (register, card, prices, team) | `Account::{Clinics,ClinicPrices,Memberships}Controller`, `/account/clinics`; rules shared with the app's mutations in `Clinics::Services::{ClinicCard,ClinicPrices}`, `ClinicMembershipsManager#respond/#dismiss` |
 | GraphQL documents / generated types | `app/javascript/shared/api/*.graphql`, `…/generated/types.ts` |
 | Design tokens | `design/tokens.json` → `node scripts/build-tokens.mjs` → `app/javascript/app/tokens.css`, `mobile/src/lib/tokens.ts` (both generated) |
@@ -153,7 +153,13 @@ Each is one line; the reasoning is in `docs/decisions.md`.
   refused, also when two arrive at once (`WeekHours#save_unless_changed!`).
 - An approved doctor's new name is public only after a moderator accepts it.
 - A dentist's days off (`DayOff`) offer no times in SlotFinder or SlotBoard,
-  and so cannot be booked.
+  and so cannot be booked. With a `clinic` it is that clinic's closing of the
+  day and counts only there.
+- «Занято» and breaks (`BusyTime`) never carry a name or a note. Anything that
+  takes a doctor's time includes `DentistTime` (a lock, then the check), so a
+  visit and a busy time cannot both take it.
+- A clinic never sees another clinic's patients: in its calendar the doctor is
+  only «занят в другом месте», and the row is never loaded (`CalendarEvents`).
 - Request caps are per account (`Appointment.patient_limit_reached?`).
 - A new request goes to the dentist and the clinic admins in Telegram, an
   answer to the patient (`AppointmentNotificationJob`). Messages are HTML:

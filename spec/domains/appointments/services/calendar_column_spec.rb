@@ -4,7 +4,7 @@ require 'rails_helper'
 
 # The arithmetic of a doctor's day: minutes since midnight in, stretches out.
 RSpec.describe Appointments::Services::CalendarColumn do
-  def event(from, to) = Appointments::Services::Calendar::Event.new(kind: :visit, from:, to:, record: nil)
+  def event(from, to) = Appointments::Services::CalendarEvents::Event.new(kind: :visit, from:, to:, record: nil)
 
   def column(hours: [[600, 780], [840, 1080]], events: [], day_off: false)
     described_class.new(dentist: nil, date: Date.current, hours:, day_off:, events:)

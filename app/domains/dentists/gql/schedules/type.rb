@@ -12,7 +12,9 @@ module Dentists
         field :days_off, [DayOffType], null: false
 
         def clinics = object.clinic_memberships.active.includes(:clinic, :work_schedules).order('clinics.name')
-        def days_off = object.days_off.upcoming
+        # Only their own: the app offers to take each one off, and a day the
+        # clinic closed is the clinic's.
+        def days_off = object.days_off.own.upcoming
       end
     end
   end

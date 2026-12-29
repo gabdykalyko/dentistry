@@ -1,4 +1,4 @@
-<%# One block of the grid. Another clinic's visit is only taken time. %>
+<%# One block of the grid. Another clinic's visit or «занято» is only taken time. %>
 <% event = placed.event %>
 <% style = calendar_place(event.from, event.to, origin: first, lane: placed.lane, lanes: placed.lanes) %>
 <% classes = "absolute inset-x-1 mt-px block overflow-hidden rounded-lg border-l-4 px-2 py-1 text-left text-[13px] leading-tight #{calendar_event_classes(event)}" %>
@@ -9,8 +9,8 @@
   <span class="block truncate font-semibold"><%= calendar_clock(event.from) %> <%= title %></span>
   <% if note && event.minutes > 30 %><span class="block truncate text-xs text-ink-soft"><%= note %></span><% end %>
 <% end %>
-<% if event.visit? %>
-  <a href="<%= calendar_path_with(visit: event.record.id) %>" data-turbo-frame="calendar_panel" title="<%= label %>" aria-label="<%= label %>"
+<% if (path = calendar_event_path(event)) %>
+  <a href="<%= path %>" data-turbo-frame="calendar_panel" title="<%= label %>" aria-label="<%= label %>"
      class="<%= classes %> transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-pine" style="<%= style %>"><%= body %></a>
 <% else %>
   <span title="<%= label %>" class="<%= classes %>" style="<%= style %>"><%= body %></span>

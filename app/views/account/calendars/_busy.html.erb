@@ -1,0 +1,11 @@
+<%# «Занято» or a one-off break, and taking it off. %>
+<p class="mt-1 text-sm text-ink">
+  <%= l(busy.starts_at.to_date, format: :long_day).upcase_first %>, <%= l(busy.starts_at, format: :hour) %>–<%= l(busy.ends_at, format: :hour) %><br>
+  <span class="text-ink-soft"><%= busy.dentist_profile.user.full_name %></span>
+</p>
+<% if @clinic.nil? || busy.managed_by?(@clinic) %>
+  <%= button_to t('clinic_calendar.free_up'), calendar_busy_path(busy), method: :delete, form: { data: { turbo_frame: '_top' } },
+                class: 'mt-4 inline-flex min-h-11 cursor-pointer items-center rounded-full border border-line-strong px-5 text-sm font-semibold text-ink transition hover:bg-sand' %>
+<% else %>
+  <p class="mt-3 text-sm text-ink-faint"><%= t('clinic_calendar.by_doctor') %></p>
+<% end %>

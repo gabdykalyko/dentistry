@@ -6,5 +6,17 @@
     <%= render layout: 'account/calendars/sheet', locals: { title: @visit.patient_name || t('inbox.patient') } do %>
       <%= render 'account/calendars/visit', visit: @visit %>
     <% end %>
+  <% elsif @busy %>
+    <%= render layout: 'account/calendars/sheet', locals: { title: t("clinic_calendar.kinds.#{@busy.kind}") } do %>
+      <%= render 'account/calendars/busy', busy: @busy %>
+    <% end %>
+  <% elsif @spot %>
+    <%= render layout: 'account/calendars/sheet', locals: { title: t('clinic_calendar.new_busy') } do %>
+      <%= render 'account/calendars/new_busy', spot: @spot %>
+    <% end %>
+  <% elsif @doctor_day %>
+    <%= render layout: 'account/calendars/sheet', locals: { title: @doctor_day.user.full_name } do %>
+      <%= render 'account/calendars/doctor_day', dentist: @doctor_day %>
+    <% end %>
   <% end %>
 <% end %>

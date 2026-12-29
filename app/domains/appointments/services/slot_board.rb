@@ -7,7 +7,7 @@ module Appointments
     # SlotFinder answers for one dentist and asks the database once per day it
     # looks at. That is fine on a profile page and ruinous on a listing: twenty
     # dentists across a week is a hundred and forty queries before anything is
-    # rendered. This asks once for everything already booked and once for the
+    # rendered. This asks once for the visits, once for «занято» and once for the
     # dentists' days off (the hours come preloaded with the memberships),
     # then does the arithmetic in Ruby.
     #
@@ -68,12 +68,12 @@ module Appointments
         schedules = membership.bookable_hours
         return {} if schedules.empty?
 
-        busy = taken[membership.dentist_profile_id] || []
+        busy = taken[membership.dentist_profile_id]
 
         off = days_off[membership.dentist_profile_id] || []
 
         dates.each_with_object({}) do |date, acc|
-          next if off.any? { |day_off| day_off.dates.cover?(date) }
+          next if off.any? { |day_off| day_off.closes?(membership.clinic_id, date) }
 
           times = free_times_on(date, schedules, busy)
           acc[date] = times if times.any?
@@ -100,16 +100,10 @@ module Appointments
                       end
       end
 
-      # One query for the whole page, grouped by dentist: a visit at any clinic
-      # takes their time here too.
+      # Two queries for the whole page: a visit or «занято» at any clinic takes
+      # the dentist's time here too.
       def taken
-        @taken ||= if memberships.empty?
-                     {}
-                   else
-                     SlotFinder.taken(memberships.map(&:dentist_profile_id).uniq, from: dates.first, to: dates.last)
-                               .pluck(:dentist_profile_id, :requested_at)
-                               .group_by(&:first).transform_values { |rows| rows.map(&:last) }
-                   end
+        @taken ||= SlotFinder.taken(memberships.map(&:dentist_profile_id).uniq, from: dates.first, to: dates.last)
       end
     end
   end

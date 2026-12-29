@@ -34,6 +34,19 @@ deleting it.
 - **Another clinic's patients never reach the page.** For a doctor working in
   two clinics the other visits are read as times only (`visits_elsewhere`
   plucks no names) and shown as «Занят в другом месте».
+- **«Занято» and one-off breaks** (`BusyTime`) have no name and no note, in the
+  table and in the form: they may be used before patients' data may be stored,
+  and nothing about a patient can be typed into them. They hold the doctor's
+  time at every clinic; another clinic sees «Занят в другом месте». A clinic
+  frees its own, the doctor frees theirs (and the only clinic they work in may).
+- **A clinic closes a day for its doctor** (`DayOff#clinic`) at that clinic
+  only; the doctor's own day off stays everywhere and stays theirs to remove.
+- **Visits and busy times cannot overlap, though they are two tables.** Each is
+  kept apart within itself by an exclusion constraint; across them no
+  constraint is possible, so every save that takes a doctor's time first takes
+  that doctor's advisory lock and then looks (`DentistTime`). Rejected: storing
+  «занято» as an appointment without a patient, which every list, message and
+  count of appointments would have to exclude.
 - **Addresses** are under `/account/calendar`, not `/account/clinics/…`: the
   latter open the installed app, which has no calendar yet.
 - **Rejected**: a JavaScript calendar library. The page is a grid of blocks, and

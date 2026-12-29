@@ -33,6 +33,7 @@ class DentistProfile < ApplicationRecord
 
   has_many :dentist_cases, dependent: :destroy
   has_many :days_off, class_name: 'DayOff', dependent: :destroy
+  has_many :busy_times, dependent: :destroy
   has_many :appointments, dependent: :destroy
   has_many :reviews, as: :reviewable, dependent: :destroy
 

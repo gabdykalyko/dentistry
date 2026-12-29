@@ -1,0 +1,12 @@
+<%# One of a few, as a row of pills; arrow keys move between them. %>
+<fieldset class="mt-3">
+  <legend class="text-sm font-semibold text-ink"><%= legend %></legend>
+  <div class="mt-1.5 flex flex-wrap gap-1.5">
+    <% options.each do |label, value| %>
+      <label class="cursor-pointer">
+        <%= radio_button_tag name, value, value == chosen, id: nil, class: 'peer sr-only' %>
+        <span class="inline-flex min-h-10 items-center rounded-full border border-line px-3 text-sm text-ink-soft transition hover:border-line-strong peer-checked:border-pine peer-checked:bg-pine-tint peer-checked:font-semibold peer-checked:text-pine-strong peer-focus-visible:outline-2 peer-focus-visible:outline-pine"><%= label %></span>
+      </label>
+    <% end %>
+  </div>
+</fieldset>

@@ -2,7 +2,7 @@
     sideways: eight doctors do not fit a tablet. %>
 <% first, last = range %>
 <% height = calendar_rem(last - first) %>
-<% with_clinic = @clinic.nil? && @calendar.columns.flat_map(&:events).map { |event| event.record.clinic_id }.uniq.many? %>
+<% with_clinic = @clinic.nil? && @calendar.columns.flat_map(&:events).select(&:visit?).map { |event| event.record.clinic_id }.uniq.many? %>
 <div class="hidden overflow-x-auto rounded-3xl border border-line bg-surface md:block" data-calendar-grid tabindex="0" role="region" aria-label="<%= t('clinic_calendar.heading') %>">
   <div class="grid w-full" style="grid-template-columns:3.5rem repeat(<%= columns.size %>, minmax(<%= columns.size > 4 ? '8.5rem' : '9.5rem' %>, 1fr))">
     <div class="sticky left-0 z-20 border-b border-line bg-sand"></div>
@@ -11,7 +11,12 @@
         <% if week? %>
           <p class="truncate text-sm font-semibold <%= column.date == Date.current ? 'text-pine-strong' : 'text-ink' %>"><%= l(column.date, format: :day_month) %></p>
         <% else %>
-          <p class="truncate text-sm font-semibold text-ink" title="<%= column.dentist.user.full_name %>"><%= column.dentist.user.full_name %></p>
+          <% if @clinic %>
+            <a href="<%= calendar_path_with(doctor: column.dentist.id) %>" data-turbo-frame="calendar_panel" title="<%= column.dentist.user.full_name %>"
+               class="block truncate text-sm font-semibold text-ink underline-offset-2 hover:text-pine hover:underline"><%= column.dentist.user.full_name %></a>
+          <% else %>
+            <p class="truncate text-sm font-semibold text-ink"><%= column.dentist.user.full_name %></p>
+          <% end %>
         <% end %>
         <p class="truncate text-xs text-ink-faint"><%= calendar_hours_line(column) %></p>
       </div>
@@ -30,6 +35,12 @@
         <% end %>
         <% column.closed(first, last).each do |from, to| %>
           <span aria-hidden="true" class="absolute inset-x-0 bg-sand" style="top:<%= calendar_rem(from - first) %>;height:<%= calendar_rem(to - from) %>"></span>
+        <% end %>
+        <% column.cells.each do |from, to| %>
+          <a href="<%= calendar_new_path(column, from) %>" data-turbo-frame="calendar_panel"
+             aria-label="<%= t('clinic_calendar.take', time: calendar_clock(from), dentist: column.dentist.user.full_name) %>"
+             class="group absolute inset-x-1 flex items-center rounded-lg px-2 text-[13px] font-semibold text-pine-strong transition hover:bg-pine-tint focus-visible:bg-pine-tint focus-visible:outline-2 focus-visible:outline-pine"
+             style="top:<%= calendar_rem(from - first) %>;height:<%= calendar_rem(to - from) %>"><span class="opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"><%= calendar_clock(from) %> +</span></a>
         <% end %>
         <% column.placed.each do |placed| %>
           <%= render 'account/calendars/event', placed:, first:, with_clinic: %>

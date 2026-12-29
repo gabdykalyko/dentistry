@@ -1,0 +1,15 @@
+<%# Closing a stretch without saying for whom: no name and no note here on
+    purpose, so nobody types a patient into it. %>
+<p class="mt-1 text-sm text-ink"><%= l(spot.at.to_date, format: :long_day).upcase_first %>, <%= l(spot.at, format: :hour) %><br>
+  <span class="text-ink-soft"><%= spot.dentist.user.full_name %></span></p>
+<%= form_with url: calendar_busy_times_path, class: 'mt-4', data: { calendar_form: true } do |form| %>
+  <%= hidden_field_tag :at, spot.at.strftime('%Y-%m-%dT%H:%M'), id: nil %>
+  <%= hidden_field_tag :for, spot.dentist.id, id: nil %>
+  <% if @problem %><p class="mb-3 rounded-2xl bg-danger-tint px-3 py-2 text-sm text-danger" role="alert"><%= @problem %></p><% end %>
+  <%= render 'account/calendars/choice', legend: t('clinic_calendar.kind'), name: 'kind', chosen: params[:kind].presence || 'busy',
+                                         options: BusyTime.kinds.keys.map { |kind| [t("clinic_calendar.kinds.#{kind}"), kind] } %>
+  <%= render 'account/calendars/choice', legend: t('clinic_calendar.length'), name: 'minutes', chosen: (params[:minutes].presence || 30).to_s,
+                                         options: Account::BusyTimesController::LENGTHS.map { |minutes| [calendar_length(minutes), minutes.to_s] } %>
+  <%= form.submit t('clinic_calendar.close_time'), class: 'mt-5 inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-full bg-pine px-5 font-semibold text-white transition hover:bg-pine-strong' %>
+  <p class="mt-3 text-center text-xs text-ink-faint"><%= t('clinic_calendar.busy_hint') %></p>
+<% end %>

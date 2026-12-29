@@ -12,6 +12,7 @@ module Appointments
       end
 
       def self.call(membership)
+        release_time(membership)
         upcoming(membership).find_each do |appointment|
           # Locked like StatusChange: the patient may be calling it off right now.
           appointment.with_lock do
@@ -21,6 +22,13 @@ module Appointments
             appointment.update!(status: appointment.pending? ? :rejected : :cancelled, responded_at: Time.current)
           end
         end
+      end
+
+      # What this clinic put in the doctor's calendar no longer holds them.
+      def self.release_time(membership)
+        place = { dentist_profile_id: membership.dentist_profile_id, clinic_id: membership.clinic_id }
+        BusyTime.where(place).where(ends_at: Time.current..).destroy_all
+        DayOff.where(place).upcoming.destroy_all
       end
     end
   end

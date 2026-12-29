@@ -9,7 +9,11 @@
     <div class="<%= wide ? 'mx-auto max-w-[110rem] px-4 pb-6 pt-4 lg:px-6' : 'mx-auto max-w-6xl px-4 pb-6 pt-6 lg:grid lg:grid-cols-[13.5rem_minmax(0,1fr)] lg:gap-10 lg:px-6 lg:pt-10' %>">
       <%= wide ? render('cabinet/row', role: content_for(:wide).to_sym) : render('cabinet/menu') %>
       <div class="min-w-0">
-        <%= render 'cabinet/flash' %>
+        <%# Over the calendar rather than above it: the grid must not jump under
+            the pointer after every save. %>
+        <div <%= tag.attributes(class: ('pointer-events-none fixed inset-x-4 top-3 z-50 flex justify-center' if wide), data: { calendar_toast: wide }) %>>
+          <%= render 'cabinet/flash' %>
+        </div>
         <%= render 'cabinet/procedures_hint' %>
         <%= yield %>
       </div>
