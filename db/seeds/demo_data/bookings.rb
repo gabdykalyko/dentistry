@@ -7,7 +7,8 @@ module DemoData
   # cannot pass "the time is free and ahead", and no demo row may set off a
   # notification job.
   class Bookings
-    COUNTS = { completed: 60, pending: 12, confirmed: 12, rejected: 6, cancelled: 6 }.freeze
+    COUNTS = { completed: 60, pending: 12, confirmed: 12, rejected: 6, cancelled: 6, no_show: 4 }.freeze
+    PAST = %i[completed no_show].freeze
     # Completed visits that got a review; every fourth one is of the clinic.
     REVIEWED = 45
 
@@ -34,7 +35,7 @@ module DemoData
 
     def book(number, status)
       membership = memberships[(number * 7) % memberships.size]
-      time = status == :completed ? past_time(membership, number) : free_time(membership, number)
+      time = PAST.include?(status) ? past_time(membership, number) : free_time(membership, number)
       return if time.nil?
 
       Appointment.insert!(row(number, status, membership, time)) # rubocop:disable Rails/SkipsModelValidations
@@ -47,7 +48,7 @@ module DemoData
         patient_id: DemoData.id(:patient, ((number - 1) % Roster::PATIENTS) + 1),
         dentist_profile_id: membership.dentist_profile_id, clinic_id: membership.clinic_id,
         clinic_branch_id: membership.clinic_branch_id, created_at: asked_at, updated_at: asked_at,
-        scheduled_at: (time if %i[confirmed completed].include?(status)),
+        scheduled_at: (time if %i[confirmed completed no_show].include?(status)),
         responded_at: (asked_at + 1.hour unless status == :pending),
         # So the reminder job never picks a demo visit up.
         reminded_at: (now if status == :confirmed)

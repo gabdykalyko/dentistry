@@ -2,7 +2,7 @@
 
 # Where a request stands, as the steps a patient expects: sent → confirmed →
 # the visit, or the point where it stopped (cancelled, or declined by the
-# clinic). Each step is { key:, state:, at: } with state :done, :current,
+# clinic, or nobody came). Each step is { key:, state:, at: } with state :done, :current,
 # :todo or :stopped; the view draws them as a line of dots.
 module VisitsHelper
   def visit_steps(visit)

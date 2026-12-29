@@ -31,5 +31,11 @@
     <% end %>
   </div>
 
+  <% if calendar_movable?(request) %>
+    <% place = { date: request.requested_at.to_date.iso8601, visit: request.id, move: 1 } %>
+    <a href="<%= current_user.can_manage_clinic?(request.clinic) ? account_clinic_calendar_path(clinic_id: request.clinic_id, **place) : account_my_day_path(**place) %>"
+       class="mt-2 inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-surface px-5 text-sm font-semibold text-ink transition hover:bg-sand"><%= line_icon(:clock) %><%= t('clinic_calendar.move') %></a>
+  <% end %>
+
   <%= render 'account/inbox/actions', request:, classes: 'mt-8 border-t border-line pt-6' %>
 </main>

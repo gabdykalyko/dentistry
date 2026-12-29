@@ -7,6 +7,7 @@ const TONES: Record<string, { background: string; color: string }> = {
   pending: { background: colors.warnTint, color: colors.warn },
   confirmed: { background: colors.pineTint, color: colors.pineStrong },
   completed: { background: colors.sand, color: colors.inkSoft },
+  no_show: { background: colors.dangerTint, color: colors.danger },
   rejected: { background: colors.dangerTint, color: colors.danger },
   cancelled: { background: colors.sand, color: colors.inkFaint },
 }

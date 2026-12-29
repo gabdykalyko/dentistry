@@ -56,6 +56,7 @@ const COPY = {
       rejected: 'Отклонена',
       cancelled: 'Отменена',
       completed: 'Приём состоялся',
+      no_show: 'Не пришёл',
     } as Record<string, string>,
     actions: {
       confirmed: 'Подтвердить',
@@ -445,6 +446,7 @@ const COPY = {
       rejected: 'Қабылданбады',
       cancelled: 'Болдырылмады',
       completed: 'Қабылдау өтті',
+      no_show: 'Келмеді',
     } as Record<string, string>,
     actions: {
       confirmed: 'Растау',

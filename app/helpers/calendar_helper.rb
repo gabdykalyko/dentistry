@@ -9,7 +9,8 @@ module CalendarHelper
   VISIT_CLASSES = {
     'pending' => 'border-warn bg-warn-tint text-ink',
     'confirmed' => 'border-pine bg-pine-tint text-ink',
-    'completed' => 'border-line-strong bg-canvas text-ink-soft'
+    'completed' => 'border-line-strong bg-canvas text-ink-soft',
+    'no_show' => 'border-danger bg-danger-tint text-ink'
   }.freeze
   TAKEN_CLASSES = 'border-ink-faint bg-sand text-ink-soft'
 
@@ -74,5 +75,32 @@ module CalendarHelper
     return t('clinic_calendar.not_working') if column.hours.empty?
 
     column.hours.map { |from, to| "#{calendar_clock(from)}–#{calendar_clock(to % (24 * 60))}" }.join(', ')
+  end
+
+  # Only what is still to happen, or was confirmed and never answered for.
+  def calendar_movable?(visit) = visit.pending? || visit.confirmed?
+
+  # The day a visit is being moved to: the one asked for, else its own, and
+  # never one that has passed.
+  def move_date(visit)
+    [Date.iso8601(params[:to].presence || visit.requested_at.to_date.iso8601), Date.current].max
+  rescue Date::Error
+    Date.current
+  end
+
+  # The starts free on that day, the doctor's hours first and the rest apart.
+  # The half hour under way is «сейчас».
+  def calendar_time_select(membership, date, chosen:, except: nil, **)
+    open = Appointments::Services::OpenTimes.new(membership, date, except:)
+    groups = [[t('clinic_calendar.in_hours'), open.within], [t('clinic_calendar.outside_hours'), open.outside]]
+    options = groups.filter_map { |label, times| [label, times.map { |time| calendar_time_option(time) }] if times.any? }
+    select_tag(:time, grouped_options_for_select(open.day_off? ? [] : options, chosen), id: nil, required: true, **)
+  end
+
+  private
+
+  def calendar_time_option(time)
+    clock = l(time, format: :hour)
+    [time <= Time.current ? t('clinic_calendar.right_now', time: clock) : clock, clock]
   end
 end

@@ -7,7 +7,7 @@ module Account
   # broadcasts a Turbo refresh to the dentist's and the clinic's stream).
   class InboxController < CabinetController
     # Pending first: those wait on this person. Then by time, soonest first.
-    ORDER = %w[pending confirmed completed rejected cancelled].freeze
+    ORDER = %w[pending confirmed completed no_show rejected cancelled].freeze
     LIMIT = 100
 
     before_action :require_professional

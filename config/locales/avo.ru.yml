@@ -159,7 +159,7 @@ ru:
   admin:
     enums:
       appointment:
-        status: { pending: Ждёт ответа, confirmed: Подтверждена, rejected: Отклонена, cancelled: Отменена, completed: Состоялась }
+        status: { pending: Ждёт ответа, confirmed: Подтверждена, rejected: Отклонена, cancelled: Отменена, completed: Состоялась, no_show: Не пришёл }
       case_report:
         status: { open: Открыта, resolved: Закрыта }
         reason: { identifiable: Можно узнать пациента, no_consent: Нет согласия, not_own_work: Чужая работа, misleading: Вводит в заблуждение, other: Другое }

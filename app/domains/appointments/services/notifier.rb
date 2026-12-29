@@ -55,6 +55,15 @@ module Appointments
         deliver(appointment.patient) { |locale| patient_text('dentist_left', locale) }
       end
 
+      # The clinic moved the visit: both times, so nobody has to remember the old.
+      def notify_patient_of_move(was)
+        deliver(appointment.patient) { |locale| patient_text('moved', locale, was: long(was, locale)) }
+      end
+
+      def notify_dentist_of_move(was)
+        deliver(appointment.dentist_profile.user) { |locale| clinic_text('moved_by_clinic', locale, was: long(was, locale)) }
+      end
+
       # The day before (AppointmentReminderJob). The message carries the time and
       # the address, which is what someone needs on the way; the push says only
       # that there is a visit tomorrow, because a push goes through Expo's
@@ -110,21 +119,23 @@ module Appointments
         ERB::Util.h(text)
       end
 
-      def clinic_text(event, locale)
+      def clinic_text(event, locale, **extra)
         I18n.t("notifications.clinic.#{event}",
                patient: patient_link, dentist: h(appointment.dentist_profile.user.full_name),
                clinic: h(appointment.clinic.bare_name),
-               at: I18n.l(appointment.requested_at.in_time_zone, format: :long, locale:),
+               at: long(appointment.requested_at, locale),
                url: Auth::Services::BotMessage.site_url("/account/inbox/#{appointment.id}", locale:),
-               locale:)
+               locale:, **extra)
       end
 
-      def patient_text(event, locale)
+      def patient_text(event, locale, **extra)
         I18n.t("notifications.patient.#{event}",
                dentist: h(appointment.dentist_profile.user.full_name), clinic: h(appointment.clinic.bare_name),
-               at: I18n.l(appointment.requested_at.in_time_zone, format: :long, locale:),
-               url: visits_url(locale), locale:)
+               at: long(appointment.requested_at, locale),
+               url: visits_url(locale), locale:, **extra)
       end
+
+      def long(time, locale) = I18n.l(time.in_time_zone, format: :long, locale:)
 
       def visits_url(locale)
         Auth::Services::BotMessage.site_url('/visits', locale:)
