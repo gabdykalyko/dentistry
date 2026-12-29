@@ -308,6 +308,21 @@ RSpec.describe 'Telegram sign-in', type: :request do
       end
     end
 
+    # Two presses at once: each reads the row while it is still open. The second
+    # must read it again under the lock, not trust what it read first.
+    it 'keeps a refusal when another press read the sign-in before it' do
+      start
+      stale = TelegramLogin.find_by!(token:)
+      press('no')
+      allow(TelegramLogin).to receive(:find_by).and_return(stale)
+
+      press('ok')
+
+      expect(sent.last[1][:text]).to include('больше не действует')
+      expect(stale.reload).to be_rejected
+      expect(User.where(telegram_id: 501_001)).to be_empty
+    end
+
     it 'asks the app for the code too once TELEGRAM_CODE_REQUIRED is on' do
       allow(TelegramLogin).to receive(:code_required?).and_return(true)
 

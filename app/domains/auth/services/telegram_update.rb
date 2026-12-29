@@ -53,12 +53,22 @@ module Auth
         login = TelegramLogin.find_by(token:)
         @login = login
         @from_id = callback.dig('from', 'id')
-        text = login&.open? ? answer(login, verb, code, callback['from']) : I18n.t('telegram.bot.link_expired', locale:)
+        text = decide(login, verb, code, callback['from'])
         return if text.nil?
 
         TelegramBot.call('answerCallbackQuery', callback_query_id: callback['id'])
         TelegramBot.call('editMessageText', chat_id: callback.dig('message', 'chat', 'id'),
                                             message_id: callback.dig('message', 'message_id'), text:)
+      end
+
+      # Under the row's lock, which reads it again: two presses at once must not
+      # both find it open, or «Подтвердить» overwrites a refusal. Telegram is
+      # answered after the lock is let go.
+      def decide(login, verb, code, from)
+        expired = -> { I18n.t('telegram.bot.link_expired', locale:) }
+        return expired.call unless login
+
+        login.with_lock { login.open? ? answer(login, verb, code, from) : expired.call }
       end
 
       def answer(login, verb, code, from)
