@@ -57,6 +57,22 @@ RSpec.describe 'Two at once for one doctor', type: :model do
     expect(Appointment.count).to eq(5)
   end
 
+  # The administrator on the phone and a patient on the site.
+  it 'gives it to the online patient or to the caller the clinic writes in', :aggregate_failures do
+    allow(Rails.configuration.x).to receive_messages(patient_entry: true, demo_data: false)
+    ClinicAdmin.create!(clinic:, user: doctor, status: :active, role: :owner)
+    membership = clinic.clinic_memberships.sole
+    5.times do |day|
+      at = time + day.days
+      entry = lambda do
+        Appointments::Services::PatientEntry.new(user: doctor, membership: ClinicMembership.find(membership.id))
+                                            .call(starts_at: at - 30.minutes, minutes: 60, name: 'Камила', phone: '87011234567').success?
+      end
+      expect(race(request(patients.first, at:), entry)).to eq(1)
+    end
+    expect(Appointment.count).to eq(5)
+  end
+
   it 'gives it to the patient or to «занято», never to both', :aggregate_failures do
     5.times do |day|
       at = time + day.days

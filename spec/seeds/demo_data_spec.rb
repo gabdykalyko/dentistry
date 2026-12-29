@@ -10,7 +10,7 @@ RSpec.describe DemoData, :aggregate_failures do
 
   def counts
     [User, Clinic, DentistProfile, ClinicMembership, WorkSchedule, OpeningHour, ClinicService, ClinicBranch,
-     ClinicAdmin, Appointment, Review, DentistCase, CasePhoto, ActiveStorage::Attachment].map(&:count)
+     ClinicAdmin, Appointment, BusyTime, VisitLength, Review, DentistCase, CasePhoto, ActiveStorage::Attachment].map(&:count)
   end
 
   describe 'the guard' do
@@ -59,9 +59,23 @@ RSpec.describe DemoData, :aggregate_failures do
 
     it 'keeps upcoming requests inside the schedules and ahead of now' do
       Appointment.where(status: %i[pending confirmed]).find_each do |appointment|
-        expect(appointment.requested_at).to be > Time.current
+        # The calendar's days have visits under way; the scattered ones are ahead.
+        expect(appointment.entered_by_id ? appointment.ends_at : appointment.requested_at).to be > Time.current
         expect(appointment).to be_valid
       end
+    end
+
+    # What the calendar is shown with: a whole day, not one block of a kind.
+    it 'fills a working day: lengths, a break, a no-show and a request waiting' do
+      clinic = Clinic.find(described_class.id(:clinic, 1))
+      # Noon on a Monday: half the day behind, half ahead.
+      today = clinic.appointments.where(requested_at: Date.current.all_day)
+
+      expect(today.distinct.pluck(:status)).to include('completed', 'confirmed', 'no_show', 'pending')
+      expect(today.distinct.pluck(:duration_minutes)).to include(30, 60, 120)
+      expect(today.group(:dentist_profile_id).count.values).to all(be >= 4)
+      expect(clinic.busy_times.where(starts_at: Date.current.all_day).distinct.pluck(:kind)).to contain_exactly('break', 'busy')
+      expect(today.where.not(guest_phone: nil).pluck(:guest_phone)).to all(start_with('+7000'))
     end
 
     it 'can reach nobody: no Telegram, no real phone, no notification' do
@@ -81,11 +95,15 @@ RSpec.describe DemoData, :aggregate_failures do
       expect { described_class.fill! }.not_to(change { counts })
     end
 
-    it 'moves passed requests ahead again on a later run' do
+    it 'moves passed requests ahead again on a later run, and starts the working days over' do
+      scattered = -> { Appointment.where(id: described_class.ids(:appointment)).count }
       travel 20.days
 
-      expect { described_class.fill! }.not_to(change { counts })
-      expect(Appointment.where(status: %i[pending confirmed]).pluck(:requested_at)).to all(be > Time.current)
+      expect { described_class.fill! }.not_to(change(&scattered))
+      expect(Appointment.where(status: %i[pending confirmed]).map(&:ends_at)).to all(be > Time.current)
+      days = Appointment.where(entered_by_id: described_class.ids(:owner)).pluck(:requested_at).map(&:to_date)
+      expect(days.min).to be_between(Date.current - 7, Date.current - 1)
+      expect(days.max).to be > Date.current + 10
     end
   end
 
@@ -239,7 +257,8 @@ RSpec.describe DemoData, :aggregate_failures do
       expect(DentistProfile.all).to contain_exactly(dentist)
       expect(ClinicMembership.all).to contain_exactly(membership)
       expect(Appointment.all).to contain_exactly(real)
-      expect([Review, DentistCase, CasePhoto, WorkSchedule, OpeningHour, ClinicAdmin].map(&:count)).to all(eq(0))
+      gone = [Review, DentistCase, CasePhoto, BusyTime, VisitLength, WorkSchedule, OpeningHour, ClinicAdmin]
+      expect(gone.map(&:count)).to all(eq(0))
     end
 
     it 'takes what real people did with demo records, and says how many requests' do

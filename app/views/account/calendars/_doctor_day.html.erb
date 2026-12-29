@@ -3,8 +3,10 @@
 <% column = @calendar.columns.find { |one| one.dentist == dentist && one.date == date } %>
 <p class="mt-1 text-sm text-ink"><%= l(date, format: :long_day).upcase_first %><br><span class="text-ink-soft"><%= calendar_hours_line(column) if column %></span></p>
 <% if (membership = dentist.clinic_memberships.active.find_by(clinic_id: @clinic.id)) %>
+  <div class="flex flex-wrap gap-x-4">
   <a href="<%= account_clinic_doctor_hours_path(clinic_id: @clinic, id: membership) %>" data-turbo-frame="_top" class="inline-flex min-h-10 items-center text-sm font-semibold text-pine hover:text-pine-strong"><%= t('hours.doctor_change') %> →</a>
-  <a href="<%= account_clinic_doctor_lengths_path(clinic_id: @clinic, id: membership) %>" data-turbo-frame="_top" class="ml-4 inline-flex min-h-10 items-center text-sm font-semibold text-pine hover:text-pine-strong"><%= t('visit_lengths.change') %> →</a>
+  <a href="<%= account_clinic_doctor_lengths_path(clinic_id: @clinic, id: membership) %>" data-turbo-frame="_top" class="inline-flex min-h-10 items-center text-sm font-semibold text-pine hover:text-pine-strong"><%= t('visit_lengths.change') %> →</a>
+  </div>
 <% end %>
 <% closed = dentist.days_off.at_clinic(@clinic.id).covering([date]).to_a %>
 <% closed.each do |day_off| %>

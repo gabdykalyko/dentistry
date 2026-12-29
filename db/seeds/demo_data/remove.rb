@@ -31,7 +31,9 @@ module DemoData
 
     # Worth saying out loud: testers' own requests that disappear with the demo.
     def real_requests(clinics, dentists, users)
-      appointments(clinics, dentists, users).where.not(id: DemoData.ids(:appointment)).count
+      appointments(clinics, dentists, users).where.not(id: DemoData.ids(:appointment))
+                                                 .where('entered_by_id IS NULL OR entered_by_id NOT IN (?)', DemoData.ids(:owner))
+                                                 .where('patient_id IS NULL OR patient_id NOT IN (?)', DemoData.ids(:patient)).count
     end
 
     def memberships(clinics, dentists)

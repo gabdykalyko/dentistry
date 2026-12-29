@@ -1,0 +1,9 @@
+<%# People of this clinic with the phone just typed. One of them fills in the
+    name (shared/lib/calendar.ts). %>
+<% patients.each do |patient| %>
+  <button type="button" data-known-patient="<%= patient.name %>"
+          class="mt-1.5 block w-full rounded-2xl border border-pine bg-pine-tint px-4 py-2 text-left text-sm transition hover:brightness-95">
+    <span class="block font-semibold text-ink"><%= patient.name %></span>
+    <span class="block text-xs text-ink-soft"><%= known_patient_line(patient) %></span>
+  </button>
+<% end %>

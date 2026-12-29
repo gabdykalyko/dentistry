@@ -10,7 +10,8 @@ module CalendarAddress
   REACH = 1.year
 
   included do
-    helper_method :week?, :date, :calendar_path_with, :calendar_busy_times_path, :calendar_busy_path, :calendar_move_path, :calendar_streams
+    helper_method :week?, :date, :entry_allowed?, :calendar_streams, :calendar_path_with, :calendar_busy_times_path,
+                  :calendar_busy_path, :calendar_move_path
   end
 
   private
@@ -45,6 +46,11 @@ module CalendarAddress
 
   def calendar_move_path(visit)
     @clinic ? account_clinic_visit_move_path(clinic_id: @clinic, visit:) : account_my_visit_move_path(visit:)
+  end
+
+  # Patients are written in by the clinic, never from a doctor's own day.
+  def entry_allowed?
+    @clinic.present? && Appointments::Services::PatientEntry.allowed?(@clinic)
   end
 
   # A refresh says only that something changed; each page asks again for

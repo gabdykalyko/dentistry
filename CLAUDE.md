@@ -79,6 +79,7 @@ libvips must be installed for case photos (see README).
 | Procedure guide | `Service#guide` (`guide_*_ru/kk` columns, edited in Avo), `procedures/_guide`, city range `ProcedureOffers#city_range`; seed texts `db/seeds/procedure_guides.rb`, `bin/rails procedures:guides` |
 | What a doctor does | `DentistService`, `ProcedureChoice`, `Account::ProceduresController` (`/account/procedures`) |
 | How long a doctor's procedure takes at a clinic | `VisitLength`, `Account::VisitLengthsController`; `SlotFinder`/`SlotBoard` take `minutes:`/`service:` |
+| Writing a patient in by hand | `Account::PatientEntriesController`, `Appointments::Services::{PatientEntry,KnownPatients,OpenTimes}`; `DemoRecord` tells a demo clinic |
 | Clinic hours, doctors' working hours | `Account::HoursController`, `Clinics::Services::WeekHours` (also lists the bookings the new hours no longer cover) |
 | Clinic logo and photos | `Account::ClinicImagesController`, `Clinics::Services::ClinicImages` (cleaned like case photos) |
 | Changing one's name | `Auth::Services::NameChange`; a public doctor's waits for Avo «Принять новое имя» |
@@ -107,7 +108,10 @@ Each is one line; the reasoning is in `docs/decisions.md`.
   never on `User`.
 - Beta: everyone signs in through the Telegram bot, and nothing else — no
   phone, no code, no password. An account is a confirmed Telegram; booking
-  requires one (no guest booking). A login hands out its session once, only to
+  requires one. The only visit without an account is one the clinic's owner or
+  admin writes in by hand (`PatientEntry`), behind `PATIENT_ENTRY` (off by
+  default: real patients only on a server in Kazakhstan; on the test site demo
+  clinics only). A login hands out its session once, only to
   the client holding its secret.
 - Clinic staff are added from the panel with an invite link; opening it in
   Telegram makes them that person (or hands the roles to their account).
@@ -164,6 +168,9 @@ Each is one line; the reasoning is in `docs/decisions.md`.
 - «Занято» and breaks (`BusyTime`) never carry a name or a note. Anything that
   takes a doctor's time includes `DentistTime` (a lock, then the check), so a
   visit and a busy time cannot both take it.
+- The phone lookup (`KnownPatients`) takes a whole number and searches this
+  clinic's visits only. Names and phones go in no address, log, Sentry event or
+  push.
 - A clinic never sees another clinic's patients: in its calendar the doctor is
   only «занят в другом месте», and the row is never loaded (`CalendarEvents`).
 - Request caps are per account (`Appointment.patient_limit_reached?`).

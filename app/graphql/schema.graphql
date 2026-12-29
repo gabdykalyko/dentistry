@@ -60,7 +60,7 @@ type Appointment {
   patientName: String
 
   """
-  Only on requests from before the Telegram-only beta.
+  Of a patient the clinic wrote in by hand; a request from the site has none.
   """
   patientPhone: String
 

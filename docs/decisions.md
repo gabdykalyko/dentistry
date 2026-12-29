@@ -61,6 +61,22 @@ deleting it.
 - **«Не пришёл»** (`no_show`) can be said once the visit's time has come. It
   frees the rest of that time, gives no review, sends the patient nothing, and
   can still become «приём состоялся» when they come late.
+- **Writing a patient in** (`PatientEntry`, 2026-12-29, the owner's decision):
+  the clinic's owner and admins enter a phone, a name and a length for somebody
+  who called or came. It is the one booking without an account: it is confirmed
+  at once, sends nobody a message, and keeps who entered it. Doctors do not get
+  the right with their membership.
+- **Off by default** (`PATIENT_ENTRY`). A name and a phone of a real person may be
+  stored only in Kazakhstan, and the beta's server is in Finland. On the test
+  site (`DEMO_DATA=on`) it works for demo clinics only, which are told apart by
+  their computed ids (`DemoRecord`), not by anything a person could type.
+- **«Who is calling»** (`KnownPatients`) looks up a whole number among the visits
+  of this clinic alone. No part of a number, no other clinic, no hint that
+  somebody is known elsewhere. The request is a POST, so the phone is in no
+  address; `guest_name`, `phone` and `comment` are filtered from logs, and
+  Sentry gets no SQL, because query log tags write the values into it.
+- **Rejected for now**: a patients table. The name and phone live on the visit,
+  as they did for guests; a card with notes comes after the pilot.
 - **Addresses** are under `/account/calendar`, not `/account/clinics/…`: the
   latter open the installed app, which has no calendar yet.
 - **Rejected**: a JavaScript calendar library. The page is a grid of blocks, and

@@ -11,8 +11,8 @@
       <%= render 'account/calendars/busy', busy: @busy %>
     <% end %>
   <% elsif @spot %>
-    <%= render layout: 'account/calendars/sheet', locals: { title: t('clinic_calendar.new_busy') } do %>
-      <%= render 'account/calendars/new_busy', spot: @spot %>
+    <%= render layout: 'account/calendars/sheet', locals: { title: t(entry_allowed? ? 'clinic_calendar.new_visit' : 'clinic_calendar.new_busy') } do %>
+      <%= render 'account/calendars/new' %>
     <% end %>
   <% elsif @doctor_day %>
     <%= render layout: 'account/calendars/sheet', locals: { title: @doctor_day.user.full_name } do %>

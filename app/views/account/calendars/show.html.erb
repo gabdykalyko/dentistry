@@ -34,6 +34,11 @@
       <a href="<%= calendar_path_with(view: nil) %>" <%= tag.attributes(aria: { current: ('true' unless week?) }) %> class="<%= pill %> <%= week? ? off : on %>"><%= t('clinic_calendar.day') %></a>
       <a href="<%= calendar_path_with(view: 'week') %>" <%= tag.attributes(aria: { current: ('true' if week?) }) %> class="<%= pill %> <%= week? ? on : off %>"><%= t('clinic_calendar.week') %></a>
     </div>
+    <% if entry_allowed? && @calendar.everyone.any? %>
+      <%# On a phone within the thumb's reach, over the tab bar. %>
+      <a href="<%= calendar_path_with(new: 1, for: params[:dentist].presence) %>" data-turbo-frame="calendar_panel"
+         class="inline-flex min-h-11 items-center gap-2 rounded-full bg-pine px-5 text-sm font-semibold text-white transition hover:bg-pine-strong max-md:fixed max-md:bottom-20 max-md:right-4 max-md:z-20 max-md:shadow-float md:ml-auto"><%= line_icon(:plus, classes: 'h-4 w-4') %><%= t('clinic_calendar.enter') %></a>
+    <% end %>
   </div>
 
   <% if @calendar.everyone.empty? %>

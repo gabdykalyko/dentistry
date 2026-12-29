@@ -44,6 +44,10 @@ module Dentistry
     # everything, every page says noindex and the sitemap is a 404.
     # A demo deployment (below) stays closed whatever this says.
     config.x.demo_data = ENV['DEMO_DATA'] == 'on'
+    # Clinics may write in patients by hand, name and phone. Real people's only
+    # on a server in Kazakhstan, so off unless said; with DEMO_DATA=on it is for
+    # demo clinics alone (Appointments::Services::PatientEntry).
+    config.x.patient_entry = ENV['PATIENT_ENTRY'] == 'on'
     config.x.indexing = ENV['SEO_INDEXING'] == 'on' && !config.x.demo_data
     config.x.noindex = !config.x.indexing
 

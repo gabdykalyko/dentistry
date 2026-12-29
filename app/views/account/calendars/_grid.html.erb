@@ -37,10 +37,10 @@
           <span aria-hidden="true" class="absolute inset-x-0 bg-sand" style="top:<%= calendar_rem(from - first) %>;height:<%= calendar_rem(to - from) %>"></span>
         <% end %>
         <% column.cells.each do |from, to| %>
-          <a href="<%= calendar_new_path(column, from) %>" data-turbo-frame="calendar_panel"
+          <a href="<%= calendar_new_path(column, from) %>" data-turbo-frame="calendar_panel" data-calendar-cell
              aria-label="<%= t('clinic_calendar.take', time: calendar_clock(from), dentist: column.dentist.user.full_name) %>"
-             class="group absolute inset-x-1 flex items-center rounded-lg px-2 text-[13px] font-semibold text-pine-strong transition hover:bg-pine-tint focus-visible:bg-pine-tint focus-visible:outline-2 focus-visible:outline-pine"
-             style="top:<%= calendar_rem(from - first) %>;height:<%= calendar_rem(to - from) %>"><span class="opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"><%= calendar_clock(from) %> +</span></a>
+             class="group absolute inset-x-1 flex items-center rounded-lg px-2 text-[13px] font-semibold text-pine-strong transition hover:bg-pine-tint data-[picked]:border-2 data-[picked]:border-dashed data-[picked]:border-pine focus-visible:bg-pine-tint focus-visible:outline-2 focus-visible:outline-pine"
+             style="top:<%= calendar_rem(from - first) %>;height:<%= calendar_rem(to - from) %>"><span class="opacity-0 group-data-[picked]:opacity-100 group-hover:opacity-100 group-focus-visible:opacity-100"><%= calendar_clock(from) %> +</span></a>
         <% end %>
         <% column.placed.each do |placed| %>
           <%= render 'account/calendars/event', placed:, first:, with_clinic: %>

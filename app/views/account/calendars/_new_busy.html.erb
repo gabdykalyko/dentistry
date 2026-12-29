@@ -1,7 +1,5 @@
 <%# Closing a stretch without saying for whom: no name and no note here on
     purpose, so nobody types a patient into it. %>
-<p class="mt-1 text-sm text-ink"><%= l(spot.at.to_date, format: :long_day).upcase_first %>, <%= l(spot.at, format: :hour) %><br>
-  <span class="text-ink-soft"><%= spot.dentist.user.full_name %></span></p>
 <%= form_with url: calendar_busy_times_path, class: 'mt-4', data: { calendar_form: true } do |form| %>
   <%= hidden_field_tag :at, spot.at.strftime('%Y-%m-%dT%H:%M'), id: nil %>
   <%= hidden_field_tag :for, spot.dentist.id, id: nil %>

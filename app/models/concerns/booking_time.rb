@@ -11,7 +11,8 @@ module BookingTime
 
   included do
     validate :requested_at_is_plausible, on: :create, if: :pending?
-    validate :requested_at_is_available, on: :create
+    # The clinic writing somebody in may go outside the hours (PatientEntry).
+    validate :requested_at_is_available, on: :create, unless: :entered_by_id?
   end
 
   private

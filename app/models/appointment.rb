@@ -11,6 +11,9 @@ class Appointment < ApplicationRecord
   # What the visit is for, when it is known.
   belongs_to :service, optional: true
 
+  # Who at the clinic wrote it in by hand (PatientEntry); nil: the patient's own.
+  belongs_to :entered_by, class_name: 'User', optional: true
+
   has_one :review, dependent: :destroy
 
   enum :status, {
@@ -26,7 +29,7 @@ class Appointment < ApplicationRecord
 
   # After commit, not after save: the message must describe a row that really
   # exists, and a rolled-back booking must not text anybody.
-  after_create_commit :notify_clinic_of_request
+  after_create_commit :notify_clinic_of_request, unless: :entered_by_id?
   after_update_commit :notify_of_status_change, if: -> { saved_change_to_status? && moved_from.nil? }
   after_update_commit :notify_of_move, if: -> { moved_from && saved_change_to_requested_at? }
   # Open inboxes and visit pages on the site refresh themselves (Turbo Streams
@@ -70,7 +73,8 @@ class Appointment < ApplicationRecord
     [patient&.first_name, patient&.last_name].compact.join(' ').presence
   end
 
-  # Only on requests from before the Telegram-only beta.
+  # Of a patient the clinic wrote in, and on requests from before the
+  # Telegram-only beta.
   def patient_phone
     guest_phone.presence || patient&.phone
   end
