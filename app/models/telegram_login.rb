@@ -66,8 +66,12 @@ class TelegramLogin < ApplicationRecord
   end
 
   # What the bot's buttons offer: the right code and two others, shuffled.
+  # Derived from the token like the code itself: fresh others on every «Start»
+  # would leave the right one as the only number that stays.
   def code_choices
-    ((10..99).map(&:to_s) - [code]).sample(2).push(code).shuffle
+    seed = OpenSSL::HMAC.hexdigest('SHA256', Rails.application.secret_key_base, "telegram-login-choices:#{token}")
+    random = Random.new(seed.to_i(16))
+    ((10..99).map(&:to_s) - [code]).sample(2, random:).push(code).shuffle(random:)
   end
 
   def expired?

@@ -323,6 +323,12 @@ RSpec.describe 'Telegram sign-in', type: :request do
       expect(User.where(telegram_id: 501_001)).to be_empty
     end
 
+    it 'offers the same three codes every time the link is opened' do
+      start
+      offered = Array.new(4) { question[:reply_markup][:inline_keyboard].first.pluck(:text) }
+      expect(offered.uniq.size).to eq(1)
+    end
+
     it 'asks the app for the code too once TELEGRAM_CODE_REQUIRED is on' do
       allow(TelegramLogin).to receive(:code_required?).and_return(true)
 
