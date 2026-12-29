@@ -61,7 +61,7 @@
           <% @affected.each do |appointment| %>
             <li>
               <a href="<%= account_request_path(id: appointment) %>" class="underline underline-offset-2">
-                <%= datetime_local(appointment.scheduled_at || appointment.requested_at) %> · <%= appointment.patient_name %></a>
+                <%= datetime_local(appointment.scheduled_at || appointment.requested_at) %> · <%= visit_patient_name(appointment) %></a>
               · <%= appointment.clinic.name %> · <%= t("visits.status.#{appointment.status}") %>
             </li>
           <% end %>

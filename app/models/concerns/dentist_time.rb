@@ -12,12 +12,17 @@ module DentistTime
     before_save :hold_dentist_time, if: :takes_dentist_time?
   end
 
+  # Whoever holds it decides alone about this dentist's time. Released when the
+  # transaction ends, so there has to be one.
+  def self.hold(dentist_profile_id)
+    ActiveRecord::Base.connection.exec_query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))::text', 'dentist time',
+                                             [dentist_profile_id.to_s])
+  end
+
   private
 
-  # Released when the transaction of the save ends.
   def hold_dentist_time
-    self.class.connection.exec_query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))::text', 'dentist time',
-                                     [dentist_profile_id.to_s])
+    DentistTime.hold(dentist_profile_id)
     return unless dentist_time_taken?
 
     errors.add(time_attribute, :taken)

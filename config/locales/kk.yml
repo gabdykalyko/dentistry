@@ -538,6 +538,12 @@ kk:
       reminder:
         title: Ертең стоматологта қабылдау
         body: Уақыты мен мекенжайын көру үшін ашыңыз.
+    clinic_unnamed:
+      new_request: "Жаңа жазба: «%{clinic}» клиникасы, дәрігер %{dentist}, %{at}. Ашу: %{url}"
+      cancelled: "Пациент жазылудан бас тартты. Дәрігер: %{dentist}, %{clinic}, %{at}. Ашу: %{url}"
+      moved_by_clinic: "«%{clinic}» клиникасы сізге жазылуды ауыстырды: %{at}. Бұрын %{was}. Ашу: %{url}"
+      cancelled_by_clinic: "«%{clinic}» клиникасы сізге жазылуды тоқтатты: %{at}. Ашу: %{url}"
+      rejected_by_clinic: "«%{clinic}» клиникасы сізге келген өтінімді қабылдамады: %{at}. Ашу: %{url}"
     clinic:
       moved_by_clinic: "«%{clinic}» клиникасы сізге жазылуды ауыстырды: %{patient}. Бұрын %{was}, енді %{at}."
       rejected_by_clinic: "«%{clinic}» клиникасы сізге берілген өтінімді қабылдамады: %{patient}, %{at}."
@@ -693,6 +699,7 @@ kk:
     time_closed: Уақыт жабылды.
     time_freed: Уақыт қайта бос.
     taken: Бұл уақытта дәрігер бос емес. Басқа немесе қысқарақ уақытты таңдаңыз.
+    end_before_start: Аяқталуы басталуынан кеш болуы керек.
     doctor_day: Дәрігердің күні
     closed_until: Қабылдамайды, дейін
     close_day: Дәрігердің күнін жабу

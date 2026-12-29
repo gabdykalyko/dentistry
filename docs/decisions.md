@@ -75,6 +75,17 @@ deleting it.
   somebody is known elsewhere. The request is a POST, so the phone is in no
   address; `guest_name`, `phone` and `comment` are filtered from logs, and
   Sentry gets no SQL, because query log tags write the values into it.
+- **A written-in patient belongs to the clinic**, not to its doctor: a doctor
+  taken off the team keeps the time and the procedure of those visits and no
+  longer sees the name or the phone (`Appointment#patient_known_to?`; pages use
+  `visit_patient_name`). Telegram and push never name them: the message has the
+  time and a link. The patient of a request from the site stays visible, they
+  chose that doctor themselves.
+- **No names in any log**: `TelegramMessageJob` keeps its arguments out of the
+  log, PostgreSQL's errors come without the refused row
+  (`config/initializers/postgresql_errors.rb`), and the database container does
+  not write refused statements (`docker-compose.yaml`). A managed PostgreSQL
+  needs the same two settings.
 - **Rejected for now**: a patients table. The name and phone live on the visit,
   as they did for guests; a card with notes comes after the pilot.
 - **Addresses** are under `/account/calendar`, not `/account/clinics/…`: the

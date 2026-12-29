@@ -14,6 +14,11 @@
   <% if spot.at %>
     <%= hidden_field_tag :at, spot.at.strftime('%Y-%m-%dT%H:%M'), id: nil %>
     <%= hidden_field_tag :for, dentist.id, id: nil %>
+    <% if spot.stretch? %>
+      <%= hidden_field_tag :until, spot.until, id: nil %>
+      <label class="<%= label %>"><%= t('clinic_calendar.new_time') %>
+        <%= select_tag :start, options_for_select(stretch_starts(spot), (params[:start].presence || stretch_first(spot)).to_i), id: nil, class: field %></label>
+    <% end %>
   <% else %>
     <% to = entry_date %>
     <% reload = { calendar_reload: calendar_path_with(new: 1) } %>

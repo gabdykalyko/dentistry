@@ -73,6 +73,13 @@ class Appointment < ApplicationRecord
     [patient&.first_name, patient&.last_name].compact.join(' ').presence
   end
 
+  # A name and a phone the clinic wrote in are the clinic's: a doctor taken off
+  # its team keeps the time and the procedure of the visits they had, no more. A
+  # patient who came with an account of their own chose that doctor.
+  def patient_known_to?(viewer)
+    patient_id.present? || viewer&.works_at?(clinic_id) || false
+  end
+
   # Of a patient the clinic wrote in, and on requests from before the
   # Telegram-only beta.
   def patient_phone

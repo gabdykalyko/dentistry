@@ -43,14 +43,14 @@ module Appointments
       attr_reader :clinic, :dentist_ids
 
       def named_visits
-        visits.map { |visit| [key(visit.dentist_profile_id, visit.requested_at), event(:visit, visit.requested_at, visit.ends_at, visit)] }
+        visits.flat_map { |visit| pieces(visit.dentist_profile_id, :visit, visit.requested_at, visit.ends_at, visit) }
       end
 
       # «Занято» put by another clinic is that clinic's: only the time of it.
       def busy_times
-        BusyTime.where(dentist_profile_id: dentist_ids).overlapping(*stretch).map do |busy|
+        BusyTime.where(dentist_profile_id: dentist_ids).overlapping(*stretch).flat_map do |busy|
           kind = clinic && busy.clinic_id && busy.clinic_id != clinic.id ? :elsewhere : :busy
-          [key(busy.dentist_profile_id, busy.starts_at), event(kind, busy.starts_at, busy.ends_at, (busy if kind == :busy))]
+          pieces(busy.dentist_profile_id, kind, busy.starts_at, busy.ends_at, (busy if kind == :busy))
         end
       end
 
@@ -60,23 +60,25 @@ module Appointments
 
         shown.where.not(clinic_id: clinic.id).where(dentist_profile_id: dentist_ids)
              .pluck(:dentist_profile_id, :requested_at, :duration_minutes)
-             .map { |dentist_id, at, length| [key(dentist_id, at), event(:elsewhere, at, at + length.minutes)] }
+             .flat_map { |dentist_id, at, length| pieces(dentist_id, :elsewhere, at, at + length.minutes) }
       end
 
       def shown
         Appointment.where(status: SHOWN).overlapping(*stretch)
       end
 
-      def key(dentist_id, time) = [dentist_id, time.in_time_zone.to_date]
-
-      def event(kind, starts_at, ends_at, record = nil)
-        from = minutes(starts_at.in_time_zone)
-        Event.new(kind:, from:, to: [from + ((ends_at - starts_at) / 60).to_i, 24 * 60].min, record:)
+      # One per day it falls on: what runs past midnight goes on at the top of
+      # the next day.
+      def pieces(dentist_id, kind, starts_at, ends_at, record = nil)
+        @dates.filter_map do |date|
+          midnight = date.in_time_zone
+          from = [((starts_at - midnight) / 60).to_i, 0].max
+          to = [((ends_at - midnight) / 60).to_i, 24 * 60].min
+          [[dentist_id, date], Event.new(kind:, from:, to:, record:)] if from < to
+        end
       end
 
       def stretch = [@dates.min.beginning_of_day, @dates.max.end_of_day]
-
-      def minutes(time) = (time.hour * 60) + time.min
     end
   end
 end

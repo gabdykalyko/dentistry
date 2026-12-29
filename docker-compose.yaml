@@ -16,6 +16,9 @@ x-app: &app
     # "on" only on the dev/demo server: the invented clinics, the note on every
     # page and the right to run demo:fill (docs/deployment.md, "Demo data").
     DEMO_DATA: ${DEMO_DATA:-}
+    # "on" lets clinics write in patients by hand (docs/deployment.md): real
+    # ones only on a server in Kazakhstan, with DEMO_DATA=on demo clinics only.
+    PATIENT_ENTRY: ${PATIENT_ENTRY:-}
     DEVELOPER_TELEGRAM_URL: ${DEVELOPER_TELEGRAM_URL:-}
     SENTRY_DSN: ${SENTRY_DSN:-}
     RAILS_LOG_LEVEL: info
@@ -49,6 +52,10 @@ services:
 
   db:
     image: postgres:16-alpine
+    # A refused query would be written to the log whole, a patient's name and
+    # phone in it (a taken half hour is refused every day). The message and the
+    # constraint stay.
+    command: ["postgres", "-c", "log_min_error_statement=panic", "-c", "log_error_verbosity=terse"]
     environment:
       POSTGRES_USER: dentistry
       POSTGRES_PASSWORD: ${SERVICE_PASSWORD_POSTGRES}

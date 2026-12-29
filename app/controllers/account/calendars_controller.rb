@@ -7,14 +7,11 @@ module Account
   # every clinic they work in.
   class CalendarsController < CabinetController
     include CalendarAddress
+    include CalendarParams
 
     before_action :require_sign_in
     before_action :find_clinic, if: -> { params[:clinic_id] }
     before_action :find_dentist, unless: -> { params[:clinic_id] || action_name == 'index' }
-
-    # A free moment that was clicked: whose and when. Without a time it is asked
-    # for in the form.
-    Spot = Data.define(:dentist, :at)
 
     # The way in: a clinic's admin to their clinic, a doctor to their own day.
     def index
@@ -63,7 +60,7 @@ module Account
     def asked_doctor_day = @calendar.everyone.find { |dentist| dentist.id == params[:doctor] }
 
     def asked_spot
-      return Spot.new(dentist: asked_dentist, at: asked_time) if asked_dentist && asked_time
+      return Spot.new(dentist: asked_dentist, at: asked_time, until: minutes_param(:until)) if asked_dentist && asked_time
 
       dentist = asked_dentist || first_working if params[:new].present? && entry_allowed?
       Spot.new(dentist:, at: nil) if dentist
@@ -81,14 +78,6 @@ module Account
 
       @asked_dentist ||= @clinic.clinic_memberships.active.includes(dentist_profile: :user)
                                 .find_by(dentist_profile_id: params[:for])&.dentist_profile
-    end
-
-    # A wall clock time in Almaty, not before today.
-    def asked_time
-      time = Time.zone.strptime(params[:at].to_s, '%Y-%m-%dT%H:%M')
-      time if time >= Time.current.beginning_of_day
-    rescue ArgumentError
-      nil
     end
 
     # Those of another clinic are not to be opened, not even by their address.

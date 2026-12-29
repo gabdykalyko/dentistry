@@ -32,7 +32,7 @@ module Account
     end
 
     def starts_at
-      @starts_at ||= asked_time || Time.zone.strptime("#{params[:to]} #{params[:time]}", '%Y-%m-%d %H:%M')
+      @starts_at ||= chosen_start || Time.zone.strptime("#{params[:to]} #{params[:time]}", '%Y-%m-%d %H:%M')
     rescue ArgumentError
       nil
     end
