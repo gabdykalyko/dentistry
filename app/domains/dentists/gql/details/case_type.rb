@@ -15,6 +15,7 @@ module Dentists
         field :price_to, Float
         field :completed_at, GraphQL::Types::ISO8601DateTime
         field :photos, [PhotoType], null: false
+        field :credit, CaseCreditType, description: 'Set when the photos are not this dentist’s own work.'
 
         def price_from = object.price_from&.to_f
         def price_to = object.price_to&.to_f

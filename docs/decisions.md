@@ -767,6 +767,14 @@ The owner wanted the demo site to look like a filled one, so portraits, clinic
 rooms and logos replace the initials. They are made locally (FLUX.2 klein), show
 nobody who exists, and the note on every page says so.
 
+Before/after teeth are the exception: the owner, a dentist, rejected both the
+drawings and the generated pairs as unconvincing. Two demo cases show real pairs
+from open-access articles (CC BY), each on one demo dentist, with authors,
+article, licence and «кадр обрезан» beside the pictures and «не работа этого
+врача» in words. The credit is a column on the case (`source_credit`) that only
+the demo fill sets, so a dentist's own case cannot carry or lose it. Cropped to
+one framing and tooth scale; colours untouched.
+
 They are committed (web sizes, no metadata, under 6 MB) so a fill needs no
 generator. A stored demo picture is named after the hash of its file: a repeat
 fill replaces what was redrawn and leaves a hand-uploaded picture alone.

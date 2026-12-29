@@ -4,6 +4,7 @@ require_relative 'people'
 require_relative 'bookings'
 require_relative 'images'
 require_relative 'pictures'
+require_relative 'portfolio'
 
 module DemoData
   # Creates what is missing and leaves what is there, so it can be run again.
@@ -19,10 +20,7 @@ module DemoData
       # Clinics made before a procedure was in the catalogue.
       Prices.top_up!
       Bookings.new.call
-      summary
     end
-
-    private
 
     def summary
       {

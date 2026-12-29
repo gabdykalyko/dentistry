@@ -1,0 +1,14 @@
+<%# Photos that are not this dentist's work: said plainly, next to them, with
+    what the licence asks for. %>
+<% credit = local_assigns.fetch(:credit) %>
+<div class="mt-2 text-xs leading-5 text-ink-soft" data-case-credit>
+  <p class="font-semibold text-ink"><%= t('dentist_cases.credit.notice') %></p>
+  <p class="break-words">
+    <%= t('dentist_cases.credit.authors', names: credit.authors) %>.
+    <%= t('dentist_cases.credit.article') %>:
+    <a href="<%= credit.url %>" target="_blank" rel="noopener" class="underline underline-offset-2 hover:text-pine"><%= credit.article %></a>.
+    <%= t('dentist_cases.credit.licence') %>:
+    <a href="<%= credit.licence_url %>" target="_blank" rel="noopener license" class="underline underline-offset-2 hover:text-pine"><%= credit.licence %></a>.
+    <%= t('dentist_cases.credit.cropped') %>.
+  </p>
+</div>

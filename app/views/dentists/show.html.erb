@@ -220,7 +220,8 @@
         </div>
 
         <p class="mt-4 text-sm text-ink-faint">
-          <%= t('dentist_cases.trust_note') %>
+          <%# Not a claim to make about article pictures (they carry their own credit). %>
+          <%= t('dentist_cases.trust_note') unless @all_cases.all?(&:credit) %>
           <a href="<%= case_rules_path %>" class="text-pine transition hover:text-pine-strong"><%= t('dentist_cases.rules_link') %></a>
         </p>
       </section>

@@ -194,6 +194,17 @@ export default function DentistScreen() {
                 </View>
               ) : null,
             )}
+            {item.credit ? (
+              <View>
+                <Text style={styles.faint}>{`${text.credit.notice}. ${text.credit.authors}: ${item.credit.authors}. ${text.credit.cropped}.`}</Text>
+                <Text style={styles.link} accessibilityRole="link" onPress={() => Linking.openURL(item.credit!.url)}>
+                  {item.credit.article}
+                </Text>
+                <Text style={styles.link} accessibilityRole="link" onPress={() => Linking.openURL(item.credit!.licenceUrl)}>
+                  {item.credit.licence}
+                </Text>
+              </View>
+            ) : null}
             {item.description ? <Text style={styles.body}>{item.description}</Text> : null}
             {facts ? <Text style={styles.faint}>{facts}</Text> : null}
             <Pressable

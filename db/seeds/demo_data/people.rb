@@ -2,7 +2,8 @@
 
 module DemoData
   # Clinics with their owners, hours and prices, the dentists who work there
-  # with their schedules and portfolio, and the patients who book them.
+  # with their schedules, and the patients who book them. Pictures and cases
+  # come after (Pictures, Portfolio).
   class People
     def initialize(now: Time.current)
       @now = now
@@ -12,7 +13,6 @@ module DemoData
       clinics = Roster::CLINICS.each_with_index.map { |spec, index| clinic(spec, index + 1) }
       (1..Roster::DENTISTS).each { |number| dentist(number, clinics) }
       (1..Roster::PATIENTS).each { |number| patient(number) }
-      cases
     end
 
     private
@@ -135,40 +135,6 @@ module DemoData
 
     def patient(number)
       user(:patient, number, female: number.odd?)
-    end
-
-    # Drawn teeth, not photos of anybody (demo_data/photos).
-    def cases
-      total = Roster::APPROVED_CASES + Roster::PENDING_CASES
-      (1..total).each { |number| clinical_case(number) }
-    end
-
-    def clinical_case(number)
-      id = DemoData.id(:case, number)
-      return if DentistCase.exists?(id:)
-
-      title, service_name, view, visits = Roster::CASES[(number - 1) % Roster::CASES.size]
-      record = DentistCase.new(case_attributes(number).merge(id:, title:, visits_count: visits,
-                                                             service: Service.find_by!(name: service_name)))
-      %w[before after].each { |stage| record.photos.build(stage:, view:, image: drawing(view, stage)) }
-      record.save!(context: :submission)
-    end
-
-    def case_attributes(number)
-      pending = number > Roster::APPROVED_CASES
-      {
-        # The first few dentists get two each, so a profile has a portfolio.
-        dentist_profile_id: DemoData.id(:dentist, ((number - 1) % 10) + 1),
-        status: pending ? :pending : :approved, reviewed_at: (now - 5.days unless pending),
-        description: 'Выдуманный пример работы для тестовой версии. Вместо фотографий пациента — рисунки.',
-        consent_confirmed_at: now, completed_at: now - (number * 9).days
-      }
-    end
-
-    def drawing(view, stage)
-      path = File.join(__dir__, 'photos', "#{view}-#{stage}.jpg")
-      ActionDispatch::Http::UploadedFile.new(tempfile: File.open(path), filename: "#{view}-#{stage}.jpg",
-                                             type: 'image/jpeg')
     end
   end
 end

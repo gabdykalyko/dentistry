@@ -203,6 +203,7 @@ export const DENTIST_DETAIL = /* GraphQL */ `
       cases {
         id title description procedureName visitsCount priceFrom priceTo
         photos { stage view thumbUrl largeUrl }
+        credit { authors article url licence licenceUrl }
       }
       tagCounts { tag count }
       reviews { id rating body tags authorName createdAt }

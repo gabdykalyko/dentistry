@@ -83,6 +83,9 @@
           <span class="ml-1 text-sm font-semibold text-ink-soft group-hover:text-pine"><%= t('dentists.card.all_cases', count: case_count) %></span>
         <% end %>
       </a>
+      <% thumbs.map(&:dentist_case).uniq.filter_map(&:credit).uniq.each do |credit| %>
+        <%= render 'dentist_cases/credit', credit: %>
+      <% end %>
     <% end %>
   </div>
 
