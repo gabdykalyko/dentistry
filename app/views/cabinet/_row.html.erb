@@ -1,0 +1,17 @@
+<%# The cabinet's pages in a row, over a page that takes the whole width. On a
+    phone the tab bar leads to them. %>
+<nav aria-label="<%= t('cabinet.menu.label') %>" class="mb-4 hidden md:block print:hidden">
+  <ul class="flex flex-wrap gap-1">
+    <% cabinet_row(role).each do |item| %>
+      <% active = cabinet_item_active?(item) %>
+      <li>
+        <a href="<%= item.path %>" <%= tag.attributes(aria: { current: ('page' if active) }) %>
+           class="inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-[15px] transition
+                  <%= active ? 'bg-pine-tint font-semibold text-pine-strong' : 'text-ink-soft hover:bg-sand hover:text-ink' %>">
+          <%= line_icon(item.icon, classes: 'h-[18px] w-[18px] shrink-0') %>
+          <%= t("cabinet.items.#{item.key}") %><% if item.key == :inbox && @pending.to_i.positive? %> · <%= @pending %><% end %>
+        </a>
+      </li>
+    <% end %>
+  </ul>
+</nav>

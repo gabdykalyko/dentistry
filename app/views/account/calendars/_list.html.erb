@@ -1,0 +1,37 @@
+<%# One doctor's day from top to bottom, for a phone. %>
+<% lines = column.lines %>
+<section>
+  <% if week? %>
+    <h2 class="font-sans text-sm font-semibold <%= column.date == Date.current ? 'text-pine-strong' : 'text-ink' %>">
+      <%= l(column.date, format: :long_day).upcase_first %> <span class="font-normal text-ink-faint"><%= calendar_hours_line(column) %></span>
+    </h2>
+  <% end %>
+  <% if lines.empty? %>
+    <p class="<%= week? ? 'mt-1' : 'mt-2 rounded-3xl border border-dashed border-line-strong px-5 py-6' %> text-sm text-ink-faint"><%= calendar_hours_line(column) unless week? %></p>
+  <% else %>
+    <% with_clinic = @clinic.nil? && column.events.map { |event| event.record.clinic_id }.uniq.many? %>
+    <ul class="mt-2 space-y-1.5">
+      <% lines.each do |line| %>
+        <li class="flex gap-3">
+          <span class="w-12 shrink-0 pt-2.5 text-sm font-semibold text-ink"><%= calendar_clock(line.from) %>
+            <span class="block text-[11px] font-normal text-ink-faint"><%= calendar_length(line.to - line.from) %></span></span>
+          <% box = 'flex min-h-12 min-w-0 flex-1 items-center justify-between gap-3 rounded-2xl px-3 py-2' %>
+          <% if line.kind == :visit %>
+            <a href="<%= calendar_path_with(visit: line.event.record.id) %>" data-turbo-frame="calendar_panel"
+               class="<%= box %> border-l-4 <%= calendar_event_classes(line.event) %>">
+              <span class="min-w-0">
+                <span class="block truncate font-semibold"><%= calendar_event_title(line.event) %></span>
+                <span class="block truncate text-[13px] text-ink-soft"><%= calendar_event_note(line.event, with_clinic:) %></span>
+              </span>
+              <span aria-hidden="true" class="text-ink-faint">›</span>
+            </a>
+          <% elsif line.kind == :free %>
+            <span class="<%= box %> border border-dashed border-line-strong text-sm text-ink-faint"><%= t('clinic_calendar.free') %></span>
+          <% else %>
+            <span class="<%= box %> <%= CalendarHelper::TAKEN_CLASSES %> border-l-4 text-sm"><%= line.kind == :break ? t('clinic_calendar.break') : calendar_event_title(line.event) %></span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</section>

@@ -1,0 +1,10 @@
+<%# What was clicked, beside the grid on a wide screen, over the page on a
+    smaller one. Empty, it takes no room. shared/lib/calendar.ts closes it with
+    Esc and keeps it through a live refresh. %>
+<%= turbo_frame_tag 'calendar_panel', class: 'contents' do %>
+  <% if @visit %>
+    <%= render layout: 'account/calendars/sheet', locals: { title: @visit.patient_name || t('inbox.patient') } do %>
+      <%= render 'account/calendars/visit', visit: @visit %>
+    <% end %>
+  <% end %>
+<% end %>

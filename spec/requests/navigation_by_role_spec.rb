@@ -87,9 +87,9 @@ RSpec.describe 'Navigation by role', type: :request do
     get '/account'
 
     expect(header.text).to include('Клиника')
-    expect(header_links).to include('/account/clinics')
+    expect(header_links).to include('/account/calendar')
     expect(header_links).not_to include('/account/doctor')
-    expect(menu.text).to include('Клиника', 'Мои клиники', 'Заявки')
+    expect(menu.text).to include('Клиника', 'Календарь', 'Мои клиники', 'Заявки')
   end
 
   it 'gives someone who is both a doctor and a clinic admin both, and no «register your clinic» line' do
@@ -97,8 +97,8 @@ RSpec.describe 'Navigation by role', type: :request do
 
     get '/account/doctor'
 
-    expect(header_links).to include('/account/doctor', '/account/clinics')
-    expect(menu.text).to include('Врач', 'Клиника', 'Мои клиники', 'Расписание')
+    expect(header_links).to include('/account/doctor', '/account/calendar')
+    expect(menu.text).to include('Врач', 'Мой день', 'Клиника', 'Календарь', 'Мои клиники', 'Расписание')
     expect(response.body).not_to include('Работаете в своей клинике?')
   end
 

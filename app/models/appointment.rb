@@ -55,6 +55,11 @@ class Appointment < ApplicationRecord
   PATIENT_REQUESTS_PER_WINDOW = 10
   REQUEST_WINDOW = 1.hour
 
+  # Every visit is half an hour, the step patients book by.
+  def ends_at
+    requested_at + ::Appointments::Services::SlotFinder::SLOT_MINUTES.minutes
+  end
+
   def visit_time_passed?
     (scheduled_at || requested_at) <= Time.current
   end

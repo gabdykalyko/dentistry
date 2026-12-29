@@ -56,6 +56,7 @@ libvips must be installed for case photos (see README).
 | Islands (React) | `app/javascript/widgets`, mounted per Turbo visit in `entrypoints/islands.tsx` |
 | Signed-in pages (profile, visits, the doctor's pages) | `CabinetController` subclasses, `layouts/cabinet` (menu and phone tab bar from `CabinetHelper`); `/account` is the profile, account deletion through `Auth::Services::AccountDeletion` |
 | The doctor's cabinet (profile, schedule and days off, inbox) | `Account::{Doctors,Schedules,DaysOff,Inbox,Memberships}Controller`; the rules shared with the app's mutations in `Appointments::Services::StatusChange`, `Dentists::Services::{ProfileUpsert,DaysOff}`, `ClinicMembershipsManager#respond`; live refresh from `Appointment#refresh_open_pages` (Action Cable, `async`) |
+| The clinic's calendar (day, doctor's week), «Мой день» | `Account::CalendarsController`, `Appointments::Services::{Calendar,CalendarColumn}`, `CalendarHelper`, `shared/lib/calendar.ts` |
 | A clinic in the cabinet (register, card, prices, team) | `Account::{Clinics,ClinicPrices,Memberships}Controller`, `/account/clinics`; rules shared with the app's mutations in `Clinics::Services::{ClinicCard,ClinicPrices}`, `ClinicMembershipsManager#respond/#dismiss` |
 | GraphQL documents / generated types | `app/javascript/shared/api/*.graphql`, `…/generated/types.ts` |
 | Design tokens | `design/tokens.json` → `node scripts/build-tokens.mjs` → `app/javascript/app/tokens.css`, `mobile/src/lib/tokens.ts` (both generated) |

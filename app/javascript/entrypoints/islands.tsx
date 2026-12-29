@@ -4,6 +4,7 @@ import ReactDOM from 'react-dom/client'
 import { ModalProvider } from '@app/providers/ModalProvider'
 import { Modals } from '@app/components/Modals'
 import { AuthMenu } from '@widgets/AuthMenu'
+import { enableCalendar } from '@shared/lib/calendar'
 import { enableNearButtons } from '@shared/lib/near'
 import { enableSlotStrips, revealSlotStrips } from '@shared/lib/slot-strip'
 import { enablePrintButtons } from '@shared/lib/print'
@@ -114,6 +115,7 @@ const unmountAll = () => {
 // Listeners on the document: once for the whole visit, not once per page.
 enableSlotStrips()
 enableTrackedLinks()
+enableCalendar()
 
 document.addEventListener('turbo:load', () => {
   document.querySelectorAll<HTMLElement>('[data-island]').forEach(mount)

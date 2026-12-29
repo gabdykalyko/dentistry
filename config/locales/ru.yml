@@ -58,6 +58,7 @@ ru:
   date:
     formats:
       long_day: "%A, %-d %B"
+      day_and_month: "%-d %B"
       default: "%d.%m.%Y"
       day_month: "%a, %-d %b"
       weekday: "%a"
@@ -597,6 +598,8 @@ ru:
       clinics: Клиника
     items:
       procedures: Мои процедуры
+      calendar: Календарь
+      my_day: Мой день
       visits: Мои записи
       profile: Профиль
       inbox: Заявки
@@ -608,6 +611,7 @@ ru:
       clinics: Мои клиники
       register_clinic: Зарегистрировать клинику
     tabs:
+      day: День
       search: Поиск
       visits: Мои записи
       inbox: Заявки
@@ -664,6 +668,40 @@ ru:
       pending_dentist: Ждёт вашего ответа
       active: Работаете здесь
       rejected: Отклонено
+  clinic_calendar:
+    heading: Календарь
+    clinics: Клиники
+    doctors: Врачи
+    today: Сегодня
+    day: День
+    week: Неделя
+    previous_day: Предыдущий день
+    next_day: Следующий день
+    previous_week: Предыдущая неделя
+    next_week: Следующая неделя
+    pick_date: Выбрать день
+    show: Показать
+    close: Закрыть
+    hours:
+      one: "%{count} ч"
+      few: "%{count} ч"
+      many: "%{count} ч"
+      other: "%{count} ч"
+    minutes:
+      one: "%{count} мин"
+      few: "%{count} мин"
+      many: "%{count} мин"
+      other: "%{count} мин"
+    free: Свободно
+    break: Перерыв
+    closed: Врач не принимает
+    day_off: Выходной
+    not_working: Нет приёма
+    elsewhere: Занят в другом месте
+    no_doctors: В клинике пока нет врачей
+    no_doctors_body: Добавьте врача в команду, и его день появится здесь.
+    add_doctor: Добавить врача
+
   schedule:
     by_clinic_hours: Свои часы приёма ещё не заданы — запись идёт по часам клиники. Их может уточнить клиника.
     affected:
