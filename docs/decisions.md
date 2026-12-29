@@ -713,6 +713,10 @@ deleting it.
   (`TelegramLogin#code`, an HMAC of the token: nothing stored); the bot offers
   them among two others and «Это не я». A wrong press ends the sign-in. Before,
   getting somebody to press «Подтвердить» on a forwarded link was enough.
+  The two others come from the token too, so opening the link again shows the
+  same three; a press is taken under the row's lock; a confirmed sign-in that
+  nobody collects expires with its ten minutes; the webhook's token and code
+  stay out of the log.
 - **Telegram opens from a link under the code**, not by itself: on a phone it
   would cover the number before the person read it.
 - **The app is not covered yet.** Installed builds show no code, so a start

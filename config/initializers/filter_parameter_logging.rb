@@ -9,3 +9,6 @@ Rails.application.config.filter_parameters += %i[
   passw secret token _key crypt salt certificate otp ssn
   phone guest_name comment
 ]
+# The bot's webhook: a pressed button carries a sign-in's token and code, and
+# «/start …» its token. Dotted, so that only these two places are hidden.
+Rails.application.config.filter_parameters += %w[callback_query.data message.text]

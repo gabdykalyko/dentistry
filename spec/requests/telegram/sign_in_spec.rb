@@ -329,6 +329,15 @@ RSpec.describe 'Telegram sign-in', type: :request do
       expect(offered.uniq.size).to eq(1)
     end
 
+    it "keeps the sign-in's token and code out of the log" do
+      start
+      question
+      expect(request.filtered_parameters.to_s).not_to include(token)
+      press('ok')
+      expect(request.filtered_parameters.to_s).not_to include(token, 'ok:')
+      expect(request.filtered_parameters.dig('callback_query', 'data')).to eq('[FILTERED]')
+    end
+
     it 'asks the app for the code too once TELEGRAM_CODE_REQUIRED is on' do
       allow(TelegramLogin).to receive(:code_required?).and_return(true)
 
