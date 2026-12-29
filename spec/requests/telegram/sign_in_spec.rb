@@ -295,6 +295,11 @@ RSpec.describe 'Telegram sign-in', type: :request do
       expect(poll(api: true)['status']).to eq('CONFIRMED')
     end
 
+    it 'tells whoever gets the plain button that a screen with a code means «Это не я»' do
+      start_answer(device: 'StomDoc, iPhone')
+      expect(question[:text]).to include('Это вход без кода', 'нажмите «Это не я»')
+    end
+
     it 'asks the app for the code too once TELEGRAM_CODE_REQUIRED is on' do
       allow(TelegramLogin).to receive(:code_required?).and_return(true)
 
