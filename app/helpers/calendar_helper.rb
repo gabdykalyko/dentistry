@@ -24,7 +24,8 @@ module CalendarHelper
     "#{style};left:calc(#{(100.0 * lane / lanes).round(2)}% + 2px);right:calc(#{(100.0 * (lanes - lane - 1) / lanes).round(2)}% + 2px)"
   end
 
-  def calendar_clock(minutes) = minutes.divmod(60).map { |part| part.to_s.rjust(2, '0') }.join(':')
+  # Midnight at the end of a day is 00:00 too.
+  def calendar_clock(minutes) = (minutes % (24 * 60)).divmod(60).map { |part| part.to_s.rjust(2, '0') }.join(':')
 
   # «30 мин», «1 ч», «1 ч 30 мин».
   def calendar_length(minutes)
@@ -40,10 +41,25 @@ module CalendarHelper
     calendar_path_with(busy: event.record.id) if event.busy?
   end
 
-  # Opens the panel for this doctor at this minute of the day.
-  def calendar_new_path(column, minute)
-    calendar_path_with(at: (column.date.in_time_zone + minute.minutes).strftime('%Y-%m-%dT%H:%M'), for: column.dentist.id)
+  # Opens the panel for this doctor at this minute of the day; with `to`, for
+  # the whole free stretch, to choose a time inside it.
+  def calendar_new_path(column, minute, to: nil)
+    calendar_path_with(at: (column.date.in_time_zone + minute.minutes).strftime('%Y-%m-%dT%H:%M'), for: column.dentist.id, until: to)
   end
+
+  # The half hours a visit or «занято» may start at inside the stretch, and
+  # those it may end at.
+  def stretch_starts(spot) = stretch_options(spot.from, spot.until - Appointment::DEFAULT_MINUTES)
+
+  # Chosen at first: the start of the stretch, or today what has not passed yet.
+  def stretch_first(spot)
+    return spot.from unless spot.at.today?
+
+    now = Time.current.seconds_since_midnight / 60
+    stretch_starts(spot).map(&:last).find { |minute| minute + Appointment::DEFAULT_MINUTES > now } || spot.from
+  end
+
+  def stretch_ends(spot) = stretch_options(spot.from + Appointment::DEFAULT_MINUTES, spot.until)
 
   def calendar_event_classes(event)
     event.visit? ? VISIT_CLASSES.fetch(event.record.status, TAKEN_CLASSES) : TAKEN_CLASSES
@@ -52,7 +68,7 @@ module CalendarHelper
   def calendar_event_title(event)
     return t("clinic_calendar.kinds.#{event.record.kind}") if event.busy?
 
-    event.visit? ? (event.record.patient_name || t('inbox.patient')) : t('clinic_calendar.elsewhere')
+    event.visit? ? (visit_patient_name(event.record) || t('inbox.patient')) : t('clinic_calendar.elsewhere')
   end
 
   # The second line: what the colour says, in words. In a doctor's own day the
@@ -74,7 +90,7 @@ module CalendarHelper
     return t('clinic_calendar.day_off') if column.day_off?
     return t('clinic_calendar.not_working') if column.hours.empty?
 
-    column.hours.map { |from, to| "#{calendar_clock(from)}–#{calendar_clock(to % (24 * 60))}" }.join(', ')
+    column.hours.map { |from, to| "#{calendar_clock(from)}–#{calendar_clock(to)}" }.join(', ')
   end
 
   # Only what is still to happen, or was confirmed and never answered for.
@@ -122,6 +138,10 @@ module CalendarHelper
   end
 
   private
+
+  def stretch_options(first, last)
+    first.step(last, Appointment::DEFAULT_MINUTES).map { |minute| [calendar_clock(minute), minute] }
+  end
 
   def calendar_time_option(time)
     clock = l(time, format: :hour)

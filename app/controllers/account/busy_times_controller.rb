@@ -9,7 +9,9 @@ module Account
     def create
       return redirect_to calendar_path_with, status: :see_other if asked_dentist.nil? || asked_time.nil?
 
-      return saved(t('clinic_calendar.time_closed'), at: asked_time) if saved?(asked_busy_time)
+      busy = asked_busy_time
+      return refused(t('clinic_calendar.end_before_start')) unless busy.ends_at > busy.starts_at
+      return saved(t('clinic_calendar.time_closed'), at: asked_time) if saved?(busy)
 
       refused(t('clinic_calendar.taken'))
     end
@@ -25,10 +27,13 @@ module Account
 
     private
 
+    # Until a time (chosen inside a free stretch) or for a length.
     def asked_busy_time
       kind = params[:kind] == 'break' ? 'break' : 'busy'
       minutes = LENGTHS.include?(params[:minutes].to_i) ? params[:minutes].to_i : LENGTHS.first
-      BusyTime.new(dentist_profile: asked_dentist, clinic: @clinic, kind:, starts_at: asked_time, ends_at: asked_time + minutes.minutes)
+      finish = minutes_param(:finish)
+      ends_at = finish ? asked_time.beginning_of_day + finish.minutes : chosen_start + minutes.minutes
+      BusyTime.new(dentist_profile: asked_dentist, clinic: @clinic, kind:, starts_at: chosen_start, ends_at:)
     end
 
     # Two «занято» at the same moment: the second is refused by the database.

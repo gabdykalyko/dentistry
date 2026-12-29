@@ -4,6 +4,8 @@ module Appointments
   module GQL
     module Appointments
       class Type < ::Types::BaseObject
+        include ::GraphqlAuthentication
+
         graphql_name 'Appointment'
 
         field :id, ID, null: false
@@ -23,7 +25,8 @@ module Appointments
         field :created_at, GraphQL::Types::ISO8601DateTime, null: false
         field :updated_at, GraphQL::Types::ISO8601DateTime, null: false
 
-        delegate :patient_name, :patient_phone, to: :object
+        def patient_name = (object.patient_name if object.patient_known_to?(current_user))
+        def patient_phone = (object.patient_phone if object.patient_known_to?(current_user))
 
         # Names match the GraphQL fields, which cannot end in a question mark.
         def cancellable # rubocop:disable Naming/PredicateMethod

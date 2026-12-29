@@ -26,7 +26,7 @@ module Account
       @request = find_request
       return redirect_to account_inbox_path, alert: t('visits.not_found') if @request.nil?
 
-      cabinet_page(@request.patient_name || t('inbox.patient'))
+      cabinet_page(helpers.visit_patient_name(@request) || t('inbox.patient'))
     end
 
     def update

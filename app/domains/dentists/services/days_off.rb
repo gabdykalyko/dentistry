@@ -41,6 +41,15 @@ module Dentists
       def save(day_off, keep)
         return failure('VALIDATION_ERROR', field: 'endsOn') unless day_off.valid?
 
+        DayOff.transaction do
+          # A booking under way is finished first and listed, or finds the day
+          # closed: never both saved without a word.
+          DentistTime.hold(@dentist.id)
+          close(day_off, keep)
+        end
+      end
+
+      def close(day_off, keep)
         affected = visits(day_off.dates)
         if keep != true && (affected.map(&:id) - keep).any?
           return failure(HAS_APPOINTMENTS, affected:)

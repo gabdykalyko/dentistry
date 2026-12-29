@@ -28,7 +28,7 @@
     <% if @affected.present? %>
       <div class="mb-3 rounded-2xl border border-danger/30 bg-danger-tint px-4 py-3 text-sm" role="alert">
         <p class="font-semibold text-danger"><%= t('schedule.affected', count: @affected.size) %></p>
-        <ul class="mt-1 text-ink"><% @affected.each do |visit| %><li><%= datetime_local(visit.requested_at) %> · <%= visit.patient_name %></li><% end %></ul>
+        <ul class="mt-1 text-ink"><% @affected.each do |visit| %><li><%= datetime_local(visit.requested_at) %> · <%= visit_patient_name(visit) %></li><% end %></ul>
         <p class="mt-1 text-ink-soft"><%= t('schedule.affected_hint') %></p>
       </div>
       <%= hidden_field_tag :confirm, @affected.map(&:id).join(','), id: nil %>

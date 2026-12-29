@@ -59,7 +59,43 @@ const askKnown = async (field: HTMLInputElement) => {
   if (known.length === 1 && name && !name.value) name.value = known[0].dataset.knownPatient ?? ''
 }
 
+// Another day or doctor brings the form anew. What was typed goes over from the
+// old one in the page itself, read at the last moment, never through the
+// address: a caller says who they are first and which day suits them after.
+let carrying: string | null = null
+let carried: [string, string][] = []
+const LEFT_BEHIND = ['_method', 'authenticity_token', 'to', 'for', 'time']
+
+const pickUp = () => {
+  const form = carrying ? panel()?.querySelector('form') : null
+  carried = form ? [...new FormData(form)].filter((pair): pair is [string, string] => typeof pair[1] === 'string' && !LEFT_BEHIND.includes(pair[0])) : []
+}
+const putDown = () => {
+  const form = carrying ? panel()?.querySelector('form') : null
+  if (!form) return
+  carried.forEach(([name, value]) => {
+    form.querySelectorAll<HTMLInputElement | HTMLSelectElement>(`[name="${name}"]`).forEach((field) => {
+      if (field instanceof HTMLInputElement && field.type === 'radio') field.checked = field.value === value
+      // Another doctor may not do this procedure: then none is chosen.
+      else if (field instanceof HTMLSelectElement) field.value = [...field.options].some((option) => option.value === value) ? value : ''
+      else field.value = value
+    })
+  })
+  form.querySelector<HTMLElement>(`[name="${carrying}"]`)?.focus()
+  const phone = form.querySelector<HTMLInputElement>('[data-known-phone]')
+  asked = ''
+  if (phone?.value) void askKnown(phone)
+  carrying = null
+}
+
 export function enableCalendar() {
+  document.addEventListener('turbo:before-frame-render', (event) => {
+    if ((event.target as HTMLElement).id === 'calendar_panel') pickUp()
+  })
+  document.addEventListener('turbo:frame-load', (event) => {
+    if ((event.target as HTMLElement).id === 'calendar_panel') putDown()
+  })
+
   window.setInterval(moveNow, 60_000)
   document.addEventListener('turbo:load', fadeToast)
   document.addEventListener('turbo:render', fadeToast)
@@ -110,14 +146,26 @@ export function enableCalendar() {
       if (choice) choice.checked = true
       return
     }
+    // «Занято» ends after it starts.
+    if (field?.matches('[data-busy-start]')) {
+      const finish = field.form?.querySelector<HTMLSelectElement>('[name="finish"]')
+      const start = Number(field.value)
+      if (finish && Number(finish.value) <= start) {
+        const later = [...finish.options].map((option) => Number(option.value)).filter((minute) => minute > start)
+        finish.value = String(later[1] ?? later[0])
+      }
+      return
+    }
     if (!field?.value) return
     if (field.matches('[data-calendar-date]')) field.form?.requestSubmit()
     // Another day in the panel's form: the same form with that day's times.
     if (field.matches('[data-calendar-reload]') && field.form) {
       const url = new URL(field.dataset.calendarReload ?? '', window.location.origin)
-      new FormData(field.form).forEach((value, name) => {
-        if (typeof value === 'string' && !['_method', 'authenticity_token', 'time', 'guest_phone', 'guest_name'].includes(name)) url.searchParams.set(name, value)
+      ;['to', 'for'].forEach((name) => {
+        const chosen = field.form?.elements.namedItem(name)
+        if (chosen instanceof HTMLInputElement || chosen instanceof HTMLSelectElement) url.searchParams.set(name, chosen.value)
       })
+      carrying = field.name
       panel()?.setAttribute('src', url.toString())
     }
   })

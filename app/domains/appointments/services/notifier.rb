@@ -110,9 +110,9 @@ module Appointments
       # them; escaped, because the message is HTML.
       def patient_link
         patient = appointment.patient
-        name = ERB::Util.h(patient&.full_name.presence || appointment.guest_name.to_s)
-        url = patient&.telegram_url
-        url ? %(<a href="#{ERB::Util.h(url)}">#{name}</a>) : name
+        name = h(patient.full_name)
+        url = patient.telegram_url
+        url ? %(<a href="#{h(url)}">#{name}</a>) : name
       end
 
       def h(text)
@@ -120,8 +120,11 @@ module Appointments
       end
 
       def clinic_text(event, locale, **extra)
-        I18n.t("notifications.clinic.#{event}",
-               patient: patient_link, dentist: h(appointment.dentist_profile.user.full_name),
+        # Whoever the clinic wrote in never agreed to be named to Telegram, whose
+        # servers are abroad: the message has the time and a link to the visit.
+        known = appointment.patient.present?
+        I18n.t("notifications.#{known ? 'clinic' : 'clinic_unnamed'}.#{event}",
+               patient: (patient_link if known), dentist: h(appointment.dentist_profile.user.full_name),
                clinic: h(appointment.clinic.bare_name),
                at: long(appointment.requested_at, locale),
                url: Auth::Services::BotMessage.site_url("/account/inbox/#{appointment.id}", locale:),

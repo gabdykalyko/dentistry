@@ -34,7 +34,7 @@
           <% @requests.each do |request| %>
             <tr id="<%= dom_id(request, :row) %>" class="align-middle">
               <td class="whitespace-nowrap px-5 py-3.5 font-semibold text-ink"><a href="<%= account_request_path(id: request) %>" class="hover:text-pine"><%= datetime_local(request.requested_at) %></a></td>
-              <td class="px-3 py-3.5 text-ink"><%= request.patient_name || '—' %></td>
+              <td class="px-3 py-3.5 text-ink"><%= visit_patient_name(request) || '—' %></td>
               <td class="px-3 py-3.5 text-ink-soft"><%= request.dentist_profile.user.full_name %><br><span class="text-ink-faint"><%= request.clinic.name %></span></td>
               <td class="px-3 py-3.5"><%= request_status_badge(request) %></td>
               <td class="px-5 py-3.5"><%= render 'account/inbox/actions', request:, classes: 'justify-end' %></td>
@@ -51,7 +51,7 @@
               <span class="font-semibold text-ink"><%= datetime_local(request.requested_at) %></span>
               <%= request_status_badge(request) %>
             </span>
-            <span class="mt-1 block text-lg text-ink"><%= request.patient_name || '—' %></span>
+            <span class="mt-1 block text-lg text-ink"><%= visit_patient_name(request) || '—' %></span>
             <span class="block text-sm text-ink-faint"><%= request.dentist_profile.user.full_name %> · <%= request.clinic.name %></span>
           </a>
         </li>

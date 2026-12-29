@@ -2,6 +2,7 @@
 
 class User < ApplicationRecord
   include BotLanguage
+  include Workplaces
   include PendingName
 
   # Beta: everyone signs in through the Telegram bot (Auth::Services::TelegramUpdate),

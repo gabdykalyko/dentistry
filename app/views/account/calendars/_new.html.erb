@@ -2,14 +2,14 @@
 <% spot = @spot %>
 <% busy = !entry_allowed? || params[:as] == 'busy' %>
 <% if spot.at %>
-  <p class="mt-1 text-sm text-ink"><%= l(spot.at.to_date, format: :long_day).upcase_first %>, <%= l(spot.at, format: :hour) %><br>
+  <p class="mt-1 text-sm text-ink"><%= l(spot.at.to_date, format: :long_day).upcase_first %>, <%= l(spot.at, format: :hour) %><%= "–#{calendar_clock(spot.until)}" if spot.stretch? %><br>
     <span class="text-ink-soft"><%= spot.dentist.user.full_name %></span></p>
 <% end %>
 <% if entry_allowed? && spot.at %>
   <nav class="mt-3 grid grid-cols-2 gap-1 rounded-2xl bg-sand p-1 text-center text-sm" aria-label="<%= t('clinic_calendar.kind') %>">
     <% [[t('inbox.patient'), nil], [t('clinic_calendar.just_busy'), 'busy']].each do |label, as| %>
       <% on = busy == (as == 'busy') %>
-      <a href="<%= calendar_path_with(at: spot.at.strftime('%Y-%m-%dT%H:%M'), for: spot.dentist.id, as:) %>" data-turbo-frame="calendar_panel" <%= tag.attributes(aria: { current: ('true' if on) }) %>
+      <a href="<%= calendar_path_with(at: spot.at.strftime('%Y-%m-%dT%H:%M'), for: spot.dentist.id, until: spot.until, as:) %>" data-turbo-frame="calendar_panel" <%= tag.attributes(aria: { current: ('true' if on) }) %>
          class="flex min-h-10 items-center justify-center rounded-xl <%= on ? 'bg-surface font-semibold text-ink' : 'text-ink-soft hover:text-ink' %>"><%= label %></a>
     <% end %>
   </nav>

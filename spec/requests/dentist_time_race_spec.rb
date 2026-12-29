@@ -19,7 +19,7 @@ RSpec.describe 'Two at once for one doctor', type: :model do
   before { ClinicMembership.create!(clinic:, dentist_profile: profile, status: :active) }
 
   after do
-    [Appointment, BusyTime, AnalyticsEvent].each(&:delete_all)
+    [Appointment, BusyTime, DayOff, AnalyticsEvent].each(&:delete_all)
     clinic.destroy!
     User.destroy_all
   end
@@ -71,6 +71,19 @@ RSpec.describe 'Two at once for one doctor', type: :model do
       expect(race(request(patients.first, at:), entry)).to eq(1)
     end
     expect(Appointment.count).to eq(5)
+  end
+
+  # QA4, finding 6: both used to pass, and the clinic closed the day without a
+  # word about the request on it.
+  it 'either lists the booking to whoever closes the day or refuses it', :aggregate_failures do
+    8.times do |day|
+      at = time + day.days
+      closing = lambda do
+        Dentists::Services::DaysOff.new(DentistProfile.find(profile.id), clinic:).add(starts_on: at.to_date, ends_on: at.to_date).success?
+      end
+      expect(race(request(patients.first, at:), closing)).to eq(1)
+    end
+    expect(Appointment.count + DayOff.count).to eq(8)
   end
 
   it 'gives it to the patient or to «занято», never to both', :aggregate_failures do

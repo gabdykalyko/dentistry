@@ -47,7 +47,17 @@ module VisitTime
   # Live visits are the exclusion constraint's to refuse; it does not cover the
   # completed ones.
   def dentist_time_taken?
+    return true if closed_day?
+
     BusyTime.where(dentist_profile_id:).overlapping(requested_at, ends_at).exists? ||
       self.class.completed.where(dentist_profile_id:).where.not(id:).overlapping(requested_at, ends_at).exists?
+  end
+
+  # Closed while this visit was being made (Dentists::Services::DaysOff holds
+  # the same lock). A visit already on a closed day may still change its length.
+  def closed_day?
+    return false unless new_record? || requested_at_changed?
+
+    DayOff.where(dentist_profile_id:).at_clinic(clinic_id).covering([requested_at.to_date]).exists?
   end
 end

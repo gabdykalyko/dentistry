@@ -55,7 +55,7 @@ module Appointments
         end
 
         def guest_field_errors(errors)
-          code_map = { %i[requested_at invalid] => SLOT_TAKEN_ERROR }
+          code_map = { %i[requested_at invalid] => SLOT_TAKEN_ERROR, %i[requested_at taken] => SLOT_TAKEN_ERROR }
 
           validation_errors_for(errors, code_map:).map do |error|
             error[:field] = guest_field_name(error[:field]) if error[:field].present?

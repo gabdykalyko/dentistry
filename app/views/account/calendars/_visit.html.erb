@@ -16,8 +16,8 @@
   <% if visit.patient&.telegram_url %>
     <a href="<%= visit.patient.telegram_url %>" target="_blank" rel="noopener" class="inline-flex min-h-10 items-center gap-2 rounded-full border border-line px-4 text-sm font-semibold text-pine-strong transition hover:border-pine hover:bg-pine-tint"><%= line_icon(:chat, classes: 'h-5 w-5') %><%= t('inbox.write_telegram') %></a>
   <% end %>
-  <% if visit.patient_phone %>
-    <a href="tel:<%= visit.patient_phone %>" class="inline-flex min-h-10 items-center rounded-full border border-line px-4 text-sm font-semibold text-ink transition hover:bg-sand"><%= t('inbox.call', phone: visit.patient_phone) %></a>
+  <% if visit_patient_phone(visit) %>
+    <a href="tel:<%= visit_patient_phone(visit) %>" class="inline-flex min-h-10 items-center rounded-full border border-line px-4 text-sm font-semibold text-ink transition hover:bg-sand"><%= t('inbox.call', phone: visit_patient_phone(visit)) %></a>
   <% end %>
   <% if calendar_movable?(visit) %>
     <a href="<%= calendar_path_with(visit: visit.id, move: 1) %>" data-turbo-frame="calendar_panel" class="inline-flex min-h-10 items-center gap-2 rounded-full border border-line px-4 text-sm font-semibold text-ink transition hover:bg-sand"><%= line_icon(:clock, classes: 'h-5 w-5') %><%= t('clinic_calendar.move') %></a>

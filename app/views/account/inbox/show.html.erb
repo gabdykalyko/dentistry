@@ -4,7 +4,7 @@
 <main class="max-w-2xl">
   <a href="<%= account_inbox_path %>" class="text-sm text-ink-faint transition hover:text-ink">← <%= t('cabinet.items.inbox') %></a>
   <div class="mt-3 flex flex-wrap items-center gap-3">
-    <h1 class="text-3xl text-ink sm:text-4xl"><%= request.patient_name || t('inbox.patient') %></h1>
+    <h1 class="text-3xl text-ink sm:text-4xl"><%= visit_patient_name(request) || t('inbox.patient') %></h1>
     <%= request_status_badge(request) %>
   </div>
 
@@ -26,8 +26,8 @@
       <a href="<%= request.patient.telegram_url %>" target="_blank" rel="noopener"
          class="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-surface px-5 text-sm font-semibold text-pine-strong transition hover:border-pine hover:bg-pine-tint"><%= line_icon(:chat, classes: 'h-5 w-5') %><%= t('inbox.write_telegram') %></a>
     <% end %>
-    <% if request.patient_phone %>
-      <a href="tel:<%= request.patient_phone %>" class="inline-flex min-h-11 items-center rounded-full border border-line bg-surface px-5 text-sm font-semibold text-ink transition hover:bg-sand"><%= t('inbox.call', phone: request.patient_phone) %></a>
+    <% if visit_patient_phone(request) %>
+      <a href="tel:<%= visit_patient_phone(request) %>" class="inline-flex min-h-11 items-center rounded-full border border-line bg-surface px-5 text-sm font-semibold text-ink transition hover:bg-sand"><%= t('inbox.call', phone: visit_patient_phone(request)) %></a>
     <% end %>
   </div>
 

@@ -5,6 +5,8 @@
 # the product exists to avoid. The text is HTML, already escaped by its author.
 class TelegramMessageJob < ApplicationJob
   queue_as :default
+  # The text names people, and an enqueued job writes its arguments to the log.
+  self.log_arguments = false
 
   retry_on Auth::Services::TelegramBot::Failed, wait: :polynomially_longer, attempts: 5
 

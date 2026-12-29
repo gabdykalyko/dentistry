@@ -563,6 +563,12 @@ ru:
       reminder:
         title: Завтра приём у стоматолога
         body: Откройте, чтобы посмотреть время и адрес.
+    clinic_unnamed:
+      new_request: "Новая запись: клиника «%{clinic}», врач %{dentist}, %{at}. Открыть: %{url}"
+      cancelled: "Пациент отменил запись. Врач: %{dentist}, %{clinic}, %{at}. Открыть: %{url}"
+      moved_by_clinic: "Клиника «%{clinic}» перенесла запись к вам: %{at}. Было %{was}. Открыть: %{url}"
+      cancelled_by_clinic: "Клиника «%{clinic}» отменила запись к вам: %{at}. Открыть: %{url}"
+      rejected_by_clinic: "Клиника «%{clinic}» отклонила заявку к вам: %{at}. Открыть: %{url}"
     clinic:
       moved_by_clinic: "Клиника «%{clinic}» перенесла запись к вам: %{patient}. Было %{was}, стало %{at}."
       rejected_by_clinic: "Клиника «%{clinic}» отклонила заявку к вам: %{patient}, %{at}."
@@ -722,6 +728,7 @@ ru:
     time_closed: Время закрыто.
     time_freed: Время снова свободно.
     taken: В это время врач уже занят. Выберите другое время или короче.
+    end_before_start: Конец должен быть позже начала.
     doctor_day: День врача
     closed_until: Не принимает по
     close_day: Закрыть день врачу

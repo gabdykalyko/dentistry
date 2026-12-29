@@ -246,6 +246,27 @@ RSpec.describe DemoData, :aggregate_failures do
       Post.create!(kind: :fact, title: 'Факт', status: :published, reviewed_by_dentist_id: demo.dentist_profile_id)
     end
 
+    def invite(user, clinic)
+      invitation = Clinics::Services::AdminRights.new(clinic.owners.first).invite(clinic:).invitation
+      Clinics::Services::AdminRights.new(user).accept(invitation.token).admin
+    end
+
+    # The owner looks at the calendar as an administrator of a demo clinic.
+    it 'keeps a real administrator’s seat through a fill, and takes out only the seat' do
+      described_class.fill!
+      demo = Clinic.find(described_class.id(:clinic, 1))
+      seat = invite(patient, demo)
+      account = patient.reload.attributes
+
+      described_class.fill!
+      expect([seat.reload.status, patient.reload.managed_clinics]).to eq(['active', [demo]])
+      expect(patient.attributes).to eq(account)
+
+      described_class.remove!
+      expect(patient.reload.attributes).to eq(account)
+      expect([ClinicAdmin.count, ClinicAdminInvitation.count]).to eq([0, 0])
+    end
+
     it 'takes out the demo data only and leaves real accounts, clinics and visits' do
       real = Appointment.create!(patient:, clinic:, dentist_profile: dentist, requested_at: 2.days.from_now.change(hour: 10))
       described_class.fill!

@@ -58,6 +58,9 @@ On the server, after the change is deployed:
 2. In Coolify, the app's environment variables: add `DEMO_DATA` = `on`,
    leave `SEO_INDEXING` unset, and redeploy.
 3. In Coolify's terminal for the web container: `bin/rails demo:fill`.
+   A real person can be made an administrator of a demo clinic (an invitation,
+   as any admin): `demo:fill` keeps the seat, `demo:remove` takes it out with
+   the clinic and leaves the account.
 4. Check: the note at the top of the site and under `/kk`, `/dentists/almaty`
    lists the demo dentists, `/robots.txt` disallows everything.
 

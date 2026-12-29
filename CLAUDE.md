@@ -170,7 +170,10 @@ Each is one line; the reasoning is in `docs/decisions.md`.
   visit and a busy time cannot both take it.
 - The phone lookup (`KnownPatients`) takes a whole number and searches this
   clinic's visits only. Names and phones go in no address, log, Sentry event or
-  push.
+  push, and a patient written in by the clinic is never named in Telegram.
+- In a view, a visit's patient comes from `visit_patient_name`/`_phone`: a doctor
+  no longer in the clinic does not see whom it wrote in
+  (`Appointment#patient_known_to?`).
 - A clinic never sees another clinic's patients: in its calendar the doctor is
   only «занят в другом месте», and the row is never loaded (`CalendarEvents`).
 - Request caps are per account (`Appointment.patient_limit_reached?`).
@@ -226,6 +229,8 @@ Each is one line; the reasoning is in `docs/decisions.md`.
   stack until ILIKE measurably fails. Distance ("Рядом") is decimals on
   `Clinic` and a formula in SQL (`GeoPoint`), not PostGIS. A patient's point is
   rounded to ~100 m and never stored.
+- A migration outside a transaction must survive being run again halfway
+  (`Migrations::RepeatableIndex`).
 - Migrations go through `strong_migrations`. When it stops one, follow its
   recipe; wrapping the code in `safety_assured` needs a comment saying why.
 - Analytics events (`AnalyticsEvent`) never identify a person: no user id,
