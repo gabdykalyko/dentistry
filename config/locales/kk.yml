@@ -56,6 +56,7 @@ kk:
   date:
     formats:
       long_day: "%-d %B, %A"
+      day_and_month: "%-d %B"
       default: "%d.%m.%Y"
       day_month: "%-d %b, %a"
       weekday: "%a"
@@ -572,6 +573,8 @@ kk:
       clinics: Клиника
     items:
       procedures: Менің ем-шараларым
+      calendar: Күнтізбе
+      my_day: Менің күнім
       visits: Менің жазбаларым
       profile: Профиль
       inbox: Өтінімдер
@@ -583,6 +586,7 @@ kk:
       clinics: Менің клиникаларым
       register_clinic: Клиниканы тіркеу
     tabs:
+      day: Күн
       search: Іздеу
       visits: Жазбаларым
       inbox: Өтінімдер
@@ -639,6 +643,36 @@ kk:
       pending_dentist: Сіздің жауабыңызды күтуде
       active: Осында жұмыс істейсіз
       rejected: Қабылданбады
+  clinic_calendar:
+    heading: Күнтізбе
+    clinics: Клиникалар
+    doctors: Дәрігерлер
+    today: Бүгін
+    day: Күн
+    week: Апта
+    previous_day: Алдыңғы күн
+    next_day: Келесі күн
+    previous_week: Алдыңғы апта
+    next_week: Келесі апта
+    pick_date: Күнді таңдау
+    show: Көрсету
+    close: Жабу
+    hours:
+      one: "%{count} сағ"
+      other: "%{count} сағ"
+    minutes:
+      one: "%{count} мин"
+      other: "%{count} мин"
+    free: Бос
+    break: Үзіліс
+    closed: Дәрігер қабылдамайды
+    day_off: Демалыс
+    not_working: Қабылдау жоқ
+    elsewhere: Басқа жерде бос емес
+    no_doctors: Клиникада әзірге дәрігер жоқ
+    no_doctors_body: Командаға дәрігер қосыңыз, оның күні осы жерде көрінеді.
+    add_doctor: Дәрігер қосу
+
   schedule:
     by_clinic_hours: Өз қабылдау уақытыңыз әлі қойылмаған — жазылу клиниканың жұмыс уақыты бойынша жүреді. Оны клиника нақтылай алады.
     affected:

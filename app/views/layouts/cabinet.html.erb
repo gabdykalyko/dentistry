@@ -3,8 +3,11 @@
     (a stranger opening /visits) the page is a plain public one. %>
 <% content_for :cabinet do %>
   <% if current_user %>
-    <div class="mx-auto max-w-6xl px-4 pb-6 pt-6 lg:grid lg:grid-cols-[13.5rem_minmax(0,1fr)] lg:gap-10 lg:px-6 lg:pt-10">
-      <%= render 'cabinet/menu' %>
+    <%# The calendar needs the whole width: `wide` names the role whose pages
+        stand in a row over it instead of the menu beside it. %>
+    <% wide = content_for?(:wide) %>
+    <div class="<%= wide ? 'mx-auto max-w-[110rem] px-4 pb-6 pt-4 lg:px-6' : 'mx-auto max-w-6xl px-4 pb-6 pt-6 lg:grid lg:grid-cols-[13.5rem_minmax(0,1fr)] lg:gap-10 lg:px-6 lg:pt-10' %>">
+      <%= wide ? render('cabinet/row', role: content_for(:wide).to_sym) : render('cabinet/menu') %>
       <div class="min-w-0">
         <%= render 'cabinet/flash' %>
         <%= render 'cabinet/procedures_hint' %>

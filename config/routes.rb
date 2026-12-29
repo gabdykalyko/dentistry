@@ -138,6 +138,11 @@ Rails.application.routes.draw do
     get 'account/schedule' => 'account/schedules#show', as: :account_schedule
     post 'account/days_off' => 'account/days_off#create', as: :account_days_off
     delete 'account/days_off/:id' => 'account/days_off#destroy', as: :account_day_off
+    # The calendar: the way in, a clinic's day or doctor's week, a doctor's own.
+    # Not under account/clinics: those addresses open the app, which has none.
+    get 'account/calendar' => 'account/calendars#index', as: :account_calendar
+    get 'account/calendar/:clinic_id' => 'account/calendars#show', as: :account_clinic_calendar
+    get 'account/my-day' => 'account/calendars#mine', as: :account_my_day
     get 'account/inbox' => 'account/inbox#index', as: :account_inbox
     get 'account/inbox/:id' => 'account/inbox#show', as: :account_request
     patch 'account/inbox/:id' => 'account/inbox#update'

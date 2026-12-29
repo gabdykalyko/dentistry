@@ -1,0 +1,79 @@
+<%# The calendar: a grid on a computer and a tablet, a list of one doctor's day
+    on a phone. Both are in the page and the width chooses. %>
+<% content_for :wide, @clinic ? 'clinics' : 'doctor' %>
+<% content_for :head do %><%= turbo_refreshes_with method: :morph, scroll: :preserve %><% end %>
+<% calendar_streams.each do |stream| %><%= turbo_stream_from(*stream) %><% end %>
+<% dates = week? ? date.all_week.to_a : [date] %>
+<% step = week? ? 7 : 1 %>
+<% pill = 'inline-flex min-h-10 items-center rounded-full border px-4 text-sm transition' %>
+<% off = 'border-line bg-surface text-ink-soft hover:border-line-strong' %>
+<% on = 'border-pine bg-pine-tint font-semibold text-pine-strong' %>
+<main>
+  <% if @clinic && @clinics.size > 1 %>
+    <nav class="mb-3 flex flex-wrap gap-2" aria-label="<%= t('clinic_calendar.clinics') %>">
+      <% @clinics.each do |clinic| %>
+        <a href="<%= account_clinic_calendar_path(clinic_id: clinic, date: date.iso8601) %>" <%= tag.attributes(aria: { current: ('true' if clinic == @clinic) }) %>
+           class="<%= pill %> <%= clinic == @clinic ? on : off %>"><%= clinic.name %></a>
+      <% end %>
+    </nav>
+  <% end %>
+
+  <div class="flex flex-wrap items-center gap-2">
+    <h1 class="mr-2 w-full text-2xl text-ink sm:text-3xl md:w-auto"><%= calendar_heading(dates) %></h1>
+    <a href="<%= calendar_path_with(date: (date - step).iso8601) %>" class="<%= pill %> <%= off %> <%= 'max-md:hidden' unless week? %>" aria-label="<%= t(week? ? 'clinic_calendar.previous_week' : 'clinic_calendar.previous_day') %>">←</a>
+    <a href="<%= calendar_path_with(date: nil) %>" class="<%= pill %> <%= dates.include?(Date.current) ? on : off %>"><%= t('clinic_calendar.today') %></a>
+    <a href="<%= calendar_path_with(date: (date + step).iso8601) %>" class="<%= pill %> <%= off %> <%= 'max-md:hidden' unless week? %>" aria-label="<%= t(week? ? 'clinic_calendar.next_week' : 'clinic_calendar.next_day') %>">→</a>
+    <%= form_with url: calendar_path_with, method: :get, class: 'contents' do |form| %>
+      <%= hidden_field_tag :view, params[:view], id: nil if week? %>
+      <%= hidden_field_tag :dentist, params[:dentist], id: nil if params[:dentist].present? %>
+      <%= form.date_field :date, value: date, 'aria-label': t('clinic_calendar.pick_date'), data: { calendar_date: true },
+                                 class: 'min-h-10 rounded-full border border-line bg-surface px-3 text-sm text-ink-soft max-sm:hidden' %>
+      <noscript><%= form.submit t('clinic_calendar.show'), name: nil, class: "#{pill} #{off}" %></noscript>
+    <% end %>
+    <div class="flex gap-2">
+      <a href="<%= calendar_path_with(view: nil) %>" <%= tag.attributes(aria: { current: ('true' unless week?) }) %> class="<%= pill %> <%= week? ? off : on %>"><%= t('clinic_calendar.day') %></a>
+      <a href="<%= calendar_path_with(view: 'week') %>" <%= tag.attributes(aria: { current: ('true' if week?) }) %> class="<%= pill %> <%= week? ? on : off %>"><%= t('clinic_calendar.week') %></a>
+    </div>
+  </div>
+
+  <% if @calendar.everyone.empty? %>
+    <%= render 'shared/empty_state', title: t('clinic_calendar.no_doctors'), body: t('clinic_calendar.no_doctors_body'),
+                                     actions: [[t('clinic_calendar.add_doctor'), account_clinic_path(id: @clinic, anchor: 'team'), :primary]] %>
+  <% else %>
+    <% columns = @calendar.columns %>
+    <% listed = week? ? columns : [columns.find { |column| column.dentist.id == params[:dentist] } || columns.first] %>
+
+    <% unless week? %>
+      <%# A phone: the days of this week, then whose day it is. %>
+      <nav class="mt-3 grid grid-cols-[2rem_repeat(7,minmax(0,1fr))_2rem] items-center gap-0.5 md:hidden" aria-label="<%= t('clinic_calendar.pick_date') %>">
+        <a href="<%= calendar_path_with(date: (date - 7).iso8601) %>" aria-label="<%= t('clinic_calendar.previous_week') %>" class="flex min-h-12 items-center justify-center text-ink-soft">←</a>
+        <% date.all_week.each do |day| %>
+          <a href="<%= calendar_path_with(date: day.iso8601) %>" <%= tag.attributes(aria: { current: ('date' if day == date) }) %>
+             class="flex min-h-12 flex-col items-center justify-center rounded-2xl text-xs <%= day == date ? 'bg-pine text-white' : 'text-ink-faint' %>">
+            <span><%= l(day, format: :weekday) %></span><span class="text-base font-bold <%= 'text-ink' unless day == date %>"><%= day.day %></span>
+          </a>
+        <% end %>
+        <a href="<%= calendar_path_with(date: (date + 7).iso8601) %>" aria-label="<%= t('clinic_calendar.next_week') %>" class="flex min-h-12 items-center justify-center text-ink-soft">→</a>
+      </nav>
+    <% end %>
+    <% if @clinic && @calendar.everyone.size > 1 %>
+      <nav class="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 <%= 'md:hidden' unless week? %>" aria-label="<%= t('clinic_calendar.doctors') %>">
+        <% (week? ? @calendar.everyone : columns.map(&:dentist)).each do |dentist| %>
+          <% chosen = listed.first.dentist == dentist %>
+          <a href="<%= calendar_path_with(dentist: dentist.id) %>" <%= tag.attributes(aria: { current: ('true' if chosen) }) %>
+             class="<%= pill %> shrink-0 whitespace-nowrap <%= chosen ? on : off %>"><%= dentist.user.full_name %></a>
+        <% end %>
+      </nav>
+    <% end %>
+
+    <div class="mt-4 xl:flex xl:items-start xl:gap-4">
+      <div class="min-w-0 xl:flex-1">
+        <%= render 'account/calendars/grid', columns:, range: @calendar.range %>
+        <div class="space-y-6 md:hidden">
+          <% listed.each do |column| %><%= render 'account/calendars/list', column: %><% end %>
+        </div>
+      </div>
+      <%= render 'account/calendars/panel' %>
+    </div>
+  <% end %>
+</main>

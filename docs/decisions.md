@@ -17,6 +17,27 @@ deleting it.
 - **Rejected**: a full scheduling engine. Clinics already run a calendar
   somewhere. Competing with it before the marketplace has supply is building
   the back office before the shop.
+- **Revised 2026-12-29, the owner's decision**: the clinic gets a calendar of
+  its own (`/account/calendar`), because free times on the site are true only
+  when every visit is in it. Still a calendar, not a CRM: no medical records,
+  cash desk, stock, payroll or mailings.
+
+### The clinic's calendar
+- **Decided 2026-12-29**, from the owner's own practice as a dentist: the
+  clinic's administrator keeps the schedule. So the main screen is the day with
+  all doctors side by side on a computer, and it is the first page of the
+  clinic's cabinet; a phone shows one doctor's day as a list.
+- **Picked**: a server-rendered page (`Account::CalendarsController`,
+  `Appointments::Services::Calendar`) with one Turbo frame for the panel; the
+  script only closes the panel, moves the line of the current time and keeps an
+  open panel through a live refresh.
+- **Another clinic's patients never reach the page.** For a doctor working in
+  two clinics the other visits are read as times only (`visits_elsewhere`
+  plucks no names) and shown as «Занят в другом месте».
+- **Addresses** are under `/account/calendar`, not `/account/clinics/…`: the
+  latter open the installed app, which has no calendar yet.
+- **Rejected**: a JavaScript calendar library. The page is a grid of blocks, and
+  a library would bring its own look, dates and time zones.
 
 ### One account system, and a patient is created from the booking
 - **Picked**: one `User` for everyone. Dentist, clinic admin and membership are
