@@ -78,9 +78,11 @@ class TelegramLogin < ApplicationRecord
     pending? && !expired?
   end
 
-  # Hands out the confirmed login exactly once, even to two polls at once.
+  # Hands out the confirmed login exactly once, even to two polls at once, and
+  # only within its ten minutes: a confirmed one nobody collected goes stale.
   def claim! # rubocop:disable Naming/PredicateMethod -- it acts; the boolean says whether it did
-    self.class.where(id:, status: 'confirmed').update_all(status: 'used', updated_at: Time.current) == 1 # rubocop:disable Rails/SkipsModelValidations
+    self.class.where(id:, status: 'confirmed').where('expires_at > ?', Time.current)
+        .update_all(status: 'used', updated_at: Time.current) == 1 # rubocop:disable Rails/SkipsModelValidations
   end
 
   def deep_link(bot_username)

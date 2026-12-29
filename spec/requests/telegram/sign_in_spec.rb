@@ -300,6 +300,14 @@ RSpec.describe 'Telegram sign-in', type: :request do
       expect(question[:text]).to include('Это вход без кода', 'нажмите «Это не я»')
     end
 
+    it 'does not hand out a confirmed sign-in after its ten minutes' do
+      start
+      press('ok')
+      travel 11.minutes do
+        expect(poll).to include('status' => 'EXPIRED', 'token' => nil, 'user' => nil)
+      end
+    end
+
     it 'asks the app for the code too once TELEGRAM_CODE_REQUIRED is on' do
       allow(TelegramLogin).to receive(:code_required?).and_return(true)
 
