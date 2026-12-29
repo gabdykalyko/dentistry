@@ -32,11 +32,25 @@ module CalendarHelper
      (t('clinic_calendar.minutes', count: rest) if rest.positive?)].compact.join(' ')
   end
 
+  # Where a click on the event leads: nowhere for another clinic's.
+  def calendar_event_path(event)
+    return calendar_path_with(visit: event.record.id) if event.visit?
+
+    calendar_path_with(busy: event.record.id) if event.busy?
+  end
+
+  # Opens the panel for this doctor at this minute of the day.
+  def calendar_new_path(column, minute)
+    calendar_path_with(at: (column.date.in_time_zone + minute.minutes).strftime('%Y-%m-%dT%H:%M'), for: column.dentist.id)
+  end
+
   def calendar_event_classes(event)
     event.visit? ? VISIT_CLASSES.fetch(event.record.status, TAKEN_CLASSES) : TAKEN_CLASSES
   end
 
   def calendar_event_title(event)
+    return t("clinic_calendar.kinds.#{event.record.kind}") if event.busy?
+
     event.visit? ? (event.record.patient_name || t('inbox.patient')) : t('clinic_calendar.elsewhere')
   end
 

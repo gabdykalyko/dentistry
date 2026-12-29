@@ -7,7 +7,7 @@ module BookingHelper
       clinic = membership.clinic
       { id: clinic.id, name: clinic.name, city: clinic.city,
         whatsappUrl: booking_whatsapp_url(dentist, clinic),
-        freeTimes: (Appointments::Services::FreeFormTimes.new(dentist.id).days if membership.bookable_hours.empty?) }.compact
+        freeTimes: (Appointments::Services::FreeFormTimes.new(membership).days if membership.bookable_hours.empty?) }.compact
     end
   end
 end

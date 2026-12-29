@@ -45,12 +45,12 @@ module BookingTime
   def free_form_time?
     at = requested_at.in_time_zone
     FREE_FORM_MINUTES.cover?((at.hour * 60) + at.min) && (at.min % 30).zero? &&
-      DayOff.where(dentist_profile_id:).upcoming.none? { |day_off| day_off.dates.cover?(at.to_date) } && !dentist_busy?
+      DayOff.where(dentist_profile_id:).at_clinic(clinic_id).upcoming.none? { |day_off| day_off.dates.cover?(at.to_date) } && !dentist_busy?
   end
 
   def dentist_busy?
     finder = ::Appointments::Services::SlotFinder
     day = requested_at.to_date
-    finder.busy?(finder.taken(dentist_profile_id, from: day, to: day).pluck(:requested_at), requested_at)
+    finder.busy?(finder.taken(dentist_profile_id, from: day, to: day)[dentist_profile_id], requested_at)
   end
 end

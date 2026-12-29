@@ -82,10 +82,14 @@
             <% @days_off.each do |day_off| %>
               <li class="flex items-center justify-between gap-4 px-5 py-3.5">
                 <span class="text-ink">
-                  <%= day_off.starts_on == day_off.ends_on ? l(day_off.starts_on, format: :long) : "#{l(day_off.starts_on, format: :long)} — #{l(day_off.ends_on, format: :long)}" %>
+                  <%= "#{day_off.clinic.bare_name}: " if day_off.clinic %><%= day_off.starts_on == day_off.ends_on ? l(day_off.starts_on, format: :long) : "#{l(day_off.starts_on, format: :long)} — #{l(day_off.ends_on, format: :long)}" %>
                 </span>
-                <%= button_to t('schedule.remove'), account_day_off_path(id: day_off), method: :delete,
-                              class: 'min-h-10 px-2 text-sm text-ink-faint underline underline-offset-2 transition hover:text-danger' %>
+                <% if day_off.clinic %>
+                  <span class="text-sm text-ink-faint"><%= t('schedule.closed_by_clinic') %></span>
+                <% else %>
+                  <%= button_to t('schedule.remove'), account_day_off_path(id: day_off), method: :delete,
+                                class: 'min-h-10 px-2 text-sm text-ink-faint underline underline-offset-2 transition hover:text-danger' %>
+                <% end %>
               </li>
             <% end %>
           </ul>

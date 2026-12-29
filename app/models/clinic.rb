@@ -26,6 +26,8 @@ class Clinic < ApplicationRecord
   has_many :clinic_services, dependent: :destroy
   has_many :services, through: :clinic_services
   has_many :appointments, dependent: :destroy
+  has_many :busy_times, dependent: :destroy
+  has_many :days_off, class_name: 'DayOff', dependent: :destroy
   has_many :reviews, as: :reviewable, dependent: :destroy
 
   enum :status, { pending: 'pending', approved: 'approved', rejected: 'rejected' }

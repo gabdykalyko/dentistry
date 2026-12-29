@@ -6,12 +6,14 @@ module Account
   # cabinet. «Мой день» is the same calendar for a doctor: their own visits at
   # every clinic they work in.
   class CalendarsController < CabinetController
-    # How far a date in the address may be: a typo must not build the year 9999.
-    REACH = 1.year
+    include CalendarAddress
 
     before_action :require_sign_in
-    before_action :find_clinic, only: :show
-    before_action :find_dentist, only: :mine
+    before_action :find_clinic, if: -> { params[:clinic_id] }
+    before_action :find_dentist, unless: -> { params[:clinic_id] || action_name == 'index' }
+
+    # A free moment that was clicked: whose and when.
+    Spot = Data.define(:dentist, :at)
 
     # The way in: a clinic's admin to their clinic, a doctor to their own day.
     def index
@@ -22,26 +24,81 @@ module Account
     end
 
     def show
-      @clinics = current_user.managed_clinics.order(:name).to_a
-      @calendar = calendar { |dates, dentist_id| Appointments::Services::Calendar.for_clinic(@clinic, dates:, dentist_id:) }
-      @pending = @clinic.appointments.pending.count
-      render_calendar(t('clinic_calendar.heading'))
+      render_calendar
     end
 
     def mine
-      @calendar = Appointments::Services::Calendar.for_dentist(@dentist, dates:)
-      render_calendar(t('cabinet.items.my_day'))
+      render_calendar
     end
 
     private
 
-    def render_calendar(heading)
-      @visit = visits.find_by(id: params[:visit]) if params[:visit].present?
+    def render_calendar(status: :ok)
+      load_calendar
+      load_panel
       # A click in the grid asks only for the panel beside it.
-      return render partial: 'account/calendars/panel' if turbo_frame_request?
+      return render partial: 'account/calendars/panel', status: status if turbo_frame_request?
 
-      cabinet_page(heading)
-      render :show
+      cabinet_page(t(@clinic ? 'clinic_calendar.heading' : 'cabinet.items.my_day'))
+      render 'account/calendars/show', status:
+    end
+
+    def load_calendar
+      return @calendar = Appointments::Services::Calendar.for_dentist(@dentist, dates:) if @clinic.nil?
+
+      @clinics = current_user.managed_clinics.order(:name).to_a
+      @pending = @clinic.appointments.pending.count
+      @calendar = calendar { |dates, dentist_id| Appointments::Services::Calendar.for_clinic(@clinic, dates:, dentist_id:) }
+    end
+
+    # What the address asks to open beside the grid, if it is this calendar's.
+    def load_panel
+      @visit = visits.find_by(id: params[:visit]) if params[:visit].present?
+      @busy = busy_times.find_by(id: params[:busy]) if params[:busy].present?
+      @spot = Spot.new(dentist: asked_dentist, at: asked_time) if asked_dentist && asked_time
+      @doctor_day = asked_doctor_day if @clinic
+    end
+
+    def asked_doctor_day = @calendar.everyone.find { |dentist| dentist.id == params[:doctor] }
+
+    # Whose time is being taken: a working doctor of this clinic, or oneself.
+    def asked_dentist
+      return @dentist if @clinic.nil?
+
+      @asked_dentist ||= @clinic.clinic_memberships.active.includes(dentist_profile: :user)
+                                .find_by(dentist_profile_id: params[:for])&.dentist_profile
+    end
+
+    # A wall clock time in Almaty, not before today.
+    def asked_time
+      time = Time.zone.strptime(params[:at].to_s, '%Y-%m-%dT%H:%M')
+      time if time >= Time.current.beginning_of_day
+    rescue ArgumentError
+      nil
+    end
+
+    # Those of another clinic are not to be opened, not even by their address.
+    def busy_times
+      scope = BusyTime.includes(dentist_profile: :user)
+      return scope.where(dentist_profile_id: @dentist.id) if @clinic.nil?
+
+      scope.where(dentist_profile_id: @clinic.clinic_memberships.active.select(:dentist_profile_id), clinic_id: [nil, @clinic.id])
+    end
+
+    # Saved: the page underneath is asked again, wherever it stands.
+    def saved(notice, at: nil)
+      flash[:notice] = notice
+      back = calendar_path_with(date: (at&.to_date || date).iso8601, at: nil, for: nil)
+      respond_to do |format|
+        format.turbo_stream { render turbo_stream: [turbo_stream.update('calendar_panel', ''), turbo_stream.refresh(request_id: nil)] }
+        format.html { redirect_to back, status: :see_other }
+      end
+    end
+
+    # The same panel again, with what is wrong.
+    def refused(problem)
+      @problem = problem
+      render_calendar(status: :unprocessable_content)
     end
 
     def visits
@@ -58,32 +115,6 @@ module Account
 
       @chosen ||= everyone.first
       yield(dates, @chosen&.id)
-    end
-
-    helper_method def week? = params[:view] == 'week'
-
-    helper_method def date
-      @date ||= begin
-        Date.iso8601(params[:date].to_s).clamp(Date.current - REACH, Date.current + REACH)
-      rescue Date::Error
-        Date.current
-      end
-    end
-
-    def dates = week? ? date.all_week.to_a : [date]
-
-    # This calendar with something changed: another day, doctor, view or panel.
-    helper_method def calendar_path_with(**changes)
-      query = { date: params[:date] && date.iso8601, view: params[:view].presence,
-                dentist: params[:dentist].presence }.merge(changes).compact
-      @clinic ? account_clinic_calendar_path(clinic_id: @clinic, **query) : account_my_day_path(**query)
-    end
-
-    # A refresh says only that something changed; each page asks again for
-    # itself. A doctor's stream covers their visits at other clinics too.
-    helper_method def calendar_streams
-      dentists = @calendar.everyone.map { |dentist| [dentist, :requests] }
-      @clinic ? [[@clinic, :requests], *dentists] : dentists
     end
 
     def require_sign_in

@@ -37,6 +37,13 @@ module Appointments
       # What is left of the hours.
       def free = subtract(open_hours, events.map { |event| [event.from, event.to] })
 
+      # Where a click takes time: the free half hours, today's earlier ones too.
+      def cells
+        return [] if date.past?
+
+        free.flat_map { |from, to| from.step(to - 1, SlotFinder::SLOT_MINUTES).map { |start| [start, [start + SlotFinder::SLOT_MINUTES, to].min] } }
+      end
+
       def placed
         clusters.flat_map do |cluster|
           lanes = []

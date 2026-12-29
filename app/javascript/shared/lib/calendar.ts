@@ -24,8 +24,17 @@ const moveNow = () => {
   })
 }
 
+// «Время закрыто» lies over the grid, so it goes away by itself.
+const TOAST_MS = 5000
+const fadeToast = () => {
+  const toast = document.querySelector('[data-calendar-toast] [role]')
+  if (toast) window.setTimeout(() => toast.remove(), TOAST_MS)
+}
+
 export function enableCalendar() {
   window.setInterval(moveNow, 60_000)
+  document.addEventListener('turbo:load', fadeToast)
+  document.addEventListener('turbo:render', fadeToast)
 
   document.addEventListener('click', (event) => {
     if (!(event.target as HTMLElement | null)?.closest('[data-calendar-close]')) return

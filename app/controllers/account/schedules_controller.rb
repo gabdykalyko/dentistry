@@ -15,7 +15,7 @@ module Account
 
     def load_schedule
       @memberships = @dentist.clinic_memberships.active.includes(:work_schedules, clinic: :opening_hours).order('clinics.name')
-      @days_off = @dentist.days_off.upcoming
+      @days_off = @dentist.days_off.upcoming.includes(:clinic)
       cabinet_page(t('cabinet.items.schedule'))
     end
 

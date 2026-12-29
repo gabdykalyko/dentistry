@@ -143,6 +143,12 @@ Rails.application.routes.draw do
     get 'account/calendar' => 'account/calendars#index', as: :account_calendar
     get 'account/calendar/:clinic_id' => 'account/calendars#show', as: :account_clinic_calendar
     get 'account/my-day' => 'account/calendars#mine', as: :account_my_day
+    post 'account/calendar/:clinic_id/busy' => 'account/busy_times#create', as: :account_clinic_busy_times
+    delete 'account/calendar/:clinic_id/busy/:id' => 'account/busy_times#destroy', as: :account_clinic_busy_time
+    post 'account/my-day/busy' => 'account/busy_times#create', as: :account_my_busy_times
+    delete 'account/my-day/busy/:id' => 'account/busy_times#destroy', as: :account_my_busy_time
+    post 'account/calendar/:clinic_id/days-off' => 'account/clinic_days_off#create', as: :account_clinic_calendar_days_off
+    delete 'account/calendar/:clinic_id/days-off/:id' => 'account/clinic_days_off#destroy', as: :account_clinic_calendar_day_off
     get 'account/inbox' => 'account/inbox#index', as: :account_inbox
     get 'account/inbox/:id' => 'account/inbox#show', as: :account_request
     patch 'account/inbox/:id' => 'account/inbox#update'

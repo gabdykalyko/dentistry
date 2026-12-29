@@ -17,7 +17,6 @@ module Appointments
       # days nobody has checked, and a visit booked that far ahead is the one
       # people forget (the reminder the day before is AppointmentReminderJob).
       HORIZON_DAYS = 60
-      TAKEN_STATUSES = %w[pending confirmed].freeze
 
       # The half hours a schedule covers on one date. Shared with SlotBoard,
       # which needs the same arithmetic for a whole page of dentists at once.
@@ -40,16 +39,22 @@ module Appointments
         clock.strftime('%H:%M') == '23:59' ? closing + 1.minute : closing
       end
 
-      # Whether a visit at `time` would run into one of the `taken` starts. A
-      # dentist is one person, so these are all their visits, at any clinic.
+      # Whether a visit at `time` would run into one of the `taken` stretches. A
+      # dentist is one person, so these are all of theirs, at any clinic.
       def self.busy?(taken, time)
-        taken.any? { |other| (other - time).abs < SLOT_MINUTES.minutes }
+        taken.any? { |from, to| from < time + SLOT_MINUTES.minutes && to > time }
       end
 
-      # The starts of the dentist's live visits around these days.
-      def self.taken(dentist_profile_id, from:, to:)
-        Appointment.where(dentist_profile_id:, status: TAKEN_STATUSES,
-                          requested_at: (from.beginning_of_day - SLOT_MINUTES.minutes)..to.end_of_day)
+      # What takes the dentists' time around these days, visits and «занято»
+      # alike: { dentist id => [[from, to], ...] }.
+      def self.taken(dentist_profile_ids, from:, to:)
+        stretch = [from.beginning_of_day, to.end_of_day]
+        visits = Appointment.taking_time.overlapping(*stretch).where(dentist_profile_id: dentist_profile_ids)
+                            .pluck(:dentist_profile_id, :requested_at).map { |id, at| [id, at, at + Appointment::VISIT] }
+        busy = BusyTime.overlapping(*stretch).where(dentist_profile_id: dentist_profile_ids)
+                       .pluck(:dentist_profile_id, :starts_at, :ends_at)
+
+        (visits + busy).group_by(&:first).transform_values { |rows| rows.map { |row| row.drop(1) } }.tap { |all| all.default = [] }
       end
 
       def initialize(membership)
@@ -64,7 +69,7 @@ module Appointments
       def slots_on(date)
         return [] if date.blank? || out_of_horizon?(date) || day_off?(date)
 
-        taken = self.class.taken(membership.dentist_profile_id, from: date, to: date).pluck(:requested_at)
+        taken = self.class.taken(membership.dentist_profile_id, from: date, to: date)[membership.dentist_profile_id]
 
         schedules.select { |schedule| schedule.weekday == date.wday }
                  .flat_map { |schedule| self.class.times_within(date, schedule) }
@@ -102,7 +107,7 @@ module Appointments
       end
 
       def day_off?(date)
-        @days_off ||= DayOff.where(dentist_profile_id: membership.dentist_profile_id).upcoming.to_a
+        @days_off ||= DayOff.where(dentist_profile_id: membership.dentist_profile_id).at_clinic(membership.clinic_id).upcoming.to_a
         @days_off.any? { |day_off| day_off.dates.cover?(date) }
       end
 

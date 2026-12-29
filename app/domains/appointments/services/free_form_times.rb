@@ -8,16 +8,16 @@ module Appointments
     class FreeFormTimes
       DAYS = 14
 
-      def initialize(dentist_profile_id)
-        @dentist_profile_id = dentist_profile_id
+      def initialize(membership)
+        @membership = membership
       end
 
       # [{ date: '2027-01-12', times: ['2027-01-12T09:00:00+05:00', ...] }],
       # only the days with something free.
       def days
         dates = (0...DAYS).map { |offset| Date.current + offset }
-        off = DayOff.where(dentist_profile_id:).covering(dates).to_a
-        taken = SlotFinder.taken(dentist_profile_id, from: dates.first, to: dates.last).pluck(:requested_at)
+        off = DayOff.where(dentist_profile_id:).at_clinic(membership.clinic_id).covering(dates).to_a
+        taken = SlotFinder.taken(dentist_profile_id, from: dates.first, to: dates.last)[dentist_profile_id]
 
         dates.filter_map do |date|
           next if off.any? { |day_off| day_off.dates.cover?(date) }
@@ -29,7 +29,9 @@ module Appointments
 
       private
 
-      attr_reader :dentist_profile_id
+      attr_reader :membership
+
+      delegate :dentist_profile_id, to: :membership
 
       def free_on(date, taken)
         start = date.in_time_zone

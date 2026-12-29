@@ -13,8 +13,11 @@ module Dentists
 
       HAS_APPOINTMENTS = 'DAY_OFF_HAS_APPOINTMENTS'
 
-      def initialize(dentist_profile)
+      # `clinic`: the clinic closing a day for its doctor; other clinics are not
+      # touched. Without it, the doctor's own day off, everywhere.
+      def initialize(dentist_profile, clinic: nil)
         @dentist = dentist_profile
+        @clinic = clinic
       end
 
       # `keep`: the visits on those dates the dentist has seen and leaves as
@@ -25,12 +28,12 @@ module Dentists
         return failure('VALIDATION_ERROR', field: 'endsOn') if starts_on.nil? || ends_on.nil?
         return failure('IN_THE_PAST', field: 'endsOn') if ends_on < Date.current
 
-        save(@dentist.days_off.build(starts_on:, ends_on:), keep)
+        save(@dentist.days_off.build(starts_on:, ends_on:, clinic: @clinic), keep)
       end
 
       # Whether there was such a day off to remove.
       def remove?(id)
-        @dentist.present? && @dentist.days_off.where(id:).delete_all.positive?
+        @dentist.present? && @dentist.days_off.where(id:, clinic: @clinic).destroy_all.any?
       end
 
       private
@@ -48,9 +51,10 @@ module Dentists
       end
 
       def visits(dates)
-        @dentist.appointments.where(status: %i[pending confirmed], requested_at: Time.current..)
-                .where(requested_at: dates.first.beginning_of_day..dates.last.end_of_day)
-                .includes(:patient, :clinic).order(:requested_at).to_a
+        scope = @clinic ? @dentist.appointments.where(clinic: @clinic) : @dentist.appointments
+        scope.where(status: %i[pending confirmed], requested_at: Time.current..)
+             .where(requested_at: dates.first.beginning_of_day..dates.last.end_of_day)
+             .includes(:patient, :clinic).order(:requested_at).to_a
       end
 
       def failure(code, field: nil, affected: [])

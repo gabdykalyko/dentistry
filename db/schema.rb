@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_29_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_29_200100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "pg_catalog.plpgsql"
@@ -86,6 +86,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_120000) do
     t.index ["requested_at"], name: "index_appointments_on_requested_at"
     t.index ["status"], name: "index_appointments_on_status"
     t.exclusion_constraint "dentist_profile_id WITH =, tsrange(requested_at, (requested_at + 'PT30M'::interval)) WITH &&", where: "((status)::text = ANY ((ARRAY['pending'::character varying, 'confirmed'::character varying])::text[])) AND (NOT overlap_allowed)", using: :gist, name: "appointments_dentist_time_free"
+  end
+
+  create_table "busy_times", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "dentist_profile_id", null: false
+    t.uuid "clinic_id"
+    t.string "kind", default: "busy", null: false
+    t.datetime "starts_at", null: false
+    t.datetime "ends_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["clinic_id"], name: "index_busy_times_on_clinic_id"
+    t.index ["dentist_profile_id", "starts_at"], name: "index_busy_times_on_dentist_profile_id_and_starts_at"
+    t.check_constraint "ends_at > starts_at", name: "busy_times_ends_after_starts"
+    t.exclusion_constraint "dentist_profile_id WITH =, tsrange(starts_at, ends_at) WITH &&", using: :gist, name: "busy_times_do_not_overlap"
   end
 
   create_table "case_photos", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -227,6 +241,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_120000) do
     t.date "ends_on", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.uuid "clinic_id"
+    t.index ["clinic_id"], name: "index_days_off_on_clinic_id"
     t.index ["dentist_profile_id", "ends_on"], name: "index_days_off_on_dentist_profile_id_and_ends_on"
     t.index ["dentist_profile_id"], name: "index_days_off_on_dentist_profile_id"
     t.check_constraint "ends_on >= starts_on", name: "days_off_ends_after_starts"
@@ -665,6 +681,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_120000) do
   add_foreign_key "appointments", "clinics"
   add_foreign_key "appointments", "dentist_profiles"
   add_foreign_key "appointments", "users", column: "patient_id"
+  add_foreign_key "busy_times", "clinics"
+  add_foreign_key "busy_times", "dentist_profiles"
   add_foreign_key "case_photos", "dentist_cases"
   add_foreign_key "case_reports", "dentist_cases"
   add_foreign_key "case_reports", "users", column: "reporter_id"
@@ -685,6 +703,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_120000) do
   add_foreign_key "clinic_services", "service_variants"
   add_foreign_key "clinic_services", "services"
   add_foreign_key "clinics", "users", column: "reviewed_by_id"
+  add_foreign_key "days_off", "clinics"
   add_foreign_key "days_off", "dentist_profiles"
   add_foreign_key "dentist_cases", "dentist_profiles"
   add_foreign_key "dentist_cases", "services"
