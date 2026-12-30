@@ -70,7 +70,7 @@ export default function ReviewScreen() {
       <Text style={styles.label}>{text.rating}</Text>
       <View style={styles.stars}>
         {[1, 2, 3, 4, 5].map((value) => (
-          <Pressable key={value} onPress={() => setRating(value)} accessibilityRole="button" accessibilityLabel={`${value}`} hitSlop={6}>
+          <Pressable key={value} onPress={() => setRating(value)} accessibilityRole="button" accessibilityLabel={`${value}`} accessibilityState={{ selected: value === rating }} hitSlop={6}>
             <Text style={[styles.star, value <= rating && styles.starOn]}>★</Text>
           </Pressable>
         ))}

@@ -78,7 +78,7 @@ export default function NewCase() {
 
       <View style={styles.notice}>
         <Text style={styles.noticeText}>{copy.cases.rules}</Text>
-        <Pressable onPress={() => Linking.openURL(`${API_URL}${locale === 'kk' ? '/kk' : ''}/cases/rules`)}>
+        <Pressable onPress={() => Linking.openURL(`${API_URL}${locale === 'kk' ? '/kk' : ''}/cases/rules`)} accessibilityRole="link">
           <Text style={styles.link}>{copy.cases.fullRules}</Text>
         </Pressable>
       </View>
@@ -101,7 +101,7 @@ export default function NewCase() {
               label={(value) => copy.views[value]}
               onSelect={(view) => updatePhoto(index, { view })}
             />
-            <Pressable onPress={() => update({ photos: draft.photos.filter((_, at) => at !== index) })}>
+            <Pressable onPress={() => update({ photos: draft.photos.filter((_, at) => at !== index) })} accessibilityRole="button" hitSlop={8}>
               <Text style={styles.remove}>{copy.cases.remove}</Text>
             </Pressable>
           </View>
@@ -121,6 +121,8 @@ export default function NewCase() {
             <Pressable
               key={candidate.id}
               style={styles.option}
+              accessibilityRole="button"
+              accessibilityState={{ selected: candidate.id === draft.serviceId }}
               onPress={() => {
                 update({ serviceId: candidate.id })
                 setChoosingService(false)

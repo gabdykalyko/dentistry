@@ -160,7 +160,7 @@ export default function DentistScreen() {
               <View key={view} style={styles.pairBlock}>
                 <View style={styles.pair}>
                   {[before, after].map((photo) => (
-                    <Pressable key={photo.thumbUrl} style={styles.pairItem} onPress={() => Linking.openURL(photo.largeUrl)}>
+                    <Pressable key={photo.thumbUrl} style={styles.pairItem} onPress={() => Linking.openURL(photo.largeUrl)} accessibilityRole="imagebutton">
                       <Image source={{ uri: photo.thumbUrl }} style={styles.pairImage} accessibilityLabel={`${copy.stages[photo.stage]}, ${copy.views[view]}`} />
                       <Text style={styles.pairLabel}>{copy.stages[photo.stage]}</Text>
                     </Pressable>
@@ -178,7 +178,7 @@ export default function DentistScreen() {
                   <Text style={styles.faint}>{heading as string}</Text>
                   <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.strip}>
                     {(photos as typeof item.photos).map((photo) => (
-                      <Pressable key={photo.thumbUrl} onPress={() => Linking.openURL(photo.largeUrl)}>
+                      <Pressable key={photo.thumbUrl} onPress={() => Linking.openURL(photo.largeUrl)} accessibilityRole="imagebutton">
                         <Image source={{ uri: photo.thumbUrl }} style={styles.stripImage} accessibilityLabel={`${copy.stages[photo.stage]}, ${copy.views[photo.view]}`} />
                       </Pressable>
                     ))}

@@ -225,7 +225,7 @@ export default function SearchScreen() {
       />
       <Modal visible={choosingCity} transparent animationType="fade" onRequestClose={() => setChoosingCity(false)}>
         <View style={styles.backdrop}>
-          <Pressable style={styles.scrim} onPress={() => setChoosingCity(false)} accessibilityLabel={copy.telegramCancel} />
+          <Pressable style={styles.scrim} onPress={() => setChoosingCity(false)} accessibilityRole="button" accessibilityLabel={copy.telegramCancel} />
           <View style={styles.sheet}>
             <Text style={styles.sheetTitle}>{copy.city.title}</Text>
             {cities.map((city) => (

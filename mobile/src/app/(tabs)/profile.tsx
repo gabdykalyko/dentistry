@@ -221,10 +221,10 @@ export function PrivacyLink() {
   const open = (page: string) => Linking.openURL(`${API_URL}${locale === 'kk' ? '/kk' : ''}/${page}`)
   return (
     <>
-      <Pressable onPress={() => open('privacy')} style={styles.delete}>
+      <Pressable accessibilityRole="link" onPress={() => open('privacy')} style={styles.delete}>
         <Text style={styles.deleteText}>{copy.privacy}</Text>
       </Pressable>
-      <Pressable onPress={() => open('terms')} style={styles.delete}>
+      <Pressable accessibilityRole="link" onPress={() => open('terms')} style={styles.delete}>
         <Text style={styles.deleteText}>{copy.terms}</Text>
       </Pressable>
     </>
