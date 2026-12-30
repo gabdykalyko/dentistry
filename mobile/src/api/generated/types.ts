@@ -210,7 +210,7 @@ export type StartTelegramLoginMutationVariables = Exact<{
 }>;
 
 
-export type StartTelegramLoginMutation = { startTelegramLogin: { url: string | null, token: string | null, secret: string | null, errors: Array<{ code: AuthErrorCode }> } | null };
+export type StartTelegramLoginMutation = { startTelegramLogin: { url: string | null, token: string | null, secret: string | null, code: string | null, errors: Array<{ code: AuthErrorCode }> } | null };
 
 export type PollTelegramLoginMutationVariables = Exact<{
   input: PollTelegramLoginInput;
