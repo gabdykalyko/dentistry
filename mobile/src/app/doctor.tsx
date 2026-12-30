@@ -1,7 +1,8 @@
 import { Stack, router } from 'expo-router'
 import { useEffect, useState } from 'react'
-import { ScrollView, Text, View } from 'react-native'
+import { Text, View } from 'react-native'
 
+import { FormScroll } from '@/components/FormScroll'
 import { keys, useGraphQL, useGraphQLMutation } from '@/api/query'
 import { RESPOND_MEMBERSHIP, SPECIALIZATIONS, UPSERT_DENTIST_PROFILE } from '@/api/documents'
 import type {
@@ -89,7 +90,7 @@ export default function DoctorScreen() {
   const answer = (id: string, approve: boolean) => respond.mutateAsync({ input: { id, approve } }).catch(() => null)
 
   return (
-    <ScrollView contentContainerStyle={formStyles.screen} keyboardShouldPersistTaps="handled">
+    <FormScroll contentContainerStyle={formStyles.screen}>
       <Stack.Screen options={{ title: text.doctorProfile }} />
 
       {profile ? (
@@ -171,6 +172,6 @@ export default function DoctorScreen() {
           </Section>
         </>
       ) : null}
-    </ScrollView>
+    </FormScroll>
   )
 }

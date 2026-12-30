@@ -3,6 +3,7 @@ import { Stack, router } from 'expo-router'
 import { useState } from 'react'
 import { Image, Linking, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native'
 
+import { FormScroll } from '@/components/FormScroll'
 import { API_URL, NetworkError } from '@/api/client'
 import { keys, queryClient, useGraphQL } from '@/api/query'
 import { SERVICES } from '@/api/documents'
@@ -72,7 +73,7 @@ export default function NewCase() {
   const service = services.find((candidate) => candidate.id === draft.serviceId)
 
   return (
-    <ScrollView contentContainerStyle={styles.screen} keyboardShouldPersistTaps="handled">
+    <FormScroll contentContainerStyle={styles.screen}>
       <Stack.Screen options={{ title: copy.cases.title }} />
 
       <View style={styles.notice}>
@@ -181,7 +182,7 @@ export default function NewCase() {
       >
         <Text style={styles.primaryText}>{busy ? copy.cases.sending : copy.cases.submit}</Text>
       </Pressable>
-    </ScrollView>
+    </FormScroll>
   )
 }
 

@@ -1,7 +1,8 @@
 import { Redirect, Stack, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
-import { ScrollView, StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, Text, View } from 'react-native'
 
+import { FormScroll } from '@/components/FormScroll'
 import { useGraphQLMutation } from '@/api/query'
 import { REMOVE_CLINIC_SERVICE, REMOVE_MEMBERSHIP, RESPOND_MEMBERSHIP, UPDATE_CLINIC, UPSERT_CLINIC_SERVICE } from '@/api/documents'
 import type {
@@ -42,7 +43,7 @@ export default function ClinicScreen() {
   if (!clinic) return <Redirect href="/clinics" />
 
   return (
-    <ScrollView contentContainerStyle={formStyles.screen} keyboardShouldPersistTaps="handled">
+    <FormScroll contentContainerStyle={formStyles.screen}>
       <Stack.Screen options={{ title: clinic.name }} />
       <Badge label={text.moderation[clinic.status] ?? clinic.status} tone={moderationTone(clinic.status)} />
       {clinic.status === 'rejected' ? (
@@ -94,7 +95,7 @@ export default function ClinicScreen() {
           }}
         />
       </Section>
-    </ScrollView>
+    </FormScroll>
   )
 }
 

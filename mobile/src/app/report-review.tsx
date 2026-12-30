@@ -1,7 +1,8 @@
 import { Stack, router, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
-import { Pressable, ScrollView, StyleSheet, Text, TextInput } from 'react-native'
+import { Pressable, StyleSheet, Text, TextInput } from 'react-native'
 
+import { FormScroll } from '@/components/FormScroll'
 import { useGraphQLMutation } from '@/api/query'
 import { REPORT_REVIEW } from '@/api/documents'
 import type { ReportReviewMutation, ReportReviewMutationVariables } from '@/api/generated/types'
@@ -42,7 +43,7 @@ export default function ReportReviewScreen() {
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.screen} keyboardShouldPersistTaps="handled">
+    <FormScroll contentContainerStyle={styles.screen}>
       <Stack.Screen options={{ title: text.title }} />
       {params.author ? <Text style={styles.about}>{text.about(params.author)}</Text> : null}
 
@@ -91,7 +92,7 @@ export default function ReportReviewScreen() {
       >
         <Text style={styles.primaryText}>{text.submit}</Text>
       </Pressable>
-    </ScrollView>
+    </FormScroll>
   )
 }
 
