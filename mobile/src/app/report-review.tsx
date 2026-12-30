@@ -2,6 +2,7 @@ import { Stack, router, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
 import { Pressable, StyleSheet, Text, TextInput } from 'react-native'
 
+import { KEYBOARD_DONE } from '@/components/KeyboardDone'
 import { FormScroll } from '@/components/FormScroll'
 import { useGraphQLMutation } from '@/api/query'
 import { REPORT_REVIEW } from '@/api/documents'
@@ -43,7 +44,7 @@ export default function ReportReviewScreen() {
   }
 
   return (
-    <FormScroll contentContainerStyle={styles.screen}>
+    <FormScroll toEnd contentContainerStyle={styles.screen}>
       <Stack.Screen options={{ title: text.title }} />
       {params.author ? <Text style={styles.about}>{text.about(params.author)}</Text> : null}
 
@@ -77,7 +78,9 @@ export default function ReportReviewScreen() {
         placeholder={text.commentPlaceholder}
         placeholderTextColor={colors.inkFaint}
         maxLength={2000}
+        accessibilityLabel={text.comment}
         multiline
+        inputAccessoryViewID={KEYBOARD_DONE}
       />
       <Text style={styles.note}>{text.note}</Text>
 
