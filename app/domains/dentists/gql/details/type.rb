@@ -26,7 +26,7 @@ module Dentists
 
         def full_name = object.user.full_name
         def photo_url = ImageUrl.portrait(object, :large, context[:base_url])
-        def specializations = object.specializations.map(&:name)
+        def specializations = object.specializations.map { |item| item.title(context[:locale]) }
         def rating_average = object.rating_average&.to_f
         def reviews_count = object.reviews_count.to_i
         delegate :documents_verified?, to: :object

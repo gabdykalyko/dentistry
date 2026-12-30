@@ -20,6 +20,7 @@ class Avo::Resources::Specialization < Avo::BaseResource
   def fields
     # field :avatar, as: :avatar
     field :name, as: :text
+    field :name_kk, as: :text
     field :category, as: :text
     field :slug, as: :text
     field :dentist_specializations, as: :has_many

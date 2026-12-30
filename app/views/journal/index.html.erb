@@ -14,7 +14,7 @@
               <%= render 'journal/cover', post:, loading: (index < 2 ? 'eager' : 'lazy'),
                                           classes: index.zero? && @articles.size.odd? ? 'aspect-[16/9] w-full sm:aspect-auto sm:w-1/2 sm:min-h-64' : 'aspect-[16/9] w-full' %>
               <div class="flex flex-1 flex-col p-5 sm:p-6">
-                <p class="text-xs font-semibold uppercase tracking-wider text-pine"><%= post.specialization&.name || post.service&.name || t('journal.index.article') %></p>
+                <p class="text-xs font-semibold uppercase tracking-wider text-pine"><%= post.specialization&.title || post.service&.title || t('journal.index.article') %></p>
                 <h3 class="mt-2 text-xl leading-snug text-ink transition group-hover:text-pine <%= 'sm:text-2xl' if index.zero? %>"><%= post.title %></h3>
                 <% if post.summary.present? %>
                   <p class="mt-2 leading-7 text-ink-soft"><%= post.summary %></p>
