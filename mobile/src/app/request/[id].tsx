@@ -109,10 +109,10 @@ const styles = StyleSheet.create({
   label: { fontSize: 13, color: colors.inkFaint },
   value: { fontSize: 17, color: colors.ink },
   actions: { marginTop: space(4), gap: space(3) },
-  primary: { height: 50, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.pine },
+  primary: { minHeight: 50, paddingVertical: space(2), alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.pine },
   primaryText: { color: colors.onPine, fontSize: 17, fontWeight: '600' },
   secondary: {
-    height: 50,
+    minHeight: 50, paddingVertical: space(2),
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.md,

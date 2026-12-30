@@ -2,6 +2,7 @@ import { router } from 'expo-router'
 import { useState } from 'react'
 import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from 'react-native'
 
+import { useStackedRow } from '@/lib/large-text'
 import { graphql } from '@/api/client'
 import { DatePrompt } from '@/components/DateInput'
 import { Portrait } from '@/components/Portrait'
@@ -45,6 +46,7 @@ export function DentistCard({
 }) {
   const { copy, locale } = useSession()
   const text = copy.search
+  const [stackedRow, stackedText] = useStackedRow()
 
   // The card's days of free time, paged like the site's: the next days that
   // have something free, or from a picked date. `history` is where the earlier
@@ -112,9 +114,9 @@ export function DentistCard({
 
   return (
     <View style={styles.card}>
-      <View style={styles.who}>
+      <View style={[styles.who, stackedRow]}>
         <Portrait url={card.photoUrl} name={card.fullName} size={56} />
-        <View style={styles.whoText}>
+        <View style={[styles.whoText, stackedText]}>
           <Pressable onPress={onOpen} accessibilityRole="link" hitSlop={8} testID="dentist-name">
             <Text style={styles.name}>{card.fullName}</Text>
           </Pressable>

@@ -58,7 +58,10 @@ export default function Login() {
           title: '',
           headerRight: () => (
             <Pressable onPress={close} accessibilityRole="button" hitSlop={12} testID="login-close">
-              <Text style={styles.close}>{copy.close}</Text>
+              {/* A navigation bar cannot wrap or grow: the size stops where it fits. */}
+              <Text style={styles.close} maxFontSizeMultiplier={1.4}>
+                {copy.close}
+              </Text>
             </Pressable>
           ),
         }}

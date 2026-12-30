@@ -3,6 +3,7 @@ import { useQueries } from '@tanstack/react-query'
 import { useState } from 'react'
 import { ActivityIndicator, Image, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 
+import { useStackedRow } from '@/lib/large-text'
 import { graphql } from '@/api/client'
 import { keys, useGraphQL } from '@/api/query'
 import { AVAILABLE_SLOTS, DENTIST_DETAIL } from '@/api/documents'
@@ -55,6 +56,7 @@ export default function DentistScreen() {
   })
   // One day's times at a time: every day at once pushed the work and the
   // reviews several screens down.
+  const [stackedRow, stackedText] = useStackedRow()
   const [chosenDay, setChosenDay] = useState<Record<string, string>>({})
   const loadMonth = (clinicId: string) => setMonthAsked((asked) => (asked.includes(clinicId) ? asked : [...asked, clinicId]))
   const text = copy.dentistPage
@@ -74,9 +76,9 @@ export default function DentistScreen() {
     <ScrollView contentContainerStyle={styles.screen}>
       <Stack.Screen options={{ title: detail.fullName }} />
 
-      <View style={styles.who}>
+      <View style={[styles.who, stackedRow]}>
         <Portrait url={detail.photoUrl} name={detail.fullName} size={96} rounded={20} />
-        <View style={styles.whoText}>
+        <View style={[styles.whoText, stackedText]}>
           <Text style={styles.name}>{detail.fullName}</Text>
           {facts ? <Text style={styles.soft}>{facts}</Text> : null}
         </View>

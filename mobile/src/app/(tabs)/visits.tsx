@@ -125,6 +125,6 @@ const styles = StyleSheet.create({
   chipText: { fontSize: 14, fontWeight: '500', color: colors.inkSoft },
   actionText: { fontSize: 15, color: colors.pine, fontWeight: '500' },
   cancelText: { fontSize: 15, color: colors.danger },
-  primary: { height: 48, paddingHorizontal: space(8), alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.pine },
+  primary: { minHeight: 48, paddingVertical: space(2), paddingHorizontal: space(8), alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.pine },
   primaryText: { color: colors.onPine, fontSize: 16, fontWeight: '600' },
 })

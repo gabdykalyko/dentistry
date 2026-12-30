@@ -136,7 +136,7 @@ const styles = StyleSheet.create({
   tagTextOn: { color: colors.pineStrong, fontWeight: '600' },
   input: { minHeight: 100, padding: space(3), borderWidth: 1, borderColor: colors.lineStrong, borderRadius: radius.md, backgroundColor: colors.surface, fontSize: 16, color: colors.ink, textAlignVertical: 'top' },
   error: { fontSize: 14, color: colors.danger },
-  primary: { marginTop: space(4), height: 50, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.pine },
+  primary: { marginTop: space(4), minHeight: 50, paddingVertical: space(2), alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.pine },
   primaryPressed: { backgroundColor: colors.pineStrong },
   primaryText: { color: colors.onPine, fontSize: 17, fontWeight: '600' },
 })

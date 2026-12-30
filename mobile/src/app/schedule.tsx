@@ -180,7 +180,7 @@ const styles = StyleSheet.create({
   remove: { fontSize: 14, color: colors.danger },
   dateRow: { flexDirection: 'row', alignItems: 'center', gap: space(3), minHeight: 44 },
   error: { color: colors.danger, fontSize: 14 },
-  primary: { marginTop: space(2), height: 48, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.pine },
+  primary: { marginTop: space(2), minHeight: 48, paddingVertical: space(2), alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.pine },
   primaryPressed: { backgroundColor: colors.pineStrong },
   primaryText: { color: colors.onPine, fontSize: 16, fontWeight: '600' },
 })

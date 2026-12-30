@@ -157,7 +157,7 @@ const styles = StyleSheet.create({
   multiline: { minHeight: 80, paddingTop: space(3), textAlignVertical: 'top' },
   signInFirst: { marginBottom: space(3), fontSize: 15, lineHeight: 21, color: colors.inkSoft },
   error: { marginBottom: space(3), fontSize: 14, color: colors.danger },
-  primary: { height: 50, paddingHorizontal: space(8), alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.pine },
+  primary: { minHeight: 50, paddingVertical: space(2), paddingHorizontal: space(8), alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.pine },
   primaryPressed: { backgroundColor: colors.pineStrong },
   primaryText: { color: colors.onPine, fontSize: 17, fontWeight: '600' },
 })

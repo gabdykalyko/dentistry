@@ -267,7 +267,7 @@ const styles = StyleSheet.create({
   cityOptionOn: { borderColor: colors.pine, backgroundColor: colors.pineTint },
   cityOptionText: { fontSize: 16, color: colors.ink },
   input: {
-    height: 48,
+    minHeight: 48, paddingVertical: space(2),
     paddingHorizontal: space(4),
     borderWidth: 1,
     borderColor: colors.lineStrong,
