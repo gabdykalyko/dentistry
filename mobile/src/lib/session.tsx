@@ -28,6 +28,8 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 type Session = {
   ready: boolean
   signedIn: boolean
+  // Signed in, and the server has not yet said who: the tabs wait for it.
+  userLoading: boolean
   user: CurrentUser | null
   // A dentist or a clinic admin: sees the inbox, the schedule and the cases.
   isProfessional: boolean
@@ -64,6 +66,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const current = useGraphQL<CurrentUserQuery>(keys.currentUser, CURRENT_USER, undefined, { enabled: asking })
   const user = asking ? (current.data?.currentUser ?? null) : null
   const signedIn = hasCredential
+  const userLoading = asking && current.isLoading
   const ready = restored
 
   // Forget the session here and everything cached for it.
@@ -146,6 +149,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     () => ({
       ready,
       signedIn,
+      userLoading,
       user,
       isProfessional: Boolean(user?.dentistProfile || user?.managedClinics.length),
       locale,
@@ -155,7 +159,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       signOut,
       deleteAccount,
     }),
-    [ready, signedIn, user, locale, copy, signInWithTelegram, cancelTelegram, signOut, deleteAccount],
+    [ready, signedIn, userLoading, user, locale, copy, signInWithTelegram, cancelTelegram, signOut, deleteAccount],
   )
 
   // Nothing renders before the keychain has been read: a screen that sends a
