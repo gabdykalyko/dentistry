@@ -200,7 +200,7 @@ export const DENTIST_DETAIL = /* GraphQL */ `
       ratingAverage
       reviewsCount
       documentsVerified
-      clinics { id name address district latitude longitude citySlug consultationPrice hasSchedule slots { date times } }
+      clinics { id name address district latitude longitude citySlug consultationPrice hasSchedule slots { date times } moreTimesOn }
       cases {
         id title description procedureName visitsCount priceFrom priceTo
         photos { stage view thumbUrl largeUrl }

@@ -51,6 +51,23 @@ RSpec.describe 'dentistDetail', type: :request do
     expect(result['cases'].sole['photos'].sole['thumbUrl']).to match(%r{\Ahttps?://[^/]+/rails/active_storage/})
   end
 
+  it 'lists six times a day and says which days have more' do
+    travel_to Time.zone.local(2026, 12, 1, 8) do
+      fields = 'clinics { slots { date times } moreTimesOn }'
+      clinic_at = lambda do
+        graphql_request(query: "query($id: ID!) { dentistDetail(id: $id) { #{fields} } }", variables: { id: dentist.id })
+          .dig('data', 'dentistDetail', 'clinics').sole
+      end
+
+      full = clinic_at.call
+      expect(full['slots'].map { |day| day['times'].size }).to all(eq(6))
+      expect(full['moreTimesOn']).to eq(full['slots'].pluck('date'))
+
+      WorkSchedule.update_all(ends_at: '12:00') # rubocop:disable Rails/SkipsModelValidations -- exactly six half hours
+      expect(clinic_at.call['moreTimesOn']).to eq([])
+    end
+  end
+
   it 'is nil for a dentist who is not approved' do
     dentist.update!(status: :pending)
 

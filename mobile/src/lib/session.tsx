@@ -124,6 +124,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           .catch(() => null)
         if (answer?.status === 'CONFIRMED') {
           if (!(await keepCredential(answer))) return 'unavailable'
+          // Who this is, before the app counts as signed in: the tabs are then
+          // chosen once, and the screens under the sheet stay where they were.
+          await queryClient
+            .fetchQuery({ queryKey: keys.currentUser, queryFn: () => graphql<CurrentUserQuery>(CURRENT_USER) })
+            .catch(() => undefined)
           setHasCredential(true)
           await queryClient.invalidateQueries()
           return 'signedIn'

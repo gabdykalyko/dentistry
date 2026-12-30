@@ -1,5 +1,5 @@
 import { Stack, router, useLocalSearchParams } from 'expo-router'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 
 import { API_URL } from '@/api/client'
@@ -18,7 +18,7 @@ export default function Login() {
 
   // Where to go once signed in: the screen that sent the person here
   // (SignInFirst), only ever a path inside the app.
-  const { next } = useLocalSearchParams<{ next?: string }>()
+  const { next, start: startNow } = useLocalSearchParams<{ next?: string; start?: string }>()
   const destination = next && next.startsWith('/') && !next.startsWith('//') ? next : null
 
   // The sheet's own way out; a swipe is not something everyone knows about.
@@ -28,7 +28,9 @@ export default function Login() {
   // or to the start.
   useEffect(() => {
     if (!signedIn) return
-    if (destination) router.replace(destination as never)
+    // A tab is already under the sheet: go back down to it.
+    if (destination === '/profile') router.dismissTo(destination)
+    else if (destination) router.replace(destination as never)
     else if (router.canGoBack()) router.back()
     else router.replace('/')
   }, [signedIn, destination])
@@ -45,6 +47,15 @@ export default function Login() {
     if (outcome !== 'signedIn' && outcome !== 'cancelled') setError(copy.telegramOutcome[outcome] ?? copy.errors.generic)
   }
 
+  // Sent here by a button that already said «Войти через Telegram» (booking):
+  // the same button again would be asking twice.
+  const started = useRef(false)
+  useEffect(() => {
+    if (startNow !== '1' || signedIn || started.current) return
+    started.current = true
+    void start()
+  })
+
   const cancel = () => {
     cancelTelegram()
     setWaiting(false)
@@ -58,7 +69,10 @@ export default function Login() {
           title: '',
           headerRight: () => (
             <Pressable onPress={close} accessibilityRole="button" hitSlop={12} testID="login-close">
-              <Text style={styles.close}>{copy.close}</Text>
+              {/* A navigation bar cannot wrap or grow: the size stops where it fits. */}
+              <Text style={styles.close} maxFontSizeMultiplier={1.4}>
+                {copy.close}
+              </Text>
             </Pressable>
           ),
         }}

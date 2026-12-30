@@ -1,6 +1,7 @@
 import { Stack, router, useLocalSearchParams } from 'expo-router'
 import { ActivityIndicator, Image, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 
+import { useStackedRow } from '@/lib/large-text'
 import { keys, useGraphQL } from '@/api/query'
 import { CLINIC_DETAIL } from '@/api/documents'
 import type { ClinicDetailQuery, ClinicDetailQueryVariables } from '@/api/generated/types'
@@ -24,6 +25,7 @@ export default function ClinicScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const { copy, locale } = useSession()
   const text = copy.clinicPage
+  const [stackedRow, stackedText] = useStackedRow()
   const query = useGraphQL<ClinicDetailQuery, ClinicDetailQueryVariables>(keys.clinic(id), CLINIC_DETAIL, { id })
   const clinic: Clinic | null = query.data?.clinicDetail ?? null
 
@@ -48,7 +50,7 @@ export default function ClinicScreen() {
         </ScrollView>
       ) : null}
 
-      <View style={styles.who}>
+      <View style={[styles.who, stackedRow]}>
         {clinic.logoUrl ? (
           <Image source={{ uri: clinic.logoUrl }} style={styles.logo} resizeMode="contain" accessible={false} />
         ) : (
@@ -56,7 +58,7 @@ export default function ClinicScreen() {
             <Text style={styles.logoLetter}>{clinic.name.replace(/[^\p{L}\p{N}]/gu, '').charAt(0).toUpperCase()}</Text>
           </View>
         )}
-        <View style={styles.whoText}>
+        <View style={[styles.whoText, stackedText]}>
           <Text style={styles.eyebrow}>{text.eyebrow}</Text>
           <Text style={styles.name}>{clinic.name}</Text>
         </View>
@@ -110,13 +112,13 @@ export default function ClinicScreen() {
           return (
             <View key={dentist.id} style={styles.card}>
               <Pressable
-                style={styles.who}
+                style={[styles.who, stackedRow]}
                 onPress={() => router.push({ pathname: '/dentist/[id]', params: { id: dentist.id } })}
                 accessibilityRole="link"
                 testID="clinic-dentist"
               >
                 <Portrait url={dentist.photoUrl} name={dentist.fullName} size={56} />
-                <View style={styles.whoText}>
+                <View style={[styles.whoText, stackedText]}>
                   <Text style={styles.cardTitle}>{dentist.fullName} ›</Text>
                   {facts ? <Text style={styles.faint}>{facts}</Text> : null}
                   {dentist.ratingAverage && dentist.reviewsCount ? (
@@ -268,7 +270,7 @@ const styles = StyleSheet.create({
   ratingSmall: { fontSize: 13, color: colors.warn, fontWeight: '600' },
   mapLink: { fontSize: 14, color: colors.inkFaint, textDecorationLine: 'underline' },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space(2), marginTop: space(2) },
-  button: { flexGrow: 1, height: 46, paddingHorizontal: space(4), alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.lineStrong, borderRadius: radius.md, backgroundColor: colors.surface },
+  button: { flexGrow: 1, minHeight: 46, paddingVertical: space(2), paddingHorizontal: space(4), alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.lineStrong, borderRadius: radius.md, backgroundColor: colors.surface },
   buttonText: { fontSize: 15, fontWeight: '600', color: colors.ink },
   buttonPrimary: { borderColor: colors.pine, backgroundColor: colors.pine },
   buttonPrimaryText: { fontSize: 15, fontWeight: '600', color: colors.onPine },

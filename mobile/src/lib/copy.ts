@@ -27,6 +27,8 @@ const COPY = {
     signOut: 'Выйти',
     back: 'Назад',
     close: 'Закрыть',
+    done: 'Готово',
+    stars: (n: number) => `${n} ${plural('ru', n, ['звезда', 'звезды', 'звёзд'])}`,
     inbox: 'Заявки',
     allDentists: 'Все врачи',
     empty: 'Новых заявок нет. Они появятся здесь, как только пациент запишется.',
@@ -54,6 +56,12 @@ const COPY = {
       completed: 'Приём состоялся',
     } as Record<string, string>,
     updateFailed: 'Не удалось изменить статус',
+    cancelRequest: {
+      title: 'Отменить запись пациента?',
+      body: 'Пациент получит сообщение. Вернуть запись будет нельзя.',
+      keep: 'Не отменять',
+      confirm: 'Отменить запись',
+    },
     cases: {
       add: 'Работа',
       title: 'Новая работа',
@@ -112,6 +120,7 @@ const COPY = {
     },
     dentistPage: {
       about: 'О враче',
+      moreTimes: 'Ещё время ›',
       clinics: 'Где принимает',
       visit: 'Приём',
       book: 'Записаться',
@@ -274,6 +283,7 @@ const COPY = {
       failed: 'Не удалось удалить аккаунт. Попробуйте ещё раз.',
     },
     patientHint: 'Здесь будут ваши записи и отзывы.',
+    patientSignedIn: 'Ваши записи — на вкладке «Мои записи».',
     profile: {
       title: 'Профиль',
       rating: 'Рейтинг',
@@ -385,6 +395,7 @@ const COPY = {
         member: 'Врач клиники',
         removeMember: 'Убрать из клиники',
         removeConfirmTitle: 'Убрать врача из клиники?',
+        removeServiceTitle: 'Удалить услугу?',
         removeConfirm: 'Его не будет на странице клиники, и к нему нельзя будет записаться сюда.',
         keep: 'Оставить',
         status: { pending_clinic: 'Просится в клинику', pending_dentist: 'Ждём ответа врача' } as Record<string, string>,
@@ -423,6 +434,8 @@ const COPY = {
     signOut: 'Шығу',
     back: 'Артқа',
     close: 'Жабу',
+    done: 'Дайын',
+    stars: (n: number) => `${n} жұлдыз`,
     inbox: 'Өтінімдер',
     allDentists: 'Барлық дәрігерлер',
     empty: 'Жаңа өтінім жоқ. Пациент жазылғанда олар осында пайда болады.',
@@ -450,6 +463,12 @@ const COPY = {
       completed: 'Қабылдау өтті',
     } as Record<string, string>,
     updateFailed: 'Мәртебені өзгерту мүмкін болмады',
+    cancelRequest: {
+      title: 'Пациенттің жазбасын болдырмау керек пе?',
+      body: 'Пациентке хабарлама барады. Жазбаны қайтару мүмкін болмайды.',
+      keep: 'Болдырмау қажет емес',
+      confirm: 'Жазбаны болдырмау',
+    },
     cases: {
       add: 'Жұмыс',
       title: 'Жаңа жұмыс',
@@ -508,6 +527,7 @@ const COPY = {
     },
     dentistPage: {
       about: 'Дәрігер туралы',
+      moreTimes: 'Басқа уақыт ›',
       clinics: 'Қайда қабылдайды',
       visit: 'Қабылдау',
       book: 'Жазылу',
@@ -670,6 +690,7 @@ const COPY = {
       failed: 'Аккаунтты жою мүмкін болмады. Қайталап көріңіз.',
     },
     patientHint: 'Мұнда сіздің жазбаларыңыз бен пікірлеріңіз болады.',
+    patientSignedIn: 'Жазбаларыңыз «Жазбаларым» бөлімінде.',
     profile: {
       title: 'Профиль',
       rating: 'Рейтинг',
@@ -781,6 +802,7 @@ const COPY = {
         member: 'Клиника дәрігері',
         removeMember: 'Клиникадан шығару',
         removeConfirmTitle: 'Дәрігерді клиникадан шығару керек пе?',
+        removeServiceTitle: 'Қызметті жою керек пе?',
         removeConfirm: 'Ол клиника бетінде көрінбейді, оған мұнда жазылу мүмкін болмайды.',
         keep: 'Қалдыру',
         status: { pending_clinic: 'Клиникаға қосылғысы келеді', pending_dentist: 'Дәрігердің жауабын күтеміз' } as Record<string, string>,

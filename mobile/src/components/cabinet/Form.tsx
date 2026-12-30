@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Pressable, StyleSheet, Text, TextInput, type TextInputProps, View } from 'react-native'
 
+import { KEYBOARD_DONE } from '@/components/KeyboardDone'
 import { colors, radius, space } from '@/lib/theme'
 
 // The pieces every cabinet form is made of, so the doctor's profile and the
@@ -13,6 +14,10 @@ export function Field({ label, hint, ...input }: TextInputProps & { label: strin
       <TextInput
         placeholderTextColor={colors.inkFaint}
         {...input}
+        accessibilityLabel={input.accessibilityLabel ?? label}
+        inputAccessoryViewID={
+          input.multiline || input.keyboardType === 'number-pad' || input.keyboardType === 'phone-pad' ? KEYBOARD_DONE : undefined
+        }
         style={[styles.input, input.multiline && styles.multiline]}
       />
       {hint ? <Text style={styles.hint}>{hint}</Text> : null}

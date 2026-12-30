@@ -75,7 +75,7 @@ const styles = StyleSheet.create({
   block: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: space(8), gap: space(4), backgroundColor: colors.canvas },
   title: { fontSize: 24, fontWeight: '600', color: colors.ink, textAlign: 'center' },
   body: { fontSize: 16, color: colors.inkSoft, textAlign: 'center', lineHeight: 23 },
-  primary: { height: 50, paddingHorizontal: space(10), alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.pine },
+  primary: { minHeight: 50, paddingVertical: space(2), paddingHorizontal: space(10), alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.pine },
   primaryText: { color: colors.onPine, fontSize: 17, fontWeight: '600' },
   banner: {
     position: 'absolute',

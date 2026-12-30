@@ -2,6 +2,7 @@ import { Stack, router, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 
+import { KEYBOARD_DONE, KeyboardDone } from '@/components/KeyboardDone'
 import { NetworkError } from '@/api/client'
 import { keys, useGraphQLMutation } from '@/api/query'
 import { CREATE_REQUEST } from '@/api/documents'
@@ -107,6 +108,8 @@ export default function BookScreen() {
             placeholder={text.commentPlaceholder}
             placeholderTextColor={colors.inkFaint}
             multiline
+            accessibilityLabel={text.comment}
+            inputAccessoryViewID={KEYBOARD_DONE}
           />
         </Field>
 
@@ -118,7 +121,7 @@ export default function BookScreen() {
 
         <Pressable
           style={({ pressed }) => [styles.primary, (pressed || busy) && styles.primaryPressed]}
-          onPress={signedIn ? book : () => router.push('/login')}
+          onPress={signedIn ? book : () => router.push({ pathname: '/login', params: { start: '1' } })}
           disabled={busy}
           accessibilityRole="button"
           testID="book-submit"
@@ -127,6 +130,7 @@ export default function BookScreen() {
         </Pressable>
         <LegalNote />
       </ScrollView>
+      <KeyboardDone />
     </KeyboardAvoidingView>
   )
 }
@@ -155,7 +159,7 @@ const styles = StyleSheet.create({
   multiline: { minHeight: 80, paddingTop: space(3), textAlignVertical: 'top' },
   signInFirst: { marginBottom: space(3), fontSize: 15, lineHeight: 21, color: colors.inkSoft },
   error: { marginBottom: space(3), fontSize: 14, color: colors.danger },
-  primary: { height: 50, paddingHorizontal: space(8), alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.pine },
+  primary: { minHeight: 50, paddingVertical: space(2), paddingHorizontal: space(8), alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.pine },
   primaryPressed: { backgroundColor: colors.pineStrong },
   primaryText: { color: colors.onPine, fontSize: 17, fontWeight: '600' },
 })

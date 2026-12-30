@@ -3,6 +3,7 @@ import { Stack, router } from 'expo-router'
 import { useState } from 'react'
 import { Image, Linking, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native'
 
+import { KEYBOARD_DONE } from '@/components/KeyboardDone'
 import { FormScroll } from '@/components/FormScroll'
 import { API_URL, NetworkError } from '@/api/client'
 import { keys, queryClient, useGraphQL } from '@/api/query'
@@ -141,6 +142,7 @@ export default function NewCase() {
         style={styles.input}
         value={draft.title}
         onChangeText={(title) => update({ title })}
+        accessibilityLabel={copy.cases.name}
         placeholder={copy.cases.namePlaceholder}
         placeholderTextColor={colors.inkFaint}
         maxLength={120}
@@ -151,6 +153,8 @@ export default function NewCase() {
         style={[styles.input, styles.multiline]}
         value={draft.description}
         onChangeText={(description) => update({ description })}
+        accessibilityLabel={copy.cases.description}
+        inputAccessoryViewID={KEYBOARD_DONE}
         multiline
       />
 
@@ -160,6 +164,8 @@ export default function NewCase() {
         value={draft.visitsCount}
         onChangeText={(visitsCount) => update({ visitsCount: visitsCount.replace(/\D/g, '') })}
         keyboardType="number-pad"
+        inputAccessoryViewID={KEYBOARD_DONE}
+        accessibilityLabel={copy.cases.visits}
       />
 
       <View style={styles.consent}>
@@ -261,12 +267,12 @@ const styles = StyleSheet.create({
   consent: { flexDirection: 'row', alignItems: 'center', gap: space(3), marginTop: space(5) },
   consentText: { flex: 1, fontSize: 14, color: colors.ink, lineHeight: 20 },
   error: { color: colors.danger, fontSize: 14 },
-  primary: { marginTop: space(5), height: 50, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.pine },
+  primary: { marginTop: space(5), minHeight: 50, paddingVertical: space(2), alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.pine },
   primaryPressed: { backgroundColor: colors.pineStrong },
   primaryText: { color: colors.onPine, fontSize: 17, fontWeight: '600' },
   secondary: {
     flex: 1,
-    height: 46,
+    minHeight: 46, paddingVertical: space(2),
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,

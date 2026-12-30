@@ -1,6 +1,7 @@
 import { Link, router } from 'expo-router'
 import { FlatList, Linking, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native'
 
+import { LoadFailed } from '@/components/LoadFailed'
 import { useRefetchOnFocus } from '@/api/query'
 import { useMyVisits, useUpdateStatus, type Visit } from '@/lib/requests'
 import { StatusBadge } from '@/components/StatusBadge'
@@ -15,7 +16,7 @@ import { colors, radius, space } from '@/lib/theme'
 // The patient's own requests and visits, soonest first.
 export default function VisitsScreen() {
   const { signedIn, copy, locale } = useSession()
-  const { visits, loading, reload } = useMyVisits()
+  const { visits, loading, failed, reload } = useMyVisits()
   const { change } = useUpdateStatus(copy.updateFailed)
   useRefetchOnFocus(reload)
 
@@ -54,7 +55,9 @@ export default function VisitsScreen() {
       keyExtractor={(visit) => visit.id}
       contentContainerStyle={styles.list}
       refreshControl={<RefreshControl refreshing={loading} onRefresh={reload} tintColor={colors.pine} />}
-      ListEmptyComponent={loading ? undefined : <Text style={[styles.soft, styles.empty]}>{copy.visits.empty}</Text>}
+      ListEmptyComponent={
+        loading ? undefined : failed ? <LoadFailed onRetry={reload} /> : <Text style={[styles.soft, styles.empty]}>{copy.visits.empty}</Text>
+      }
       renderItem={({ item }) => (
         <View style={styles.card}>
           <View style={styles.row}>
@@ -126,6 +129,6 @@ const styles = StyleSheet.create({
   chipText: { fontSize: 14, fontWeight: '500', color: colors.inkSoft },
   actionText: { fontSize: 15, color: colors.pine, fontWeight: '500' },
   cancelText: { fontSize: 15, color: colors.danger },
-  primary: { height: 48, paddingHorizontal: space(8), alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.pine },
+  primary: { minHeight: 48, paddingVertical: space(2), paddingHorizontal: space(8), alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.pine },
   primaryText: { color: colors.onPine, fontSize: 16, fontWeight: '600' },
 })

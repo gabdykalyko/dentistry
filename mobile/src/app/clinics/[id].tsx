@@ -133,7 +133,9 @@ function Services({ clinic }: { clinic: ManagedClinic }) {
     setNotes('')
   }
 
-  const drop = async (id: string) => {
+  const drop = async (id: string, name: string) => {
+    const sure = await ask(text.clinic.removeServiceTitle, name, { keep: text.clinic.keep, confirm: text.clinic.remove })
+    if (!sure) return
     const data = await remove.mutateAsync({ input: { id } }).catch(() => null)
     if (!data?.removeClinicService?.success) setError(text.failed)
   }
@@ -150,7 +152,7 @@ function Services({ clinic }: { clinic: ManagedClinic }) {
               <Text style={styles.price}>{priceLine(service.priceFrom, service.priceTo, text.clinic)}</Text>
               {service.notes ? <Text style={formStyles.muted}>{service.notes}</Text> : null}
             </View>
-            <Text style={styles.remove} onPress={() => drop(service.id)} accessibilityRole="button">
+            <Text style={styles.remove} onPress={() => drop(service.id, [service.service.name, service.serviceVariant?.name].filter(Boolean).join(' · '))} accessibilityRole="button">
               {text.clinic.remove}
             </Text>
           </View>
