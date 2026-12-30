@@ -34,9 +34,10 @@
     <% if @prices.any? %>
       <ul class="mt-3 divide-y divide-line rounded-3xl border border-line bg-surface">
         <% @prices.each do |price| %>
+          <% name = [price.service.title, price.service_variant&.label].compact.join(' · ') %>
           <li class="grid gap-1 p-5 sm:grid-cols-[minmax(0,1fr)_12rem_auto] sm:items-center sm:gap-6">
             <div class="min-w-0">
-              <p class="font-medium text-ink"><%= [price.service.title, price.service_variant&.label].compact.join(' · ') %></p>
+              <p class="font-medium text-ink"><%= name %></p>
               <% unless @done.include?(price.service_id) || price.service.clinic_only? %>
                 <p class="mt-1 text-sm text-gold"><%= t('my_clinics.nobody_does') %></p>
               <% end %>
@@ -46,6 +47,7 @@
               <%= price.price_from || price.price_to ? price_range(from: price.price_from, to: price.price_to) : t('my_clinics.price_on_request') %>
             </p>
             <%= button_to t('my_clinics.remove'), account_clinic_price_path(clinic_id: @clinic, id: price), method: :delete,
+                          form: { data: { turbo_confirm: t('my_clinics.price_remove_confirm', name:) } },
                           form_class: 'sm:text-right',
                           class: 'cursor-pointer py-1 text-sm text-danger underline-offset-2 hover:underline' %>
           </li>

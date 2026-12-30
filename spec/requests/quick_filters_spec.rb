@@ -44,6 +44,16 @@ RSpec.describe 'Quick filters and the price line', type: :request do
     expect(names).to eq(%w[Дешёвый])
   end
 
+  # The chips are links: a screen reader hears «current», which a link may
+  # carry; «pressed» belongs to buttons only and may stay unsaid.
+  it 'marks the chosen chip as current, not as a pressed button' do
+    get '/dentists/almaty', params: { price_max: 10_000 }
+
+    chosen = response.parsed_body.css('.chip-row a[aria-current="true"]').map { |link| link.text.strip }
+    expect(chosen).to eq(['До 10 000 ₸'])
+    expect(response.parsed_body.css('[aria-pressed]')).to be_empty
+  end
+
   it 'keeps only the dentists rated 4.5 and above, with reviews behind it' do
     get '/dentists/almaty', params: { rating_min: 4.5 }
 

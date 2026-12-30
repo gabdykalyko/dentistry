@@ -1,11 +1,13 @@
-<%# Rows of Dentists::Services::PriceList; `several`: the doctor works at more than one clinic. %>
+<%# Rows of Dentists::Services::PriceList; `several`: the doctor works at more than one clinic.
+    On a phone the price stands under the name: in two columns the price leaves
+    the name so little room that its words break in the middle. %>
 <div class="overflow-hidden rounded-2xl border border-line">
   <table class="w-full text-left text-sm">
     <thead class="bg-sand text-xs font-semibold uppercase tracking-wider text-ink-faint">
       <tr>
         <th scope="col" class="px-4 py-2.5"><%= t('dentists.show.price_procedure') %></th>
         <% if several %><th scope="col" class="hidden px-4 py-2.5 sm:table-cell"><%= t('dentists.show.price_clinic') %></th><% end %>
-        <th scope="col" class="px-4 py-2.5 text-right"><%= t('dentists.show.price_cost') %></th>
+        <th scope="col" class="hidden px-4 py-2.5 text-right sm:table-cell"><%= t('dentists.show.price_cost') %></th>
       </tr>
     </thead>
     <tbody class="divide-y divide-line">
@@ -18,11 +20,13 @@
               <a href="<%= city_service_procedures_path(city_slug: row.clinic.city_slug, service_slug: row.service.slug) %>" class="transition hover:text-pine"><%= row.service.title %></a><% if row.variant&.label %><span class="text-ink-faint"> · <%= row.variant.label %></span><% end %>
             <% end %>
             <% if several %><span class="block text-xs text-ink-faint sm:hidden"><%= row.clinic.name %></span><% end %>
+            <span class="mt-1 block font-semibold text-pine-strong sm:hidden"><%= price_range(from: row.from, to: row.to) %></span>
+            <% if row.note.present? %><span class="mt-1 block break-words text-xs text-ink-soft sm:hidden"><%= price_note(row.note) %></span><% end %>
           </td>
           <% if several %><td class="hidden px-4 py-3 text-ink-soft sm:table-cell"><%= row.clinic.name %></td><% end %>
-          <td class="px-4 py-3 text-right font-semibold text-pine-strong">
+          <td class="hidden px-4 py-3 text-right font-semibold text-pine-strong sm:table-cell">
             <span class="whitespace-nowrap"><%= price_range(from: row.from, to: row.to) %></span>
-            <% if row.note.present? %><span class="ml-auto mt-1 block max-w-44 break-words text-xs font-normal text-ink-soft sm:max-w-72"><%= price_note(row.note) %></span><% end %>
+            <% if row.note.present? %><span class="ml-auto mt-1 block max-w-72 break-words text-xs font-normal text-ink-soft"><%= price_note(row.note) %></span><% end %>
           </td>
         </tr>
       <% end %>

@@ -106,6 +106,9 @@ RSpec.describe 'Clinic cabinet', type: :request do
 
       get "/account/clinics/#{clinic.id}"
       expect(response.body).to include('Имплантация · Osstem', '180 000 ₸', 'с коронкой')
+      # One tap on «Удалить» asks first, naming the price.
+      remove = response.parsed_body.at_css('#prices li form[data-turbo-confirm]')
+      expect(remove['data-turbo-confirm']).to start_with('Удалить цену «Имплантация · Osstem»?')
 
       delete "/account/clinics/#{clinic.id}/prices/#{price.id}"
       expect(clinic.clinic_services).to be_empty
