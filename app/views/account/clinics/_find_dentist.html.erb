@@ -13,7 +13,7 @@
         <li class="flex flex-wrap items-center justify-between gap-3 py-3">
           <div class="min-w-0">
             <p class="text-ink"><a href="<%= dentist_path(id: dentist) %>" class="hover:text-pine"><%= dentist.user.full_name %></a></p>
-            <p class="text-sm text-ink-faint"><%= dentist.specializations.map(&:name).join(', ') %></p>
+            <p class="text-sm text-ink-faint"><%= dentist.specializations.map(&:title).join(', ') %></p>
           </div>
           <%= button_to t('team_search.invite'), account_clinic_memberships_path(clinic_id: clinic), params: { dentist_profile_id: dentist.id },
                         class: 'inline-flex min-h-10 cursor-pointer items-center rounded-full bg-pine px-4 text-sm font-semibold text-white transition hover:bg-pine-strong' %>

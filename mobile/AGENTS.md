@@ -8,7 +8,7 @@ displays what the GraphQL API answers and never re-implements a check.
 
 ## Verification
 
-- `npx tsc --noEmit`, `npm run codegen` with no diff, and `npx expo-doctor`
+- `npx tsc --noEmit`, `npm test`, `npm run codegen` with no diff, and `npx expo-doctor`
   must pass. CI runs all three.
 - **A UI change is run on a simulator or a device, and the answer says which
   platform was checked and which was not.** Bundling (`npx expo export`)

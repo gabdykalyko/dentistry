@@ -1,4 +1,4 @@
-import { Link, router } from 'expo-router'
+import { router } from 'expo-router'
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 import * as Location from 'expo-location'
@@ -9,6 +9,7 @@ import { keys, useGraphQL } from '@/api/query'
 import { CATALOGUE, DENTIST_CARDS } from '@/api/documents'
 import type { CatalogueQuery, CatalogueQueryVariables, DentistCardsQuery, DentistCardsQueryVariables } from '@/api/generated/types'
 import { type Card, DentistCard } from '@/components/DentistCard'
+import { usePullToRefresh } from '@/components/pull-to-refresh'
 import { useCity } from '@/lib/city'
 import { problemFilters, type SearchFilter } from '@/lib/problems'
 import { useSession } from '@/lib/session'
@@ -79,6 +80,7 @@ export default function SearchScreen() {
   const cards = useMemo<Card[]>(() => listing.data?.pages.flatMap((one) => one.dentistCards.cards) ?? [], [listing.data])
   const total = listing.data?.pages[0]?.dentistCards.totalCount ?? 0
   const loading = listing.isFetching
+  const refreshControl = usePullToRefresh(listing.refetch)
 
   const pick = (next: SearchFilter | null) => {
     setFilter(next)
@@ -105,6 +107,8 @@ export default function SearchScreen() {
       setLocating(false)
     }
   }
+
+  const openDentist = (id: string) => router.push({ pathname: '/dentist/[id]', params: { id } })
 
   const clearNear = () => {
     setNear(null)
@@ -196,23 +200,25 @@ export default function SearchScreen() {
         keyExtractor={(card) => card.id}
         contentContainerStyle={styles.list}
         ListHeaderComponent={header}
+        refreshControl={refreshControl}
         renderItem={({ item }) => (
-          <Link href={{ pathname: '/dentist/[id]', params: { id: item.id } }} asChild>
-            <Pressable accessibilityRole="button" testID="dentist-card">
-              <DentistCard
-                card={item}
-                procedure={filter?.serviceSlug ? filter.label : undefined}
-                onSlot={(at) => {
-                  if (!item.clinic) return
-                  track('slot_opened')
-                  router.push({
-                    pathname: '/book',
-                    params: { dentistId: item.id, clinicId: item.clinic.id, at, dentistName: item.fullName, clinicName: item.clinic.name },
-                  })
-                }}
-              />
-            </Pressable>
-          </Link>
+          // The card is not one accessibility element: VoiceOver reaches the
+          // name, the clinic, the map and each time on its own.
+          <Pressable accessible={false} onPress={() => openDentist(item.id)} testID="dentist-card">
+            <DentistCard
+              card={item}
+              onOpen={() => openDentist(item.id)}
+              procedure={filter?.serviceSlug ? filter.label : undefined}
+              onSlot={(at) => {
+                if (!item.clinic) return
+                track('slot_opened')
+                router.push({
+                  pathname: '/book',
+                  params: { dentistId: item.id, clinicId: item.clinic.id, at, dentistName: item.fullName, clinicName: item.clinic.name },
+                })
+              }}
+            />
+          </Pressable>
         )}
         onEndReached={() => listing.hasNextPage && !listing.isFetchingNextPage && listing.fetchNextPage()}
         onEndReachedThreshold={0.5}
@@ -222,7 +228,7 @@ export default function SearchScreen() {
       />
       <Modal visible={choosingCity} transparent animationType="fade" onRequestClose={() => setChoosingCity(false)}>
         <View style={styles.backdrop}>
-          <Pressable style={styles.scrim} onPress={() => setChoosingCity(false)} accessibilityLabel={copy.telegramCancel} />
+          <Pressable style={styles.scrim} onPress={() => setChoosingCity(false)} accessibilityRole="button" accessibilityLabel={copy.telegramCancel} />
           <View style={styles.sheet}>
             <Text style={styles.sheetTitle}>{copy.city.title}</Text>
             {cities.map((city) => (

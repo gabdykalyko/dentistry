@@ -9,4 +9,8 @@ class Specialization < ApplicationRecord
   has_many :dentist_profiles, through: :dentist_specializations
 
   validates :name, presence: true, uniqueness: true
+
+  def title(locale = I18n.locale)
+    (name_kk.presence if locale.to_s == 'kk') || name
+  end
 end

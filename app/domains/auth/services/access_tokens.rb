@@ -11,9 +11,15 @@ module Auth
     module AccessTokens
       module_function
 
-      def issue(user)
-        token, _payload = Warden::JWTAuth::UserEncoder.new.call(user, :user, nil)
-        token
+      # With `id` and `at` the token is the same every time it is asked for
+      # (a repeated sign-in answer, TelegramLogin#repeatable?).
+      def issue(user, id: nil, at: nil)
+        payload = Warden::JWTAuth::PayloadUserHelper.payload_for_user(user, :user).merge('aud' => nil)
+        if id
+          payload.merge!('jti' => id, 'iat' => at.to_i,
+                         'exp' => at.to_i + Warden::JWTAuth.config.expiration_time)
+        end
+        Warden::JWTAuth::TokenEncoder.new.call(payload)
       end
 
       # Returns true when the token was revoked, false when it was missing or

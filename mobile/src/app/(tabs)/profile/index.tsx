@@ -7,7 +7,7 @@ import { keys, useGraphQL, useRefetchOnFocus } from '@/api/query'
 import { MY_DENTIST_OVERVIEW } from '@/api/documents'
 import type { MyDentistOverviewQuery } from '@/api/generated/types'
 import { ask, notify } from '@/lib/dialog'
-import { formatDay } from '@/lib/format'
+import { formatDay, formatRating } from '@/lib/format'
 import { useSession } from '@/lib/session'
 import { openSitePage } from '@/lib/site'
 import { colors, radius, space } from '@/lib/theme'
@@ -95,7 +95,7 @@ export default function ProfileScreen() {
           </Text>
 
           <View style={styles.stats}>
-            <Stat label={text.rating} value={overview.ratingAverage ? overview.ratingAverage.toFixed(1) : '—'} />
+            <Stat label={text.rating} value={overview.ratingAverage ? formatRating(overview.ratingAverage) : '—'} />
             <Stat label={text.reviews} value={String(overview.reviewsCount)} />
             <Stat label={text.cases} value={String(overview.cases.filter((item) => item.status === 'approved').length)} />
           </View>
@@ -222,10 +222,10 @@ export function PrivacyLink() {
   const open = (page: string) => Linking.openURL(`${API_URL}${locale === 'kk' ? '/kk' : ''}/${page}`)
   return (
     <>
-      <Pressable onPress={() => open('privacy')} style={styles.delete}>
+      <Pressable accessibilityRole="link" onPress={() => open('privacy')} style={styles.delete}>
         <Text style={styles.deleteText}>{copy.privacy}</Text>
       </Pressable>
-      <Pressable onPress={() => open('terms')} style={styles.delete}>
+      <Pressable accessibilityRole="link" onPress={() => open('terms')} style={styles.delete}>
         <Text style={styles.deleteText}>{copy.terms}</Text>
       </Pressable>
     </>

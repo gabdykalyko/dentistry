@@ -55,8 +55,8 @@ class DentistCase < ApplicationRecord
     approved.where(dentist_profile_id: dentists.map(&:id)).group(:dentist_profile_id).count
   end
 
-  def procedure_name
-    service&.title || procedure_type
+  def procedure_name(locale = I18n.locale)
+    service&.title(locale) || procedure_type
   end
 
   # Photos that are not the dentist's own say whose they are and on what terms.

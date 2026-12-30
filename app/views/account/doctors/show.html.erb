@@ -35,7 +35,7 @@
           <label class="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border border-line px-4 py-2 text-sm text-ink transition has-[:checked]:border-pine has-[:checked]:bg-pine-tint has-[:checked]:text-pine-strong">
             <%= check_box_tag 'dentist_profile[specialization_ids][]', specialization.id, @form[:ids].include?(specialization.id),
                               id: "specialization-#{specialization.id}", class: 'accent-pine' %>
-            <%= specialization.name %>
+            <%= specialization.title %>
           </label>
         <% end %>
       </div>

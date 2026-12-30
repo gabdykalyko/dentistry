@@ -40,7 +40,7 @@
     </h3>
     <p class="mt-1 text-sm leading-6 text-ink-soft">
       <% parts = [] %>
-      <% parts << dentist.specializations.map(&:name).join(', ') if dentist.specializations.any? %>
+      <% parts << dentist.specializations.map(&:title).join(', ') if dentist.specializations.any? %>
       <% parts << t('dentists.card.experience', count: dentist.years_of_experience) if dentist.years_of_experience %>
       <%= parts.any? ? parts.join(' · ') : t('dentists.card.no_specialization') %>
     </p>

@@ -81,6 +81,12 @@ export const formatNumericDate = (value: string | Date) => {
 export const formatWhen = (iso: string, locale: Locale) =>
   `${formatDay(iso, locale, { weekday: true, month: 'long' })}, ${formatTime(iso)}`
 
+// "4,0": both languages write a decimal comma.
+export const formatRating = (value: number) => value.toFixed(1).replace('.', ',')
+
+// "Пт, 15 дек.": the first letter only; CSS "capitalize" would give «Дек.».
+export const capitalizeFirst = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
+
 // "150 000 ₸", grouped with a no-break space so it never wraps mid-number.
 export const formatMoney = (amount: number) =>
   `${String(Math.round(amount)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} ₸`

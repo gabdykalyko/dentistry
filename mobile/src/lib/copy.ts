@@ -1,43 +1,32 @@
-import { getLocales } from 'expo-localization'
+// Relative, with no React Native behind it: test/plurals.test.mjs reads this file.
+import { plural } from './plural.ts'
 
 // Russian and Kazakh, like the site. The device language picks the default;
 // anything that is not Kazakh gets Russian.
 export type Locale = 'ru' | 'kk'
 
-// Russian counts in three forms (1 работа, 2 работы, 5 работ); Kazakh in one.
-// Written out rather than Intl.PluralRules, which Hermes does not have (see
-// lib/format.ts).
-export const plural = (locale: Locale, count: number, forms: [string, string, string]) => {
-  if (locale === 'kk') return forms[2]
-  const n = Math.abs(Math.trunc(count))
-  const last = n % 10
-  const lastTwo = n % 100
-  if (last === 1 && lastTwo !== 11) return forms[0]
-  if (last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14)) return forms[1]
-  return forms[2]
-}
-
-// The phone's language.
-export const deviceLocale = (): Locale => {
-  return getLocales()[0]?.languageCode === 'kk' ? 'kk' : 'ru'
-}
-
 const COPY = {
   ru: {
     appName: 'StomDoc',
     signIn: 'Вход',
-    signInLead: 'Входите и регистрируйтесь через Telegram — без паролей и кодов. Впервые здесь? Аккаунт создастся сам.',
+    signInLead: 'Входите и регистрируйтесь через Telegram — без паролей. Впервые здесь? Аккаунт создастся сам.',
     telegramButton: 'Войти через Telegram',
     telegramWaiting: 'Ждём подтверждения в Telegram…',
     telegramHint: 'В Telegram нажмите «Start», затем «Подтвердить» — и возвращайтесь сюда.',
     telegramCancel: 'Отмена',
+    codeLabel: 'Ваш код',
+    codeHint: 'Запомните число. В Telegram нажмите «Start», затем кнопку с этим числом — и возвращайтесь сюда.',
+    openTelegram: 'Открыть Telegram',
     telegramOutcome: {
       rejected: 'Вход отменён в Telegram.',
       expired: 'Время вышло. Попробуйте ещё раз.',
+      lost: 'Ответ сервера не дошёл. Войдите ещё раз.',
       unavailable: 'Вход через Telegram сейчас недоступен. Попробуйте позже.',
       network: 'Нет связи с сервером. Проверьте интернет.',
     } as Record<string, string>,
     signOut: 'Выйти',
+    back: 'Назад',
+    close: 'Закрыть',
     inbox: 'Заявки',
     allDentists: 'Все врачи',
     empty: 'Новых заявок нет. Они появятся здесь, как только пациент запишется.',
@@ -416,18 +405,24 @@ const COPY = {
   kk: {
     appName: 'StomDoc',
     signIn: 'Кіру',
-    signInLead: 'Telegram арқылы кіріңіз және тіркеліңіз — құпиясөзсіз және кодсыз. Алғаш рет пе? Аккаунт өзі ашылады.',
+    signInLead: 'Telegram арқылы кіріңіз және тіркеліңіз — құпиясөзсіз. Алғаш рет пе? Аккаунт өзі ашылады.',
     telegramButton: 'Telegram арқылы кіру',
     telegramWaiting: 'Telegram-да растауды күтудеміз…',
     telegramHint: 'Telegram-да «Start», содан кейін «Растау» батырмасын басыңыз да, осында оралыңыз.',
     telegramCancel: 'Болдырмау',
+    codeLabel: 'Сіздің кодыңыз',
+    codeHint: 'Кодты есте сақтаңыз. Telegram-да «Start», содан кейін осы кодты басыңыз да, осында оралыңыз.',
+    openTelegram: 'Telegram-ды ашу',
     telegramOutcome: {
       rejected: 'Кіру Telegram-да тоқтатылды.',
       expired: 'Уақыт бітті. Қайталап көріңіз.',
+      lost: 'Сервердің жауабы жетпеді. Қайта кіріп көріңіз.',
       unavailable: 'Telegram арқылы кіру қазір қолжетімсіз. Кейінірек көріңіз.',
       network: 'Сервермен байланыс жоқ. Интернетті тексеріңіз.',
     } as Record<string, string>,
     signOut: 'Шығу',
+    back: 'Артқа',
+    close: 'Жабу',
     inbox: 'Өтінімдер',
     allDentists: 'Барлық дәрігерлер',
     empty: 'Жаңа өтінім жоқ. Пациент жазылғанда олар осында пайда болады.',

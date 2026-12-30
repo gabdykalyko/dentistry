@@ -132,7 +132,7 @@
           <% @specializations.each do |specialization| %>
             <a href="<%= city_specialization_dentists_path(city_slug: current_city_slug, specialization_slug: specialization.slug) %>"
                class="rounded-full border border-line bg-surface px-4 py-2 text-sm text-ink transition hover:border-pine hover:text-pine">
-              <%= specialization.name %>
+              <%= specialization.title %>
             </a>
           <% end %>
         </div>

@@ -1,7 +1,8 @@
 import { Stack, router, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
 
+import { FormScroll } from '@/components/FormScroll'
 import { keys, useGraphQLMutation } from '@/api/query'
 import { CREATE_REVIEW } from '@/api/documents'
 import type { CreateReviewMutation, CreateReviewMutationVariables } from '@/api/generated/types'
@@ -49,7 +50,7 @@ export default function ReviewScreen() {
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.screen} keyboardShouldPersistTaps="handled">
+    <FormScroll contentContainerStyle={styles.screen}>
       <Stack.Screen options={{ title: text.title }} />
 
       <Text style={styles.label}>{text.about}</Text>
@@ -71,7 +72,7 @@ export default function ReviewScreen() {
       <Text style={styles.label}>{text.rating}</Text>
       <View style={styles.stars}>
         {[1, 2, 3, 4, 5].map((value) => (
-          <Pressable key={value} onPress={() => setRating(value)} accessibilityRole="button" accessibilityLabel={`${value}`} hitSlop={6}>
+          <Pressable key={value} onPress={() => setRating(value)} accessibilityRole="button" accessibilityLabel={`${value}`} accessibilityState={{ selected: value === rating }} hitSlop={6}>
             <Text style={[styles.star, value <= rating && styles.starOn]}>★</Text>
           </Pressable>
         ))}
@@ -112,7 +113,7 @@ export default function ReviewScreen() {
       >
         <Text style={styles.primaryText}>{text.submit}</Text>
       </Pressable>
-    </ScrollView>
+    </FormScroll>
   )
 }
 

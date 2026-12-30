@@ -162,7 +162,7 @@
                   <p class="mt-1 text-sm text-ink-faint"><%= t('dentists.card.experience', count: dentist.years_of_experience) %></p>
                 <% end %>
                 <% if dentist.specializations.any? %>
-                  <p class="mt-0.5 text-sm text-pine-strong"><%= dentist.specializations.map(&:name).join(', ') %></p>
+                  <p class="mt-0.5 text-sm text-pine-strong"><%= dentist.specializations.map(&:title).join(', ') %></p>
                 <% end %>
                 </div>
                 </div>

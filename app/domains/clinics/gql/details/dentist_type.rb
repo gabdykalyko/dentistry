@@ -22,7 +22,7 @@ module Clinics
         def id = object.dentist_profile.id
         def full_name = object.dentist_profile.user.full_name
         def photo_url = ImageUrl.portrait(object.dentist_profile, :medium, context[:base_url])
-        def specializations = object.dentist_profile.specializations.map(&:name)
+        def specializations = object.dentist_profile.specializations.map { |item| item.title(context[:locale]) }
         def years_of_experience = object.dentist_profile.years_of_experience
         def rating_average = object.dentist_profile.rating_average&.to_f
         def reviews_count = object.dentist_profile.reviews_count.to_i

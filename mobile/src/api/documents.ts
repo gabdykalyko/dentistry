@@ -10,6 +10,7 @@ export const START_TELEGRAM_LOGIN = /* GraphQL */ `
       url
       token
       secret
+      code
       errors { code }
     }
   }

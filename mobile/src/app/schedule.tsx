@@ -12,6 +12,7 @@ import type {
   RemoveDayOffMutationVariables,
 } from '@/api/generated/types'
 import { DateInput } from '@/components/DateInput'
+import { usePullToRefresh } from '@/components/pull-to-refresh'
 import { formatDay, formatWhen } from '@/lib/format'
 import { useSession } from '@/lib/session'
 import { colors, radius, space } from '@/lib/theme'
@@ -24,7 +25,9 @@ const isoDate = (date: Date) =>
 
 export default function ScheduleScreen() {
   const { copy, locale } = useSession()
-  const schedule: Schedule | null = useGraphQL<MyScheduleQuery>(keys.mySchedule, MY_SCHEDULE).data?.mySchedule ?? null
+  const query = useGraphQL<MyScheduleQuery>(keys.mySchedule, MY_SCHEDULE)
+  const schedule: Schedule | null = query.data?.mySchedule ?? null
+  const refreshControl = usePullToRefresh(query.refetch)
   // A day off takes its times out of every listing and profile.
   const stale = [keys.mySchedule, keys.dentistCards, ['slots'], ['dentist']]
   const addDayOff = useGraphQLMutation<AddDayOffMutation, AddDayOffMutationVariables>(ADD_DAY_OFF, stale)
@@ -62,7 +65,7 @@ export default function ScheduleScreen() {
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.screen}>
+    <ScrollView contentContainerStyle={styles.screen} refreshControl={refreshControl}>
       <Stack.Screen options={{ title: text.title }} />
 
       <Text style={styles.heading}>{text.hours}</Text>

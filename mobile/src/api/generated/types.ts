@@ -140,11 +140,13 @@ export type StartTelegramLoginInput = {
    */
   device?: string | null | undefined;
   secret?: string | null | undefined;
+  /** This client shows `code` to the person before they open Telegram. App builds that can, say so; older ones send nothing. */
+  showsCode?: boolean | null | undefined;
   token?: string | null | undefined;
 };
 
 export type TelegramLoginStatus =
-  /** Signed in: the session or token comes with this answer, once. */
+  /** Signed in: the session or token comes with this answer. */
   | 'CONFIRMED'
   /** Too late, already used, or not this client’s login. */
   | 'EXPIRED'
@@ -208,7 +210,7 @@ export type StartTelegramLoginMutationVariables = Exact<{
 }>;
 
 
-export type StartTelegramLoginMutation = { startTelegramLogin: { url: string | null, token: string | null, secret: string | null, errors: Array<{ code: AuthErrorCode }> } | null };
+export type StartTelegramLoginMutation = { startTelegramLogin: { url: string | null, token: string | null, secret: string | null, code: string | null, errors: Array<{ code: AuthErrorCode }> } | null };
 
 export type PollTelegramLoginMutationVariables = Exact<{
   input: PollTelegramLoginInput;

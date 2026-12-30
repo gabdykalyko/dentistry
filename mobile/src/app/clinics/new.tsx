@@ -1,6 +1,7 @@
 import { Stack, router } from 'expo-router'
-import { ScrollView, Text } from 'react-native'
+import { Text } from 'react-native'
 
+import { FormScroll } from '@/components/FormScroll'
 import { useGraphQLMutation } from '@/api/query'
 import { CREATE_CLINIC } from '@/api/documents'
 import type { CreateClinicMutation, CreateClinicMutationVariables } from '@/api/generated/types'
@@ -20,7 +21,7 @@ export default function NewClinicScreen() {
   if (!signedIn) return <SignInFirst />
 
   return (
-    <ScrollView contentContainerStyle={formStyles.screen} keyboardShouldPersistTaps="handled">
+    <FormScroll contentContainerStyle={formStyles.screen}>
       <Stack.Screen options={{ title: text.clinic.newTitle }} />
       <Text style={formStyles.lead}>{text.clinic.newLead}</Text>
       <ClinicForm
@@ -36,6 +37,6 @@ export default function NewClinicScreen() {
           return result.errors
         }}
       />
-    </ScrollView>
+    </FormScroll>
   )
 }

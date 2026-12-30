@@ -1123,6 +1123,11 @@ input StartTelegramLoginInput {
   """
   device: String
   secret: String
+
+  """
+  This client shows `code` to the person before they open Telegram. App builds that can, say so; older ones send nothing.
+  """
+  showsCode: Boolean
   token: String
 }
 
@@ -1159,7 +1164,7 @@ type StartTelegramLoginPayload {
 
 enum TelegramLoginStatus {
   """
-  Signed in: the session or token comes with this answer, once.
+  Signed in: the session or token comes with this answer.
   """
   CONFIRMED
 
