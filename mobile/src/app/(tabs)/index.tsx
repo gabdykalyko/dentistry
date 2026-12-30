@@ -9,6 +9,7 @@ import { keys, useGraphQL } from '@/api/query'
 import { CATALOGUE, DENTIST_CARDS } from '@/api/documents'
 import type { CatalogueQuery, CatalogueQueryVariables, DentistCardsQuery, DentistCardsQueryVariables } from '@/api/generated/types'
 import { type Card, DentistCard } from '@/components/DentistCard'
+import { usePullToRefresh } from '@/components/pull-to-refresh'
 import { useCity } from '@/lib/city'
 import { problemFilters, type SearchFilter } from '@/lib/problems'
 import { useSession } from '@/lib/session'
@@ -79,6 +80,7 @@ export default function SearchScreen() {
   const cards = useMemo<Card[]>(() => listing.data?.pages.flatMap((one) => one.dentistCards.cards) ?? [], [listing.data])
   const total = listing.data?.pages[0]?.dentistCards.totalCount ?? 0
   const loading = listing.isFetching
+  const refreshControl = usePullToRefresh(listing.refetch)
 
   const pick = (next: SearchFilter | null) => {
     setFilter(next)
@@ -198,6 +200,7 @@ export default function SearchScreen() {
         keyExtractor={(card) => card.id}
         contentContainerStyle={styles.list}
         ListHeaderComponent={header}
+        refreshControl={refreshControl}
         renderItem={({ item }) => (
           // The card is not one accessibility element: VoiceOver reaches the
           // name, the clinic, the map and each time on its own.

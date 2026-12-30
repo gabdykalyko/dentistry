@@ -56,6 +56,16 @@ export function DentistCard({
   const [picking, setPicking] = useState(false)
   const [exhausted, setExhausted] = useState(false)
 
+  // New times from the server (a pull to refresh) replace the pages turned here.
+  const [given, setGiven] = useState(card.slots)
+  if (given !== card.slots) {
+    setGiven(card.slots)
+    setDays(card.slots)
+    setHistory([])
+    setCurrent(null)
+    setExhausted(false)
+  }
+
   const show = async (from: string | null, back = false) => {
     if (!card.clinic) return
     setLoading(true)
