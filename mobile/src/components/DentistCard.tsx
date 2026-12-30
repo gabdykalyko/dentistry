@@ -8,7 +8,7 @@ import { Portrait } from '@/components/Portrait'
 import { keys, queryClient } from '@/api/query'
 import { AVAILABLE_SLOTS } from '@/api/documents'
 import type { AvailableSlotsQuery, AvailableSlotsQueryVariables, DentistCardsQuery } from '@/api/generated/types'
-import { formatDay, formatMoney, formatTime } from '@/lib/format'
+import { capitalizeFirst, formatDay, formatMoney, formatRating, formatTime } from '@/lib/format'
 import { clinicMapUrl } from '@/lib/maps'
 import { useSession } from '@/lib/session'
 import { colors, radius, space } from '@/lib/theme'
@@ -92,7 +92,7 @@ export function DentistCard({
     const diff = Math.round((day.setHours(0, 0, 0, 0) - today.setHours(0, 0, 0, 0)) / 86_400_000)
     if (diff === 0) return text.today
     if (diff === 1) return text.tomorrow
-    return formatDay(iso, locale, { weekday: true })
+    return capitalizeFirst(formatDay(iso, locale, { weekday: true }))
   }
   const time = formatTime
 
@@ -115,7 +115,7 @@ export function DentistCard({
       <View style={styles.line}>
         {card.ratingAverage && card.reviewsCount ? (
           <Text style={styles.rating}>
-            ★ {card.ratingAverage.toFixed(1)} <Text style={styles.faint}>· {text.reviews(card.reviewsCount)}</Text>
+            ★ {formatRating(card.ratingAverage)} <Text style={styles.faint}>· {text.reviews(card.reviewsCount)}</Text>
           </Text>
         ) : (
           <Text style={styles.faint}>{text.noReviews}</Text>
@@ -223,7 +223,7 @@ const styles = StyleSheet.create({
   mapLink: { fontSize: 13, color: colors.inkFaint, textDecorationLine: 'underline' },
   slots: { marginTop: space(2), gap: space(2) },
   slotDay: { gap: space(1) },
-  slotDate: { fontSize: 12, color: colors.inkFaint, textTransform: 'capitalize' },
+  slotDate: { fontSize: 12, color: colors.inkFaint },
   slotTimes: { flexDirection: 'row', flexWrap: 'wrap', gap: space(1.5) },
   slot: {
     overflow: 'hidden',

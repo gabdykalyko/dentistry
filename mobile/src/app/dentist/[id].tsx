@@ -14,7 +14,7 @@ import type {
 } from '@/api/generated/types'
 import { Portrait } from '@/components/Portrait'
 import { photoLayout } from '@/lib/photos'
-import { formatDay, formatMoney, formatTime } from '@/lib/format'
+import { capitalizeFirst, formatDay, formatMoney, formatRating, formatTime } from '@/lib/format'
 import { clinicMapUrl } from '@/lib/maps'
 import { useSession } from '@/lib/session'
 import { track } from '@/lib/track'
@@ -58,7 +58,7 @@ export default function DentistScreen() {
 
   if (!detail) return <ActivityIndicator color={colors.pine} style={styles.spinner} />
 
-  const day = (iso: string) => formatDay(iso, locale, { weekday: true, month: 'short' })
+  const day = (iso: string) => capitalizeFirst(formatDay(iso, locale, { weekday: true, month: 'short' }))
   const time = formatTime
 
   const facts = [
@@ -82,7 +82,7 @@ export default function DentistScreen() {
       <View style={styles.row}>
         {detail.ratingAverage && detail.reviewsCount ? (
           <Text style={styles.rating}>
-            ★ {detail.ratingAverage.toFixed(1)} <Text style={styles.faint}>· {copy.search.reviews(detail.reviewsCount)}</Text>
+            ★ {formatRating(detail.ratingAverage)} <Text style={styles.faint}>· {copy.search.reviews(detail.reviewsCount)}</Text>
           </Text>
         ) : null}
         {detail.cases.length ? <Text style={styles.link}>{copy.search.cases(detail.cases.length)}</Text> : null}
@@ -284,7 +284,7 @@ const styles = StyleSheet.create({
   report: { alignSelf: 'flex-end' },
   reportText: { fontSize: 12, color: colors.inkFaint },
   moreDates: { fontSize: 14, fontWeight: '500', color: colors.pine, paddingTop: space(1) },
-  slotDate: { fontSize: 12, color: colors.inkFaint, textTransform: 'capitalize' },
+  slotDate: { fontSize: 12, color: colors.inkFaint },
   slots: { flexDirection: 'row', flexWrap: 'wrap', gap: space(1.5) },
   slot: { overflow: 'hidden', paddingHorizontal: space(2.5), paddingVertical: space(1), borderWidth: 1, borderColor: colors.pine, borderRadius: radius.sm, fontSize: 14, color: colors.pineStrong },
   pairBlock: { gap: space(1) },
