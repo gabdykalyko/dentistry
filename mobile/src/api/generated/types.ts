@@ -140,11 +140,13 @@ export type StartTelegramLoginInput = {
    */
   device?: string | null | undefined;
   secret?: string | null | undefined;
+  /** This client shows `code` to the person before they open Telegram. App builds that can, say so; older ones send nothing. */
+  showsCode?: boolean | null | undefined;
   token?: string | null | undefined;
 };
 
 export type TelegramLoginStatus =
-  /** Signed in: the session or token comes with this answer, once. */
+  /** Signed in: the session or token comes with this answer. */
   | 'CONFIRMED'
   /** Too late, already used, or not this client’s login. */
   | 'EXPIRED'
@@ -208,7 +210,7 @@ export type StartTelegramLoginMutationVariables = Exact<{
 }>;
 
 
-export type StartTelegramLoginMutation = { startTelegramLogin: { url: string | null, token: string | null, secret: string | null, errors: Array<{ code: AuthErrorCode }> } | null };
+export type StartTelegramLoginMutation = { startTelegramLogin: { url: string | null, token: string | null, secret: string | null, code: string | null, errors: Array<{ code: AuthErrorCode }> } | null };
 
 export type PollTelegramLoginMutationVariables = Exact<{
   input: PollTelegramLoginInput;
@@ -313,7 +315,7 @@ export type DentistDetailQueryVariables = Exact<{
 }>;
 
 
-export type DentistDetailQuery = { dentistDetail: { id: string, fullName: string, photoUrl: string | null, bio: string | null, specializations: Array<string>, yearsOfExperience: number | null, ratingAverage: number | null, reviewsCount: number, documentsVerified: boolean, clinics: Array<{ id: string, name: string, address: string, district: string | null, latitude: number | null, longitude: number | null, citySlug: string, consultationPrice: number | null, hasSchedule: boolean, slots: Array<{ date: string, times: Array<string> }> }>, cases: Array<{ id: string, title: string, description: string | null, procedureName: string | null, visitsCount: number | null, priceFrom: number | null, priceTo: number | null, photos: Array<{ stage: string, view: string, thumbUrl: string, largeUrl: string }>, credit: { authors: string, article: string, url: string, licence: string, licenceUrl: string } | null }>, tagCounts: Array<{ tag: string, count: number }>, reviews: Array<{ id: string, rating: number, body: string | null, tags: Array<string>, authorName: string, createdAt: string }> } | null };
+export type DentistDetailQuery = { dentistDetail: { id: string, fullName: string, photoUrl: string | null, bio: string | null, specializations: Array<string>, yearsOfExperience: number | null, ratingAverage: number | null, reviewsCount: number, documentsVerified: boolean, clinics: Array<{ id: string, name: string, address: string, district: string | null, latitude: number | null, longitude: number | null, citySlug: string, consultationPrice: number | null, hasSchedule: boolean, moreTimesOn: Array<string>, slots: Array<{ date: string, times: Array<string> }> }>, cases: Array<{ id: string, title: string, description: string | null, procedureName: string | null, visitsCount: number | null, priceFrom: number | null, priceTo: number | null, photos: Array<{ stage: string, view: string, thumbUrl: string, largeUrl: string }>, credit: { authors: string, article: string, url: string, licence: string, licenceUrl: string } | null }>, tagCounts: Array<{ tag: string, count: number }>, reviews: Array<{ id: string, rating: number, body: string | null, tags: Array<string>, authorName: string, createdAt: string }> } | null };
 
 export type ClinicDetailQueryVariables = Exact<{
   id: string | number;

@@ -7,7 +7,7 @@ module Auth
         graphql_name 'TelegramLoginStatus'
 
         value 'PENDING', 'Not confirmed in Telegram yet: ask again.'
-        value 'CONFIRMED', 'Signed in: the session or token comes with this answer, once.'
+        value 'CONFIRMED', 'Signed in: the session or token comes with this answer.'
         value 'REJECTED', 'The person pressed «Это не я».'
         value 'EXPIRED', 'Too late, already used, or not this client’s login.'
       end

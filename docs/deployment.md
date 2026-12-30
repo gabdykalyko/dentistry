@@ -161,7 +161,7 @@ Required:
 | `DATABASE_URL` | Managed Postgres. |
 | `APP_HOST` | The domain. Sets `config.hosts`; without it (and outside Render) production refuses to boot, rather than answer to any Host header. |
 | `TELEGRAM_BOT_TOKEN` | The bot everyone signs in through (beta: the only way in), which also carries the notifications. The entrypoint points its webhook at `https://APP_HOST/telegram/webhook` on every boot. Without it nobody can sign in. |
-| `TELEGRAM_CODE_REQUIRED` | Leave unset for now. `on` asks every sign-in for the code on the screen, the app's too; installed app builds that show no code then cannot sign in (decisions.md, "number matching"). |
+| `TELEGRAM_CODE_REQUIRED` | Leave unset for now. `on` asks every sign-in for the code on the screen, the app's too; app builds older than the one that shows the code then cannot sign in (decisions.md, "number matching"). |
 | `DEVISE_JWT_SECRET_KEY` | Signs API tokens. Falls back to `secret_key_base`, but a separate key means rotating one does not invalidate the other. |
 
 Optional:

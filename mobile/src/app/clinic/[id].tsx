@@ -1,11 +1,12 @@
 import { Stack, router, useLocalSearchParams } from 'expo-router'
 import { ActivityIndicator, Image, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 
+import { useStackedRow } from '@/lib/large-text'
 import { keys, useGraphQL } from '@/api/query'
 import { CLINIC_DETAIL } from '@/api/documents'
 import type { ClinicDetailQuery, ClinicDetailQueryVariables } from '@/api/generated/types'
 import { Portrait } from '@/components/Portrait'
-import { formatDay, formatMoney, formatTime, priceLine } from '@/lib/format'
+import { capitalizeFirst, formatDay, formatMoney, formatRating, formatTime, priceLine } from '@/lib/format'
 import { weekHours } from '@/lib/hours'
 import { clinicMapUrl } from '@/lib/maps'
 import { useSession } from '@/lib/session'
@@ -24,6 +25,7 @@ export default function ClinicScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const { copy, locale } = useSession()
   const text = copy.clinicPage
+  const [stackedRow, stackedText] = useStackedRow()
   const query = useGraphQL<ClinicDetailQuery, ClinicDetailQueryVariables>(keys.clinic(id), CLINIC_DETAIL, { id })
   const clinic: Clinic | null = query.data?.clinicDetail ?? null
 
@@ -34,7 +36,7 @@ export default function ClinicScreen() {
 
   const whatsapp = whatsappUrl(clinic.whatsapp, copy.whatsappMessage.clinic(clinic.name))
   const hours = weekHours(clinic.openingHours, text)
-  const day = (iso: string) => formatDay(iso, locale, { weekday: true, month: 'short' })
+  const day = (iso: string) => capitalizeFirst(formatDay(iso, locale, { weekday: true, month: 'short' }))
 
   return (
     <ScrollView contentContainerStyle={styles.screen}>
@@ -48,7 +50,7 @@ export default function ClinicScreen() {
         </ScrollView>
       ) : null}
 
-      <View style={styles.who}>
+      <View style={[styles.who, stackedRow]}>
         {clinic.logoUrl ? (
           <Image source={{ uri: clinic.logoUrl }} style={styles.logo} resizeMode="contain" accessible={false} />
         ) : (
@@ -56,7 +58,7 @@ export default function ClinicScreen() {
             <Text style={styles.logoLetter}>{clinic.name.replace(/[^\p{L}\p{N}]/gu, '').charAt(0).toUpperCase()}</Text>
           </View>
         )}
-        <View style={styles.whoText}>
+        <View style={[styles.whoText, stackedText]}>
           <Text style={styles.eyebrow}>{text.eyebrow}</Text>
           <Text style={styles.name}>{clinic.name}</Text>
         </View>
@@ -66,7 +68,7 @@ export default function ClinicScreen() {
       <View style={styles.row}>
         {clinic.ratingAverage && clinic.reviewsCount ? (
           <Text style={styles.rating}>
-            ★ {clinic.ratingAverage.toFixed(1)} <Text style={styles.faint}>· {copy.search.reviews(clinic.reviewsCount)}</Text>
+            ★ {formatRating(clinic.ratingAverage)} <Text style={styles.faint}>· {copy.search.reviews(clinic.reviewsCount)}</Text>
           </Text>
         ) : null}
         <Pressable onPress={() => Linking.openURL(clinicMapUrl(clinic))} accessibilityRole="link" hitSlop={6}>
@@ -110,18 +112,18 @@ export default function ClinicScreen() {
           return (
             <View key={dentist.id} style={styles.card}>
               <Pressable
-                style={styles.who}
+                style={[styles.who, stackedRow]}
                 onPress={() => router.push({ pathname: '/dentist/[id]', params: { id: dentist.id } })}
                 accessibilityRole="link"
                 testID="clinic-dentist"
               >
                 <Portrait url={dentist.photoUrl} name={dentist.fullName} size={56} />
-                <View style={styles.whoText}>
+                <View style={[styles.whoText, stackedText]}>
                   <Text style={styles.cardTitle}>{dentist.fullName} ›</Text>
                   {facts ? <Text style={styles.faint}>{facts}</Text> : null}
                   {dentist.ratingAverage && dentist.reviewsCount ? (
                     <Text style={styles.ratingSmall}>
-                      ★ {dentist.ratingAverage.toFixed(1)} <Text style={styles.faint}>· {copy.search.reviews(dentist.reviewsCount)}</Text>
+                      ★ {formatRating(dentist.ratingAverage)} <Text style={styles.faint}>· {copy.search.reviews(dentist.reviewsCount)}</Text>
                     </Text>
                   ) : null}
                 </View>
@@ -199,8 +201,7 @@ export default function ClinicScreen() {
           {clinic.services.map((item) => (
             <View key={item.id} style={styles.service}>
               <Text style={styles.serviceName}>
-                {item.service.name}
-                {item.serviceVariant ? ` · ${item.serviceVariant.name}` : ''}
+                {[item.service.name, item.serviceVariant?.name].filter(Boolean).join(' · ')}
               </Text>
               <Text style={styles.price}>{priceLine(item.priceFrom, item.priceTo, { priceOnRequest: text.priceOnRequest, upTo: copy.cabinet.clinic.upTo })}</Text>
               {item.notes ? <Text style={styles.faint}>{item.notes}</Text> : null}
@@ -269,7 +270,7 @@ const styles = StyleSheet.create({
   ratingSmall: { fontSize: 13, color: colors.warn, fontWeight: '600' },
   mapLink: { fontSize: 14, color: colors.inkFaint, textDecorationLine: 'underline' },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space(2), marginTop: space(2) },
-  button: { flexGrow: 1, height: 46, paddingHorizontal: space(4), alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.lineStrong, borderRadius: radius.md, backgroundColor: colors.surface },
+  button: { flexGrow: 1, minHeight: 46, paddingVertical: space(2), paddingHorizontal: space(4), alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.lineStrong, borderRadius: radius.md, backgroundColor: colors.surface },
   buttonText: { fontSize: 15, fontWeight: '600', color: colors.ink },
   buttonPrimary: { borderColor: colors.pine, backgroundColor: colors.pine },
   buttonPrimaryText: { fontSize: 15, fontWeight: '600', color: colors.onPine },
@@ -278,7 +279,7 @@ const styles = StyleSheet.create({
   card: { padding: space(4), gap: space(2), borderWidth: 1, borderColor: colors.line, borderRadius: radius.lg, backgroundColor: colors.surface },
   cardTitle: { fontSize: 16, fontWeight: '600', color: colors.ink },
   slotDay: { gap: space(1) },
-  slotDate: { fontSize: 12, color: colors.inkFaint, textTransform: 'capitalize' },
+  slotDate: { fontSize: 12, color: colors.inkFaint },
   slots: { flexDirection: 'row', flexWrap: 'wrap', gap: space(1.5) },
   slot: { overflow: 'hidden', paddingHorizontal: space(2.5), paddingVertical: space(1), borderWidth: 1, borderColor: colors.pine, borderRadius: radius.sm, fontSize: 14, color: colors.pineStrong },
   hours: { gap: space(1) },

@@ -4,7 +4,7 @@ require 'rails_helper'
 
 # Beta: the only way in is the Telegram bot. The browser (or app) starts a
 # login, the bot confirms it through the webhook, the client polls and gets a
-# session (site) or a token (app) — once.
+# session (site) or a token (app).
 # rubocop:disable-next RSpec/MultipleMemoizedHelpers, RSpec/MultipleExpectations -- one sign-in is one story, told end to end
 RSpec.describe 'Telegram sign-in', type: :request do
   let(:sent) { [] }
@@ -62,7 +62,7 @@ RSpec.describe 'Telegram sign-in', type: :request do
     expect(graphql_request(query: '{ telegramLoginBot }').dig('data', 'telegramLoginBot')).to eq('dentistry_test_bot')
   end
 
-  it 'signs a new person up on the site: the bot asks, they confirm, the browser gets a session once' do
+  it 'signs a new person up on the site: the bot asks, they confirm, the browser gets a session' do
     expect(start.dig('data', 'startTelegramLogin', 'url')).to eq("https://t.me/dentistry_test_bot?start=login_#{token}")
     expect(poll['status']).to eq('PENDING')
 
@@ -79,7 +79,7 @@ RSpec.describe 'Telegram sign-in', type: :request do
 
     expect(poll['status']).to eq('CONFIRMED')
     expect(current_user_name).to eq('Айгерим')
-    expect(poll['status']).to eq('EXPIRED')
+    travel(TelegramLogin::REPEAT_WINDOW + 1.second) { expect(poll['status']).to eq('EXPIRED') }
   end
 
   it 'gives the app a token instead of a cookie' do
@@ -209,6 +209,17 @@ RSpec.describe 'Telegram sign-in', type: :request do
   end
 
   describe 'number matching: the code on the sign-in screen' do
+    it 'asks an app that says it shows the code to have it matched' do
+      query = <<~GQL
+        mutation($input: StartTelegramLoginInput!) { startTelegramLogin(input: $input) { token secret code errors { code } } }
+      GQL
+      started = graphql_request(query:, variables: { input: { device: 'StomDoc, iPhone', showsCode: true } })
+                .dig('data', 'startTelegramLogin')
+
+      expect(started['code']).to match(/\A[1-9]\d\z/)
+      expect(TelegramLogin.find_by!(token: started['token'])).to be_match_code
+    end
+
     def start_answer(device: nil, login_token: token)
       query = <<~GRAPHQL
         mutation($input: StartTelegramLoginInput!) { startTelegramLogin(input: $input) { code errors { code } } }
@@ -283,7 +294,7 @@ RSpec.describe 'Telegram sign-in', type: :request do
       expect(sent.last[1][:text]).to include('больше не действует')
       expect(User.where(telegram_id: 501_009)).to be_empty
       expect(poll.dig('user', 'telegramUsername')).to eq('aigerim')
-      expect(poll['status']).to eq('EXPIRED')
+      travel(TelegramLogin::REPEAT_WINDOW + 1.second) { expect(poll['status']).to eq('EXPIRED') }
     end
 
     # The installed app shows no code: it must go on signing in.

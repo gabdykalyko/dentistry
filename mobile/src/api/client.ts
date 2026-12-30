@@ -1,6 +1,6 @@
 import Constants from 'expo-constants'
 
-import { deviceLocale } from '@/lib/copy'
+import { deviceLocale } from '@/lib/locale'
 
 // The API this build talks to: EXPO_PUBLIC_API_URL when set, otherwise the
 // beta site, so the app opened in Expo Go on a phone works with nothing else

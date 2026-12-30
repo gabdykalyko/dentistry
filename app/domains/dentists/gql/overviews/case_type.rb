@@ -15,6 +15,7 @@ module Dentists
         field :photos_count, Integer, null: false
         field :created_at, GraphQL::Types::ISO8601DateTime, null: false
 
+        def procedure_name = object.procedure_name(context[:locale])
         def photos_count = object.photos.size
       end
     end

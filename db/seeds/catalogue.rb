@@ -8,15 +8,15 @@ require_relative 'procedures'
 # procedures themselves are in procedures.rb.
 module CatalogueSeeds
   SPECIALIZATIONS = [
-    { name: 'Терапевт', category: 'Общая стоматология' },
-    { name: 'Хирург', category: 'Хирургия' },
-    { name: 'Ортодонт', category: 'Ортодонтия' },
-    { name: 'Ортопед', category: 'Ортопедия' },
-    { name: 'Пародонтолог', category: 'Пародонтология' },
-    { name: 'Детский стоматолог', category: 'Детская стоматология' },
-    { name: 'Имплантолог', category: 'Имплантология' },
-    { name: 'Гнатолог', category: 'Функциональная стоматология' },
-    { name: 'Эндодонтист', category: 'Терапия' }
+    { name: 'Терапевт', name_kk: 'Терапевт', category: 'Общая стоматология' },
+    { name: 'Хирург', name_kk: 'Хирург', category: 'Хирургия' },
+    { name: 'Ортодонт', name_kk: 'Ортодонт', category: 'Ортодонтия' },
+    { name: 'Ортопед', name_kk: 'Ортопед', category: 'Ортопедия' },
+    { name: 'Пародонтолог', name_kk: 'Пародонтолог', category: 'Пародонтология' },
+    { name: 'Детский стоматолог', name_kk: 'Балалар стоматологы', category: 'Детская стоматология' },
+    { name: 'Имплантолог', name_kk: 'Имплантолог', category: 'Имплантология' },
+    { name: 'Гнатолог', name_kk: 'Гнатолог', category: 'Функциональная стоматология' },
+    { name: 'Эндодонтист', name_kk: 'Эндодонтист', category: 'Терапия' }
   ].freeze
 
   module_function
@@ -26,6 +26,7 @@ module CatalogueSeeds
       collection[attributes[:name]] = Specialization.find_or_create_by!(name: attributes[:name]) do |specialization|
         specialization.category = attributes[:category]
       end
+      fill(collection[attributes[:name]], name_kk: attributes[:name_kk])
     end
   end
 

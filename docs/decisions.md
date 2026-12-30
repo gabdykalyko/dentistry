@@ -700,9 +700,17 @@ deleting it.
   asks to confirm, showing the device (the browser read from its User-Agent,
   or «Приложение StomDoc, iPhone/Android»: never text the caller wrote, which
   would let a phishing link write its own confirmation); the first poll with
-  the right secret gets the session (cookie) or a JWT (app), once. Booking
+  the right secret gets the session (cookie) or a JWT (app). Booking
   requires an account.
   Staff come in through a week-long invite link from the panel.
+- **A lost answer is asked for again** (decided 2026-12-30, as duel does). A
+  phone coming back from Telegram can drop the poll's answer, and the person
+  then read «время вышло» though they had confirmed. For 60 seconds after the
+  first answer the same secret gets the same sign-in: for the app the very
+  same token (made from the login's row, nothing extra stored), so it is not a
+  second session and one sign-out revokes it; for the site the cookie session
+  again. Signing out, on the site or in the app, closes the window for all of
+  that account's logins; a refused sign-in never opens one.
 - **Kept for later**: `users.phone` is optional, not dropped. At launch a phone
   can come back through the bot's "share contact" button without a migration.
 - **Rejected**: one bot shared with other projects — one webhook per bot, and
@@ -719,12 +727,13 @@ deleting it.
   stay out of the log.
 - **Telegram opens from a link under the code**, not by itself: on a phone it
   would cover the number before the person read it.
-- **The app is not covered yet.** Installed builds show no code, so a start
-  that names a phone (`device`, which every app build sends and the site never
-  does) keeps the plain button. A caller can send `device` too, so until
-  `TELEGRAM_CODE_REQUIRED=on` the check does not stop someone who deliberately
-  imitates the app. To close it: the app shows `code` before opening Telegram,
-  that build reaches the phones, then the variable goes on.
+- **The app shows it too, from the next build.** A start says `showsCode`, the
+  login screen shows `code` and only then offers to open Telegram. Installed
+  builds send nothing and keep the plain button. A caller can leave
+  `showsCode` out, so until `TELEGRAM_CODE_REQUIRED=on` the check does not stop
+  someone who deliberately imitates an old build. To close it: the new build
+  reaches the phones (the server with `showsCode` released first), then the
+  variable goes on.
 
 
 ### Hosting in Kazakhstan, shared with duel

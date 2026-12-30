@@ -1,7 +1,8 @@
 import { Redirect, Stack, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
-import { ScrollView, StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, Text, View } from 'react-native'
 
+import { FormScroll } from '@/components/FormScroll'
 import { useGraphQLMutation } from '@/api/query'
 import { REMOVE_CLINIC_SERVICE, REMOVE_MEMBERSHIP, RESPOND_MEMBERSHIP, UPDATE_CLINIC, UPSERT_CLINIC_SERVICE } from '@/api/documents'
 import type {
@@ -42,7 +43,7 @@ export default function ClinicScreen() {
   if (!clinic) return <Redirect href="/clinics" />
 
   return (
-    <ScrollView contentContainerStyle={formStyles.screen} keyboardShouldPersistTaps="handled">
+    <FormScroll contentContainerStyle={formStyles.screen}>
       <Stack.Screen options={{ title: clinic.name }} />
       <Badge label={text.moderation[clinic.status] ?? clinic.status} tone={moderationTone(clinic.status)} />
       {clinic.status === 'rejected' ? (
@@ -94,7 +95,7 @@ export default function ClinicScreen() {
           }}
         />
       </Section>
-    </ScrollView>
+    </FormScroll>
   )
 }
 
@@ -132,7 +133,9 @@ function Services({ clinic }: { clinic: ManagedClinic }) {
     setNotes('')
   }
 
-  const drop = async (id: string) => {
+  const drop = async (id: string, name: string) => {
+    const sure = await ask(text.clinic.removeServiceTitle, name, { keep: text.clinic.keep, confirm: text.clinic.remove })
+    if (!sure) return
     const data = await remove.mutateAsync({ input: { id } }).catch(() => null)
     if (!data?.removeClinicService?.success) setError(text.failed)
   }
@@ -149,7 +152,7 @@ function Services({ clinic }: { clinic: ManagedClinic }) {
               <Text style={styles.price}>{priceLine(service.priceFrom, service.priceTo, text.clinic)}</Text>
               {service.notes ? <Text style={formStyles.muted}>{service.notes}</Text> : null}
             </View>
-            <Text style={styles.remove} onPress={() => drop(service.id)} accessibilityRole="button">
+            <Text style={styles.remove} onPress={() => drop(service.id, [service.service.name, service.serviceVariant?.name].filter(Boolean).join(' · '))} accessibilityRole="button">
               {text.clinic.remove}
             </Text>
           </View>

@@ -12,6 +12,8 @@ module Dentists
         field :category, String
 
         field :created_at, GraphQL::Types::ISO8601DateTime, null: false
+
+        def name = object.title(context[:locale])
       end
     end
   end

@@ -34,7 +34,7 @@
             <a href="<%= dentist_path(id: dentist) %>" class="transition hover:text-pine"><%= dentist.user.full_name %></a>
           </h3>
           <p class="mt-1 text-sm leading-6 text-ink-soft">
-            <%= [dentist.specializations.first&.name,
+            <%= [dentist.specializations.first&.title,
                  (t('dentists.card.experience', count: dentist.years_of_experience) if dentist.years_of_experience),
                  [clinic.name, clinic.district].compact_blank.join(', ')].compact.join(' · ') %>
           </p>

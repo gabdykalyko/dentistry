@@ -26,7 +26,7 @@ module Dentists
 
         def full_name = object.user.full_name
         def photo_url = ImageUrl.portrait(object, :large, context[:base_url])
-        def specializations = object.specializations.map(&:name)
+        def specializations = object.specializations.map { |item| item.title(context[:locale]) }
         def rating_average = object.rating_average&.to_f
         def reviews_count = object.reviews_count.to_i
         delegate :documents_verified?, to: :object
@@ -36,7 +36,8 @@ module Dentists
         def clinics
           memberships = object.clinic_memberships.listed.includes(:work_schedules, clinic: :opening_hours).order('clinics.name').to_a
           # One board for the dentist's clinics, which each clinic's slots read.
-          (context[:slot_boards] ||= {})[object.id] = Appointments::Services::SlotBoard.new(memberships, per_day: 6)
+          (context[:slot_boards] ||= {})[object.id] =
+            Appointments::Services::SlotBoard.new(memberships, per_day: ClinicType::PREVIEW_TIMES + 1)
           memberships
         end
 

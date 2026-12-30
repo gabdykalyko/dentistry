@@ -1,6 +1,6 @@
 <% crumbs = [[t('breadcrumbs.home'), root_url]] %>
 <% crumbs << [t('dentists.index.crumb', city: current_city_name), city_dentists_url(city_slug: current_city_slug)] %>
-<% crumbs << [@specialization.name, city_specialization_dentists_url(city_slug: current_city_slug, specialization_slug: params[:specialization_slug])] if @specialization %>
+<% crumbs << [@specialization.title, city_specialization_dentists_url(city_slug: current_city_slug, specialization_slug: params[:specialization_slug])] if @specialization %>
 <%= json_ld breadcrumbs_structured_data(crumbs) %>
 
 <main class="mx-auto max-w-6xl px-4 py-8 lg:px-6 lg:py-10">
@@ -10,7 +10,7 @@
     <% if @specialization %>
       <a href="<%= city_dentists_path(city_slug: current_city_slug) %>" class="transition hover:text-ink"><%= t('dentists.index.crumb', city: current_city_name) %></a>
       <span aria-hidden="true" class="px-1.5">/</span>
-      <span class="text-ink"><%= @specialization.name %></span>
+      <span class="text-ink"><%= @specialization.title %></span>
     <% else %>
       <span class="text-ink"><%= t('dentists.index.crumb', city: current_city_name) %></span>
     <% end %>
@@ -19,7 +19,7 @@
   <header class="mt-4 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
     <div>
       <h1 class="text-3xl text-ink sm:text-4xl">
-        <%= @specialization ? t('dentists.index.heading_specialization', specialization: @specialization.name, city: current_city_name) : t('dentists.index.heading', city: current_city_name) %>
+        <%= @specialization ? t('dentists.index.heading_specialization', specialization: @specialization.title, city: current_city_name) : t('dentists.index.heading', city: current_city_name) %>
       </h1>
       <p class="mt-2 text-ink-soft" data-listing-summary><%= listing_summary(@total_count, @listing.price_summary) %></p>
     </div>

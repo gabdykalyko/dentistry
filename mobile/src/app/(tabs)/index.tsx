@@ -1,14 +1,16 @@
-import { Link, Tabs, router } from 'expo-router'
+import { Tabs, router } from 'expo-router'
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 import * as Location from 'expo-location'
 import { ActivityIndicator, FlatList, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 
+import { LoadFailed } from '@/components/LoadFailed'
 import { graphql } from '@/api/client'
 import { keys, useGraphQL } from '@/api/query'
 import { CATALOGUE, DENTIST_CARDS } from '@/api/documents'
 import type { CatalogueQuery, CatalogueQueryVariables, DentistCardsQuery, DentistCardsQueryVariables } from '@/api/generated/types'
 import { type Card, DentistCard } from '@/components/DentistCard'
+import { usePullToRefresh } from '@/components/pull-to-refresh'
 import { useCity } from '@/lib/city'
 import { problemFilters, type SearchFilter } from '@/lib/problems'
 import { useSession } from '@/lib/session'
@@ -79,6 +81,13 @@ export default function SearchScreen() {
   const cards = useMemo<Card[]>(() => listing.data?.pages.flatMap((one) => one.dentistCards.cards) ?? [], [listing.data])
   const total = listing.data?.pages[0]?.dentistCards.totalCount ?? 0
   const loading = listing.isFetching
+  // Nothing to show because nothing came, not because nobody was found.
+  const failed = listing.isError && !listing.data
+  const retry = () => {
+    void listing.refetch()
+    void catalogue.refetch()
+  }
+  const refreshControl = usePullToRefresh(listing.refetch)
 
   const pick = (next: SearchFilter | null) => {
     setFilter(next)
@@ -105,6 +114,8 @@ export default function SearchScreen() {
       setLocating(false)
     }
   }
+
+  const openDentist = (id: string) => router.push({ pathname: '/dentist/[id]', params: { id } })
 
   const clearNear = () => {
     setNear(null)
@@ -184,7 +195,7 @@ export default function SearchScreen() {
         ))}
       </ScrollView>
       {nearError ? <Text style={styles.faint}>{nearError}</Text> : null}
-      <Text style={styles.faint}>{text.found(total)}</Text>
+      {listing.data ? <Text style={styles.faint}>{text.found(total)}</Text> : null}
     </View>
   )
 
@@ -196,33 +207,35 @@ export default function SearchScreen() {
         keyExtractor={(card) => card.id}
         contentContainerStyle={styles.list}
         ListHeaderComponent={header}
+        refreshControl={refreshControl}
         renderItem={({ item }) => (
-          <Link href={{ pathname: '/dentist/[id]', params: { id: item.id } }} asChild>
-            <Pressable accessibilityRole="button" testID="dentist-card">
-              <DentistCard
-                card={item}
-                procedure={filter?.serviceSlug ? filter.label : undefined}
-                onSlot={(at) => {
-                  if (!item.clinic) return
-                  track('slot_opened')
-                  router.push({
-                    pathname: '/book',
-                    params: { dentistId: item.id, clinicId: item.clinic.id, at, dentistName: item.fullName, clinicName: item.clinic.name },
-                  })
-                }}
-              />
-            </Pressable>
-          </Link>
+          // The card is not one accessibility element: VoiceOver reaches the
+          // name, the clinic, the map and each time on its own.
+          <Pressable accessible={false} onPress={() => openDentist(item.id)} testID="dentist-card">
+            <DentistCard
+              card={item}
+              onOpen={() => openDentist(item.id)}
+              procedure={filter?.serviceSlug ? filter.label : undefined}
+              onSlot={(at) => {
+                if (!item.clinic) return
+                track('slot_opened')
+                router.push({
+                  pathname: '/book',
+                  params: { dentistId: item.id, clinicId: item.clinic.id, at, dentistName: item.fullName, clinicName: item.clinic.name },
+                })
+              }}
+            />
+          </Pressable>
         )}
         onEndReached={() => listing.hasNextPage && !listing.isFetchingNextPage && listing.fetchNextPage()}
         onEndReachedThreshold={0.5}
-        ListEmptyComponent={loading ? undefined : <Text style={styles.empty}>{text.empty}</Text>}
+        ListEmptyComponent={loading ? undefined : failed ? <LoadFailed onRetry={retry} /> : <Text style={styles.empty}>{text.empty}</Text>}
         ListFooterComponent={loading ? <ActivityIndicator color={colors.pine} style={styles.spinner} /> : undefined}
         keyboardShouldPersistTaps="handled"
       />
       <Modal visible={choosingCity} transparent animationType="fade" onRequestClose={() => setChoosingCity(false)}>
         <View style={styles.backdrop}>
-          <Pressable style={styles.scrim} onPress={() => setChoosingCity(false)} accessibilityLabel={copy.telegramCancel} />
+          <Pressable style={styles.scrim} onPress={() => setChoosingCity(false)} accessibilityRole="button" accessibilityLabel={copy.telegramCancel} />
           <View style={styles.sheet}>
             <Text style={styles.sheetTitle}>{copy.city.title}</Text>
             {cities.map((city) => (
@@ -261,7 +274,7 @@ const styles = StyleSheet.create({
   cityOptionOn: { borderColor: colors.pine, backgroundColor: colors.pineTint },
   cityOptionText: { fontSize: 16, color: colors.ink },
   input: {
-    height: 48,
+    minHeight: 48, paddingVertical: space(2),
     paddingHorizontal: space(4),
     borderWidth: 1,
     borderColor: colors.lineStrong,

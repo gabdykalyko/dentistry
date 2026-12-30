@@ -7,7 +7,7 @@ import { keys, useGraphQL, useRefetchOnFocus } from '@/api/query'
 import { MY_DENTIST_OVERVIEW } from '@/api/documents'
 import type { MyDentistOverviewQuery } from '@/api/generated/types'
 import { ask, notify } from '@/lib/dialog'
-import { formatDay } from '@/lib/format'
+import { formatDay, formatRating } from '@/lib/format'
 import { useSession } from '@/lib/session'
 import { openSitePage } from '@/lib/site'
 import { colors, radius, space } from '@/lib/theme'
@@ -47,7 +47,7 @@ export default function ProfileScreen() {
     return (
       <View style={styles.center}>
         <Text style={styles.centerText}>{copy.patientHint}</Text>
-        <Link href="/login" asChild>
+        <Link href={{ pathname: '/login', params: { next: '/profile' } }} asChild>
           <Pressable style={styles.primary} accessibilityRole="button" testID="sign-in">
             <Text style={styles.primaryText}>{copy.signInPrompt}</Text>
           </Pressable>
@@ -61,7 +61,7 @@ export default function ProfileScreen() {
     return (
       <View style={styles.screen}>
         <Text style={styles.name}>{[user?.firstName, user?.lastName].filter(Boolean).join(' ')}</Text>
-        <Text style={styles.muted}>{copy.patientHint}</Text>
+        <Text style={styles.muted}>{copy.patientSignedIn}</Text>
         <CabinetLinks />
 
       <Pressable onPress={() => openSitePage('/account', locale)} style={styles.delete} accessibilityRole="link">
@@ -86,6 +86,10 @@ export default function ProfileScreen() {
       contentContainerStyle={styles.screen}
       refreshControl={<RefreshControl refreshing={loading} onRefresh={load} tintColor={colors.pine} />}
     >
+      {/* A clinic's admin who is no doctor has no overview: still a name. */}
+      {!user?.dentistProfile ? (
+        <Text style={styles.name}>{[user?.firstName, user?.lastName].filter(Boolean).join(' ')}</Text>
+      ) : null}
       {overview ? (
         <>
           <Text style={styles.name}>{overview.fullName}</Text>
@@ -94,7 +98,7 @@ export default function ProfileScreen() {
           </Text>
 
           <View style={styles.stats}>
-            <Stat label={text.rating} value={overview.ratingAverage ? overview.ratingAverage.toFixed(1) : '—'} />
+            <Stat label={text.rating} value={overview.ratingAverage ? formatRating(overview.ratingAverage) : '—'} />
             <Stat label={text.reviews} value={String(overview.reviewsCount)} />
             <Stat label={text.cases} value={String(overview.cases.filter((item) => item.status === 'approved').length)} />
           </View>
@@ -221,10 +225,10 @@ export function PrivacyLink() {
   const open = (page: string) => Linking.openURL(`${API_URL}${locale === 'kk' ? '/kk' : ''}/${page}`)
   return (
     <>
-      <Pressable onPress={() => open('privacy')} style={styles.delete}>
+      <Pressable accessibilityRole="link" onPress={() => open('privacy')} style={styles.delete}>
         <Text style={styles.deleteText}>{copy.privacy}</Text>
       </Pressable>
-      <Pressable onPress={() => open('terms')} style={styles.delete}>
+      <Pressable accessibilityRole="link" onPress={() => open('terms')} style={styles.delete}>
         <Text style={styles.deleteText}>{copy.terms}</Text>
       </Pressable>
     </>
@@ -262,9 +266,9 @@ const styles = StyleSheet.create({
   caseText: { flex: 1, gap: space(1) },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: space(8), gap: space(4) },
   centerText: { fontSize: 15, color: colors.inkSoft, textAlign: 'center' },
-  primary: { height: 48, paddingHorizontal: space(8), alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.pine },
+  primary: { minHeight: 48, paddingVertical: space(2), paddingHorizontal: space(8), alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.pine },
   primaryText: { color: colors.onPine, fontSize: 16, fontWeight: '600' },
-  signOut: { marginTop: space(8), height: 48, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.lineStrong, borderRadius: radius.md },
+  signOut: { marginTop: space(8), minHeight: 48, paddingVertical: space(2), alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.lineStrong, borderRadius: radius.md },
   signOutText: { fontSize: 16, color: colors.danger },
   delete: { marginTop: space(3), alignItems: 'center', paddingVertical: space(3) },
   deleteText: { fontSize: 14, color: colors.inkFaint, textDecorationLine: 'underline' },

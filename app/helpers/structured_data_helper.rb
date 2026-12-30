@@ -28,7 +28,7 @@ module StructuredDataHelper
       image: dentist_share_image_url(dentist),
       description: dentist.bio.presence,
       medicalSpecialty: DENTISTRY,
-      knowsAbout: dentist.specializations.map(&:name).presence,
+      knowsAbout: dentist.specializations.map(&:title).presence,
       address: clinics.map { |clinic| postal_address(clinic) }.presence,
       geo: geo_coordinates(clinics.find(&:located?)),
       telephone: clinics.first&.phone,

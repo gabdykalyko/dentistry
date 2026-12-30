@@ -1,7 +1,9 @@
 import { Stack, router, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
 
+import { KEYBOARD_DONE } from '@/components/KeyboardDone'
+import { FormScroll } from '@/components/FormScroll'
 import { keys, useGraphQLMutation } from '@/api/query'
 import { CREATE_REVIEW } from '@/api/documents'
 import type { CreateReviewMutation, CreateReviewMutationVariables } from '@/api/generated/types'
@@ -47,7 +49,7 @@ export default function ReviewScreen() {
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.screen} keyboardShouldPersistTaps="handled">
+    <FormScroll toEnd contentContainerStyle={styles.screen}>
       <Stack.Screen options={{ title: text.title }} />
 
       <Text style={styles.label}>{text.about}</Text>
@@ -69,7 +71,7 @@ export default function ReviewScreen() {
       <Text style={styles.label}>{text.rating}</Text>
       <View style={styles.stars}>
         {[1, 2, 3, 4, 5].map((value) => (
-          <Pressable key={value} onPress={() => setRating(value)} accessibilityRole="button" accessibilityLabel={`${value}`} hitSlop={6}>
+          <Pressable key={value} onPress={() => setRating(value)} accessibilityRole="button" accessibilityLabel={copy.stars(value)} accessibilityState={{ selected: value === rating }} hitSlop={6}>
             <Text style={[styles.star, value <= rating && styles.starOn]}>★</Text>
           </Pressable>
         ))}
@@ -97,7 +99,9 @@ export default function ReviewScreen() {
         onChangeText={setBody}
         placeholder={text.bodyPlaceholder}
         placeholderTextColor={colors.inkFaint}
+        accessibilityLabel={text.body}
         multiline
+        inputAccessoryViewID={KEYBOARD_DONE}
       />
 
       {error ? <Text style={styles.error}>{error}</Text> : null}
@@ -110,7 +114,7 @@ export default function ReviewScreen() {
       >
         <Text style={styles.primaryText}>{text.submit}</Text>
       </Pressable>
-    </ScrollView>
+    </FormScroll>
   )
 }
 
@@ -132,7 +136,7 @@ const styles = StyleSheet.create({
   tagTextOn: { color: colors.pineStrong, fontWeight: '600' },
   input: { minHeight: 100, padding: space(3), borderWidth: 1, borderColor: colors.lineStrong, borderRadius: radius.md, backgroundColor: colors.surface, fontSize: 16, color: colors.ink, textAlignVertical: 'top' },
   error: { fontSize: 14, color: colors.danger },
-  primary: { marginTop: space(4), height: 50, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.pine },
+  primary: { marginTop: space(4), minHeight: 50, paddingVertical: space(2), alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.pine },
   primaryPressed: { backgroundColor: colors.pineStrong },
   primaryText: { color: colors.onPine, fontSize: 17, fontWeight: '600' },
 })

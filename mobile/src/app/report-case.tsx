@@ -1,7 +1,9 @@
 import { Link, Stack, router, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
 
+import { KEYBOARD_DONE } from '@/components/KeyboardDone'
+import { FormScroll } from '@/components/FormScroll'
 import { useGraphQLMutation } from '@/api/query'
 import { REPORT_CASE } from '@/api/documents'
 import type { ReportCaseMutation, ReportCaseMutationVariables } from '@/api/generated/types'
@@ -58,7 +60,7 @@ export default function ReportCaseScreen() {
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.screen} keyboardShouldPersistTaps="handled">
+    <FormScroll toEnd contentContainerStyle={styles.screen}>
       <Stack.Screen options={{ title: text.title }} />
       {params.title ? <Text style={styles.about}>{text.about(params.title)}</Text> : null}
 
@@ -92,7 +94,9 @@ export default function ReportCaseScreen() {
         placeholder={text.commentPlaceholder}
         placeholderTextColor={colors.inkFaint}
         maxLength={2000}
+        accessibilityLabel={text.comment}
         multiline
+        inputAccessoryViewID={KEYBOARD_DONE}
       />
       <Text style={styles.note}>{text.note}</Text>
 
@@ -107,7 +111,7 @@ export default function ReportCaseScreen() {
       >
         <Text style={styles.primaryText}>{text.submit}</Text>
       </Pressable>
-    </ScrollView>
+    </FormScroll>
   )
 }
 
@@ -123,7 +127,7 @@ const styles = StyleSheet.create({
   input: { minHeight: 100, padding: space(3), borderWidth: 1, borderColor: colors.lineStrong, borderRadius: radius.md, backgroundColor: colors.surface, fontSize: 16, color: colors.ink, textAlignVertical: 'top' },
   note: { fontSize: 13, color: colors.inkFaint, lineHeight: 18 },
   error: { fontSize: 14, color: colors.danger },
-  primary: { marginTop: space(4), height: 50, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.pine },
+  primary: { marginTop: space(4), minHeight: 50, paddingVertical: space(2), alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.pine },
   primaryPressed: { backgroundColor: colors.pineStrong },
   primaryText: { color: colors.onPine, fontSize: 17, fontWeight: '600' },
 })

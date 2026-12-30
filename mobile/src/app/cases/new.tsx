@@ -3,6 +3,8 @@ import { Stack, router } from 'expo-router'
 import { useState } from 'react'
 import { Image, Linking, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native'
 
+import { KEYBOARD_DONE } from '@/components/KeyboardDone'
+import { FormScroll } from '@/components/FormScroll'
 import { API_URL, NetworkError } from '@/api/client'
 import { keys, queryClient, useGraphQL } from '@/api/query'
 import { SERVICES } from '@/api/documents'
@@ -72,12 +74,12 @@ export default function NewCase() {
   const service = services.find((candidate) => candidate.id === draft.serviceId)
 
   return (
-    <ScrollView contentContainerStyle={styles.screen} keyboardShouldPersistTaps="handled">
+    <FormScroll contentContainerStyle={styles.screen}>
       <Stack.Screen options={{ title: copy.cases.title }} />
 
       <View style={styles.notice}>
         <Text style={styles.noticeText}>{copy.cases.rules}</Text>
-        <Pressable onPress={() => Linking.openURL(`${API_URL}${locale === 'kk' ? '/kk' : ''}/cases/rules`)}>
+        <Pressable onPress={() => Linking.openURL(`${API_URL}${locale === 'kk' ? '/kk' : ''}/cases/rules`)} accessibilityRole="link">
           <Text style={styles.link}>{copy.cases.fullRules}</Text>
         </Pressable>
       </View>
@@ -100,7 +102,7 @@ export default function NewCase() {
               label={(value) => copy.views[value]}
               onSelect={(view) => updatePhoto(index, { view })}
             />
-            <Pressable onPress={() => update({ photos: draft.photos.filter((_, at) => at !== index) })}>
+            <Pressable onPress={() => update({ photos: draft.photos.filter((_, at) => at !== index) })} accessibilityRole="button" hitSlop={8}>
               <Text style={styles.remove}>{copy.cases.remove}</Text>
             </Pressable>
           </View>
@@ -120,6 +122,8 @@ export default function NewCase() {
             <Pressable
               key={candidate.id}
               style={styles.option}
+              accessibilityRole="button"
+              accessibilityState={{ selected: candidate.id === draft.serviceId }}
               onPress={() => {
                 update({ serviceId: candidate.id })
                 setChoosingService(false)
@@ -136,6 +140,7 @@ export default function NewCase() {
         style={styles.input}
         value={draft.title}
         onChangeText={(title) => update({ title })}
+        accessibilityLabel={copy.cases.name}
         placeholder={copy.cases.namePlaceholder}
         placeholderTextColor={colors.inkFaint}
         maxLength={120}
@@ -146,6 +151,8 @@ export default function NewCase() {
         style={[styles.input, styles.multiline]}
         value={draft.description}
         onChangeText={(description) => update({ description })}
+        accessibilityLabel={copy.cases.description}
+        inputAccessoryViewID={KEYBOARD_DONE}
         multiline
       />
 
@@ -155,6 +162,8 @@ export default function NewCase() {
         value={draft.visitsCount}
         onChangeText={(visitsCount) => update({ visitsCount: visitsCount.replace(/\D/g, '') })}
         keyboardType="number-pad"
+        inputAccessoryViewID={KEYBOARD_DONE}
+        accessibilityLabel={copy.cases.visits}
       />
 
       <View style={styles.consent}>
@@ -181,7 +190,7 @@ export default function NewCase() {
       >
         <Text style={styles.primaryText}>{busy ? copy.cases.sending : copy.cases.submit}</Text>
       </Pressable>
-    </ScrollView>
+    </FormScroll>
   )
 }
 
@@ -256,12 +265,12 @@ const styles = StyleSheet.create({
   consent: { flexDirection: 'row', alignItems: 'center', gap: space(3), marginTop: space(5) },
   consentText: { flex: 1, fontSize: 14, color: colors.ink, lineHeight: 20 },
   error: { color: colors.danger, fontSize: 14 },
-  primary: { marginTop: space(5), height: 50, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.pine },
+  primary: { marginTop: space(5), minHeight: 50, paddingVertical: space(2), alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.pine },
   primaryPressed: { backgroundColor: colors.pineStrong },
   primaryText: { color: colors.onPine, fontSize: 17, fontWeight: '600' },
   secondary: {
     flex: 1,
-    height: 46,
+    minHeight: 46, paddingVertical: space(2),
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,

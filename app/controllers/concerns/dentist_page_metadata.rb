@@ -14,7 +14,7 @@ module DentistPageMetadata
   # heading rather than promising "0 врачей".
   def index_heading
     city = current_city_name
-    specialization = @specialization&.name
+    specialization = @specialization&.title
     if @total_count.positive?
       dentists = t('seo.dentists_count', count: @total_count)
       return t('seo.dentists.title_specialization', specialization:, city:, dentists:) if specialization
@@ -28,7 +28,7 @@ module DentistPageMetadata
 
   def index_description
     city = current_city_name
-    specialization = @specialization&.name
+    specialization = @specialization&.title
     if @total_count.positive?
       dentists = t('seo.dentists_count', count: @total_count)
       return t('seo.dentists.description_specialization', specialization:, city:, dentists:) if specialization
@@ -44,7 +44,7 @@ module DentistPageMetadata
   def show_heading
     name = @dentist.user.full_name
     city = @clinics.first&.city || current_city_name
-    specialization = @dentist.specializations.first&.name
+    specialization = @dentist.specializations.first&.title
     return t('seo.dentist.title_plain', name:, city:) unless specialization
 
     t('seo.dentist.title', name:, city:, specialization: specialization.downcase)
@@ -52,7 +52,7 @@ module DentistPageMetadata
 
   def show_description
     parts = [@dentist.user.full_name]
-    parts << @dentist.specializations.map(&:name).join(', ') if @dentist.specializations.any?
+    parts << @dentist.specializations.map(&:title).join(', ') if @dentist.specializations.any?
     parts << t('dentists.show.experience_years', count: @dentist.years_of_experience) if @dentist.years_of_experience
     parts.push(*trust_parts)
     parts << @clinics.map(&:name).join(', ') if @clinics.any?

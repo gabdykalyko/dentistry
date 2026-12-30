@@ -17,6 +17,9 @@ module Auth
                                   description: 'Which phone the app runs on ("…, iPhone" or "…, Android"). Only the ' \
                                                'platform is read: the bot names the app itself, so a caller cannot ' \
                                                'put its own words into the confirmation. The site leaves it out.'
+        argument :shows_code, Boolean, required: false,
+                                       description: 'This client shows `code` to the person before they open Telegram. ' \
+                                                    'App builds that can, say so; older ones send nothing.'
 
         field :url, String, null: true, description: 'The t.me link to open (the site has opened it already).'
         field :token, String, null: true, description: 'The login, to poll with: echoed, or made here.'
@@ -26,7 +29,7 @@ module Auth
                                           'Null when the bot asks for a plain confirmation.'
         field :errors, [Users::ErrorType], null: false
 
-        def resolve(token: nil, secret: nil, device: nil)
+        def resolve(token: nil, secret: nil, device: nil, shows_code: false)
           bot = Auth::Services::TelegramBot.username
           return failure('TELEGRAM_UNAVAILABLE') if bot.nil?
           return failure('VALIDATION_ERROR') if token.present? ^ secret.present?
@@ -35,7 +38,7 @@ module Auth
           token ||= SecureRandom.alphanumeric(32)
           secret ||= SecureRandom.alphanumeric(43)
           login = TelegramLogin.start_login!(token:, secret:, client_info: app_summary(device) || device_summary,
-                                             locale: context[:locale], match_code: match_code?(device))
+                                             locale: context[:locale], match_code: match_code?(device, shows_code))
           { url: login.deep_link(bot), token:, secret: (secret if made_here),
             code: login.shown_code, errors: [] }
         rescue ActiveRecord::RecordInvalid, ArgumentError
@@ -46,9 +49,9 @@ module Auth
 
         # The app names its phone in `device`, the site never does. Installed
         # app builds cannot show a code, so they keep the plain button until
-        # TELEGRAM_CODE_REQUIRED.
-        def match_code?(device)
-          device.blank? || TelegramLogin.code_required?
+        # TELEGRAM_CODE_REQUIRED; newer ones say `shows_code`.
+        def match_code?(device, shows_code)
+          device.blank? || shows_code || TelegramLogin.code_required?
         end
 
         def failure(code)

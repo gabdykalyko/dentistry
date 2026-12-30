@@ -5,8 +5,9 @@ module Auth
     module TelegramLogins
       # "Войти через Telegram", step two, asked every couple of seconds. Once
       # the bot has confirmed, the first poll that brings the right secret signs
-      # in: a cookie session for the site, a token for the app. A mutation, not
-      # a query, because that answer is handed out once.
+      # in: a cookie session for the site, a token for the app. For a minute after
+      # (REPEAT_WINDOW) the same secret gets the same sign-in again, in case the
+      # answer was lost; signing out ends that.
       class PollMutation < ::Mutations::BaseMutation
         graphql_name 'PollTelegramLogin'
 
@@ -23,7 +24,8 @@ module Auth
         def resolve(token:, secret:)
           login = TelegramLogin.login.find_by(token:)
           return answer('EXPIRED') unless login&.secret_matches?(secret)
-          return sign_in(login.user) if login.confirmed? && login.claim!
+          return sign_in(login.reload) if login.confirmed? && login.claim!
+          return sign_in(login) if login.reload.repeatable?
           return answer('REJECTED') if login.rejected?
           return answer('EXPIRED') unless login.open?
 
@@ -32,9 +34,10 @@ module Auth
 
         private
 
-        def sign_in(user)
+        def sign_in(login)
+          user = login.user
           sign_in_user!(user)
-          { status: 'CONFIRMED', user:, token: Auth::Services::AccessTokens.issue(user),
+          { status: 'CONFIRMED', user:, token: Auth::Services::AccessTokens.issue(user, id: login.session_id, at: login.collected_at),
             csrf_token: context[:csrf_token]&.call }
         end
 

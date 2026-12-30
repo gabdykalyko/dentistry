@@ -2,6 +2,7 @@ import { Link, Stack, router } from 'expo-router'
 import { Pressable, ScrollView, Text, View } from 'react-native'
 
 import { Badge, Button, formStyles, moderationTone } from '@/components/cabinet/Form'
+import { usePullToRefresh } from '@/components/pull-to-refresh'
 import { SignInFirst } from '@/components/SignInFirst'
 import { useCabinet } from '@/lib/cabinet'
 import { useSession } from '@/lib/session'
@@ -11,12 +12,13 @@ import { useSession } from '@/lib/session'
 export default function ClinicsScreen() {
   const { signedIn, copy } = useSession()
   const text = copy.cabinet
-  const { clinics, memberships, isPending } = useCabinet()
+  const { clinics, memberships, isPending, refetch } = useCabinet()
+  const refreshControl = usePullToRefresh(refetch)
 
   if (!signedIn) return <SignInFirst />
 
   return (
-    <ScrollView contentContainerStyle={formStyles.screen}>
+    <ScrollView contentContainerStyle={formStyles.screen} refreshControl={refreshControl}>
       <Stack.Screen options={{ title: text.myClinics }} />
       {isPending ? null : clinics.length ? (
         clinics.map((clinic) => {

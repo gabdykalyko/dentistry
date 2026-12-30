@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { Platform } from 'react-native'
+import { Linking, Platform } from 'react-native'
 
 import { graphql, NetworkError } from '@/api/client'
 import { CURRENT_USER, DELETE_ACCOUNT, LOGOUT_USER, POLL_TELEGRAM_LOGIN } from '@/api/documents'
@@ -11,15 +11,20 @@ import type {
   PollTelegramLoginMutationVariables,
 } from '@/api/generated/types'
 import { handleUnauthenticated, keys, queryClient, useGraphQL } from '@/api/query'
-import { copyFor, deviceLocale, type Copy, type Locale } from '@/lib/copy'
+import { copyFor, type Copy, type Locale } from '@/lib/copy'
 import { DEVICE_LABEL, forgetCredential, keepCredential, restoreCredential } from '@/lib/credential'
+import { deviceLocale } from '@/lib/locale'
 import { registerThisDevice, unregisterThisDevice } from '@/lib/push'
+import { pollStep, type PollEnd } from '@/lib/sign-in'
 import { startTelegramLogin } from '@/lib/telegram'
 
 export type CurrentUser = NonNullable<CurrentUserQuery['currentUser']>
 
 // How a Telegram sign-in ended, for the login screen to say.
-export type TelegramOutcome = 'signedIn' | 'rejected' | 'expired' | 'cancelled' | 'unavailable' | 'network'
+export type TelegramOutcome = 'signedIn' | PollEnd | 'cancelled' | 'unavailable' | 'network'
+
+// The number to press in the bot, and the way there.
+export type CodeStep = { code: string; openTelegram: () => void }
 
 const POLL_MS = 2000
 const TIMEOUT_MS = 10 * 60 * 1000
@@ -33,9 +38,10 @@ type Session = {
   isProfessional: boolean
   locale: Locale
   copy: Copy
-  // Beta: the only way in. Opens the bot in Telegram and waits (polling) until
-  // the person confirms there; resolves with how it ended.
-  signInWithTelegram: () => Promise<TelegramOutcome>
+  // Beta: the only way in. Waits (polling) until the person confirms in the
+  // bot; resolves with how it ended. With a code to match, `onCode` shows it
+  // and the person opens Telegram after reading it; without one, it opens now.
+  signInWithTelegram: (onCode: (step: CodeStep) => void) => Promise<TelegramOutcome>
   // Stops a sign-in that is waiting.
   cancelTelegram: () => void
   signOut: () => Promise<void>
@@ -88,13 +94,20 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     attempt.current += 1
   }, [])
 
-  const signInWithTelegram = useCallback(async (): Promise<TelegramOutcome> => {
+  const signInWithTelegram = useCallback(async (onCode: (step: CodeStep) => void): Promise<TelegramOutcome> => {
     const mine = ++attempt.current
     try {
       const started = await startTelegramLogin(DEVICE_LABEL(copy.appName, Platform.OS))
       if (!started) return 'unavailable'
 
-      const input = started
+      const { token, secret, url, code } = started
+      if (attempt.current !== mine) return 'cancelled'
+      // A link that fails to open leaves the wait running: the button is there.
+      if (code) onCode({ code, openTelegram: () => void Linking.openURL(url).catch(() => undefined) })
+      else await Linking.openURL(url)
+
+      const input = { token, secret }
+      let lost = false
       const startedAt = Date.now()
       while (Date.now() - startedAt < TIMEOUT_MS) {
         await sleep(POLL_MS)
@@ -108,12 +121,18 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           .catch(() => null)
         if (answer?.status === 'CONFIRMED') {
           if (!(await keepCredential(answer))) return 'unavailable'
+          // Who this is, before the app counts as signed in: the tabs are then
+          // chosen once, and the screens under the sheet stay where they were.
+          await queryClient
+            .fetchQuery({ queryKey: keys.currentUser, queryFn: () => graphql<CurrentUserQuery>(CURRENT_USER) })
+            .catch(() => undefined)
           setHasCredential(true)
           await queryClient.invalidateQueries()
           return 'signedIn'
         }
-        if (answer?.status === 'REJECTED') return 'rejected'
-        if (answer?.status === 'EXPIRED') return 'expired'
+        const step = pollStep(answer?.status ?? null, lost)
+        if (step.end) return step.end
+        lost = step.lost
       }
       return 'expired'
     } catch (failure) {

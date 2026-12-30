@@ -15,7 +15,15 @@
       "bundleIdentifier": "kz.dentistry.app",
       "associatedDomains": [
         "applinks:stomdoc.kz"
-      ]
+      ],
+      "infoPlist": {
+        "CFBundleDevelopmentRegion": "ru",
+        "CFBundleLocalizations": [
+          "ru",
+          "kk"
+        ],
+        "CFBundleAllowMixedLocalizations": true
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -161,7 +169,12 @@
     },
     "plugins": [
       "expo-router",
-      "expo-secure-store",
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": false
+        }
+      ],
       "expo-localization",
       [
         "expo-notifications",
@@ -188,7 +201,12 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "StomDoc показывает врачей ближе к вам. Местоположение нужно только для сортировки и нигде не сохраняется."
+          "locationWhenInUsePermission": "StomDoc показывает врачей ближе к вам. Местоположение нужно только для сортировки и нигде не сохраняется.",
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationAlwaysPermission": false,
+          "motionUsagePermission": false,
+          "locationFullAccuracyPermission": false,
+          "isIosBackgroundLocationEnabled": false
         }
       ],
       "expo-status-bar"
@@ -203,6 +221,10 @@
         "projectId": "06049411-62fd-4fd5-832b-ad2d309215b0"
       }
     },
-    "owner": "gabdykalyk"
+    "owner": "gabdykalyk",
+    "locales": {
+      "ru": "./locales/ru.json",
+      "kk": "./locales/kk.json"
+    }
   }
 }

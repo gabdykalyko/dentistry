@@ -3,6 +3,8 @@ import { useQueries } from '@tanstack/react-query'
 import { useState } from 'react'
 import { ActivityIndicator, Image, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 
+import { LoadFailed } from '@/components/LoadFailed'
+import { useStackedRow } from '@/lib/large-text'
 import { graphql } from '@/api/client'
 import { keys, useGraphQL } from '@/api/query'
 import { AVAILABLE_SLOTS, DENTIST_DETAIL } from '@/api/documents'
@@ -14,7 +16,7 @@ import type {
 } from '@/api/generated/types'
 import { Portrait } from '@/components/Portrait'
 import { photoLayout } from '@/lib/photos'
-import { formatDay, formatMoney, formatTime } from '@/lib/format'
+import { capitalizeFirst, formatDay, formatMoney, formatRating, formatTime } from '@/lib/format'
 import { clinicMapUrl } from '@/lib/maps'
 import { useSession } from '@/lib/session'
 import { track } from '@/lib/track'
@@ -32,9 +34,8 @@ const HORIZON_DAYS = 60
 export default function DentistScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const { copy, locale } = useSession()
-  const detail: Detail | null =
-    useGraphQL<DentistDetailQuery, DentistDetailQueryVariables>(keys.dentist(id), DENTIST_DETAIL, { id }).data
-      ?.dentistDetail ?? null
+  const query = useGraphQL<DentistDetailQuery, DentistDetailQueryVariables>(keys.dentist(id), DENTIST_DETAIL, { id })
+  const detail: Detail | null = query.data?.dentistDetail ?? null
   // A clinic's two months of free days, once asked for; the page itself carries a week.
   const [monthAsked, setMonthAsked] = useState<string[]>([])
   const months = useQueries({
@@ -53,13 +54,19 @@ export default function DentistScreen() {
     if (result?.data) month[clinicId] = result.data.availableSlots
     else if (result?.isFetching) loadingMonth = clinicId
   })
+  // One day's times at a time: every day at once pushed the work and the
+  // reviews several screens down.
+  const [stackedRow, stackedText] = useStackedRow()
+  const [chosenDay, setChosenDay] = useState<Record<string, string>>({})
   const loadMonth = (clinicId: string) => setMonthAsked((asked) => (asked.includes(clinicId) ? asked : [...asked, clinicId]))
   const text = copy.dentistPage
 
-  if (!detail) return <ActivityIndicator color={colors.pine} style={styles.spinner} />
+  if (!detail) {
+    if (query.isError && !query.isFetching) return <LoadFailed onRetry={() => void query.refetch()} />
+    return <ActivityIndicator color={colors.pine} style={styles.spinner} />
+  }
 
-  const day = (iso: string) => formatDay(iso, locale, { weekday: true, month: 'short' })
-  const time = formatTime
+  const day = (iso: string) => capitalizeFirst(formatDay(iso, locale, { weekday: true, month: 'short' }))
 
   const facts = [
     detail.specializations.join(', '),
@@ -72,9 +79,9 @@ export default function DentistScreen() {
     <ScrollView contentContainerStyle={styles.screen}>
       <Stack.Screen options={{ title: detail.fullName }} />
 
-      <View style={styles.who}>
+      <View style={[styles.who, stackedRow]}>
         <Portrait url={detail.photoUrl} name={detail.fullName} size={96} rounded={20} />
-        <View style={styles.whoText}>
+        <View style={[styles.whoText, stackedText]}>
           <Text style={styles.name}>{detail.fullName}</Text>
           {facts ? <Text style={styles.soft}>{facts}</Text> : null}
         </View>
@@ -82,7 +89,7 @@ export default function DentistScreen() {
       <View style={styles.row}>
         {detail.ratingAverage && detail.reviewsCount ? (
           <Text style={styles.rating}>
-            ★ {detail.ratingAverage.toFixed(1)} <Text style={styles.faint}>· {copy.search.reviews(detail.reviewsCount)}</Text>
+            ★ {formatRating(detail.ratingAverage)} <Text style={styles.faint}>· {copy.search.reviews(detail.reviewsCount)}</Text>
           </Text>
         ) : null}
         {detail.cases.length ? <Text style={styles.link}>{copy.search.cases(detail.cases.length)}</Text> : null}
@@ -116,30 +123,23 @@ export default function DentistScreen() {
             </Text>
           ) : null}
           {clinic.hasSchedule ? (
-            (month[clinic.id] ?? clinic.slots).map((slotDay) => (
-              <View key={slotDay.date} style={styles.slotDay}>
-                <Text style={styles.slotDate}>{day(slotDay.date)}</Text>
-                <View style={styles.slots}>
-                  {slotDay.times.map((iso) => (
-                    <Pressable
-                      key={iso}
-                      onPress={() => {
-                        track('slot_opened')
-                        router.push({
-                          pathname: '/book',
-                          params: { dentistId: detail.id, clinicId: clinic.id, at: iso, dentistName: detail.fullName, clinicName: clinic.name },
-                        })
-                      }}
-                      accessibilityRole="button"
-                      accessibilityLabel={`${text.book} ${day(slotDay.date)} ${time(iso)}`}
-                      testID="slot"
-                    >
-                      <Text style={styles.slot}>{time(iso)}</Text>
-                    </Pressable>
-                  ))}
-                </View>
-              </View>
-            ))
+            <DayTimes
+              days={month[clinic.id] ?? clinic.slots}
+              chosen={chosenDay[clinic.id]}
+              hasMore={!month[clinic.id] && clinic.moreTimesOn.includes(chosenDay[clinic.id] ?? clinic.slots[0]?.date)}
+              moreLabel={loadingMonth === clinic.id ? text.loadingDates : text.moreTimes}
+              onMore={() => loadMonth(clinic.id)}
+              onChoose={(date) => setChosenDay((current) => ({ ...current, [clinic.id]: date }))}
+              dayLabel={day}
+              bookLabel={text.book}
+              onBook={(iso) => {
+                track('slot_opened')
+                router.push({
+                  pathname: '/book',
+                  params: { dentistId: detail.id, clinicId: clinic.id, at: iso, dentistName: detail.fullName, clinicName: clinic.name },
+                })
+              }}
+            />
           ) : (
             <Text style={styles.faint}>{text.noSchedule}</Text>
           )}
@@ -168,7 +168,7 @@ export default function DentistScreen() {
               <View key={view} style={styles.pairBlock}>
                 <View style={styles.pair}>
                   {[before, after].map((photo) => (
-                    <Pressable key={photo.thumbUrl} style={styles.pairItem} onPress={() => Linking.openURL(photo.largeUrl)}>
+                    <Pressable key={photo.thumbUrl} style={styles.pairItem} onPress={() => Linking.openURL(photo.largeUrl)} accessibilityRole="imagebutton">
                       <Image source={{ uri: photo.thumbUrl }} style={styles.pairImage} accessibilityLabel={`${copy.stages[photo.stage]}, ${copy.views[view]}`} />
                       <Text style={styles.pairLabel}>{copy.stages[photo.stage]}</Text>
                     </Pressable>
@@ -186,7 +186,7 @@ export default function DentistScreen() {
                   <Text style={styles.faint}>{heading as string}</Text>
                   <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.strip}>
                     {(photos as typeof item.photos).map((photo) => (
-                      <Pressable key={photo.thumbUrl} onPress={() => Linking.openURL(photo.largeUrl)}>
+                      <Pressable key={photo.thumbUrl} onPress={() => Linking.openURL(photo.largeUrl)} accessibilityRole="imagebutton">
                         <Image source={{ uri: photo.thumbUrl }} style={styles.stripImage} accessibilityLabel={`${copy.stages[photo.stage]}, ${copy.views[photo.view]}`} />
                       </Pressable>
                     ))}
@@ -263,7 +263,76 @@ export default function DentistScreen() {
   )
 }
 
+function DayTimes({
+  days,
+  chosen,
+  onChoose,
+  dayLabel,
+  bookLabel,
+  onBook,
+  hasMore,
+  moreLabel,
+  onMore,
+}: {
+  days: AvailableSlotsQuery['availableSlots']
+  chosen: string | undefined
+  onChoose: (date: string) => void
+  dayLabel: (iso: string) => string
+  bookLabel: string
+  onBook: (at: string) => void
+  // The chosen day lists only its first times so far.
+  hasMore: boolean
+  moreLabel: string
+  onMore: () => void
+}) {
+  const shown = days.find((slotDay) => slotDay.date === chosen) ?? days[0]
+  if (!shown) return null
+
+  return (
+    <View style={styles.slotDay}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.days}>
+        {days.map((slotDay) => (
+          <Pressable
+            key={slotDay.date}
+            onPress={() => onChoose(slotDay.date)}
+            style={[styles.day, slotDay.date === shown.date && styles.dayOn]}
+            accessibilityRole="button"
+            accessibilityState={{ selected: slotDay.date === shown.date }}
+            testID="slot-day"
+          >
+            <Text style={[styles.dayText, slotDay.date === shown.date && styles.dayTextOn]}>{dayLabel(slotDay.date)}</Text>
+          </Pressable>
+        ))}
+      </ScrollView>
+      <View style={styles.slots}>
+        {shown.times.map((iso) => (
+          <Pressable
+            key={iso}
+            onPress={() => onBook(iso)}
+            accessibilityRole="button"
+            accessibilityLabel={`${bookLabel} ${dayLabel(shown.date)} ${formatTime(iso)}`}
+            testID="slot"
+          >
+            <Text style={styles.slot}>{formatTime(iso)}</Text>
+          </Pressable>
+        ))}
+        {hasMore ? (
+          <Pressable onPress={onMore} accessibilityRole="button" hitSlop={6} testID="slot-more">
+            <Text style={styles.moreTimes}>{moreLabel}</Text>
+          </Pressable>
+        ) : null}
+      </View>
+    </View>
+  )
+}
+
 const styles = StyleSheet.create({
+  days: { gap: space(2) },
+  day: { paddingHorizontal: space(3), paddingVertical: space(2), borderWidth: 1, borderColor: colors.line, borderRadius: radius.lg },
+  dayOn: { borderColor: colors.pine, backgroundColor: colors.pineTint },
+  dayText: { fontSize: 13, color: colors.inkSoft },
+  moreTimes: { paddingHorizontal: space(2.5), paddingVertical: space(1), fontSize: 14, fontWeight: '600', color: colors.pine },
+  dayTextOn: { color: colors.pineStrong, fontWeight: '600' },
   spinner: { marginTop: space(16) },
   screen: { padding: space(5), gap: space(2.5), paddingBottom: space(12) },
   who: { flexDirection: 'row', gap: space(4), alignItems: 'center' },
@@ -284,7 +353,6 @@ const styles = StyleSheet.create({
   report: { alignSelf: 'flex-end' },
   reportText: { fontSize: 12, color: colors.inkFaint },
   moreDates: { fontSize: 14, fontWeight: '500', color: colors.pine, paddingTop: space(1) },
-  slotDate: { fontSize: 12, color: colors.inkFaint, textTransform: 'capitalize' },
   slots: { flexDirection: 'row', flexWrap: 'wrap', gap: space(1.5) },
   slot: { overflow: 'hidden', paddingHorizontal: space(2.5), paddingVertical: space(1), borderWidth: 1, borderColor: colors.pine, borderRadius: radius.sm, fontSize: 14, color: colors.pineStrong },
   pairBlock: { gap: space(1) },

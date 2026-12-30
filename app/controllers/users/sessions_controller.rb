@@ -9,7 +9,10 @@ module Users
   # the app's own sign-out (logoutUser).
   class SessionsController < Devise::SessionsController
     def destroy
-      current_user&.end_web_sessions!
+      if current_user
+        current_user.end_web_sessions!
+        TelegramLogin.end_repeats!(current_user)
+      end
       super
     end
   end
