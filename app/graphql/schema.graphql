@@ -388,6 +388,11 @@ type DentistAtClinic {
   id: ID!
   latitude: Float
   longitude: Float
+
+  """
+  Days of `slots` with more free times than listed.
+  """
+  moreTimesOn: [ISO8601Date!]!
   name: String!
   slots: [SlotDay!]!
 }

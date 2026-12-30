@@ -120,6 +120,7 @@ const COPY = {
     },
     dentistPage: {
       about: 'О враче',
+      moreTimes: 'Ещё время ›',
       clinics: 'Где принимает',
       visit: 'Приём',
       book: 'Записаться',
@@ -526,6 +527,7 @@ const COPY = {
     },
     dentistPage: {
       about: 'Дәрігер туралы',
+      moreTimes: 'Басқа уақыт ›',
       clinics: 'Қайда қабылдайды',
       visit: 'Қабылдау',
       book: 'Жазылу',

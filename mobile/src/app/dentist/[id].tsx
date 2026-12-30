@@ -126,6 +126,9 @@ export default function DentistScreen() {
             <DayTimes
               days={month[clinic.id] ?? clinic.slots}
               chosen={chosenDay[clinic.id]}
+              hasMore={!month[clinic.id] && clinic.moreTimesOn.includes(chosenDay[clinic.id] ?? clinic.slots[0]?.date)}
+              moreLabel={loadingMonth === clinic.id ? text.loadingDates : text.moreTimes}
+              onMore={() => loadMonth(clinic.id)}
               onChoose={(date) => setChosenDay((current) => ({ ...current, [clinic.id]: date }))}
               dayLabel={day}
               bookLabel={text.book}
@@ -267,6 +270,9 @@ function DayTimes({
   dayLabel,
   bookLabel,
   onBook,
+  hasMore,
+  moreLabel,
+  onMore,
 }: {
   days: AvailableSlotsQuery['availableSlots']
   chosen: string | undefined
@@ -274,6 +280,10 @@ function DayTimes({
   dayLabel: (iso: string) => string
   bookLabel: string
   onBook: (at: string) => void
+  // The chosen day lists only its first times so far.
+  hasMore: boolean
+  moreLabel: string
+  onMore: () => void
 }) {
   const shown = days.find((slotDay) => slotDay.date === chosen) ?? days[0]
   if (!shown) return null
@@ -306,6 +316,11 @@ function DayTimes({
             <Text style={styles.slot}>{formatTime(iso)}</Text>
           </Pressable>
         ))}
+        {hasMore ? (
+          <Pressable onPress={onMore} accessibilityRole="button" hitSlop={6} testID="slot-more">
+            <Text style={styles.moreTimes}>{moreLabel}</Text>
+          </Pressable>
+        ) : null}
       </View>
     </View>
   )
@@ -316,6 +331,7 @@ const styles = StyleSheet.create({
   day: { paddingHorizontal: space(3), paddingVertical: space(2), borderWidth: 1, borderColor: colors.line, borderRadius: radius.lg },
   dayOn: { borderColor: colors.pine, backgroundColor: colors.pineTint },
   dayText: { fontSize: 13, color: colors.inkSoft },
+  moreTimes: { paddingHorizontal: space(2.5), paddingVertical: space(1), fontSize: 14, fontWeight: '600', color: colors.pine },
   dayTextOn: { color: colors.pineStrong, fontWeight: '600' },
   spinner: { marginTop: space(16) },
   screen: { padding: space(5), gap: space(2.5), paddingBottom: space(12) },
