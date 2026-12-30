@@ -6,6 +6,7 @@ import { queryClient, useAppStateFocus } from '@/api/query'
 import { VersionGate } from '@/components/VersionGate'
 import { useNotificationTaps } from '@/lib/notification-taps'
 import { withSentry } from '@/lib/sentry'
+import { copyFor, deviceLocale } from '@/lib/copy'
 import { SessionProvider } from '@/lib/session'
 import { colors } from '@/lib/theme'
 
@@ -26,7 +27,8 @@ function RootLayout() {
               contentStyle: { backgroundColor: colors.canvas },
             }}
           >
-            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+            {/* The title is what «назад» says: never the route group's name. */}
+            <Stack.Screen name="(tabs)" options={{ headerShown: false, title: copyFor(deviceLocale()).back }} />
             <Stack.Screen name="login" options={{ presentation: 'modal', headerShown: false }} />
             <Stack.Screen name="book" options={{ presentation: 'modal' }} />
             <Stack.Screen name="report-review" options={{ presentation: 'modal' }} />
