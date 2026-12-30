@@ -119,7 +119,7 @@ export default function BookScreen() {
 
         <Pressable
           style={({ pressed }) => [styles.primary, (pressed || busy) && styles.primaryPressed]}
-          onPress={signedIn ? book : () => router.push('/login')}
+          onPress={signedIn ? book : () => router.push({ pathname: '/login', params: { start: '1' } })}
           disabled={busy}
           accessibilityRole="button"
           testID="book-submit"

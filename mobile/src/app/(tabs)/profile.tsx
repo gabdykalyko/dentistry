@@ -47,7 +47,7 @@ export default function ProfileScreen() {
     return (
       <View style={styles.center}>
         <Text style={styles.centerText}>{copy.patientHint}</Text>
-        <Link href="/login" asChild>
+        <Link href={{ pathname: '/login', params: { next: '/profile' } }} asChild>
           <Pressable style={styles.primary} accessibilityRole="button" testID="sign-in">
             <Text style={styles.primaryText}>{copy.signInPrompt}</Text>
           </Pressable>
