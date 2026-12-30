@@ -10,7 +10,9 @@ import { useSession } from '@/lib/session'
 import { colors, radius, space } from '@/lib/theme'
 
 export default function Inbox() {
-  const { signedIn, copy, locale, isProfessional } = useSession()
+  const { signedIn, copy, locale, isProfessional, user } = useSession()
+  // The schedule and the cases are a doctor's own; a clinic's admin has neither.
+  const isDoctor = Boolean(user?.dentistProfile)
   const { requests, loading, error, reload } = useIncomingRequests()
   const [dentistId, setDentistId] = useState<string | null>(null)
 
@@ -32,18 +34,18 @@ export default function Inbox() {
           title: copy.inbox,
           headerLeftContainerStyle: { paddingLeft: space(4) },
           headerRightContainerStyle: { paddingRight: space(4) },
-          headerLeft: () => (
+          headerLeft: !isDoctor ? undefined : () => (
             <Link href="/schedule" asChild>
               <Pressable accessibilityRole="button" hitSlop={12}>
-                <Text style={styles.headerAction}>{copy.schedule.title}</Text>
+                <Text style={styles.headerAction} maxFontSizeMultiplier={1.4}>{copy.schedule.title}</Text>
               </Pressable>
             </Link>
           ),
-          headerRight: () => (
+          headerRight: !isDoctor ? undefined : () => (
             <View style={styles.headerActions}>
               <Link href="/cases/new" asChild>
                 <Pressable accessibilityRole="button" hitSlop={12}>
-                  <Text style={styles.headerAction}>+ {copy.cases.add}</Text>
+                  <Text style={styles.headerAction} maxFontSizeMultiplier={1.4}>+ {copy.cases.add}</Text>
                 </Pressable>
               </Link>
             </View>

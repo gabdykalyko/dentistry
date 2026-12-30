@@ -61,7 +61,7 @@ export default function ProfileScreen() {
     return (
       <View style={styles.screen}>
         <Text style={styles.name}>{[user?.firstName, user?.lastName].filter(Boolean).join(' ')}</Text>
-        <Text style={styles.muted}>{copy.patientHint}</Text>
+        <Text style={styles.muted}>{copy.patientSignedIn}</Text>
         <CabinetLinks />
 
       <Pressable onPress={() => openSitePage('/account', locale)} style={styles.delete} accessibilityRole="link">
@@ -86,6 +86,10 @@ export default function ProfileScreen() {
       contentContainerStyle={styles.screen}
       refreshControl={<RefreshControl refreshing={loading} onRefresh={load} tintColor={colors.pine} />}
     >
+      {/* A clinic's admin who is no doctor has no overview: still a name. */}
+      {!user?.dentistProfile ? (
+        <Text style={styles.name}>{[user?.firstName, user?.lastName].filter(Boolean).join(' ')}</Text>
+      ) : null}
       {overview ? (
         <>
           <Text style={styles.name}>{overview.fullName}</Text>
