@@ -54,6 +54,12 @@ const COPY = {
       completed: 'Приём состоялся',
     } as Record<string, string>,
     updateFailed: 'Не удалось изменить статус',
+    cancelRequest: {
+      title: 'Отменить запись пациента?',
+      body: 'Пациент получит сообщение. Вернуть запись будет нельзя.',
+      keep: 'Не отменять',
+      confirm: 'Отменить запись',
+    },
     cases: {
       add: 'Работа',
       title: 'Новая работа',
@@ -385,6 +391,7 @@ const COPY = {
         member: 'Врач клиники',
         removeMember: 'Убрать из клиники',
         removeConfirmTitle: 'Убрать врача из клиники?',
+        removeServiceTitle: 'Удалить услугу?',
         removeConfirm: 'Его не будет на странице клиники, и к нему нельзя будет записаться сюда.',
         keep: 'Оставить',
         status: { pending_clinic: 'Просится в клинику', pending_dentist: 'Ждём ответа врача' } as Record<string, string>,
@@ -450,6 +457,12 @@ const COPY = {
       completed: 'Қабылдау өтті',
     } as Record<string, string>,
     updateFailed: 'Мәртебені өзгерту мүмкін болмады',
+    cancelRequest: {
+      title: 'Пациенттің жазбасын болдырмау керек пе?',
+      body: 'Пациентке хабарлама барады. Жазбаны қайтару мүмкін болмайды.',
+      keep: 'Болдырмау қажет емес',
+      confirm: 'Жазбаны болдырмау',
+    },
     cases: {
       add: 'Жұмыс',
       title: 'Жаңа жұмыс',
@@ -781,6 +794,7 @@ const COPY = {
         member: 'Клиника дәрігері',
         removeMember: 'Клиникадан шығару',
         removeConfirmTitle: 'Дәрігерді клиникадан шығару керек пе?',
+        removeServiceTitle: 'Қызметті жою керек пе?',
         removeConfirm: 'Ол клиника бетінде көрінбейді, оған мұнда жазылу мүмкін болмайды.',
         keep: 'Қалдыру',
         status: { pending_clinic: 'Клиникаға қосылғысы келеді', pending_dentist: 'Дәрігердің жауабын күтеміз' } as Record<string, string>,

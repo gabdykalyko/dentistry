@@ -2,6 +2,7 @@ import { Stack, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 
+import { ask } from '@/lib/dialog'
 import { StatusBadge } from '@/components/StatusBadge'
 import { NEXT_STATUSES } from '@/lib/copy'
 import { formatWhen } from '@/lib/format'
@@ -21,6 +22,8 @@ export default function RequestScreen() {
   if (!request) return <Stack.Screen options={{ title: '' }} />
 
   const change = async (status: string) => {
+    // There is no way back from «отменена», and the patient is told at once.
+    if (status === 'cancelled' && !(await ask(copy.cancelRequest.title, copy.cancelRequest.body, copy.cancelRequest))) return
     setBusy(status)
     setError(await update(request.id, status))
     setBusy(null)
@@ -68,19 +71,24 @@ export default function RequestScreen() {
         {(NEXT_STATUSES[request.status] ?? [])
           // «Приём состоялся» only once its time has come (the server refuses it earlier).
           .filter((status) => status !== 'completed' || new Date(request.requestedAt).getTime() <= Date.now())
-          .map((status, index) => (
-          <Pressable
-            key={status}
-            style={({ pressed }) => [index === 0 ? styles.primary : styles.secondary, pressed && styles.pressed]}
-            onPress={() => change(status)}
-            disabled={busy !== null}
-            accessibilityRole="button"
-          >
-            <Text style={index === 0 ? styles.primaryText : styles.secondaryText}>
-              {busy === status ? '…' : copy.actions[status]}
-            </Text>
-          </Pressable>
-        ))}
+          .map((status, index) => {
+            // Calling off or refusing never looks like the thing to press.
+            const undoing = status === 'cancelled' || status === 'rejected'
+            const main = index === 0 && !undoing
+            return (
+              <Pressable
+                key={status}
+                style={({ pressed }) => [main ? styles.primary : styles.secondary, pressed && styles.pressed]}
+                onPress={() => change(status)}
+                disabled={busy !== null}
+                accessibilityRole="button"
+              >
+                <Text style={main ? styles.primaryText : undoing ? styles.dangerText : styles.secondaryText}>
+                  {busy === status ? '…' : copy.actions[status]}
+                </Text>
+              </Pressable>
+            )
+          })}
       </View>
     </ScrollView>
   )
@@ -113,6 +121,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   secondaryText: { color: colors.ink, fontSize: 17 },
+  dangerText: { color: colors.danger, fontSize: 17 },
   pressed: { opacity: 0.85 },
   error: { color: colors.danger, fontSize: 14 },
 })
