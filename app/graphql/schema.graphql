@@ -1123,6 +1123,11 @@ input StartTelegramLoginInput {
   """
   device: String
   secret: String
+
+  """
+  This client shows `code` to the person before they open Telegram. App builds that can, say so; older ones send nothing.
+  """
+  showsCode: Boolean
   token: String
 }
 

@@ -719,12 +719,13 @@ deleting it.
   stay out of the log.
 - **Telegram opens from a link under the code**, not by itself: on a phone it
   would cover the number before the person read it.
-- **The app is not covered yet.** Installed builds show no code, so a start
-  that names a phone (`device`, which every app build sends and the site never
-  does) keeps the plain button. A caller can send `device` too, so until
-  `TELEGRAM_CODE_REQUIRED=on` the check does not stop someone who deliberately
-  imitates the app. To close it: the app shows `code` before opening Telegram,
-  that build reaches the phones, then the variable goes on.
+- **The app shows it too, from the next build.** A start says `showsCode`, the
+  login screen shows `code` and only then offers to open Telegram. Installed
+  builds send nothing and keep the plain button. A caller can leave
+  `showsCode` out, so until `TELEGRAM_CODE_REQUIRED=on` the check does not stop
+  someone who deliberately imitates an old build. To close it: the new build
+  reaches the phones (the server with `showsCode` released first), then the
+  variable goes on.
 
 
 ### Hosting in Kazakhstan, shared with duel

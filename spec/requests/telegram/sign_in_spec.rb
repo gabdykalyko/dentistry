@@ -209,6 +209,17 @@ RSpec.describe 'Telegram sign-in', type: :request do
   end
 
   describe 'number matching: the code on the sign-in screen' do
+    it 'asks an app that says it shows the code to have it matched' do
+      query = <<~GQL
+        mutation($input: StartTelegramLoginInput!) { startTelegramLogin(input: $input) { token secret code errors { code } } }
+      GQL
+      started = graphql_request(query:, variables: { input: { device: 'StomDoc, iPhone', showsCode: true } })
+                .dig('data', 'startTelegramLogin')
+
+      expect(started['code']).to match(/\A[1-9]\d\z/)
+      expect(TelegramLogin.find_by!(token: started['token'])).to be_match_code
+    end
+
     def start_answer(device: nil, login_token: token)
       query = <<~GRAPHQL
         mutation($input: StartTelegramLoginInput!) { startTelegramLogin(input: $input) { code errors { code } } }

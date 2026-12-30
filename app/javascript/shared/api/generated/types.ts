@@ -63,6 +63,8 @@ export type StartTelegramLoginInput = {
    */
   device?: string | null | undefined;
   secret?: string | null | undefined;
+  /** This client shows `code` to the person before they open Telegram. App builds that can, say so; older ones send nothing. */
+  showsCode?: boolean | null | undefined;
   token?: string | null | undefined;
 };
 

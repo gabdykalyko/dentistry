@@ -113,7 +113,8 @@ Each is one line; the reasoning is in `docs/decisions.md`.
   default: real patients only on a server in Kazakhstan; on the test site demo
   clinics only). A login hands out its session once, only to
   the client holding its secret. The site's sign-in shows a code the bot has
-  to be told; the app's keeps a plain button until `TELEGRAM_CODE_REQUIRED`.
+  to be told, the app's too (`showsCode`); older app builds keep a plain button
+  until `TELEGRAM_CODE_REQUIRED`.
 - Clinic staff are added from the panel with an invite link; opening it in
   Telegram makes them that person (or hands the roles to their account).
 - A clinic's rights come from `ClinicPolicy` only: an owner (who registered
