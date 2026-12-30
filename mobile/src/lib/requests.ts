@@ -9,6 +9,7 @@ import type {
 } from '@/api/generated/types'
 import { NetworkError } from '@/api/client'
 import { keys, useGraphQL, useGraphQLMutation } from '@/api/query'
+import { succeeded } from '@/lib/haptics'
 import { useSession } from '@/lib/session'
 
 export type IncomingRequest = IncomingRequestsQuery['incomingAppointmentRequests'][number]
@@ -61,7 +62,9 @@ export function useUpdateStatus(failed: string) {
     try {
       const data = await mutation.mutateAsync({ input: { id, status } })
       const errors = data.updateAppointmentStatus?.errors ?? []
-      return errors.length ? (errors[0].message ?? failed) : null
+      if (errors.length) return errors[0].message ?? failed
+      succeeded()
+      return null
     } catch {
       return failed
     }

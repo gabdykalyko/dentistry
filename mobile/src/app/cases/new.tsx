@@ -9,6 +9,7 @@ import { SERVICES } from '@/api/documents'
 import type { ServicesQuery } from '@/api/generated/types'
 import { type CaseDraft, type DraftPhoto, STAGES, VIEWS, shrink, submitCase } from '@/lib/cases'
 import { notify } from '@/lib/dialog'
+import { succeeded } from '@/lib/haptics'
 import { useSession } from '@/lib/session'
 import { colors, radius, space } from '@/lib/theme'
 
@@ -57,6 +58,7 @@ export default function NewCase() {
       const result = await submitCase(draft, locale)
       if ('status' in result) {
         await queryClient.invalidateQueries({ queryKey: keys.myOverview })
+        succeeded()
         notify(result.status === 'approved' ? copy.cases.sentApproved : copy.cases.sentPending)
         router.back()
       } else {

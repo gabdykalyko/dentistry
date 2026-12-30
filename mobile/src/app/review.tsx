@@ -6,6 +6,7 @@ import { keys, useGraphQLMutation } from '@/api/query'
 import { CREATE_REVIEW } from '@/api/documents'
 import type { CreateReviewMutation, CreateReviewMutationVariables } from '@/api/generated/types'
 import { notify } from '@/lib/dialog'
+import { succeeded } from '@/lib/haptics'
 import { useSession } from '@/lib/session'
 import { colors, radius, space } from '@/lib/theme'
 
@@ -42,6 +43,7 @@ export default function ReviewScreen() {
     const failure = data?.createReview?.errors[0]?.code
     if (!data?.createReview?.success) return setError((failure && text[failure]) || text.failed)
 
+    succeeded()
     notify(text.thanks)
     router.back()
   }

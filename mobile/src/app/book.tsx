@@ -8,6 +8,7 @@ import { CREATE_REQUEST } from '@/api/documents'
 import type { CreateRequestMutation, CreateRequestMutationVariables } from '@/api/generated/types'
 import { formatWhen } from '@/lib/format'
 import { LegalNote } from '@/components/LegalNote'
+import { succeeded } from '@/lib/haptics'
 import { useSession } from '@/lib/session'
 import { colors, radius, space } from '@/lib/theme'
 
@@ -60,6 +61,7 @@ export default function BookScreen() {
       const failure = result?.errors[0]?.code
       if (failure || !result?.appointment) return setError(message(failure))
 
+      succeeded()
       setDone(true)
     })
 
