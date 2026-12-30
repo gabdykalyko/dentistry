@@ -29,7 +29,7 @@ function RootLayout() {
           >
             {/* The title is what «назад» says: never the route group's name. */}
             <Stack.Screen name="(tabs)" options={{ headerShown: false, title: copyFor(deviceLocale()).back }} />
-            <Stack.Screen name="login" options={{ presentation: 'modal', headerShown: false }} />
+            <Stack.Screen name="login" options={{ presentation: 'modal', title: '' }} />
             <Stack.Screen name="book" options={{ presentation: 'modal' }} />
             <Stack.Screen name="report-review" options={{ presentation: 'modal' }} />
             <Stack.Screen name="report-case" options={{ presentation: 'modal' }} />
