@@ -44,6 +44,15 @@ RSpec.describe 'Navigation by role', type: :request do
     expect(response.parsed_body.at_css('header').text).to include('Дәрігерлер мен клиникаларға')
   end
 
+  # A guest on a phone has no tab bar: the header is the only menu in reach.
+  it 'keeps the catalogues and the journal in the header at every width' do
+    get '/'
+
+    menu = header.at_css('nav[aria-label="Разделы"]')
+    expect(menu['class'].split).not_to include('hidden')
+    expect(menu.css('a').pluck('href')).to eq(%w[/dentists/almaty /clinics/almaty /procedures/almaty /journal])
+  end
+
   it 'gives a patient their cabinet and nothing about professionals but the footer' do
     login_as(patient)
 
