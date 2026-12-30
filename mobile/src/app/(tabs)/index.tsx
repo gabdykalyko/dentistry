@@ -1,4 +1,4 @@
-import { Link, Tabs, router } from 'expo-router'
+import { Tabs, router } from 'expo-router'
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 import * as Location from 'expo-location'
@@ -106,6 +106,8 @@ export default function SearchScreen() {
     }
   }
 
+  const openDentist = (id: string) => router.push({ pathname: '/dentist/[id]', params: { id } })
+
   const clearNear = () => {
     setNear(null)
     setSort('default')
@@ -197,22 +199,23 @@ export default function SearchScreen() {
         contentContainerStyle={styles.list}
         ListHeaderComponent={header}
         renderItem={({ item }) => (
-          <Link href={{ pathname: '/dentist/[id]', params: { id: item.id } }} asChild>
-            <Pressable accessibilityRole="button" testID="dentist-card">
-              <DentistCard
-                card={item}
-                procedure={filter?.serviceSlug ? filter.label : undefined}
-                onSlot={(at) => {
-                  if (!item.clinic) return
-                  track('slot_opened')
-                  router.push({
-                    pathname: '/book',
-                    params: { dentistId: item.id, clinicId: item.clinic.id, at, dentistName: item.fullName, clinicName: item.clinic.name },
-                  })
-                }}
-              />
-            </Pressable>
-          </Link>
+          // The card is not one accessibility element: VoiceOver reaches the
+          // name, the clinic, the map and each time on its own.
+          <Pressable accessible={false} onPress={() => openDentist(item.id)} testID="dentist-card">
+            <DentistCard
+              card={item}
+              onOpen={() => openDentist(item.id)}
+              procedure={filter?.serviceSlug ? filter.label : undefined}
+              onSlot={(at) => {
+                if (!item.clinic) return
+                track('slot_opened')
+                router.push({
+                  pathname: '/book',
+                  params: { dentistId: item.id, clinicId: item.clinic.id, at, dentistName: item.fullName, clinicName: item.clinic.name },
+                })
+              }}
+            />
+          </Pressable>
         )}
         onEndReached={() => listing.hasNextPage && !listing.isFetchingNextPage && listing.fetchNextPage()}
         onEndReachedThreshold={0.5}

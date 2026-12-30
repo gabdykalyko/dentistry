@@ -34,11 +34,14 @@ export function DentistCard({
   card,
   procedure,
   onSlot,
+  onOpen,
 }: {
   card: Card
   procedure?: string
   // A tapped time, to book it straight from the list.
   onSlot?: (at: string) => void
+  // The name leads to the dentist's page.
+  onOpen: () => void
 }) {
   const { copy, locale } = useSession()
   const text = copy.search
@@ -102,7 +105,9 @@ export function DentistCard({
       <View style={styles.who}>
         <Portrait url={card.photoUrl} name={card.fullName} size={56} />
         <View style={styles.whoText}>
-          <Text style={styles.name}>{card.fullName}</Text>
+          <Pressable onPress={onOpen} accessibilityRole="link" hitSlop={8} testID="dentist-name">
+            <Text style={styles.name}>{card.fullName}</Text>
+          </Pressable>
           {facts ? <Text style={styles.soft}>{facts}</Text> : null}
         </View>
       </View>
