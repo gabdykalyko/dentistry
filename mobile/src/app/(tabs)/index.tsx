@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react'
 import * as Location from 'expo-location'
 import { ActivityIndicator, FlatList, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 
+import { LoadFailed } from '@/components/LoadFailed'
 import { graphql } from '@/api/client'
 import { keys, useGraphQL } from '@/api/query'
 import { CATALOGUE, DENTIST_CARDS } from '@/api/documents'
@@ -80,6 +81,12 @@ export default function SearchScreen() {
   const cards = useMemo<Card[]>(() => listing.data?.pages.flatMap((one) => one.dentistCards.cards) ?? [], [listing.data])
   const total = listing.data?.pages[0]?.dentistCards.totalCount ?? 0
   const loading = listing.isFetching
+  // Nothing to show because nothing came, not because nobody was found.
+  const failed = listing.isError && !listing.data
+  const retry = () => {
+    void listing.refetch()
+    void catalogue.refetch()
+  }
   const refreshControl = usePullToRefresh(listing.refetch)
 
   const pick = (next: SearchFilter | null) => {
@@ -188,7 +195,7 @@ export default function SearchScreen() {
         ))}
       </ScrollView>
       {nearError ? <Text style={styles.faint}>{nearError}</Text> : null}
-      <Text style={styles.faint}>{text.found(total)}</Text>
+      {listing.data ? <Text style={styles.faint}>{text.found(total)}</Text> : null}
     </View>
   )
 
@@ -222,7 +229,7 @@ export default function SearchScreen() {
         )}
         onEndReached={() => listing.hasNextPage && !listing.isFetchingNextPage && listing.fetchNextPage()}
         onEndReachedThreshold={0.5}
-        ListEmptyComponent={loading ? undefined : <Text style={styles.empty}>{text.empty}</Text>}
+        ListEmptyComponent={loading ? undefined : failed ? <LoadFailed onRetry={retry} /> : <Text style={styles.empty}>{text.empty}</Text>}
         ListFooterComponent={loading ? <ActivityIndicator color={colors.pine} style={styles.spinner} /> : undefined}
         keyboardShouldPersistTaps="handled"
       />

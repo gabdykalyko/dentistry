@@ -47,7 +47,7 @@ export function useMyVisits() {
   )
   const { refetch } = query
   const reload = useCallback(() => void refetch(), [refetch])
-  return { visits, loading: query.isFetching, reload }
+  return { visits, loading: query.isFetching, failed: query.isError && !query.data, reload }
 }
 
 // Confirm, reject, complete or cancel. `change` answers an error message, or

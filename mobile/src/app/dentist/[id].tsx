@@ -3,6 +3,7 @@ import { useQueries } from '@tanstack/react-query'
 import { useState } from 'react'
 import { ActivityIndicator, Image, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 
+import { LoadFailed } from '@/components/LoadFailed'
 import { useStackedRow } from '@/lib/large-text'
 import { graphql } from '@/api/client'
 import { keys, useGraphQL } from '@/api/query'
@@ -33,9 +34,8 @@ const HORIZON_DAYS = 60
 export default function DentistScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const { copy, locale } = useSession()
-  const detail: Detail | null =
-    useGraphQL<DentistDetailQuery, DentistDetailQueryVariables>(keys.dentist(id), DENTIST_DETAIL, { id }).data
-      ?.dentistDetail ?? null
+  const query = useGraphQL<DentistDetailQuery, DentistDetailQueryVariables>(keys.dentist(id), DENTIST_DETAIL, { id })
+  const detail: Detail | null = query.data?.dentistDetail ?? null
   // A clinic's two months of free days, once asked for; the page itself carries a week.
   const [monthAsked, setMonthAsked] = useState<string[]>([])
   const months = useQueries({
@@ -61,7 +61,10 @@ export default function DentistScreen() {
   const loadMonth = (clinicId: string) => setMonthAsked((asked) => (asked.includes(clinicId) ? asked : [...asked, clinicId]))
   const text = copy.dentistPage
 
-  if (!detail) return <ActivityIndicator color={colors.pine} style={styles.spinner} />
+  if (!detail) {
+    if (query.isError && !query.isFetching) return <LoadFailed onRetry={() => void query.refetch()} />
+    return <ActivityIndicator color={colors.pine} style={styles.spinner} />
+  }
 
   const day = (iso: string) => capitalizeFirst(formatDay(iso, locale, { weekday: true, month: 'short' }))
 
