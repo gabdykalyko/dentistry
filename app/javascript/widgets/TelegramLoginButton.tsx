@@ -7,8 +7,9 @@ const COPY = pickCopy({
   ru: {
     button: 'Войти через Telegram',
     waiting: 'Ждём подтверждения в Telegram…',
-    hint: 'В Telegram нажмите «Start», затем «Подтвердить» — и возвращайтесь сюда.',
-    openAgain: 'Открыть Telegram ещё раз',
+    hint: 'Запомните код. В Telegram нажмите «Start», затем этот код — и возвращайтесь сюда.',
+    codeLabel: 'Ваш код',
+    open: 'Открыть Telegram',
     cancel: 'Отмена',
     done: 'Готово, входим…',
     rejected: 'Вход отменён в Telegram.',
@@ -18,8 +19,9 @@ const COPY = pickCopy({
   kk: {
     button: 'Telegram арқылы кіру',
     waiting: 'Telegram-да растауды күтудеміз…',
-    hint: 'Telegram-да «Start», содан кейін «Растау» батырмасын басыңыз да, осында оралыңыз.',
-    openAgain: 'Telegram-ды қайта ашу',
+    hint: 'Кодты есте сақтаңыз. Telegram-да «Start», содан кейін осы кодты басыңыз да, осында оралыңыз.',
+    codeLabel: 'Сіздің кодыңыз',
+    open: 'Telegram-ды ашу',
     cancel: 'Болдырмау',
     done: 'Дайын, кіріп жатырмыз…',
     rejected: 'Кіру Telegram-да тоқтатылды.',
@@ -41,7 +43,7 @@ interface Props {
 
 // The only way in during the beta. Needs the store (it speaks GraphQL).
 export const TelegramLoginButton: React.FC<Props> = ({ onSignedIn, className }) => {
-  const { state, link, begin, cancel } = useTelegramLogin(onSignedIn)
+  const { state, link, code, begin, cancel } = useTelegramLogin(onSignedIn)
 
   if (state === 'waiting' || state === 'done') {
     return (
@@ -52,17 +54,24 @@ export const TelegramLoginButton: React.FC<Props> = ({ onSignedIn, className }) 
         </p>
         {state === 'waiting' && (
           <>
+            {code && (
+              <p className="text-center">
+                <span className="block text-ink-soft">{COPY.codeLabel}</span>
+                <span className="block text-4xl font-bold tracking-[0.3em] text-ink tabular-nums">{code}</span>
+              </p>
+            )}
             <p>{COPY.hint}</p>
-            <div className="flex gap-4">
-              {link && (
-                <a href={link} target="_blank" rel="noopener noreferrer" className="font-medium underline">
-                  {COPY.openAgain}
+            {link && (
+              <Button asChild className="w-full">
+                <a href={link} target="_blank" rel="noopener noreferrer">
+                  <TelegramIcon />
+                  {COPY.open}
                 </a>
-              )}
-              <button type="button" onClick={cancel} className="text-ink-soft hover:underline">
-                {COPY.cancel}
-              </button>
-            </div>
+              </Button>
+            )}
+            <button type="button" onClick={cancel} className="block min-h-10 w-full text-ink-soft hover:underline">
+              {COPY.cancel}
+            </button>
           </>
         )}
       </div>

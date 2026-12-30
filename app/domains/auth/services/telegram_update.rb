@@ -44,30 +44,16 @@ module Auth
       end
 
       def ask(chat, login)
-        question = if login.invite?
-                     I18n.t('telegram.bot.ask_invite', name: ERB::Util.h(login.user.full_name), locale:)
-                   else
-                     I18n.t('telegram.bot.ask_login', device: device_line(login), locale:)
-                   end
-        TelegramBot.send_message(chat_id: chat, text: question, reply_markup: { inline_keyboard: [[
-                                   { text: I18n.t('telegram.bot.confirm', locale:), callback_data: "ok:#{login.token}" },
-                                   { text: I18n.t('telegram.bot.not_me', locale:), callback_data: "no:#{login.token}" }
-                                 ]] })
-      end
-
-      def device_line(login)
-        login.client_info.present? ? I18n.t('telegram.bot.device', device: ERB::Util.h(login.client_info), locale:) : ''
+        prompt = TelegramLoginPrompt.new(login, locale:)
+        TelegramBot.send_message(chat_id: chat, text: prompt.text, reply_markup: { inline_keyboard: prompt.keyboard })
       end
 
       def on_button(callback)
-        verb, token = callback['data'].to_s.split(':', 2)
+        verb, token, code = callback['data'].to_s.split(':', 3)
         login = TelegramLogin.find_by(token:)
         @login = login
         @from_id = callback.dig('from', 'id')
-        text = if !login&.open? then I18n.t('telegram.bot.link_expired', locale:)
-               elsif verb == 'no' then reject(login)
-               elsif verb == 'ok' then confirm(login, callback['from'])
-               end
+        text = decide(login, verb, code, callback['from'])
         return if text.nil?
 
         TelegramBot.call('answerCallbackQuery', callback_query_id: callback['id'])
@@ -75,9 +61,33 @@ module Auth
                                             message_id: callback.dig('message', 'message_id'), text:)
       end
 
+      # Under the row's lock, which reads it again: two presses at once must not
+      # both find it open, or «Подтвердить» overwrites a refusal. Telegram is
+      # answered after the lock is let go.
+      def decide(login, verb, code, from)
+        expired = -> { I18n.t('telegram.bot.link_expired', locale:) }
+        return expired.call unless login
+
+        login.with_lock { login.open? ? answer(login, verb, code, from) : expired.call }
+      end
+
+      def answer(login, verb, code, from)
+        return reject(login) if verb == 'no'
+        return unless verb == 'ok'
+        return wrong_code(login) if login.match_code? && !login.code_matches?(code)
+
+        confirm(login, from)
+      end
+
       def reject(login)
         login.update!(status: :rejected)
         I18n.t('telegram.bot.rejected', locale:)
+      end
+
+      # One guess: a wrong code (or a button without one) ends the sign-in.
+      def wrong_code(login)
+        login.update!(status: :rejected)
+        I18n.t('telegram.bot.wrong_code', locale:)
       end
 
       def confirm(login, from)

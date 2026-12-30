@@ -21,6 +21,9 @@ module Auth
         field :url, String, null: true, description: 'The t.me link to open (the site has opened it already).'
         field :token, String, null: true, description: 'The login, to poll with: echoed, or made here.'
         field :secret, String, null: true, description: 'Made here only when the client sent none. Keep it; never show it.'
+        field :code, String, null: true,
+                             description: 'Show it on the sign-in screen: the bot asks the person to press it. ' \
+                                          'Null when the bot asks for a plain confirmation.'
         field :errors, [Users::ErrorType], null: false
 
         def resolve(token: nil, secret: nil, device: nil)
@@ -32,16 +35,24 @@ module Auth
           token ||= SecureRandom.alphanumeric(32)
           secret ||= SecureRandom.alphanumeric(43)
           login = TelegramLogin.start_login!(token:, secret:, client_info: app_summary(device) || device_summary,
-                                             locale: context[:locale])
-          { url: login.deep_link(bot), token:, secret: (secret if made_here), errors: [] }
+                                             locale: context[:locale], match_code: match_code?(device))
+          { url: login.deep_link(bot), token:, secret: (secret if made_here),
+            code: login.shown_code, errors: [] }
         rescue ActiveRecord::RecordInvalid, ArgumentError
           failure('VALIDATION_ERROR')
         end
 
         private
 
+        # The app names its phone in `device`, the site never does. Installed
+        # app builds cannot show a code, so they keep the plain button until
+        # TELEGRAM_CODE_REQUIRED.
+        def match_code?(device)
+          device.blank? || TelegramLogin.code_required?
+        end
+
         def failure(code)
-          { url: nil, token: nil, secret: nil, errors: [mutation_error(code:)] }
+          { url: nil, token: nil, secret: nil, code: nil, errors: [mutation_error(code:)] }
         end
 
         # What the confirmation says about an app's request. Built here from a

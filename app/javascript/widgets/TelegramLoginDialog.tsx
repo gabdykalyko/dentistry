@@ -7,11 +7,11 @@ import { TelegramLoginButton } from '@widgets/TelegramLoginButton'
 const COPY = pickCopy({
   ru: {
     title: 'Вход',
-    description: 'Входите и регистрируйтесь через Telegram — без паролей и кодов. Впервые здесь? Аккаунт создастся сам.',
+    description: 'Входите и регистрируйтесь через Telegram — без паролей. Впервые здесь? Аккаунт создастся сам.',
   },
   kk: {
     title: 'Кіру',
-    description: 'Telegram арқылы кіріңіз және тіркеліңіз — құпиясөзсіз және кодсыз. Алғаш рет пе? Аккаунт өзі ашылады.',
+    description: 'Telegram арқылы кіріңіз және тіркеліңіз — құпиясөзсіз. Алғаш рет пе? Аккаунт өзі ашылады.',
   },
 })
 

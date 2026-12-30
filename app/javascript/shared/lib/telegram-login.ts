@@ -29,12 +29,13 @@ const applyCsrfToken = (token: string | null | undefined) => {
 
 /**
  * "Войти через Telegram": a random token goes into the t.me link and a secret
- * stays here; the bot asks the person to confirm, and polling collects the
- * session (the cookie arrives with the confirming answer).
+ * stays here; the page shows a code, the bot asks the person to press it, and
+ * polling collects the session (the cookie arrives with the confirming answer).
  */
 export function useTelegramLogin(onSignedIn: (user: TelegramLoginUser) => void) {
   const [state, setState] = React.useState<TelegramLoginState>(telegramBot() ? 'idle' : 'unavailable')
   const [link, setLink] = React.useState<string | null>(null)
+  const [code, setCode] = React.useState<string | null>(null)
   const timer = React.useRef<number | null>(null)
   const onSignedInRef = React.useRef(onSignedIn)
   const [start] = useStartTelegramLoginMutation()
@@ -63,13 +64,17 @@ export function useTelegramLogin(onSignedIn: (user: TelegramLoginUser) => void) 
     const token = randomString(24) // 32 characters
     const secret = randomString(32)
     const url = `https://t.me/${bot}?start=login_${token}`
-    setLink(url)
-    window.open(url, '_blank', 'noopener')
+    setLink(null)
+    setCode(null)
     setState('waiting')
 
     try {
       const started = await start({ input: { token, secret } }).unwrap()
       if (started.startTelegramLogin?.errors?.length) return setState('unavailable')
+      // Telegram opens from a link under the code, not by itself: on a phone
+      // it covers this page before the person could read the number.
+      setCode(started.startTelegramLogin?.code ?? null)
+      setLink(url)
     } catch {
       return setState('unavailable')
     }
@@ -96,5 +101,5 @@ export function useTelegramLogin(onSignedIn: (user: TelegramLoginUser) => void) 
     timer.current = window.setTimeout(tick, POLL_MS)
   }, [poll, start, stop])
 
-  return { state, link, begin, cancel }
+  return { state, link, code, begin, cancel }
 }
