@@ -76,6 +76,11 @@ jobs:
       - name: TypeScript
         run: npx tsc --noEmit
 
+      # Plain functions, run by Node itself: counted words in both languages,
+      # the sign-in's poll, formats.
+      - name: Tests
+        run: npm test
+
       # Generated from the committed schema dump, so a stale file means the
       # app's documents and the API have drifted apart.
       - name: GraphQL types are up to date

@@ -11,8 +11,9 @@ import type {
   PollTelegramLoginMutationVariables,
 } from '@/api/generated/types'
 import { handleUnauthenticated, keys, queryClient, useGraphQL } from '@/api/query'
-import { copyFor, deviceLocale, type Copy, type Locale } from '@/lib/copy'
+import { copyFor, type Copy, type Locale } from '@/lib/copy'
 import { DEVICE_LABEL, forgetCredential, keepCredential, restoreCredential } from '@/lib/credential'
+import { deviceLocale } from '@/lib/locale'
 import { registerThisDevice, unregisterThisDevice } from '@/lib/push'
 import { pollStep, type PollEnd } from '@/lib/sign-in'
 import { startTelegramLogin } from '@/lib/telegram'

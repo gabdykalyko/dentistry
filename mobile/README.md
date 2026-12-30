@@ -88,6 +88,7 @@ on sign-out. Where push is unavailable it carries on without it.
 
 ```bash
 npx tsc --noEmit
+npm test            # plain functions: plurals, sign-in, formats (test/)
 npm run codegen      # after `npm run codegen` at the root, when the schema changed
 npx expo-doctor
 ```
