@@ -1164,7 +1164,7 @@ type StartTelegramLoginPayload {
 
 enum TelegramLoginStatus {
   """
-  Signed in: the session or token comes with this answer, once.
+  Signed in: the session or token comes with this answer.
   """
   CONFIRMED
 

@@ -69,7 +69,7 @@ export type StartTelegramLoginInput = {
 };
 
 export type TelegramLoginStatus =
-  /** Signed in: the session or token comes with this answer, once. */
+  /** Signed in: the session or token comes with this answer. */
   | 'CONFIRMED'
   /** Too late, already used, or not this client’s login. */
   | 'EXPIRED'

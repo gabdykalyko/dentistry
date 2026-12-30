@@ -12,6 +12,9 @@ class TelegramLogin < ApplicationRecord
   LOGIN_TTL = 10.minutes
   INVITE_TTL = 7.days
   TOKEN_FORMAT = /\A[A-Za-z0-9_-]{32}\z/
+  # How long after the first answer the same secret gets the sign-in again:
+  # a phone coming back from Telegram loses that answer often enough.
+  REPEAT_WINDOW = 60.seconds
 
   belongs_to :user, optional: true
 
@@ -82,12 +85,32 @@ class TelegramLogin < ApplicationRecord
     pending? && !expired?
   end
 
-  # Hands out the confirmed login exactly once, even to two polls at once, and
+  # Collects the confirmed login exactly once, even by two polls at once, and
   # only within its ten minutes: a confirmed one nobody collected goes stale.
   def claim! # rubocop:disable Naming/PredicateMethod -- it acts; the boolean says whether it did
     self.class.where(id:, status: 'confirmed').where('expires_at > ?', Time.current)
         .update_all(status: 'used', updated_at: Time.current) == 1 # rubocop:disable Rails/SkipsModelValidations
   end
+
+  # A collected login asked for once more: the answer did not arrive. The
+  # secret is the caller's to check, as for the first answer.
+  def repeatable?
+    login? && used? && updated_at > REPEAT_WINDOW.ago
+  end
+
+  # Signing out closes the window: what was collected is not handed out again.
+  # Without the digest no secret matches the row.
+  def self.end_repeats!(user)
+    login.used.where(user:).update_all(poll_secret_digest: nil) # rubocop:disable Rails/SkipsModelValidations
+  end
+
+  # The app's token is made from these two, so asking again yields the same
+  # token, not a second session, and signing out revokes both answers at once.
+  def session_id
+    OpenSSL::HMAC.hexdigest('SHA256', Rails.application.secret_key_base, "telegram-login-session:#{id}")
+  end
+
+  def collected_at = updated_at
 
   def deep_link(bot_username)
     "https://t.me/#{bot_username}?start=#{purpose}_#{token}"
