@@ -45,21 +45,21 @@ export default function ProfileScreen() {
 
   if (!signedIn) {
     return (
-      <View style={styles.center}>
+      <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.center}>
         <Text style={styles.centerText}>{copy.patientHint}</Text>
         <Link href={{ pathname: '/login', params: { next: '/profile' } }} asChild>
           <Pressable style={styles.primary} accessibilityRole="button" testID="sign-in">
             <Text style={styles.primaryText}>{copy.signInPrompt}</Text>
           </Pressable>
         </Link>
-      </View>
+      </ScrollView>
     )
   }
 
   // A patient: who they are, and the way out. Their visits are on their tab.
   if (!isProfessional) {
     return (
-      <View style={styles.screen}>
+      <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.screen}>
         <Text style={styles.name}>{[user?.firstName, user?.lastName].filter(Boolean).join(' ')}</Text>
         <Text style={styles.muted}>{copy.patientSignedIn}</Text>
         <CabinetLinks />
@@ -75,7 +75,7 @@ export default function ProfileScreen() {
         </Pressable>
         <PrivacyLink />
         <ForProfessionalsLink />
-      </View>
+      </ScrollView>
     )
   }
 
@@ -83,6 +83,7 @@ export default function ProfileScreen() {
 
   return (
     <ScrollView
+      contentInsetAdjustmentBehavior="automatic"
       contentContainerStyle={styles.screen}
       refreshControl={<RefreshControl refreshing={loading} onRefresh={load} tintColor={colors.pine} />}
     >
@@ -264,7 +265,7 @@ const styles = StyleSheet.create({
   muted: { fontSize: 13, color: colors.inkFaint },
   caseRow: { flexDirection: 'row', alignItems: 'center', gap: space(3), paddingVertical: space(3), borderBottomWidth: 1, borderBottomColor: colors.line },
   caseText: { flex: 1, gap: space(1) },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: space(8), gap: space(4) },
+  center: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: space(8), gap: space(4) },
   centerText: { fontSize: 15, color: colors.inkSoft, textAlign: 'center' },
   primary: { minHeight: 48, paddingVertical: space(2), paddingHorizontal: space(8), alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.pine },
   primaryText: { color: colors.onPine, fontSize: 16, fontWeight: '600' },

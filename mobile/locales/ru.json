@@ -2,6 +2,7 @@
   "ios": {
     "NSPhotoLibraryUsageDescription": "StomDoc берёт из галереи фотографии работ, которые вы публикуете.",
     "NSCameraUsageDescription": "StomDoc снимает фотографии работ «до» и «после», которые вы публикуете.",
-    "NSLocationWhenInUseUsageDescription": "StomDoc показывает врачей ближе к вам. Местоположение нужно только для сортировки и нигде не сохраняется."
+    "NSLocationWhenInUseUsageDescription": "StomDoc показывает врачей ближе к вам. Местоположение нужно только для сортировки и нигде не сохраняется.",
+    "NSLocalNetworkUsageDescription": "StomDoc ищет в локальной сети компьютер разработчика. Это нужно только отладочным сборкам."
   }
 }

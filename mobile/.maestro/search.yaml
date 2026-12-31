@@ -4,7 +4,7 @@ tags: [patient]
 ---
 - launchApp
 - tapOn:
-    id: tab-search
+    text: 'Поиск|Іздеу'
 - extendedWaitUntil:
     visible:
       id: dentist-card

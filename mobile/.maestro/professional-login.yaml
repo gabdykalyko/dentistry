@@ -7,7 +7,7 @@ env:
 ---
 - launchApp
 - tapOn:
-    id: tab-profile
+    text: 'Профиль'
 - tapOn:
     id: sign-in
 - tapOn:
@@ -23,13 +23,13 @@ env:
     id: login-submit
 - extendedWaitUntil:
     visible:
-      id: tab-inbox
+      text: 'Заявки'
     timeout: 15000
 - tapOn:
-    id: tab-inbox
+    text: 'Заявки'
 - assertVisible:
     id: inbox-request
 - tapOn:
-    id: tab-profile
+    text: 'Профиль'
 - tapOn:
     id: sign-out

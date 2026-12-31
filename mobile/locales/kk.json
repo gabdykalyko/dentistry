@@ -2,6 +2,7 @@
   "ios": {
     "NSLocationWhenInUseUsageDescription": "StomDoc сізге жақын орналасқан дәрігерлерді көрсетеді. Орналасқан жеріңіз тек сұрыптау үшін керек және еш жерде сақталмайды.",
     "NSPhotoLibraryUsageDescription": "StomDoc сіз жариялайтын жұмыс фотоларын галереядан алады.",
-    "NSCameraUsageDescription": "StomDoc сіз жариялайтын жұмыстың «дейін» және «кейін» фотоларын түсіреді."
+    "NSCameraUsageDescription": "StomDoc сіз жариялайтын жұмыстың «дейін» және «кейін» фотоларын түсіреді.",
+    "NSLocalNetworkUsageDescription": "StomDoc жергілікті желіден әзірлеушінің компьютерін іздейді. Бұл тек жөндеу құрастырмаларына керек."
   }
 }

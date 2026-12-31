@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { Keyboard, KeyboardAvoidingView, Platform, ScrollView, type ScrollViewInstance, type ScrollViewProps, StyleSheet } from 'react-native'
 
-import { KeyboardDone } from '@/components/KeyboardDone'
 
 // A screen with fields: the keyboard must not cover the field being typed in,
 // nor the button that sends. iOS insets the scroll view itself; elsewhere the
@@ -29,14 +28,7 @@ export function FormScroll({ toEnd, ...props }: ScrollViewProps & { toEnd?: bool
       {...props}
     />
   )
-  if (Platform.OS === 'ios') {
-    return (
-      <>
-        {scroll}
-        <KeyboardDone />
-      </>
-    )
-  }
+  if (Platform.OS === 'ios') return scroll
 
   return (
     <KeyboardAvoidingView style={styles.flex} behavior="padding">

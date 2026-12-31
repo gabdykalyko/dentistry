@@ -1,4 +1,4 @@
-import { Tabs, router } from 'expo-router'
+import { router } from 'expo-router'
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 import * as Location from 'expo-location'
@@ -201,8 +201,8 @@ export default function SearchScreen() {
 
   return (
     <>
-      <Tabs.Screen options={{ headerTitle: text.title }} />
       <FlatList
+        contentInsetAdjustmentBehavior="automatic"
         data={cards}
         keyExtractor={(card) => card.id}
         contentContainerStyle={styles.list}

@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { ActivityIndicator, Image, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 
 import { LoadFailed } from '@/components/LoadFailed'
+import { NotFound } from '@/components/NotFound'
 import { useStackedRow } from '@/lib/large-text'
 import { graphql } from '@/api/client'
 import { keys, useGraphQL } from '@/api/query'
@@ -18,6 +19,7 @@ import { Portrait } from '@/components/Portrait'
 import { photoLayout } from '@/lib/photos'
 import { capitalizeFirst, formatDay, formatMoney, formatRating, formatTime } from '@/lib/format'
 import { clinicMapUrl } from '@/lib/maps'
+import { freshness } from '@/lib/freshness'
 import { useSession } from '@/lib/session'
 import { track } from '@/lib/track'
 import { colors, radius, space } from '@/lib/theme'
@@ -34,7 +36,7 @@ const HORIZON_DAYS = 60
 export default function DentistScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const { copy, locale } = useSession()
-  const query = useGraphQL<DentistDetailQuery, DentistDetailQueryVariables>(keys.dentist(id), DENTIST_DETAIL, { id })
+  const query = useGraphQL<DentistDetailQuery, DentistDetailQueryVariables>(keys.dentist(id), DENTIST_DETAIL, { id }, { refetchOnMount: 'always' })
   const detail: Detail | null = query.data?.dentistDetail ?? null
   // A clinic's two months of free days, once asked for; the page itself carries a week.
   const [monthAsked, setMonthAsked] = useState<string[]>([])
@@ -44,6 +46,7 @@ export default function DentistScreen() {
       return {
         queryKey: [...keys.slots(id, clinicId), variables],
         queryFn: () => graphql<AvailableSlotsQuery, AvailableSlotsQueryVariables>(AVAILABLE_SLOTS, variables),
+        refetchOnMount: 'always' as const,
       }
     }),
   })
@@ -62,8 +65,24 @@ export default function DentistScreen() {
   const text = copy.dentistPage
 
   if (!detail) {
-    if (query.isError && !query.isFetching) return <LoadFailed onRetry={() => void query.refetch()} />
-    return <ActivityIndicator color={colors.pine} style={styles.spinner} />
+    // The server answered and has no such dentist.
+    if (query.isSuccess && query.isFetchedAfterMount) return <NotFound />
+    return (
+      <>
+        <Stack.Screen options={{ title: text.title }} />
+        {query.isError && !query.isFetching ? (
+          <LoadFailed onRetry={() => void query.refetch()} />
+        ) : (
+          <ActivityIndicator color={colors.pine} style={styles.spinner} />
+        )}
+      </>
+    )
+  }
+
+  const times = freshness({ answered: query.isFetchedAfterMount, failed: query.isError || months.some((result) => result.isError) })
+  const refresh = () => {
+    void query.refetch()
+    months.forEach((result) => void result.refetch())
   }
 
   const day = (iso: string) => capitalizeFirst(formatDay(iso, locale, { weekday: true, month: 'short' }))
@@ -104,6 +123,14 @@ export default function DentistScreen() {
       ) : null}
 
       <Text style={styles.heading}>{text.clinics}</Text>
+      {times === 'stale' ? (
+        <View style={styles.stale} accessibilityLiveRegion="polite">
+          <Text style={styles.staleText}>{text.stale}</Text>
+          <Pressable onPress={refresh} accessibilityRole="button" hitSlop={12} testID="stale-retry">
+            <Text style={styles.moreDates}>{copy.retry}</Text>
+          </Pressable>
+        </View>
+      ) : null}
       {detail.clinics.map((clinic) => (
         <View key={clinic.id} style={styles.card}>
           <Pressable
@@ -124,6 +151,7 @@ export default function DentistScreen() {
           ) : null}
           {clinic.hasSchedule ? (
             <DayTimes
+              disabled={times !== 'fresh'}
               days={month[clinic.id] ?? clinic.slots}
               chosen={chosenDay[clinic.id]}
               hasMore={!month[clinic.id] && clinic.moreTimesOn.includes(chosenDay[clinic.id] ?? clinic.slots[0]?.date)}
@@ -273,6 +301,7 @@ function DayTimes({
   hasMore,
   moreLabel,
   onMore,
+  disabled,
 }: {
   days: AvailableSlotsQuery['availableSlots']
   chosen: string | undefined
@@ -284,6 +313,8 @@ function DayTimes({
   hasMore: boolean
   moreLabel: string
   onMore: () => void
+  // Times not confirmed by the server are shown, not booked.
+  disabled: boolean
 }) {
   const shown = days.find((slotDay) => slotDay.date === chosen) ?? days[0]
   if (!shown) return null
@@ -309,11 +340,13 @@ function DayTimes({
           <Pressable
             key={iso}
             onPress={() => onBook(iso)}
+            disabled={disabled}
+            accessibilityState={{ disabled }}
             accessibilityRole="button"
             accessibilityLabel={`${bookLabel} ${dayLabel(shown.date)} ${formatTime(iso)}`}
             testID="slot"
           >
-            <Text style={styles.slot}>{formatTime(iso)}</Text>
+            <Text style={[styles.slot, disabled && styles.slotOff]}>{formatTime(iso)}</Text>
           </Pressable>
         ))}
         {hasMore ? (
@@ -355,6 +388,9 @@ const styles = StyleSheet.create({
   moreDates: { fontSize: 14, fontWeight: '500', color: colors.pine, paddingTop: space(1) },
   slots: { flexDirection: 'row', flexWrap: 'wrap', gap: space(1.5) },
   slot: { overflow: 'hidden', paddingHorizontal: space(2.5), paddingVertical: space(1), borderWidth: 1, borderColor: colors.pine, borderRadius: radius.sm, fontSize: 14, color: colors.pineStrong },
+  slotOff: { borderColor: colors.line, color: colors.inkFaint },
+  stale: { gap: space(2), padding: space(3), borderRadius: radius.md, backgroundColor: colors.warnTint },
+  staleText: { fontSize: 14, lineHeight: 20, color: colors.warn },
   pairBlock: { gap: space(1) },
   pair: { flexDirection: 'row', gap: space(2) },
   pairItem: { flex: 1 },

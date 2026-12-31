@@ -1,13 +1,14 @@
 import { Stack, router, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
+import { Pressable, StyleSheet, Text, View } from 'react-native'
 
-import { KEYBOARD_DONE } from '@/components/KeyboardDone'
+import { DoneInput } from '@/components/DoneInput'
 import { FormScroll } from '@/components/FormScroll'
 import { keys, useGraphQLMutation } from '@/api/query'
 import { CREATE_REVIEW } from '@/api/documents'
 import type { CreateReviewMutation, CreateReviewMutationVariables } from '@/api/generated/types'
 import { notify } from '@/lib/dialog'
+import { succeeded } from '@/lib/haptics'
 import { useSession } from '@/lib/session'
 import { colors, radius, space } from '@/lib/theme'
 
@@ -44,6 +45,7 @@ export default function ReviewScreen() {
     const failure = data?.createReview?.errors[0]?.code
     if (!data?.createReview?.success) return setError((failure && text[failure]) || text.failed)
 
+    succeeded()
     notify(text.thanks)
     router.back()
   }
@@ -93,7 +95,7 @@ export default function ReviewScreen() {
       </View>
 
       <Text style={styles.label}>{text.body}</Text>
-      <TextInput
+      <DoneInput
         style={styles.input}
         value={body}
         onChangeText={setBody}
@@ -101,7 +103,6 @@ export default function ReviewScreen() {
         placeholderTextColor={colors.inkFaint}
         accessibilityLabel={text.body}
         multiline
-        inputAccessoryViewID={KEYBOARD_DONE}
       />
 
       {error ? <Text style={styles.error}>{error}</Text> : null}

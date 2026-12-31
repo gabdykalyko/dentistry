@@ -3,7 +3,7 @@ import { Stack, router } from 'expo-router'
 import { useState } from 'react'
 import { Image, Linking, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native'
 
-import { KEYBOARD_DONE } from '@/components/KeyboardDone'
+import { DoneInput } from '@/components/DoneInput'
 import { FormScroll } from '@/components/FormScroll'
 import { API_URL, NetworkError } from '@/api/client'
 import { keys, queryClient, useGraphQL } from '@/api/query'
@@ -11,6 +11,7 @@ import { SERVICES } from '@/api/documents'
 import type { ServicesQuery } from '@/api/generated/types'
 import { type CaseDraft, type DraftPhoto, STAGES, VIEWS, shrink, submitCase } from '@/lib/cases'
 import { notify } from '@/lib/dialog'
+import { succeeded } from '@/lib/haptics'
 import { useSession } from '@/lib/session'
 import { colors, radius, space } from '@/lib/theme'
 
@@ -59,6 +60,7 @@ export default function NewCase() {
       const result = await submitCase(draft, locale)
       if ('status' in result) {
         await queryClient.invalidateQueries({ queryKey: keys.myOverview })
+        succeeded()
         notify(result.status === 'approved' ? copy.cases.sentApproved : copy.cases.sentPending)
         router.back()
       } else {
@@ -147,22 +149,20 @@ export default function NewCase() {
       />
 
       <Text style={styles.label}>{copy.cases.description}</Text>
-      <TextInput
+      <DoneInput
         style={[styles.input, styles.multiline]}
         value={draft.description}
         onChangeText={(description) => update({ description })}
         accessibilityLabel={copy.cases.description}
-        inputAccessoryViewID={KEYBOARD_DONE}
         multiline
       />
 
       <Text style={styles.label}>{copy.cases.visits}</Text>
-      <TextInput
+      <DoneInput
         style={[styles.input, styles.short]}
         value={draft.visitsCount}
         onChangeText={(visitsCount) => update({ visitsCount: visitsCount.replace(/\D/g, '') })}
         keyboardType="number-pad"
-        inputAccessoryViewID={KEYBOARD_DONE}
         accessibilityLabel={copy.cases.visits}
       />
 

@@ -50,6 +50,7 @@ export default function VisitsScreen() {
 
   return (
     <FlatList
+      contentInsetAdjustmentBehavior="automatic"
       data={visits}
       keyExtractor={(visit) => visit.id}
       contentContainerStyle={styles.list}
