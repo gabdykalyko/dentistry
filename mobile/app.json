@@ -22,7 +22,8 @@
           "ru",
           "kk"
         ],
-        "CFBundleAllowMixedLocalizations": true
+        "CFBundleAllowMixedLocalizations": true,
+        "NSLocalNetworkUsageDescription": "StomDoc ищет в локальной сети компьютер разработчика. Это нужно только отладочным сборкам."
       }
     },
     "android": {
