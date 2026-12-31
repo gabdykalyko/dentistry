@@ -1,8 +1,8 @@
 import { Stack, router, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 
-import { KEYBOARD_DONE, KeyboardDone } from '@/components/KeyboardDone'
+import { DoneInput } from '@/components/DoneInput'
 import { NetworkError } from '@/api/client'
 import { keys, useGraphQLMutation } from '@/api/query'
 import { CREATE_REQUEST } from '@/api/documents'
@@ -101,7 +101,7 @@ export default function BookScreen() {
         {!signedIn ? <Text style={styles.signInFirst}>{text.signInFirst}</Text> : null}
 
         <Field label={text.comment}>
-          <TextInput
+          <DoneInput
             style={[styles.input, styles.multiline]}
             value={comment}
             onChangeText={setComment}
@@ -109,7 +109,6 @@ export default function BookScreen() {
             placeholderTextColor={colors.inkFaint}
             multiline
             accessibilityLabel={text.comment}
-            inputAccessoryViewID={KEYBOARD_DONE}
           />
         </Field>
 
@@ -130,7 +129,6 @@ export default function BookScreen() {
         </Pressable>
         <LegalNote />
       </ScrollView>
-      <KeyboardDone />
     </KeyboardAvoidingView>
   )
 }

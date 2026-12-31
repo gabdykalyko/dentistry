@@ -2,7 +2,7 @@ import { Stack, router, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
 import { Pressable, StyleSheet, Text, TextInput } from 'react-native'
 
-import { KEYBOARD_DONE } from '@/components/KeyboardDone'
+import { DoneInput } from '@/components/DoneInput'
 import { FormScroll } from '@/components/FormScroll'
 import { useGraphQLMutation } from '@/api/query'
 import { REPORT_REVIEW } from '@/api/documents'
@@ -71,7 +71,7 @@ export default function ReportReviewScreen() {
       })}
 
       <Text style={styles.label}>{text.comment}</Text>
-      <TextInput
+      <DoneInput
         style={styles.input}
         value={comment}
         onChangeText={setComment}
@@ -80,7 +80,6 @@ export default function ReportReviewScreen() {
         maxLength={2000}
         accessibilityLabel={text.comment}
         multiline
-        inputAccessoryViewID={KEYBOARD_DONE}
       />
       <Text style={styles.note}>{text.note}</Text>
 
